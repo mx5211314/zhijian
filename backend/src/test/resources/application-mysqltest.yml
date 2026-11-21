@@ -1,0 +1,15 @@
+spring:
+  datasource:
+    url: ${MYSQL_TEST_URL}
+    username: ${MYSQL_TEST_USERNAME}
+    password: ${MYSQL_TEST_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  flyway:
+    locations: classpath:db/mysql
+    clean-disabled: true
+    create-schemas: false
+    user: ${MYSQL_TEST_USERNAME}
+    password: ${MYSQL_TEST_PASSWORD}
+between:
+  demo: false
+  media-directory: ./target/mysql-test-uploads

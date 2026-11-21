@@ -1,0 +1,407 @@
+package cn.between.media;
+
+import cn.between.circle.AccessPolicy;
+import cn.between.common.*;
+import cn.between.common.Views.MediaView;
+import cn.between.config.AppProperties;
+import cn.between.domain.DraftMedia;
+import cn.between.domain.MediaAsset;
+import cn.between.persistence.AppUserMapper;
+import cn.between.persistence.DraftMediaMapper;
+import cn.between.persistence.MediaAssetMapper;
+import cn.between.persistence.UploadDayUsageMapper;
+import cn.between.safety.BlockPolicy;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
+import java.io.*;
+import java.time.LocalDateTime;
+import java.util.*;
+import java.util.stream.Collectors;
+import javax.imageio.ImageIO;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.*;
+import org.springframework.web.multipart.MultipartFile;
+
+@Service
+public class MediaService {
+
+  private final MediaAssetMapper assets;
+  private final MediaStorage storage;
+  private final AccessPolicy access;
+  private final AppProperties properties;
+  private final DraftMediaMapper draftMedia;
+  private final BlockPolicy blocks;
+  private final UploadGuard uploadGuard;
+  private final UploadLimits uploadLimits;
+  private final AppUserMapper users;
+  private final UploadDayUsageMapper dailyUsage;
+
+  public MediaService(
+    MediaAssetMapper assets,
+    MediaStorage storage,
+    AccessPolicy access,
+    AppProperties properties,
+    DraftMediaMapper draftMedia,
+    BlockPolicy blocks,
+    UploadGuard uploadGuard,
+    UploadLimits uploadLimits,
+    AppUserMapper users,
+    UploadDayUsageMapper dailyUsage
+  ) {
+    this.assets = assets;
+    this.storage = storage;
+    this.access = access;
+    this.properties = properties;
+    this.draftMedia = draftMedia;
+    this.blocks = blocks;
+    this.uploadGuard = uploadGuard;
+    this.uploadLimits = uploadLimits;
+    this.users = users;
+    this.dailyUsage = dailyUsage;
+  }
+
+  @Transactional
+  public MediaView upload(Long userId, MultipartFile file) throws IOException {
+    uploadGuard.acquire();
+    try {
+      return decodeAndSave(userId, file);
+    } finally {
+      uploadGuard.release();
+    }
+  }
+
+  private MediaView decodeAndSave(Long userId, MultipartFile file)
+    throws IOException {
+    if (
+      file.isEmpty() || file.getSize() > properties.maxImageBytes()
+    ) throw ApiException.bad("请选择 8 MB 以内的 JPG 或 PNG 图片");
+    try (
+      var stream = ImageIO.createImageInputStream(
+        new ByteArrayInputStream(file.getBytes())
+      )
+    ) {
+      var readers = ImageIO.getImageReaders(stream);
+      if (!readers.hasNext()) throw ApiException.bad(
+        "无法识别图片，只支持 JPG 和 PNG"
+      );
+      var reader = readers.next();
+      try {
+        reader.setInput(stream);
+        var format = reader.getFormatName().toLowerCase(Locale.ROOT);
+        if (
+          !Set.of("jpeg", "jpg", "png").contains(format)
+        ) throw ApiException.bad("只支持 JPG 和 PNG 图片");
+        int width = reader.getWidth(0),
+          height = reader.getHeight(0);
+        if (
+          width <= 0 ||
+          height <= 0 ||
+          (long) width * height > properties.maxImagePixels()
+        ) throw ApiException.bad("图片尺寸过大，最多支持 2500 万像素");
+        var decoded = reader.read(0);
+        var bytes = new ByteArrayOutputStream();
+        var extension = format.equals("png") ? "png" : "jpg";
+        if (!ImageIO.write(decoded, extension, bytes)) throw ApiException.bad(
+          "图片转换失败"
+        );
+        if (bytes.size() > properties.maxImageBytes()) throw ApiException.bad(
+          "图片处理后超过 8 MB，请先压缩"
+        );
+        // 锁住同账号再核对字节与数量，避免并发上传分别通过配额检查。
+        if (users.lockById(userId) == null) throw ApiException.notFound();
+        var day = java.time.LocalDate.now(java.time.Clock.systemUTC());
+        var usage = assets.ownerUsage(userId);
+        if (
+          usage.bytes() + bytes.size() > uploadLimits.getMaxOwnerBytes()
+        ) throw new ApiException(
+          org.springframework.http.HttpStatus.PAYLOAD_TOO_LARGE,
+          "STORAGE_QUOTA",
+          "照片存储空间已满，请先整理不需要的记录或草稿"
+        );
+        if (
+          dailyUsage.count(userId, day) >= uploadLimits.getMaxDailyImages() ||
+          usage.pending() >= uploadLimits.getMaxPendingImages()
+        ) throw new ApiException(
+          org.springframework.http.HttpStatus.TOO_MANY_REQUESTS,
+          "UPLOAD_QUOTA",
+          "照片上传数量已达上限，请整理未发布照片或稍后再试"
+        );
+        String id = UUID.randomUUID().toString(),
+          key = id + "." + extension;
+        storage.write(key, bytes.toByteArray());
+        TransactionSynchronizationManager.registerSynchronization(
+          new TransactionSynchronization() {
+            @Override
+            public void afterCompletion(int status) {
+              if (status != STATUS_COMMITTED) try {
+                storage.delete(key);
+              } catch (IOException ignored) {}
+            }
+          }
+        );
+        var asset = new MediaAsset();
+        asset.id = id;
+        asset.ownerId = userId;
+        asset.storageKey = key;
+        asset.contentType = extension.equals("png")
+          ? "image/png"
+          : "image/jpeg";
+        asset.fileSize = (long) bytes.size();
+        asset.width = width;
+        asset.height = height;
+        asset.createdAt = LocalDateTime.now(java.time.Clock.systemUTC());
+        assets.insert(asset);
+        dailyUsage.increment(userId, day, bytes.size());
+        return view(asset);
+      } finally {
+        reader.dispose();
+      }
+    }
+  }
+
+  public List<MediaView> images(Long postId, Long contributionId, Long userId) {
+    if (contributionId != null) access.requireContribution(
+      contributionId,
+      postId,
+      userId
+    );
+    var query = new QueryWrapper<MediaAsset>()
+      .eq("post_id", postId)
+      .and(w ->
+        w
+          .eq("owner_id", userId)
+          .or()
+          .notInSql("owner_id", blocks.excludedSql(userId))
+      );
+    if (contributionId == null) query.isNull("contribution_id");
+    else query.eq("contribution_id", contributionId);
+    return assets
+      .selectList(query.orderByAsc("created_at", "id"))
+      .stream()
+      .map(this::view)
+      .toList();
+  }
+
+  public void attach(
+    Long ownerId,
+    Long postId,
+    Long contributionId,
+    List<String> ids
+  ) {
+    if (ids == null) return;
+    validateIds(ids);
+    var locked = lockAssets(ids);
+    for (var id : ids) {
+      requirePending(locked.get(id), id, ownerId, null);
+      var update = new UpdateWrapper<MediaAsset>()
+        .eq("id", id)
+        .eq("owner_id", ownerId)
+        .isNull("post_id")
+        .set("post_id", postId);
+      if (contributionId != null) update.set("contribution_id", contributionId);
+      if (assets.update(null, update) != 1) throw ApiException.bad(
+        "图片不属于你，或已经被其他记录使用"
+      );
+    }
+  }
+
+  public MediaAsset readable(String id, Long userId) {
+    var asset = assets.selectById(id);
+    if (asset == null) throw ApiException.notFound();
+    if (asset.coverCircleId != null) {
+      access.requireCircle(asset.coverCircleId, userId);
+      if (!blocks.visible(userId, asset.ownerId)) throw ApiException.notFound();
+    } else if (asset.postId == null) {
+      if (!asset.ownerId.equals(userId)) throw ApiException.notFound();
+    } else {
+      access.requirePost(asset.postId, userId);
+      if (!blocks.visible(userId, asset.ownerId)) throw ApiException.notFound();
+      if (asset.contributionId != null) {
+        access.requireContribution(asset.contributionId, asset.postId, userId);
+      }
+    }
+    return asset;
+  }
+
+  public MediaView view(MediaAsset asset) {
+    return new MediaView(
+      asset.id,
+      "/api/media/" + asset.id,
+      asset.width,
+      asset.height
+    );
+  }
+
+  /** 调用方已鉴权草稿所有权；这里再核对每张图片仍未发布且属于作者。 */
+  public List<MediaView> draftImages(Long ownerId, Long draftId) {
+    return draftMedia
+      .imageIds(draftId)
+      .stream()
+      .map(assets::selectById)
+      .filter(
+        asset ->
+          asset != null && ownerId.equals(asset.ownerId) && asset.postId == null
+      )
+      .map(this::view)
+      .toList();
+  }
+
+  /** 草稿更新和删除复用同一流程；被移除的图片在事务提交后清理。 */
+  public void replaceDraft(Long draftId, Long ownerId, List<String> ids) {
+    validateIds(ids);
+    var previous = draftMedia.imageIds(draftId);
+    var all = new ArrayList<>(previous);
+    all.addAll(ids);
+    var locked = lockAssets(all);
+    for (var id : ids) requirePending(locked.get(id), id, ownerId, draftId);
+    draftMedia.deleteForDraft(draftId);
+    for (var id : ids) {
+      var link = new DraftMedia();
+      link.draftId = draftId;
+      link.mediaId = id;
+      link.createdAt = LocalDateTime.now(java.time.Clock.systemUTC());
+      draftMedia.insert(link);
+    }
+    var removed = previous
+      .stream()
+      .filter(id -> !ids.contains(id))
+      .map(locked::get)
+      .filter(
+        asset ->
+          asset != null && ownerId.equals(asset.ownerId) && asset.postId == null
+      )
+      .toList();
+    for (var asset : removed) assets.deleteById(asset.id);
+    deleteFilesAfterCommit(removed);
+  }
+
+  /** 同一事务内释放草稿引用，再交给发布流程绑定，失败时引用随事务恢复。 */
+  public List<String> takeDraftImages(Long draftId, Long ownerId) {
+    var ids = draftMedia.imageIds(draftId);
+    var locked = lockAssets(ids);
+    for (var id : ids) requirePending(locked.get(id), id, ownerId, draftId);
+    draftMedia.deleteForDraft(draftId);
+    return ids;
+  }
+
+  private Map<String, MediaAsset> lockAssets(List<String> ids) {
+    var locked = new HashMap<String, MediaAsset>();
+    // 统一按主键排序加锁，不让两次并发上传、替换或发布反向加锁。
+    for (var id : new TreeSet<>(ids)) locked.put(id, assets.lockById(id));
+    return locked;
+  }
+
+  private void requirePending(
+    MediaAsset asset,
+    String id,
+    Long ownerId,
+    Long allowedDraft
+  ) {
+    if (
+      asset == null ||
+      !ownerId.equals(asset.ownerId) ||
+      asset.postId != null ||
+      asset.coverCircleId != null
+    ) {
+      throw ApiException.bad("照片已不可用或不属于你，请重新选择");
+    }
+    var linkedDraft = draftMedia.lockDraftId(id);
+    if (
+      linkedDraft != null && !linkedDraft.equals(allowedDraft)
+    ) throw ApiException.bad("照片已被另一份草稿占用，请重新选择");
+  }
+
+  /** 只替换当前主记录或当前补充的图片，不触及朋友的其他贡献。调用方必须开启事务。 */
+  public void replace(
+    Long ownerId,
+    Long postId,
+    Long contributionId,
+    List<String> ids
+  ) {
+    validateIds(ids);
+    var query = new QueryWrapper<MediaAsset>().eq("post_id", postId);
+    if (contributionId == null) query.isNull("contribution_id");
+    else query.eq("contribution_id", contributionId);
+    var old = assets.selectList(query);
+    var existing = old
+      .stream()
+      .map(asset -> asset.id)
+      .collect(Collectors.toSet());
+    var additions = ids
+      .stream()
+      .filter(id -> !existing.contains(id))
+      .toList();
+    attach(ownerId, postId, contributionId, additions);
+    var removed = old
+      .stream()
+      .filter(asset -> !ids.contains(asset.id))
+      .toList();
+    for (var asset : removed) assets.deleteById(asset.id);
+    deleteFilesAfterCommit(removed);
+  }
+
+  private void deleteFilesAfterCommit(List<MediaAsset> removed) {
+    if (removed.isEmpty()) return;
+    TransactionSynchronizationManager.registerSynchronization(
+      new TransactionSynchronization() {
+        @Override
+        public void afterCommit() {
+          for (var asset : removed)
+            try {
+              storage.delete(asset.storageKey);
+            } catch (IOException ignored) {
+              /* 文件删除失败不影响已提交的数据库变更。 */
+            }
+        }
+      }
+    );
+  }
+
+  /** 调用方已锁圈子并核对管理权限；封面不可与草稿或帖子共享同一元数据。 */
+  public void setCircleCover(
+    Long circleId,
+    Long userId,
+    String previousId,
+    String nextId
+  ) {
+    var ids = new ArrayList<String>();
+    if (previousId != null) ids.add(previousId);
+    if (nextId != null) ids.add(nextId);
+    var locked = lockAssets(ids);
+    if (Objects.equals(previousId, nextId)) {
+      if (
+        nextId != null &&
+        (locked.get(nextId) == null ||
+          !circleId.equals(locked.get(nextId).coverCircleId))
+      ) throw ApiException.bad("封面已不可用，请重新上传");
+      return;
+    }
+    if (nextId != null) {
+      var next = locked.get(nextId);
+      requirePending(next, nextId, userId, null);
+      next.coverCircleId = circleId;
+      assets.updateById(next);
+    }
+    if (previousId != null) {
+      var previous = locked.get(previousId);
+      if (previous != null && circleId.equals(previous.coverCircleId)) {
+        assets.deleteById(previousId);
+        deleteFilesAfterCommit(List.of(previous));
+      }
+    }
+  }
+
+  private static void validateIds(List<String> ids) {
+    if (
+      ids == null ||
+      ids.size() > 6 ||
+      ids.stream().anyMatch(id -> id == null || id.isBlank()) ||
+      new HashSet<>(ids).size() != ids.size()
+    ) throw ApiException.bad("每次最多选择 6 张不同图片");
+  }
+
+  public MediaStorage storage() {
+    return storage;
+  }
+}

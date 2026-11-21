@@ -1,0 +1,43 @@
+spring:
+  application:
+    name: between-api
+  profiles:
+    default: demo
+  servlet:
+    multipart:
+      max-file-size: 8MB
+      max-request-size: 9MB
+  jackson:
+    default-property-inclusion: non_null
+  flyway:
+    enabled: true
+server:
+  port: 18082
+  servlet:
+    session:
+      timeout: 12h
+      cookie:
+        http-only: true
+        same-site: lax
+  error:
+    include-message: never
+    include-stacktrace: never
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+    db-config:
+      id-type: auto
+logging:
+  pattern:
+    level: "%5p [requestId=%X{requestId}]"
+between:
+  demo: false
+  registration:
+    mode: ${REGISTRATION_MODE:OPEN}
+  media-directory: ./data/uploads
+  moderation:
+    reviewer-ids: "${BETWEEN_MODERATOR_IDS:}"
+  max-image-bytes: 8388608
+  max-image-pixels: 25000000

@@ -1,0 +1,94 @@
+# 本文件默认仅绑定本机，用于验证 MySQL 版本；不能直接当成公网部署。
+x-logging: &bounded-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+services:
+  database:
+    logging: *bounded-logging
+    image: ${MYSQL_IMAGE:-mysql:8.4}
+    environment:
+      MYSQL_DATABASE: zhijian_db
+      MYSQL_USER: zhijian_app
+      MYSQL_PASSWORD: ${DB_PASSWORD:?请先配置 .env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?请先配置 .env}
+      DB_MIGRATION_PASSWORD: ${DB_MIGRATION_PASSWORD:?请先配置迁移账号密码}
+      TZ: UTC
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./deploy/mysql/01-project-users.sh:/docker-entrypoint-initdb.d/01-project-users.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+  backend:
+    logging: *bounded-logging
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs: ["/tmp:size=67108864,mode=1777"]
+    stop_grace_period: 40s
+    image: zhijian-api:${BETWEEN_IMAGE_TAG:-local}
+    build:
+      context: ./backend
+      args:
+        MAVEN_IMAGE: ${MAVEN_IMAGE:-maven:3.9-eclipse-temurin-21}
+        JAVA_IMAGE: ${JAVA_IMAGE:-eclipse-temurin:21-jre-jammy}
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:mysql://database:3306/zhijian_db?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC&allowPublicKeyRetrieval=true&useSSL=false
+      DB_USERNAME: zhijian_app
+      DB_PASSWORD: ${DB_PASSWORD:?请先配置 .env}
+      DB_MIGRATION_USERNAME: zhijian_migrate
+      DB_MIGRATION_PASSWORD: ${DB_MIGRATION_PASSWORD:?请先配置迁移账号密码}
+      BOOTSTRAP_USERNAME: ${BOOTSTRAP_USERNAME:-}
+      BOOTSTRAP_PASSWORD: ${BOOTSTRAP_PASSWORD:-}
+      SERVER_SERVLET_SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-true}
+      MEDIA_DIRECTORY: /app/data/uploads
+      REGISTRATION_MODE: INVITE_ONLY
+      BETWEEN_MODERATOR_IDS: ${BETWEEN_MODERATOR_IDS:-}
+      JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=60 -XX:+ExitOnOutOfMemoryError"
+      TZ: UTC
+    volumes:
+      - media-data:/app/data/uploads
+    depends_on:
+      database:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "/bin/bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/18082; printf 'GET /api/health/ready HTTP/1.0\r\n\r\n' >&3; head -n1 <&3 | grep -q ' 200 '"]
+      interval: 15s
+      timeout: 5s
+      start_period: 60s
+      retries: 5
+    mem_limit: 768m
+    restart: unless-stopped
+  frontend:
+    logging: *bounded-logging
+    image: zhijian-web:${BETWEEN_IMAGE_TAG:-local}
+    build:
+      context: ./frontend
+      args:
+        NODE_IMAGE: ${NODE_IMAGE:-node:24-alpine}
+        NGINX_IMAGE: ${NGINX_IMAGE:-nginx:stable-alpine}
+    ports:
+      - "127.0.0.1:${HTTP_PORT:-8088}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+  archive:
+    image: ${ARCHIVE_IMAGE:-alpine:3.23}
+    profiles: ["ops"]
+    volumes:
+      - type: volume
+        source: media-data
+        target: /media
+        volume:
+          nocopy: true
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["echo '仅供备份恢复脚本使用'"]
+volumes:
+  mysql-data:
+  media-data:

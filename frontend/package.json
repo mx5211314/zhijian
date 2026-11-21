@@ -1,0 +1,38 @@
+{
+  "name": "between-frontend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vue-tsc -b && vite build",
+    "typecheck": "vue-tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "preview": "vite preview --host 127.0.0.1",
+    "format": "prettier --write src tests *.ts *.json",
+    "format:check": "prettier --check src tests *.ts *.json",
+    "format:java": "prettier --plugin=prettier-plugin-java --write ../backend/src/**/*.java"
+  },
+  "dependencies": {
+    "@lucide/vue": "1.69.0",
+    "axios": "1.21.0",
+    "pinia": "4.1.0",
+    "vue": "3.5.44",
+    "vue-router": "4.6.4"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.0",
+    "@playwright/test": "^1.58.2",
+    "@tailwindcss/vite": "4.3.4",
+    "@types/node": "^24.10.0",
+    "@vitejs/plugin-vue": "6.0.10",
+    "prettier": "3.9.10",
+    "prettier-plugin-java": "2.11.0",
+    "tailwindcss": "4.3.4",
+    "typescript": "5.9.3",
+    "vite": "8.3.6",
+    "vitest": "4.1.12",
+    "vue-tsc": "3.3.14"
+  }
+}
