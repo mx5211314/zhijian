@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { Bookmark, Check, Leaf, LoaderCircle, LogOut, Pencil, Plus } from '@lucide/vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { useSpaceStore } from '../stores/space'
 import { api, errorMessage } from '../lib/api'
+import { IMAGE_ACCEPT, prepareImageUpload } from '../lib/image-upload'
 import type { AvatarColor, Post } from '../types'
 import Avatar from '../components/Avatar.vue'
 import BaseModal from '../components/BaseModal.vue'
@@ -20,17 +21,76 @@ const edit = ref(false),
   bio = ref(''),
   color = ref<AvatarColor>('sage'),
   error = ref('')
+const photo = ref<File>()
+const photoPreview = ref('')
+const uploadedId = ref<string>()
+const avatarChanged = ref(false)
+const removeAvatar = ref(false)
+const originalProfile = ref({ name: '', bio: '', color: 'sage' as AvatarColor })
+const hasUnsavedChanges = computed(
+  () =>
+    name.value !== originalProfile.value.name ||
+    bio.value !== originalProfile.value.bio ||
+    color.value !== originalProfile.value.color ||
+    avatarChanged.value,
+)
+function closeEdit() {
+  if (busy.value) return
+  if (hasUnsavedChanges.value && !window.confirm('资料还没有保存，确定放弃修改吗？')) return
+  edit.value = false
+}
+const previewUrl = computed(() =>
+  removeAvatar.value ? undefined : photoPreview.value || auth.user?.avatarUrl,
+)
+function clearPhoto() {
+  if (photoPreview.value) URL.revokeObjectURL(photoPreview.value)
+  photoPreview.value = ''
+  photo.value = undefined
+  uploadedId.value = undefined
+}
+async function choosePhoto(event: Event) {
+  const input = event.target as HTMLInputElement
+  const selected = input.files?.[0]
+  input.value = ''
+  if (!selected || busy.value) return
+  error.value = ''
+  busy.value = true
+  try {
+    const prepared = await prepareImageUpload(selected)
+    clearPhoto()
+    photo.value = prepared
+    photoPreview.value = URL.createObjectURL(prepared)
+    avatarChanged.value = true
+    removeAvatar.value = false
+  } catch (cause) {
+    error.value = '「' + selected.name + '」：' + errorMessage(cause)
+  } finally {
+    busy.value = false
+  }
+}
+function restoreTextAvatar() {
+  if (busy.value) return
+  clearPhoto()
+  avatarChanged.value = true
+  removeAvatar.value = true
+  error.value = ''
+}
 const posts = ref<Post[]>([]),
   loading = ref(false),
   loadError = ref(''),
   cursor = ref<number>()
 const colors: AvatarColor[] = ['sage', 'peach', 'blue', 'lavender', 'sand']
 let serial = 0
+const retryMore = ref(false)
 watch(edit, (open) => {
+  clearPhoto()
+  avatarChanged.value = false
+  removeAvatar.value = false
   if (open && auth.user) {
     name.value = auth.user.displayName
     bio.value = auth.user.bio
     color.value = auth.user.avatarColor
+    originalProfile.value = { name: name.value, bio: bio.value, color: color.value }
     error.value = ''
   }
 })
@@ -45,7 +105,10 @@ async function load(more = false) {
       cursor.value = result.nextCursor
     }
   } catch (e) {
-    loadError.value = errorMessage(e)
+    if (request === serial) {
+      loadError.value = errorMessage(e)
+      retryMore.value = more
+    }
   } finally {
     if (request === serial) loading.value = false
   }
@@ -59,14 +122,26 @@ watch(
 )
 onBeforeUnmount(() => {
   serial++
+  clearPhoto()
 })
 async function save() {
+  if (busy.value) return
+  const displayName = name.value.trim()
+  if (!displayName) {
+    error.value = '昵称不能为空，请填写怎么称呼你。'
+    return
+  }
   busy.value = true
+  error.value = ''
   try {
+    if (photo.value && !uploadedId.value) uploadedId.value = (await api.upload(photo.value)).id
     auth.user = await api.updateProfile({
-      displayName: name.value,
+      displayName,
       bio: bio.value,
       avatarColor: color.value,
+      ...(avatarChanged.value
+        ? { avatar: { mediaId: removeAvatar.value ? null : uploadedId.value! } }
+        : {}),
     })
     edit.value = false
     await space.changed()
@@ -128,10 +203,14 @@ function update(post: Post) {
     </div>
     <div class="px-6 pb-6">
       <div class="flex justify-between items-end -mt-7 relative">
-        <Avatar :user="auth.user" :size="68" /><button
-          class="button button-small"
+        <button
+          type="button"
+          class="min-h-11 min-w-11 rounded-full"
+          aria-label="编辑头像和个人资料"
           @click="edit = true"
         >
+          <Avatar :user="auth.user" :size="68" /></button
+        ><button class="button button-small" @click="edit = true">
           <Pencil :size="12" />编辑资料
         </button>
       </div>
@@ -159,7 +238,12 @@ function update(post: Post) {
   <p class="field-hint mb-5 flex gap-1.5 items-center">
     <Leaf :size="12" />不同圈子的记录分开可见，只有你能看见完整的自己。
   </p>
-  <p v-if="loadError" role="alert" class="error-text mb-4">{{ loadError }}</p>
+  <div v-if="loadError" class="mb-4">
+    <p role="alert" class="error-text">{{ loadError }}</p>
+    <button type="button" class="button mt-3" :disabled="loading" @click="load(retryMore)">
+      {{ retryMore ? '重试继续翻看' : '重新加载' }}
+    </button>
+  </div>
   <PostCard
     v-for="post in posts"
     :key="post.id"
@@ -169,51 +253,92 @@ function update(post: Post) {
   />
   <div v-if="loading" class="loading"><LoaderCircle :size="18" class="spinner" />正在翻看…</div>
   <EmptyState
-    v-if="!loading && !posts.length"
+    v-if="!loading && !loadError && !posts.length"
     title="你还没留下第一件小事"
     text="不必想好完整的自我介绍，从今天的一句话开始。"
     ><button class="button button-primary mt-3" @click="space.openComposer()">
       写点什么
     </button></EmptyState
-  ><button v-if="cursor" class="button w-full" :disabled="loading" @click="load(true)">
+  ><button
+    v-if="cursor && !loadError"
+    class="button w-full"
+    :disabled="loading"
+    @click="load(true)"
+  >
     继续翻看
   </button>
-  <BaseModal :open="edit" title="让朋友认出你" :busy="busy" @close="edit = false"
+  <BaseModal :open="edit" title="让朋友认出你" :busy="busy" @close="closeEdit"
     ><form @submit.prevent="save" class="space-y-5">
-      <div class="flex items-center gap-5">
-        <Avatar :user="{ displayName: name || '你', avatarColor: color }" :size="65" />
-        <div>
-          <span class="field-label">选一个喜欢的颜色</span>
-          <div class="flex gap-2 mt-2">
-            <button
-              v-for="c in colors"
-              :key="c"
-              type="button"
-              class="avatar !size-7"
-              :class="'avatar-' + c"
-              :aria-label="c + '头像颜色'"
-              :aria-pressed="color === c"
-              @click="color = c"
-            >
-              <Check v-if="color === c" :size="14" />
-            </button>
+      <fieldset :disabled="busy" class="space-y-5">
+        <div class="flex items-center gap-5">
+          <Avatar
+            :user="{ displayName: name || '你', avatarColor: color, avatarUrl: previewUrl }"
+            :size="65"
+          />
+          <div>
+            <span class="field-label">选一个喜欢的颜色</span>
+            <div class="flex gap-2 mt-2">
+              <button
+                v-for="c in colors"
+                :key="c"
+                type="button"
+                class="avatar !size-7"
+                :class="'avatar-' + c"
+                :aria-label="c + '头像颜色'"
+                :aria-pressed="color === c"
+                @click="color = c"
+              >
+                <Check v-if="color === c" :size="14" />
+              </button>
+            </div>
           </div>
         </div>
-      </div>
-      <label class="field"
-        ><span class="field-label">怎么称呼你</span
-        ><input class="input" v-model="name" maxlength="30" required /></label
-      ><label class="field"
-        ><span class="field-label">一句话介绍自己</span
-        ><textarea
-          class="input !min-h-24"
-          v-model="bio"
-          maxlength="200"
-          placeholder="最近喜欢的事，也可以。"
-        />
-      </label>
+        <div class="space-y-2">
+          <label class="field">
+            <span class="field-label">选择本人照片作为头像</span>
+            <input
+              type="file"
+              :accept="IMAGE_ACCEPT"
+              :disabled="busy"
+              class="input"
+              @change="choosePhoto"
+            />
+            <span v-if="busy" class="field-hint" role="status">正在处理，请稍候…</span>
+          </label>
+          <p class="field-hint">
+            照片会居中裁切；保存后仅你和仍在共同圈子的朋友可见，公开分享仍使用文字头像。
+          </p>
+          <button type="button" class="button min-h-11" @click="restoreTextAvatar">
+            恢复文字头像
+          </button>
+          <p v-if="removeAvatar" class="field-hint">保存后移除照片头像，使用昵称和所选颜色。</p>
+        </div>
+        <label class="field">
+          <span class="field-label">怎么称呼你</span>
+          <input
+            class="input"
+            v-model="name"
+            maxlength="30"
+            required
+            aria-describedby="profile-name-count"
+          />
+          <span id="profile-name-count" class="field-hint">{{ name.length }} / 30 字符</span>
+        </label>
+        <label class="field">
+          <span class="field-label">一句话介绍自己</span>
+          <textarea
+            class="input !min-h-24"
+            v-model="bio"
+            maxlength="200"
+            aria-describedby="profile-bio-count"
+            placeholder="最近喜欢的事，也可以。"
+          />
+          <span id="profile-bio-count" class="field-hint">{{ bio.length }} / 200 字符</span>
+        </label>
+      </fieldset>
       <p v-if="error" class="error-text" role="alert">{{ error }}</p>
       <div class="modal-footer !justify-end">
+        <button class="button" type="button" :disabled="busy" @click="closeEdit">取消</button>
         <button class="button button-primary" type="submit" :disabled="busy">
           <LoaderCircle v-if="busy" class="spinner" :size="14" />保存资料
         </button>

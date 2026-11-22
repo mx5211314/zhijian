@@ -16,6 +16,17 @@
 
 CreateCircle / UpdateCircle 增加可选 appearance：{ mediaId?: string, position: 0..100, theme: forest|sea|sunset|dusk }。mediaId 缺省表示使用 coverKey 默认图。CircleView 返回 coverMediaId、coverPosition、theme。所有自定义图仍由 GET /api/media/{id} 逐次鉴权，匿名和已退圈成员均不可读。
 
+## 个人照片头像 · 2026-11-22
+
+- 个人资料编辑支持选择一张 JPG / PNG、预览、保存及恢复文字头像。上传使用现有 POST /api/media，沿用重编码、私有存储和账号配额；不保存 base64 或公开存储地址。
+- PATCH /api/profile 增加可选 avatar：{ mediaId: string | null }。省略 avatar 保持原头像；mediaId 为 null 恢复文字头像。UserView 新增可空 avatarMediaId、avatarUrl；URL 为需登录逐次鉴权的 /api/media/{id}。
+- 保存锁本人账号及媒体，照片必须属于本人且未占用帖子（包括私密记录）、补充、草稿、圈封面或其他头像。同头像重复保存幂等；替换或撤回后删除旧元数据，事务提交后清理文件，旧地址失效。头像不可用于记录、草稿或圈封面。
+- 本人能读当前头像；他人仅在双方仍同属至少一个现有圈子且未相互屏蔽时可读。退圈或屏蔽后直链返回 404；匿名返回 401；响应 no-store。DTO 同样按查看者核对关系，无查看者的通用 Views 投影默认不含照片头像。
+- 公开分享、邀请预览只显示文字头像，不返回头像媒体标识或私有地址；公开分享只复制帖子正文图片。头像计入本人存储字节，但不计入未绑定图片数量；维护清理排除 avatar_user_id 非空的图片。
+- 前端保存期间禁止重复提交和修改选择，失败保留预览与已上传标识以便重试；撤销/关闭释放临时 object URL。全局 Avatar 对加载失败回退文字，公开作者投影不触发照片请求。
+- 新增双库 V13 迁移，仅新增 nullable app_user.avatar_media_id、media_asset.avatar_user_id 与唯一索引、引用及独占校验，不改历史迁移、不自动转换旧媒体。本轮只运行隔离 H2 测试，不写业务库或操作其他库。
+- 实测：Java 21.0.8 / Maven wrapper 3.10.0，完整 verify 209 项中执行 109 项、跳过 100 项 MySQL、0 失败；头像专项 7 项和封面专项 7 项通过，维护工具测试 4 项通过。首次专项的私密记录夹具误设 circle_id，修正后全量通过。MySqlAvatarTest 已提供但未运行；MySQL 迁移仅静态核对，前端构建交由主代理统一验证。
+
 ## 复制
 
 现代 Clipboard API 成功后才显示已复制；不可用或被拒绝时，在当前打开的 dialog 内创建临时只读文本框同步复制，避免浏览器让弹窗外的节点不可交互。兼容方式也失败时选中可见链接并提示手动复制；清除上一次成功状态。邀请、公开分享、恢复码复用实现。恢复码不写本地存储或日志。

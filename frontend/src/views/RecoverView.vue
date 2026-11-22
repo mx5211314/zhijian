@@ -1,39 +1,53 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { KeyRound, LoaderCircle } from '@lucide/vue'
-import { useRouter } from 'vue-router'
-import { api, errorMessage, refreshCsrf } from '../lib/api'
+import { useRoute, useRouter } from 'vue-router'
+import { api, errorMessage } from '../lib/api'
 import { passwordError } from '../lib/auth-validation'
+import { normalizeRecoveryCode, recoveryCodeError, recoveryQuery } from '../lib/recovery-validation'
 import { useAuthStore } from '../stores/auth'
 import { useSpaceStore } from '../stores/space'
 import AuthLayout from '../components/AuthLayout.vue'
 import PasswordInput from '../components/PasswordInput.vue'
 const router = useRouter(),
+  route = useRoute(),
   auth = useAuthStore(),
   space = useSpaceStore()
-const username = ref(''),
+const username = ref(recoveryQuery(route.query.username, undefined).username ?? ''),
   code = ref(''),
   password = ref(''),
   confirmation = ref(''),
   error = ref(''),
-  busy = ref(false)
+  busy = ref(false),
+  completed = ref(false)
 async function recover() {
-  error.value = passwordError(password.value, confirmation.value)
+  if (busy.value || completed.value) return
+  error.value = !username.value.trim()
+    ? '请输入账号，不是昵称'
+    : recoveryCodeError(code.value) || passwordError(password.value, confirmation.value)
   if (error.value) return
   busy.value = true
   try {
     await api.recover({
       username: username.value.trim(),
-      recoveryCode: code.value.trim(),
+      recoveryCode: normalizeRecoveryCode(code.value),
       newPassword: password.value,
       confirmPassword: confirmation.value,
     })
+    completed.value = true
     auth.user = null
     space.reset()
-    await refreshCsrf()
-    await router.replace({ path: '/login', query: { changed: '1' } })
+    code.value = ''
+    password.value = ''
+    confirmation.value = ''
+    await router.replace({
+      path: '/login',
+      query: { ...recoveryQuery(username.value, route.query.redirect), changed: '1' },
+    })
   } catch (e) {
-    error.value = errorMessage(e)
+    error.value = completed.value
+      ? '密码已重设成功，但登录页未能打开。请点击下方“回到登录”，使用新密码登录，不要再次使用恢复码。'
+      : errorMessage(e)
   } finally {
     busy.value = false
   }
@@ -44,6 +58,15 @@ async function recover() {
     ><span class="section-kicker">FIND YOUR WAY BACK</span>
     <h1 class="mt-3">把账号，找回来。</h1>
     <p class="text-[12px] text-[#697f5a] mt-3 mb-6">使用你之前保存的一次性恢复码，设置新密码。</p>
+    <details class="paper-panel p-4 mb-5">
+      <summary class="cursor-pointer text-[13px]">没有恢复码，怎么办？</summary>
+      <p class="field-hint mt-3">
+        如果其他设备仍然登录且记得当前密码，可到“账号安全”生成并离线备份恢复码。
+        没有可用恢复码且未绑定邮箱时，目前无法自动找回；本站尚未提供邮件找回服务。
+        昵称、照片或圈子名称不能作为重设密码的验证凭据。
+      </p>
+    </details>
+    <h2 class="text-[14px] mb-4">我有恢复码</h2>
     <form class="space-y-4" @submit.prevent="recover">
       <label class="field"
         ><span class="field-label">账号</span
@@ -52,14 +75,18 @@ async function recover() {
           v-model="username"
           autocomplete="username"
           required
-          maxlength="32" /></label
+          maxlength="32"
+          :disabled="busy || completed" /></label
       ><label class="field"
         ><span class="field-label">一次性恢复码</span
         ><input
           class="input font-mono"
           v-model="code"
           required
-          maxlength="50"
+          maxlength="100"
+          :disabled="busy || completed"
+          spellcheck="false"
+          autocapitalize="characters"
           autocomplete="off"
           placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX" /></label
       ><PasswordInput
@@ -68,25 +95,27 @@ async function recover() {
         autocomplete="new-password"
         :minlength="8"
         :maxlength="60"
+        :disabled="busy || completed"
       /><PasswordInput
         v-model="confirmation"
         label="确认新密码"
         autocomplete="new-password"
         :minlength="8"
         :maxlength="60"
+        :disabled="busy || completed"
       />
       <p v-if="error" class="error-text" role="alert">{{ error }}</p>
-      <button class="button button-primary w-full" type="submit" :disabled="busy">
+      <button class="button button-primary w-full" type="submit" :disabled="busy || completed">
         <LoaderCircle v-if="busy" :size="15" class="spinner" /><KeyRound
           v-else
           :size="15"
         />重设密码
       </button>
     </form>
-    <p class="field-hint mt-5">
-      没有恢复码？目前尚未绑定邮件找回服务，请联系网站维护者核验身份。昵称、照片或圈子名称不能用于重设密码。
-    </p>
-    <RouterLink to="/login" class="text-link justify-center w-full mt-6"
+    <p class="field-hint mt-5">每条恢复码只能使用一次，重设后所有设备需要重新登录。</p>
+    <RouterLink
+      :to="{ path: '/login', query: recoveryQuery(username, route.query.redirect) }"
+      class="text-link justify-center w-full mt-6"
       >回到登录</RouterLink
     ></AuthLayout
   >

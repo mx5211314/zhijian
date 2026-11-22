@@ -7,6 +7,8 @@ export interface User {
   displayName: string
   bio: string
   avatarColor: AvatarColor
+  avatarMediaId?: string | null
+  avatarUrl?: string | null
 }
 export interface Circle {
   id: number

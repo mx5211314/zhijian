@@ -138,7 +138,7 @@ public class PostService {
     long reactionCount = reactions.selectCount(reactionVisibility);
     return new PostView(
       p.id,
-      Views.user(users.selectById(p.authorId)),
+      access.userView(users.selectById(p.authorId), userId),
       p.circleId,
       circle == null ? "仅自己" : circle.name,
       p.kind,
@@ -210,7 +210,7 @@ public class PostService {
       .map(c ->
         new CommentView(
           c.id,
-          Views.user(users.selectById(c.authorId)),
+          access.userView(users.selectById(c.authorId), userId),
           c.body,
           c.createdAt,
           c.authorId.equals(userId) || postView.canDelete(),
@@ -237,7 +237,7 @@ public class PostService {
       .map(c ->
         new ContributionView(
           c.id,
-          Views.user(users.selectById(c.authorId)),
+          access.userView(users.selectById(c.authorId), userId),
           c.body,
           c.createdAt,
           media.images(p.id, c.id, userId),

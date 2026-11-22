@@ -31,6 +31,22 @@ public class AccessPolicy {
     this.blocks = blocks;
   }
 
+  public boolean canReadAvatar(Long ownerId, Long viewerId) {
+    if (viewerId == null) return false;
+    if (ownerId.equals(viewerId)) return true;
+    if (!blocks.visible(viewerId, ownerId)) return false;
+    return circleIds(viewerId)
+      .stream()
+      .anyMatch(id -> circles.selectById(id) != null && isMember(id, ownerId));
+  }
+
+  public cn.between.common.Views.UserView userView(
+    AppUser user,
+    Long viewerId
+  ) {
+    return cn.between.common.Views.user(user, canReadAvatar(user.id, viewerId));
+  }
+
   public List<Long> circleIds(Long userId) {
     return members
       .selectList(new QueryWrapper<CircleMember>().eq("user_id", userId))

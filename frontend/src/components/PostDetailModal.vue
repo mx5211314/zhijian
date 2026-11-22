@@ -24,6 +24,7 @@ import Avatar from './Avatar.vue'
 import { useSpaceStore } from '../stores/space'
 import { useAuthStore } from '../stores/auth'
 import { api, errorMessage } from '../lib/api'
+import { IMAGE_ACCEPT } from '../lib/image-upload'
 import { fullDate, relativeDate, safeExternalUrl } from '../lib/format'
 import { storyPhotos } from '../lib/photos'
 import type { Comment, Contribution, Media, PostDetail } from '../types'
@@ -98,15 +99,23 @@ async function upload(event: Event) {
   const target = event.target as HTMLInputElement
   const files = Array.from(target.files ?? [])
   target.value = ''
+  if (busy.value || uploading.value || !files.length) return
   if (files.length + images.value.length > 6) {
     error.value = '最多补充 6 张照片'
     return
   }
   uploading.value = true
+  error.value = ''
+  const failures: string[] = []
   try {
-    for (const file of files) images.value.push(await api.upload(file))
-  } catch (e) {
-    error.value = errorMessage(e)
+    for (const file of files) {
+      try {
+        images.value.push(await api.upload(file))
+      } catch (cause) {
+        failures.push(errorMessage(cause))
+      }
+    }
+    error.value = failures.join('\n')
   } finally {
     uploading.value = false
   }
@@ -152,18 +161,23 @@ async function uploadEdit(event: Event) {
   const target = event.target as HTMLInputElement,
     files = Array.from(target.files ?? [])
   target.value = ''
+  if (busy.value || uploading.value || !files.length) return
   if (files.length + editImages.value.length > 6) {
     error.value = '最多保留 6 张补充照片'
     return
   }
   uploading.value = true
+  error.value = ''
+  const failures: string[] = []
   try {
     for (const file of files) {
-      if (file.size > 8 * 1024 * 1024) throw new Error('单张图片不能超过 8 MB')
-      editImages.value.push(await api.upload(file))
+      try {
+        editImages.value.push(await api.upload(file))
+      } catch (cause) {
+        failures.push(errorMessage(cause))
+      }
     }
-  } catch (e) {
-    error.value = errorMessage(e)
+    error.value = failures.join('\n')
   } finally {
     uploading.value = false
   }
@@ -210,6 +224,9 @@ async function saveEdit() {
       <LoaderCircle :size="20" class="spinner" />正在翻开这段故事…
     </div>
     <p v-if="error" class="error-text mb-4" role="alert">{{ error }}</p>
+    <p v-if="uploading" class="field-hint mb-4" role="status" aria-live="polite">
+      正在处理并上传照片，请稍候…
+    </p>
     <template v-if="detail"
       ><div class="post-author">
         <Avatar :user="detail.post.author" :size="38" />
@@ -250,7 +267,7 @@ async function saveEdit() {
         ref="editInput"
         type="file"
         class="hidden"
-        accept="image/jpeg,image/png"
+        :accept="IMAGE_ACCEPT"
         multiple
         @change="uploadEdit"
       />
@@ -391,6 +408,7 @@ async function saveEdit() {
                   type="button"
                   class="image-remove"
                   aria-label="移除补充照片"
+                  :disabled="busy || uploading"
                   @click="editImages = editImages.filter((i) => i.id !== image.id)"
                 >
                   <X :size="12" />
@@ -533,12 +551,14 @@ async function saveEdit() {
           <button
             type="button"
             :class="{ selected: mode === 'contribution' }"
+            :disabled="busy || uploading"
             @click="mode = 'contribution'"
           >
             <Users :size="14" />补充我的视角</button
           ><button
             type="button"
             :class="{ selected: mode === 'comment' }"
+            :disabled="busy || uploading"
             @click="mode = 'comment'"
           >
             <MessageCircle :size="14" />只是聊聊
@@ -576,7 +596,7 @@ async function saveEdit() {
               ref="input"
               class="hidden"
               type="file"
-              accept="image/jpeg,image/png"
+              :accept="IMAGE_ACCEPT"
               multiple
               @change="upload"
             /><button

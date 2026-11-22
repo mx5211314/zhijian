@@ -39,6 +39,16 @@ import PublicationModal from './components/PublicationModal.vue'
 const auth = useAuthStore()
 const space = useSpaceStore()
 const route = useRoute()
+const offline = ref(!navigator.onLine)
+function updateConnection() {
+  offline.value = !navigator.onLine
+}
+window.addEventListener('online', updateConnection)
+window.addEventListener('offline', updateConnection)
+onBeforeUnmount(() => {
+  window.removeEventListener('online', updateConnection)
+  window.removeEventListener('offline', updateConnection)
+})
 watch(
   () => route.fullPath,
   () => {
@@ -88,6 +98,14 @@ async function logout() {
     space.message(errorMessage(e), true)
   }
 }
+async function retrySpace() {
+  if (space.loading) return
+  try {
+    await space.load()
+  } catch {
+    /* 错误原因保留在加载提示中。 */
+  }
+}
 async function search() {
   space.search = searchValue.value.trim()
   if (route.path !== '/') await router.push('/')
@@ -99,7 +117,8 @@ function clearSearch() {
 function expired() {
   auth.user = null
   space.reset()
-  if (!simple.value) void router.push('/login')
+  if (!simple.value)
+    void router.replace({ path: '/login', query: { redirect: route.fullPath, expired: '1' } })
 }
 window.addEventListener('between:session-expired', expired)
 onBeforeUnmount(() => window.removeEventListener('between:session-expired', expired))
@@ -120,6 +139,9 @@ watch(
 <template>
   <RouterView v-if="simple" />
   <div v-else class="app-shell">
+    <p v-if="offline" role="status" class="paper-panel p-3 text-center fixed top-0 inset-x-0 z-50">
+      当前网络已断开，未保存的内容请先保留；恢复连接后可重试，写操作不会自动提交。
+    </p>
     <aside class="sidebar">
       <RouterLink to="/" class="brand"
         ><span class="brand-symbol">间</span>
@@ -215,7 +237,18 @@ watch(
         </div>
       </header>
       <div class="content-layout">
-        <main class="main-column"><RouterView /></main>
+        <main class="main-column">
+          <div
+            v-if="space.loadError && route.path !== '/notifications'"
+            class="paper-panel p-4 mb-4"
+          >
+            <p class="error-text" role="alert">圈子与消息暂时未能刷新：{{ space.loadError }}</p>
+            <button class="button mt-3" :disabled="space.loading" @click="retrySpace">
+              重新加载
+            </button>
+          </div>
+          <RouterView />
+        </main>
         <aside class="right-rail" aria-label="圈子与朋友">
           <div class="flex justify-between items-center px-1 text-[11px] text-[#686c5f]">
             <span>{{ dateLabel }}</span

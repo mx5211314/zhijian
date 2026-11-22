@@ -7,6 +7,12 @@ const props = withDefaults(
 )
 const emit = defineEmits<{ close: [] }>()
 const dialog = ref<HTMLDialogElement>()
+const visibleHeight = ref(window.visualViewport?.height ?? window.innerHeight)
+function updateVisibleHeight() {
+  visibleHeight.value = window.visualViewport?.height ?? window.innerHeight
+}
+window.visualViewport?.addEventListener('resize', updateVisibleHeight)
+window.addEventListener('resize', updateVisibleHeight)
 let opener: HTMLElement | undefined
 watch(
   () => props.open,
@@ -56,13 +62,19 @@ function keepFocus(event: KeyboardEvent) {
     first.focus()
   }
 }
-onBeforeUnmount(() => dialog.value?.close())
+onBeforeUnmount(() => {
+  dialog.value?.close()
+  window.visualViewport?.removeEventListener('resize', updateVisibleHeight)
+  window.removeEventListener('resize', updateVisibleHeight)
+})
 </script>
 <template>
   <dialog
     ref="dialog"
     class="modal"
     :class="{ 'modal-wide': wide }"
+    :style="{ '--visible-height': visibleHeight + 'px' }"
+    :aria-busy="busy"
     :aria-label="title"
     @cancel.prevent="close"
     @keydown="keepFocus"

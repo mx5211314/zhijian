@@ -3,27 +3,30 @@ import { ref } from 'vue'
 import { ArrowRight, LoaderCircle, LockKeyhole } from '@lucide/vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
-import { errorMessage } from '../lib/api'
+import { errorMessage, refreshCsrf } from '../lib/api'
 import { loginRedirect } from '../lib/auth-validation'
+import { recoveryQuery } from '../lib/recovery-validation'
 import AuthLayout from '../components/AuthLayout.vue'
 import PasswordInput from '../components/PasswordInput.vue'
 const auth = useAuthStore(),
   route = useRoute(),
   router = useRouter()
-const username = ref(''),
+const username = ref(recoveryQuery(route.query.username, undefined).username ?? ''),
   password = ref(''),
   error = ref(''),
   busy = ref(false)
 async function login(demo = false) {
+  if (busy.value) return
   busy.value = true
   error.value = ''
   try {
     if (!auth.initialized) await auth.initialize(false)
+    else await refreshCsrf()
     await auth.login(
       demo ? (auth.config.username ?? '') : username.value.trim(),
       demo ? (auth.config.password ?? '') : password.value,
     )
-    await router.push(loginRedirect(route.query.redirect))
+    await router.replace(loginRedirect(route.query.redirect))
   } catch (e) {
     error.value = errorMessage(e)
   } finally {
@@ -37,11 +40,17 @@ async function login(demo = false) {
     <h1 class="mt-3">好久不见，欢迎回来。</h1>
     <p class="text-[12px] text-[#56684a] mt-3 mb-8">朋友们留下的小事，在这里等你。</p>
     <p
-      v-if="route.query.changed"
+      v-if="route.query.changed === '1'"
       role="status"
       class="rounded-lg bg-[#e9f0df] text-[#4b683d] p-3 text-[12px] mb-5"
     >
       密码已更新，请用新密码重新登录。
+    </p>
+    <p v-if="route.query.signedOut === '1'" role="status" class="field-hint mb-5">
+      已退出所有设备，密码未改变；请重新登录。
+    </p>
+    <p v-if="route.query.expired === '1'" role="status" class="field-hint mb-5">
+      登录已过期，请重新登录，随后返回刚才的页面。
     </p>
     <form class="space-y-5" @submit.prevent="login()">
       <label class="field"
@@ -56,7 +65,11 @@ async function login(demo = false) {
           :disabled="busy" /></label
       ><PasswordInput v-model="password" label="密码" placeholder="输入密码" :disabled="busy" />
       <div class="flex justify-end">
-        <RouterLink to="/recover" class="text-link">忘记密码？</RouterLink>
+        <RouterLink
+          :to="{ path: '/recover', query: recoveryQuery(username, route.query.redirect) }"
+          class="text-link"
+          >忘记密码？</RouterLink
+        >
       </div>
       <p v-if="error" class="error-text" role="alert">{{ error }}</p>
       <button type="submit" class="button button-primary w-full" :disabled="busy">

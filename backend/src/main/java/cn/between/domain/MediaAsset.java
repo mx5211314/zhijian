@@ -17,6 +17,8 @@ public class MediaAsset {
   public Long postId;
   /** 作为封面时属于该圈子，不再是个人暂存。 */
   public Long coverCircleId;
+  /** 头像独占的本人账号，不可绑定其他内容。 */
+  public Long avatarUserId;
   /** 关联补充主键，主记录图片时为空。 */
   public Long contributionId;
   /** 私有存储中的文件标识。 */

@@ -16,6 +16,12 @@ async function temporary(run) {
     await rm(directory, { recursive: true })
   }
 }
+test('过期媒体清理排除已用头像和圈子封面', async () => {
+  const source = await readFile(new URL('../release-media-clean.mjs', import.meta.url), 'utf8')
+  assert.match(source, /post_id IS NULL AND cover_circle_id IS NULL AND avatar_user_id IS NULL/)
+  assert.match(source, /NOT EXISTS \(SELECT 1 FROM draft_media/)
+})
+
 test('随机环境文件不输出凭据且不覆盖已有配置', async () => temporary(async directory => {
   const path = join(directory, 'release.env')
   await createEnv(path)

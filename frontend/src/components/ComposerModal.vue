@@ -18,6 +18,7 @@ import {
 import BaseModal from './BaseModal.vue'
 import { useSpaceStore } from '../stores/space'
 import { api, errorMessage } from '../lib/api'
+import { IMAGE_ACCEPT } from '../lib/image-upload'
 import type { CreatePost, Draft, Media, PostKind } from '../types'
 
 const space = useSpaceStore()
@@ -128,20 +129,23 @@ async function upload(event: Event) {
   const input = event.target as HTMLInputElement,
     files = Array.from(input.files ?? [])
   input.value = ''
-  if (pending.value) return
+  if (pending.value || !files.length) return
   if (files.length + images.value.length > 6) {
     error.value = '每条记录最多 6 张图片'
     return
   }
   uploading.value = true
   error.value = ''
+  const failures: string[] = []
   try {
     for (const file of files) {
-      if (file.size > 8 * 1024 * 1024) throw new Error('单张图片不能超过 8 MB')
-      images.value.push(await api.upload(file))
+      try {
+        images.value.push(await api.upload(file))
+      } catch (cause) {
+        failures.push(errorMessage(cause))
+      }
     }
-  } catch (e) {
-    error.value = errorMessage(e)
+    error.value = failures.join('\n')
   } finally {
     uploading.value = false
   }
@@ -163,7 +167,6 @@ async function autosaveSilently() {
   if (!space.composer || editing.value || pending.value || snapshot.value === baseline.value) return
   const sent = snapshot.value
   autosaving.value = true
-  error.value = ''
   try {
     await persistDraft()
   } catch (e) {
@@ -328,6 +331,7 @@ async function close() {
               type="button"
               class="image-remove"
               aria-label="移除照片"
+              :disabled="pending"
               @click="images = images.filter((item) => item.id !== image.id)"
             >
               <X :size="13" />
@@ -339,7 +343,7 @@ async function close() {
             ref="fileInput"
             type="file"
             class="hidden"
-            accept="image/jpeg,image/png"
+            :accept="IMAGE_ACCEPT"
             multiple
             @change="upload"
           /><button
@@ -357,6 +361,13 @@ async function close() {
             <Plus :size="12" />日期、地点与链接
           </button>
         </div>
+        <p class="field-hint" role="status" aria-live="polite">
+          {{
+            uploading
+              ? '正在处理并上传照片，请稍候…'
+              : '常见图片会自动压缩，原文件最多 32 MB；动画保留首帧，HEIC 请先转为 JPG / PNG。'
+          }}
+        </p>
         <div v-if="showExtras" class="space-y-3 bg-[#f4f6ed] rounded-xl p-4">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <label class="field"

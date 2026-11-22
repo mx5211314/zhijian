@@ -98,7 +98,8 @@ router.beforeEach(async (to) => {
   try {
     await auth.initialize(to.meta.public !== true)
   } catch {
-    if (!to.meta.public && to.path !== '/login') return '/login'
+    if (!to.meta.public && to.path !== '/login')
+      return { path: '/login', query: { redirect: to.fullPath } }
   }
   if (!to.meta.public && !auth.user) return { path: '/login', query: { redirect: to.fullPath } }
   document.title = (to.meta.title ?? '朋友的分享空间') + ' · 之间'

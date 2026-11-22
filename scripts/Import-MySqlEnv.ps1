@@ -10,4 +10,4 @@ foreach ($line in [IO.File]::ReadAllLines($configFile)) {
     [Environment]::SetEnvironmentVariable($pair[0], $pair[1], 'Process')
 }
 foreach ($key in $allowed) { if ([string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable($key, 'Process'))) { throw "缺少 MySQL 配置项 $key。" } }
-if ($env:DB_URL -notmatch '^jdbc:mysql://127[.]0[.]0[.]1:3306/zhijian_db[?]' -or $env:MYSQL_TEST_URL -notmatch '^jdbc:mysql://127[.]0[.]0[.]1:3306/zhijian_test_db[?]') { throw '本地配置必须使用项目独立主库 / 测试库，已拒绝连接其他数据库。' }
+if ($env:DB_URL -notmatch '^jdbc:mysql://127[.]0[.]0[.]1:330(6|7)/zhijian_db[?]' -or $env:MYSQL_TEST_URL -notmatch '^jdbc:mysql://127[.]0[.]0[.]1:330(6|7)/zhijian_test_db[?]') { throw '本地配置必须使用项目独立主库 / 测试库，已拒绝连接其他数据库。' }

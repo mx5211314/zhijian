@@ -1,0 +1,217 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createRenderer, h, nextTick, reactive, ssrContextKey, type Ref } from 'vue'
+import ProfileView from './ProfileView.vue'
+
+const mocks = vi.hoisted(() => ({
+  feed: vi.fn(),
+  updateProfile: vi.fn(),
+  upload: vi.fn(),
+  prepareImageUpload: vi.fn(),
+  changed: vi.fn(),
+  message: vi.fn(),
+  auth: { user: { displayName: '阿寻', bio: '日常', avatarColor: 'sage', avatarUrl: '/avatar' } },
+}))
+vi.mock('../stores/auth', () => ({ useAuthStore: () => mocks.auth }))
+vi.mock('../stores/space', () => ({
+  useSpaceStore: () => ({ refreshKey: 0, changed: mocks.changed, message: mocks.message }),
+}))
+vi.mock('vue-router', () => ({ useRoute: () => ({ query: {} }), useRouter: () => ({}) }))
+vi.mock('../lib/api', () => ({
+  api: mocks,
+  errorMessage: (cause: unknown) => (cause instanceof Error ? cause.message : String(cause)),
+}))
+vi.mock('../lib/image-upload', () => ({
+  IMAGE_ACCEPT: 'image/*',
+  prepareImageUpload: mocks.prepareImageUpload,
+}))
+vi.mock('/images/forest.jpg', () => ({ default: '/images/forest.jpg' }))
+vi.mock('../components/BaseModal.vue', () => ({ default: {} }))
+vi.mock('../components/PostCard.vue', () => ({ default: {} }))
+
+type State = {
+  edit: Ref<boolean>
+  busy: Ref<boolean>
+  name: Ref<string>
+  bio: Ref<string>
+  color: Ref<string>
+  error: Ref<string>
+  loadError: Ref<string>
+  posts: Ref<{ id: number }[]>
+  cursor: Ref<number | undefined>
+  retryMore: Ref<boolean>
+  hasUnsavedChanges: Ref<boolean>
+  load: (more?: boolean) => Promise<void>
+  save: () => Promise<void>
+  closeEdit: () => void
+  restoreTextAvatar: () => void
+  choosePhoto: (event: Event) => Promise<void>
+}
+
+const unmounts: (() => void)[] = []
+const renderer = createRenderer<object, object>({
+  patchProp: () => {},
+  insert: () => {},
+  remove: () => {},
+  createElement: () => ({}),
+  createText: () => ({}),
+  createComment: () => ({}),
+  setText: () => {},
+  setElementText: () => {},
+  parentNode: () => null,
+  nextSibling: () => null,
+})
+function setup() {
+  // 用内存渲染器执行真实组件 setup，不创建 DOM 或启动浏览器。
+  let state!: State
+  const app = renderer.createApp({
+    setup() {
+      state = ProfileView.setup!({}, { expose: () => {} } as never) as unknown as State
+      return () => h('div')
+    },
+  })
+  app.provide(ssrContextKey, { modules: new Set() })
+  app.mount({})
+  unmounts.push(() => app.unmount())
+  return state
+}
+async function openEditor() {
+  const state = setup()
+  state.edit.value = true
+  await nextTick()
+  return state
+}
+function deferred<T>() {
+  let resolve!: (value: T) => void
+  let reject!: (reason: Error) => void
+  const promise = new Promise<T>((done, fail) => {
+    resolve = done
+    reject = fail
+  })
+  return { promise, resolve, reject }
+}
+
+beforeEach(() => {
+  vi.clearAllMocks()
+  mocks.auth.user = reactive({
+    displayName: '阿寻',
+    bio: '日常',
+    avatarColor: 'sage',
+    avatarUrl: '/avatar',
+  })
+  mocks.feed.mockResolvedValue({ items: [], nextCursor: undefined })
+  mocks.updateProfile.mockResolvedValue(mocks.auth.user)
+  vi.stubGlobal('window', { confirm: vi.fn().mockReturnValue(false) })
+  vi.spyOn(console, 'warn').mockImplementation(() => {})
+})
+afterEach(() => {
+  unmounts.splice(0).forEach((unmount) => unmount())
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+})
+
+describe('个人资料交互回归', () => {
+  it('旧请求失败不能覆盖新请求结果，分页失败保留旧页并记录重试模式', async () => {
+    const state = setup()
+    await nextTick()
+    const old = deferred<{ items: { id: number }[]; nextCursor: number }>()
+    mocks.feed.mockReturnValueOnce(old.promise)
+    const oldLoad = state.load()
+    mocks.feed.mockResolvedValueOnce({ items: [{ id: 1 }], nextCursor: 7 })
+    await state.load()
+    old.reject(new Error('旧错误'))
+    await oldLoad
+    expect(state.loadError.value).toBe('')
+    expect(state.posts.value).toEqual([{ id: 1 }])
+    mocks.feed.mockRejectedValueOnce(new Error('下一页失败'))
+    await state.load(true)
+    expect(state.loadError.value).toBe('下一页失败')
+    expect(state.retryMore.value).toBe(true)
+    expect(state.posts.value).toEqual([{ id: 1 }])
+    mocks.feed.mockResolvedValueOnce({ items: [{ id: 2 }], nextCursor: undefined })
+    await state.load(state.retryMore.value)
+    expect(mocks.feed).toHaveBeenLastCalledWith({ scope: 'mine', cursor: 7 })
+    expect(state.posts.value).toEqual([{ id: 1 }, { id: 2 }])
+    expect(state.loadError.value).toBe('')
+  })
+
+  it('纯空白昵称在上传前拒绝，保存昵称先 trim', async () => {
+    const state = await openEditor()
+    state.name.value = '   '
+    await state.save()
+    expect(state.error.value).toContain('昵称不能为空')
+    expect(mocks.upload).not.toHaveBeenCalled()
+    expect(mocks.updateProfile).not.toHaveBeenCalled()
+    expect(state.busy.value).toBe(false)
+    state.name.value = '  新昵称  '
+    await state.save()
+    expect(mocks.updateProfile).toHaveBeenCalledWith(
+      expect.objectContaining({ displayName: '新昵称' }),
+    )
+    expect(state.edit.value).toBe(false)
+    expect(window.confirm).not.toHaveBeenCalled()
+  })
+
+  it.each(['name', 'bio', 'color'] as const)('%s 修改后取消可保留或确认放弃', async (field) => {
+    const state = await openEditor()
+    expect(state.hasUnsavedChanges.value).toBe(false)
+    state[field].value = field === 'color' ? 'peach' : '修改后'
+    state.closeEdit()
+    expect(window.confirm).toHaveBeenCalledOnce()
+    expect(state.edit.value).toBe(true)
+    vi.mocked(window.confirm).mockReturnValueOnce(true)
+    state.closeEdit()
+    await nextTick()
+    expect(state.edit.value).toBe(false)
+    state.edit.value = true
+    await nextTick()
+    expect(state.hasUnsavedChanges.value).toBe(false)
+  })
+
+  it('移除照片也视为未保存修改；无修改关闭不确认', async () => {
+    const state = await openEditor()
+    state.closeEdit()
+    expect(window.confirm).not.toHaveBeenCalled()
+    await nextTick()
+    state.edit.value = true
+    await nextTick()
+    state.restoreTextAvatar()
+    expect(state.hasUnsavedChanges.value).toBe(true)
+    state.closeEdit()
+    expect(state.edit.value).toBe(true)
+    expect(window.confirm).toHaveBeenCalledOnce()
+  })
+
+  it('照片处理和保存期间不能关闭，所选照片纳入未保存确认', async () => {
+    const state = await openEditor()
+    const file = new File(['photo'], 'photo.png', { type: 'image/png' })
+    const prepared = deferred<File>()
+    mocks.prepareImageUpload.mockReturnValueOnce(prepared.promise)
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:photo')
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
+    const choosing = state.choosePhoto({
+      target: { files: [file], value: 'photo.png' },
+    } as unknown as Event)
+    expect(state.busy.value).toBe(true)
+    state.closeEdit()
+    expect(state.edit.value).toBe(true)
+    expect(window.confirm).not.toHaveBeenCalled()
+    prepared.resolve(file)
+    await choosing
+    expect(state.hasUnsavedChanges.value).toBe(true)
+    state.closeEdit()
+    expect(window.confirm).toHaveBeenCalledOnce()
+    const upload = deferred<{ id: string }>()
+    mocks.upload.mockReturnValueOnce(upload.promise)
+    const saving = state.save()
+    state.closeEdit()
+    expect(state.edit.value).toBe(true)
+    expect(window.confirm).toHaveBeenCalledOnce()
+    upload.resolve({ id: 'media-1' })
+    await saving
+    expect(mocks.updateProfile).toHaveBeenCalledWith(
+      expect.objectContaining({ avatar: { mediaId: 'media-1' } }),
+    )
+    expect(state.edit.value).toBe(false)
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:photo')
+  })
+})

@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { Check, ImagePlus, LoaderCircle, RotateCcw } from '@lucide/vue'
 import { api, errorMessage } from '../lib/api'
+import { IMAGE_ACCEPT } from '../lib/image-upload'
 import { coverUrl } from '../lib/format'
 import { circleThemes, circleThemeStyle } from '../lib/circle-appearance'
 import type { CircleAppearance } from '../types'
@@ -42,12 +43,8 @@ async function upload(event: Event) {
   const element = event.target as HTMLInputElement
   const file = element.files?.[0]
   element.value = ''
-  if (!file) return
+  if (!file || props.disabled || uploading.value) return
   error.value = ''
-  if (!['image/jpeg', 'image/png'].includes(file.type) || file.size > 8 * 1024 * 1024) {
-    error.value = '请选择 8 MB 以内的 JPG 或 PNG 照片。'
-    return
-  }
   uploading.value = true
   emit('busy', true)
   try {
@@ -83,7 +80,7 @@ async function upload(event: Event) {
         ref="input"
         class="sr-only"
         type="file"
-        accept="image/jpeg,image/png"
+        :accept="IMAGE_ACCEPT"
         aria-label="上传圈子封面照片"
         :disabled="disabled || uploading"
         @change="upload"
@@ -168,7 +165,8 @@ async function upload(event: Event) {
     </button>
     <p v-if="error" role="alert" class="error-text">{{ error }}</p>
     <p class="field-hint">
-      自定义照片只在圈内展示，邀请页不会公开这张封面。JPG / PNG · 最多 8 MB。
+      自定义照片只在圈内展示，邀请页不会公开这张封面。常见图片会自动压缩；原文件最多 32
+      MB，动画保留首帧。HEIC / HEIF 请先转换为 JPG / PNG。
     </p>
   </section>
 </template>

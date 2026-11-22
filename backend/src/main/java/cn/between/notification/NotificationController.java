@@ -49,7 +49,7 @@ public class NotificationController {
         if (!access.canRead(post, p.id())) return null;
         return new NotificationView(
           n.id,
-          Views.user(users.selectById(n.actorId)),
+          access.userView(users.selectById(n.actorId), p.id()),
           n.postId,
           post.title.isBlank()
             ? post.body.substring(0, Math.min(30, post.body.length()))

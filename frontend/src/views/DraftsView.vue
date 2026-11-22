@@ -34,6 +34,7 @@ watch(
 )
 onBeforeUnmount(() => request++)
 async function open(draft: Draft) {
+  if (busy.value !== undefined || loading.value) return
   busy.value = draft.id
   try {
     space.openDraft(await api.draft(draft.id))
@@ -44,9 +45,14 @@ async function open(draft: Draft) {
   }
 }
 async function publish(draft: Draft) {
+  if (busy.value !== undefined || loading.value || !draft.canPublish) return
+  const audience =
+    draft.visibility === 'SELF' ? '仅自己可见' : '「' + draft.circleName + '」的圈内成员可见'
+  if (!confirm('发布后' + audience + '。确定发布这份草稿吗？')) return
   busy.value = draft.id
   try {
     await api.publishDraft(draft.id, draft.revision)
+    drafts.value = drafts.value.filter((item) => item.id !== draft.id)
     await space.changed()
     space.message('草稿已发布。')
   } catch (e) {
@@ -57,6 +63,7 @@ async function publish(draft: Draft) {
   }
 }
 async function remove(draft: Draft) {
+  if (busy.value !== undefined || loading.value) return
   if (!confirm('确定删除这份草稿吗？尚未发布的照片也会删除。')) return
   busy.value = draft.id
   try {
@@ -80,7 +87,12 @@ async function remove(draft: Draft) {
       <Plus :size="14" />写一件小事
     </button>
   </header>
-  <p v-if="error" role="alert" class="error-text mb-4">{{ error }}</p>
+  <div v-if="error" class="mb-4">
+    <p role="alert" class="error-text">{{ error }}</p>
+    <button class="button mt-3" :disabled="loading || busy !== undefined" @click="load">
+      重新加载草稿
+    </button>
+  </div>
   <div v-if="loading" class="loading"><LoaderCircle :size="18" class="spinner" />正在取回草稿…</div>
   <article
     v-for="draft in drafts"
@@ -107,7 +119,7 @@ async function remove(draft: Draft) {
       <button
         class="icon-button"
         :aria-label="'删除草稿' + draft.title"
-        :disabled="busy === draft.id"
+        :disabled="busy !== undefined || loading"
         @click="remove(draft)"
       >
         <Trash2 :size="15" />
@@ -125,11 +137,15 @@ async function remove(draft: Draft) {
     <div class="flex justify-between items-center mt-4">
       <span class="field-hint flex items-center gap-1"><LockKeyhole :size="11" />仅自己可见</span>
       <div class="flex gap-2">
-        <button class="button button-small" :disabled="busy === draft.id" @click="open(draft)">
+        <button
+          class="button button-small"
+          :disabled="busy !== undefined || loading"
+          @click="open(draft)"
+        >
           继续写</button
         ><button
           class="button button-primary button-small"
-          :disabled="busy === draft.id || !draft.canPublish"
+          :disabled="busy !== undefined || loading || !draft.canPublish"
           @click="publish(draft)"
         >
           <LoaderCircle v-if="busy === draft.id" :size="13" class="spinner" />发布

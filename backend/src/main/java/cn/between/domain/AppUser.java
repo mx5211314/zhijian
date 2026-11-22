@@ -21,6 +21,8 @@ public class AppUser {
   public String bio;
   /** 文字头像的预设颜色。 */
   public String avatarColor;
+  /** 当前私有照片头像。 */
+  public String avatarMediaId;
   /** 账号创建时间，UTC。 */
   public LocalDateTime createdAt;
   /** 认证版本，修改密码或退出全部登录后递增。 */

@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { prepareImageUpload } from './image-upload'
 import type {
   AuthConfig,
   Circle,
@@ -74,7 +75,10 @@ export function errorMessage(error: unknown): string {
           : '')
       )
     }
-    if (!error.response) return '暂时连接不上服务，请确认后端已经启动。'
+    if (error.response?.status === 413) return '照片超过上传限制，请重新选择或压缩后重试。'
+    if (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT')
+      return '网络较慢，操作超时了。请稍后重试；已上传的照片不会自动删除。'
+    if (!error.response) return '暂时连接不上服务，请检查网络连接，稍后重试。'
   }
   return error instanceof Error ? error.message : '操作没有完成，请稍后重试。'
 }
@@ -236,10 +240,15 @@ export const api = {
     http.put<Post>('/posts/' + id + '/reaction', { active }).then((r) => r.data),
   bookmark: (id: number, active: boolean) =>
     http.put<Post>('/posts/' + id + '/bookmark', { active }).then((r) => r.data),
-  upload: (file: File) => {
-    const data = new FormData()
-    data.append('file', file)
-    return http.post<Media>('/media', data).then((r) => r.data)
+  upload: async (file: File) => {
+    try {
+      const prepared = await prepareImageUpload(file)
+      const data = new FormData()
+      data.append('file', prepared)
+      return await http.post<Media>('/media', data, { timeout: 120000 }).then((r) => r.data)
+    } catch (cause) {
+      throw new Error('「' + file.name + '」：' + errorMessage(cause))
+    }
   },
   notifications: () => http.get<Notification[]>('/notifications').then((r) => r.data),
   readNotifications: () => http.put('/notifications/read'),
@@ -266,6 +275,9 @@ export const api = {
         targetRevision,
       })
       .then((r) => r.data),
-  updateProfile: (data: Pick<User, 'displayName' | 'bio' | 'avatarColor'>) =>
-    http.patch<User>('/profile', data).then((r) => r.data),
+  updateProfile: (
+    data: Pick<User, 'displayName' | 'bio' | 'avatarColor'> & {
+      avatar?: { mediaId: string | null }
+    },
+  ) => http.patch<User>('/profile', data).then((r) => r.data),
 }

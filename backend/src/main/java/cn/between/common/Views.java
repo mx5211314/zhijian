@@ -13,11 +13,27 @@ public final class Views {
     String username,
     String displayName,
     String bio,
-    String avatarColor
+    String avatarColor,
+    String avatarMediaId,
+    String avatarUrl
   ) {}
 
+  /** 无查看者的共享投影默认不携带私有头像。 */
   public static UserView user(AppUser u) {
-    return new UserView(u.id, u.username, u.displayName, u.bio, u.avatarColor);
+    return user(u, false);
+  }
+
+  public static UserView user(AppUser u, boolean includeAvatar) {
+    var id = includeAvatar ? u.avatarMediaId : null;
+    return new UserView(
+      u.id,
+      u.username,
+      u.displayName,
+      u.bio,
+      u.avatarColor,
+      id,
+      id == null ? null : "/api/media/" + id
+    );
   }
 
   public record MemberView(UserView user, String role) {}

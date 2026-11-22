@@ -926,11 +926,16 @@ textarea.input {
   color: #686c60;
 }
 .error-text {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
   font-size: 12px;
   color: #a85043;
   background: #fcf0ed;
   padding: 10px 13px;
   border-radius: 7px;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
 }
 .modal {
   position: fixed;
@@ -939,7 +944,10 @@ textarea.input {
   border-radius: 17px;
   padding: 0;
   width: min(570px, calc(100vw - 30px));
-  max-height: min(90dvh, 1000px);
+  max-height: min(90dvh, calc(var(--visible-height, 100dvh) - 24px), 1000px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding: 20px;
   background: #fffefa;
   color: #46583d;
   box-shadow: 0 20px 100px #15281333;
@@ -1404,9 +1412,24 @@ textarea.input {
     margin-left: 0;
   }
   .topbar {
-    padding: 0 18px;
-    height: 72px;
-    gap: 12px;
+    padding: env(safe-area-inset-top) max(18px, env(safe-area-inset-right)) 0
+      max(18px, env(safe-area-inset-left));
+    height: calc(72px + env(safe-area-inset-top));
+    gap: 10px;
+  }
+  .topbar > .min-w-0 {
+    flex-shrink: 0;
+  }
+  .topbar > .flex {
+    flex: 1;
+    min-width: 0;
+    justify-content: flex-end;
+  }
+  .topbar-title {
+    max-width: 7em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .topbar-greeting {
     font-size: 11px;
@@ -1415,8 +1438,20 @@ textarea.input {
     font-size: 15px;
   }
   .search-box {
-    width: 150px;
+    width: min(150px, 100%);
+    min-width: 0;
     padding: 8px 9px;
+    min-height: 44px;
+  }
+  .search-box input {
+    font-size: 16px;
+  }
+  .search-box input::placeholder {
+    font-size: 11px;
+  }
+  .search-box button {
+    min-width: 24px;
+    min-height: 28px;
   }
   .topbar .desktop-bell {
     display: none;
@@ -1426,7 +1461,8 @@ textarea.input {
     height: 30px !important;
   }
   .content-layout {
-    padding: 17px 16px 90px;
+    padding: 17px max(16px, env(safe-area-inset-right)) calc(90px + env(safe-area-inset-bottom))
+      max(16px, env(safe-area-inset-left));
   }
   .hero {
     min-height: 242px;
@@ -1514,7 +1550,7 @@ textarea.input {
     font-size: 11px;
     color: #686f5d;
     min-width: 48px;
-    min-height: 43px;
+    min-height: 44px;
   }
   .mobile-nav a.active {
     color: #3c6534;
@@ -1522,8 +1558,8 @@ textarea.input {
   .mobile-nav .publish-mobile {
     display: grid;
     place-items: center;
-    width: 43px;
-    height: 43px;
+    width: 44px;
+    height: 44px;
     border-radius: 14px;
     background: #42643b;
     color: #fff;
@@ -1555,10 +1591,31 @@ textarea.input {
     bottom: 18px;
   }
   .modal {
-    max-height: 92dvh;
+    max-height: min(
+      92dvh,
+      calc(
+        var(--visible-height, 100dvh) - env(safe-area-inset-top) - env(safe-area-inset-bottom) -
+          24px
+      )
+    );
   }
   .modal-inner {
-    padding: 20px;
+    padding: 20px max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom))
+      max(20px, env(safe-area-inset-left));
+  }
+  .modal-header .icon-button,
+  .image-remove {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .button,
+  .text-link,
+  .compose-tool,
+  .tab,
+  .appearance-theme,
+  summary,
+  input[type='range'] {
+    min-height: 44px;
   }
   .modal-footer {
     flex-wrap: wrap;
@@ -1567,7 +1624,7 @@ textarea.input {
     font-size: 16px;
   }
   .toast {
-    bottom: 82px;
+    bottom: calc(82px + env(safe-area-inset-bottom));
     width: max-content;
     max-width: calc(100vw - 28px);
   }
@@ -1593,7 +1650,7 @@ textarea.input {
     display: none;
   }
   .search-box {
-    width: 145px;
+    width: min(145px, 100%);
   }
   .post-actions {
     gap: 13px;
@@ -1635,8 +1692,8 @@ textarea.input {
     min-width: 87px;
   }
   .image-remove {
-    min-width: 36px;
-    min-height: 36px;
+    min-width: 44px;
+    min-height: 44px;
   }
   .compose-tools {
     flex-wrap: wrap;

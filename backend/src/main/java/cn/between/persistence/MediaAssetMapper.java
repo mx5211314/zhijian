@@ -11,7 +11,7 @@ public interface MediaAssetMapper extends BaseMapper<MediaAsset> {
   record OwnerUsage(long bytes, long pending) {}
 
   @Select(
-    "SELECT COALESCE(SUM(file_size), 0) AS bytes, COALESCE(SUM(CASE WHEN post_id IS NULL AND cover_circle_id IS NULL THEN 1 ELSE 0 END), 0) AS pending FROM media_asset WHERE owner_id = #{ownerId}"
+    "SELECT COALESCE(SUM(file_size), 0) AS bytes, COALESCE(SUM(CASE WHEN post_id IS NULL AND cover_circle_id IS NULL AND avatar_user_id IS NULL THEN 1 ELSE 0 END), 0) AS pending FROM media_asset WHERE owner_id = #{ownerId}"
   )
   OwnerUsage ownerUsage(@Param("ownerId") Long ownerId);
 

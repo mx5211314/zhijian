@@ -209,7 +209,14 @@ public class MediaService {
   public MediaAsset readable(String id, Long userId) {
     var asset = assets.selectById(id);
     if (asset == null) throw ApiException.notFound();
-    if (asset.coverCircleId != null) {
+    if (asset.avatarUserId != null) {
+      var owner = users.selectById(asset.avatarUserId);
+      if (
+        owner == null ||
+        !id.equals(owner.avatarMediaId) ||
+        !access.canReadAvatar(asset.avatarUserId, userId)
+      ) throw ApiException.notFound();
+    } else if (asset.coverCircleId != null) {
       access.requireCircle(asset.coverCircleId, userId);
       if (!blocks.visible(userId, asset.ownerId)) throw ApiException.notFound();
     } else if (asset.postId == null) {
@@ -241,7 +248,11 @@ public class MediaService {
       .map(assets::selectById)
       .filter(
         asset ->
-          asset != null && ownerId.equals(asset.ownerId) && asset.postId == null
+          asset != null &&
+          ownerId.equals(asset.ownerId) &&
+          asset.postId == null &&
+          asset.avatarUserId == null &&
+          asset.coverCircleId == null
       )
       .map(this::view)
       .toList();
@@ -269,7 +280,11 @@ public class MediaService {
       .map(locked::get)
       .filter(
         asset ->
-          asset != null && ownerId.equals(asset.ownerId) && asset.postId == null
+          asset != null &&
+          ownerId.equals(asset.ownerId) &&
+          asset.postId == null &&
+          asset.avatarUserId == null &&
+          asset.coverCircleId == null
       )
       .toList();
     for (var asset : removed) assets.deleteById(asset.id);
@@ -302,7 +317,9 @@ public class MediaService {
       asset == null ||
       !ownerId.equals(asset.ownerId) ||
       asset.postId != null ||
-      asset.coverCircleId != null
+      asset.coverCircleId != null ||
+      asset.avatarUserId != null ||
+      asset.contributionId != null
     ) {
       throw ApiException.bad("照片已不可用或不属于你，请重新选择");
     }
@@ -390,6 +407,53 @@ public class MediaService {
         deleteFilesAfterCommit(List.of(previous));
       }
     }
+  }
+
+  /** 调用方先锁本人账号；头像与内容媒体不能复用。 */
+  public void setAvatar(Long userId, String previousId, String nextId) {
+    var ids = new ArrayList<String>();
+    if (previousId != null) ids.add(previousId);
+    if (nextId != null) ids.add(nextId);
+    var locked = lockAssets(ids);
+    if (Objects.equals(previousId, nextId)) {
+      if (
+        nextId != null &&
+        (locked.get(nextId) == null ||
+          !userId.equals(locked.get(nextId).avatarUserId))
+      ) throw ApiException.bad("头像已不可用，请重新上传");
+      return;
+    }
+    if (nextId != null) requirePending(
+      locked.get(nextId),
+      nextId,
+      userId,
+      null
+    );
+    // 先解除用户引用，再释放旧头像独占索引；事务回滚会恢复全部引用。
+    users.update(
+      null,
+      new UpdateWrapper<cn.between.domain.AppUser>()
+        .eq("id", userId)
+        .set("avatar_media_id", null)
+    );
+    if (previousId != null) {
+      var previous = locked.get(previousId);
+      if (previous != null && userId.equals(previous.avatarUserId)) {
+        assets.deleteById(previousId);
+        deleteFilesAfterCommit(List.of(previous));
+      }
+    }
+    if (nextId != null) {
+      var next = locked.get(nextId);
+      next.avatarUserId = userId;
+      assets.updateById(next);
+    }
+    users.update(
+      null,
+      new UpdateWrapper<cn.between.domain.AppUser>()
+        .eq("id", userId)
+        .set("avatar_media_id", nextId)
+    );
   }
 
   private static void validateIds(List<String> ids) {

@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
-import { api } from '../lib/api'
+import { api, errorMessage } from '../lib/api'
 import type {
   Circle,
   Draft,
@@ -15,6 +15,9 @@ export const useSpaceStore = defineStore('space', () => {
   const circles = ref<Circle[]>([])
   const archivedCircles = ref<Circle[]>([])
   const notifications = ref<Notification[]>([])
+  const loading = ref(false)
+  const loadError = ref('')
+  const loaded = ref(false)
   const refreshKey = ref(0)
   const search = ref('')
   const composer = ref(false)
@@ -35,7 +38,9 @@ export const useSpaceStore = defineStore('space', () => {
   let requestVersion = 0
   function message(text: string, error = false) {
     clearTimeout(timer)
-    toast.value = { id: Date.now(), text, error }
+    const feedback =
+      !error && loadError.value ? text + '（列表暂时未能刷新，请使用重新加载。）' : text
+    toast.value = { id: Date.now(), text: feedback, error: error || Boolean(loadError.value) }
     timer = setTimeout(() => {
       toast.value = undefined
     }, 4200)
@@ -73,25 +78,45 @@ export const useSpaceStore = defineStore('space', () => {
   }
   async function load() {
     const version = ++requestVersion
-    const [cs, ns, archived] = await Promise.all([
-      api.circles(),
-      api.notifications(),
-      api.archivedCircles(),
-    ])
-    if (version !== requestVersion) return
-    circles.value = cs
-    archivedCircles.value = archived
-    notifications.value = ns
+    loading.value = true
+    loadError.value = ''
+    try {
+      const [cs, ns, archived] = await Promise.all([
+        api.circles(),
+        api.notifications(),
+        api.archivedCircles(),
+      ])
+      if (version !== requestVersion) return
+      circles.value = cs
+      archivedCircles.value = archived
+      notifications.value = ns
+      loaded.value = true
+    } catch (error) {
+      if (version === requestVersion) loadError.value = errorMessage(error)
+      throw error
+    } finally {
+      if (version === requestVersion) loading.value = false
+    }
   }
   async function changed() {
     refreshKey.value++
-    await load()
+    // 写操作已完成：刷新失败只说明页面更新失败，不能让用户误以为发布失败而重复提交。
+    try {
+      await load()
+    } catch {
+      message('操作已完成，但列表暂时未能刷新，请稍后重新加载。', true)
+    }
   }
   function reset() {
     requestVersion++
     circles.value = []
     archivedCircles.value = []
     notifications.value = []
+    loading.value = false
+    loadError.value = ''
+    loaded.value = false
+    clearTimeout(timer)
+    toast.value = undefined
     search.value = ''
     composer.value = false
     composerSource.value = undefined
@@ -107,6 +132,9 @@ export const useSpaceStore = defineStore('space', () => {
     circles,
     archivedCircles,
     notifications,
+    loading,
+    loadError,
+    loaded,
     unread,
     refreshKey,
     search,

@@ -28,8 +28,10 @@ const posts = ref<Post[]>([]),
   loading = ref(false),
   error = ref(''),
   cursor = ref<number>(),
+  retryMore = ref(false),
   tab = ref('all')
 let serial = 0
+let activeFilter = ''
 const memories = computed(() => route.path === '/memories')
 const saved = computed(() => route.path === '/saved')
 watch(
@@ -37,12 +39,43 @@ watch(
   () => {
     tab.value = 'all'
   },
+  { flush: 'sync' },
 )
 const filtered = computed(() =>
   posts.value.filter((p) => tab.value !== 'photos' || p.images.length > 0),
 )
+const filterKey = computed(() => JSON.stringify([route.path, space.search, tab.value]))
+const emptyTitle = computed(() =>
+  space.search
+    ? '没有找到匹配的记录'
+    : saved.value
+      ? '还没有收藏的小事'
+      : tab.value === 'photos'
+        ? '还没有照片记录'
+        : memories.value || tab.value === 'memories'
+          ? '还没有共同记录'
+          : '这一页，还等着你们来写',
+)
+const emptyText = computed(() =>
+  space.search
+    ? '试试其他关键词，或清除搜索看看其他记录。'
+    : saved.value
+      ? '遇到喜欢的内容，点一下收藏，就能在这里找到。'
+      : tab.value === 'photos'
+        ? '分享一张照片，把值得记住的瞬间留下来。'
+        : memories.value || tab.value === 'memories'
+          ? '发起一段共同回忆，把每个人记得的那一段放在一起。'
+          : '照片、一句话、一个旧故事，都可以成为开始。',
+)
 async function load(more = false) {
+  if (activeFilter !== filterKey.value) {
+    activeFilter = filterKey.value
+    posts.value = []
+    cursor.value = undefined
+    more = false
+  }
   const id = ++serial
+  retryMore.value = more
   loading.value = true
   error.value = ''
   try {
@@ -54,7 +87,8 @@ async function load(more = false) {
       photosOnly: tab.value === 'photos',
     })
     if (id === serial) {
-      posts.value = more ? [...posts.value, ...result.items] : result.items
+      const items = more ? [...posts.value, ...result.items] : result.items
+      posts.value = [...new Map(items.map((post) => [post.id, post])).values()]
       cursor.value = result.nextCursor
     }
   } catch (e) {
@@ -64,11 +98,11 @@ async function load(more = false) {
   }
 }
 watch(
-  [() => route.path, () => space.refreshKey, () => space.search, tab],
+  [filterKey, () => space.refreshKey],
   () => {
     void load()
   },
-  { immediate: true },
+  { immediate: true, flush: 'sync' },
 )
 onBeforeUnmount(() => {
   serial++
@@ -151,15 +185,31 @@ function deleted(id: number) {
     v-if="space.search"
     class="mb-4 flex justify-between items-center gap-3 text-[12px] text-[#627151] bg-[#eaf0df] px-4 py-3 rounded-lg"
   >
-    <span>搜索“{{ space.search }}”</span
-    ><button class="text-link" @click="space.search = ''">清除筛选</button>
+    <span class="min-w-0 break-words [overflow-wrap:anywhere]">搜索“{{ space.search }}”</span
+    ><button class="text-link shrink-0" @click="space.search = ''">清除筛选</button>
   </div>
   <div class="feed-tabs">
     <div class="tabs" v-if="!memories && !saved">
-      <button class="tab" :class="{ selected: tab === 'all' }" @click="tab = 'all'">全部动态</button
-      ><button class="tab" :class="{ selected: tab === 'memories' }" @click="tab = 'memories'">
+      <button
+        class="tab"
+        :class="{ selected: tab === 'all' }"
+        :aria-pressed="tab === 'all'"
+        @click="tab = 'all'"
+      >
+        全部动态</button
+      ><button
+        class="tab"
+        :class="{ selected: tab === 'memories' }"
+        :aria-pressed="tab === 'memories'"
+        @click="tab = 'memories'"
+      >
         共同记录</button
-      ><button class="tab" :class="{ selected: tab === 'photos' }" @click="tab = 'photos'">
+      ><button
+        class="tab"
+        :class="{ selected: tab === 'photos' }"
+        :aria-pressed="tab === 'photos'"
+        @click="tab = 'photos'"
+      >
         照片
       </button>
     </div>
@@ -168,45 +218,52 @@ function deleted(id: number) {
     }}</span
     ><span class="text-link !text-[11px]"><ArrowDownWideNarrow :size="12" />按发布时间</span>
   </div>
-  <p v-if="error" class="error-text mb-5" role="alert">
-    {{ error }}<button class="underline ml-2" @click="load()">重试</button>
-  </p>
-  <div v-if="loading && !posts.length" class="loading">
-    <LoaderCircle :size="18" class="spinner" />正在翻找小事…
-  </div>
-  <PostCard
-    v-for="post in filtered"
-    :key="post.id"
-    :post="post"
-    @update="update"
-    @deleted="deleted"
-  /><EmptyState
-    v-if="!loading && !error && !filtered.length"
-    :title="saved ? '还没有收藏的小事' : '这一页，还等着你们来写'"
-    :text="
-      saved
-        ? '遇到喜欢的内容，点一下收藏，就能在这里找到。'
-        : '照片、一句话、一个旧故事，都可以成为开始。'
-    "
-    ><button
-      v-if="!saved"
-      class="button button-primary mt-3"
-      @click="space.openComposer(memories ? 'MEMORY' : 'NOTE')"
+  <div role="region" aria-label="记录列表" :aria-busy="loading">
+    <p v-if="error" class="error-text mb-5" role="alert">
+      {{ error
+      }}<button class="underline ml-2" :disabled="loading" @click="load(retryMore)">重试</button>
+    </p>
+    <div v-if="loading && !posts.length" class="loading">
+      <LoaderCircle :size="18" class="spinner" />正在翻找小事…
+    </div>
+    <PostCard
+      v-for="post in filtered"
+      :key="post.id"
+      :post="post"
+      @update="update"
+      @deleted="deleted"
+    /><EmptyState
+      v-if="!loading && !error && !filtered.length"
+      :title="emptyTitle"
+      :text="emptyText"
+      ><button v-if="space.search" class="button button-primary mt-3" @click="space.search = ''">
+        清除搜索</button
+      ><button
+        v-else-if="!saved"
+        class="button button-primary mt-3"
+        @click="space.openComposer(memories || tab === 'memories' ? 'MEMORY' : 'NOTE')"
+      >
+        <Plus :size="13" />{{
+          tab === 'photos'
+            ? '分享第一张照片'
+            : memories || tab === 'memories'
+              ? '发起共同记录'
+              : '写下第一件'
+        }}
+      </button></EmptyState
+    ><button v-if="cursor" class="button w-full" :disabled="loading" @click="load(true)">
+      <LoaderCircle v-if="loading" :size="14" class="spinner" /><ArrowDown
+        v-else
+        :size="14"
+      />再往前翻翻
+    </button>
+    <p
+      v-else-if="posts.length && !loading && !error"
+      class="flex items-center justify-center gap-2 text-[11px] text-[#686c5f] mt-8"
     >
-      <Plus :size="13" />写下第一件
-    </button></EmptyState
-  ><button v-if="cursor" class="button w-full" :disabled="loading" @click="load(true)">
-    <LoaderCircle v-if="loading" :size="14" class="spinner" /><ArrowDown
-      v-else
-      :size="14"
-    />再往前翻翻
-  </button>
-  <p
-    v-else-if="posts.length"
-    class="flex items-center justify-center gap-2 text-[11px] text-[#686c5f] mt-8"
-  >
-    <Leaf :size="13" />暂时翻到这里，新的故事还在发生。
-  </p>
+      <Leaf :size="13" />暂时翻到这里，新的故事还在发生。
+    </p>
+  </div>
   <div class="flex justify-center items-center gap-1.5 text-[11px] text-[#6a6e62] mt-6">
     <LockKeyhole :size="10" />在这里，熟悉的人才能看见熟悉的故事。
   </div>

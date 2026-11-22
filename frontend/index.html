@@ -2,14 +2,60 @@
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#f5f5f0" />
-    <meta name="description" content="之间，一个从朋友开始的分享空间。记录小事，收藏日常，一起把回忆写完整。" />
+    <meta
+      name="description"
+      content="之间，一个从朋友开始的分享空间。记录小事，收藏日常，一起把回忆写完整。"
+    />
     <title>之间 · 把我们的小事，慢慢记下来</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <style>
+      html {
+        background: #f6f6f1;
+      }
+      #startup {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        gap: 16px;
+        padding: 24px;
+        background: #f6f6f1;
+        color: #435c35;
+        text-align: center;
+        font:
+          14px/1.7 'Microsoft YaHei',
+          sans-serif;
+      }
+      #startup[hidden],
+      #startup-retry[hidden] {
+        display: none;
+      }
+      #startup-retry {
+        min-height: 44px;
+        padding: 10px 20px;
+        border: 1px solid #42643b;
+        border-radius: 8px;
+        background: #42643b;
+        color: #fffefa;
+        cursor: pointer;
+        font: inherit;
+      }
+      #startup-retry:focus-visible {
+        outline: 2px solid #42643b;
+        outline-offset: 4px;
+      }
+    </style>
   </head>
   <body>
+    <div id="startup" hidden>
+      <p id="startup-message" role="status">正在准备页面…</p>
+      <button id="startup-retry" type="button" hidden>重新加载</button>
+    </div>
+    <noscript>请启用浏览器 JavaScript 后使用之间。</noscript>
     <div id="app"></div>
+    <script src="/startup.js" defer></script>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

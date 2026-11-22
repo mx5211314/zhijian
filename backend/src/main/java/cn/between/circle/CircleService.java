@@ -113,7 +113,7 @@ public class CircleService {
       membership
         .stream()
         .limit(6)
-        .map(m -> Views.user(users.selectById(m.userId)))
+        .map(m -> access.userView(users.selectById(m.userId), userId))
         .toList(),
       c.coverMediaId,
       c.coverPosition == null ? 50 : c.coverPosition,
@@ -254,7 +254,7 @@ public class CircleService {
         new QueryWrapper<CircleMember>().eq("circle_id", id).orderByAsc("id")
       )
       .stream()
-      .map(m -> new MemberView(Views.user(users.selectById(m.userId)), m.role))
+      .map(m -> new MemberView(access.userView(users.selectById(m.userId), userId), m.role))
       .toList();
   }
 

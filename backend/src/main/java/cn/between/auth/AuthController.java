@@ -107,7 +107,7 @@ public class AuthController {
 
   @GetMapping("/me")
   public UserView me(@AuthenticationPrincipal MemberPrincipal p) {
-    return Views.user(users.selectById(p.id()));
+    return Views.user(users.selectById(p.id()), true);
   }
 
   @PostMapping("/login")
@@ -137,7 +137,7 @@ public class AuthController {
     attempts.success("login", normalized, address);
     var principal = (MemberPrincipal) auth.getPrincipal();
     saveSession(principal, request, response);
-    return Views.user(users.selectById(principal.id()));
+    return Views.user(users.selectById(principal.id()), true);
   }
 
   private void saveSession(
