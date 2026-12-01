@@ -1,0 +1,196 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { Search, SlidersHorizontal } from '@lucide/vue'
+import { api, errorMessage } from '../lib/api'
+import type { ContentFilters } from '../types'
+import { useSpaceStore } from '../stores/space'
+import { useRecentSearchStore } from '../stores/recent-search'
+import { useSearchInput } from '../composables/use-search-input'
+import DatePicker from './DatePicker.vue'
+import FilterSelect from './FilterSelect.vue'
+const props = defineProps<{ modelValue: ContentFilters; keyword: string; memoryOnly?: boolean; scope?: 'saved' | 'all' }>()
+const emit = defineEmits<{
+  'update:modelValue': [value: ContentFilters]
+  'update:keyword': [value: string]
+}>()
+const space = useSpaceStore()
+const history = useRecentSearchStore()
+onMounted(() => { void history.load() })
+const { text, input, submit, choose, compositionStart, compositionEnd } = useSearchInput(
+  () => props.keyword, value => { if (value !== props.keyword) emit('update:keyword', value) },
+)
+const opened = ref(false),
+  error = ref('')
+const authors = ref<{ id: number; displayName: string }[]>([])
+const today = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Asia/Shanghai',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+}).format(new Date())
+let serial = 0
+const retryKey = ref(0)
+const circles = computed(() => [...(space.circles ?? []), ...(space.archivedCircles ?? [])])
+const circleOptions = computed(() => [
+  { value: '', label: '全部圈子与私密空间' },
+  ...circles.value.map((circle) => ({ value: String(circle.id), label: circle.name })),
+])
+const authorOptions = computed(() => [
+  { value: '', label: '全部作者' },
+  ...authors.value.map((author) => ({ value: String(author.id), label: author.displayName })),
+])
+const searchScope = computed(() => {
+  const circle = props.modelValue.circleId
+    ? circleOptions.value.find(item => item.value === String(props.modelValue.circleId))?.label ?? '指定圈子'
+    : '有权查看的全部圈子与本人私密记录'
+  return [props.scope === 'saved' ? '本人收藏' : '', circle,
+    props.memoryOnly || props.modelValue.kind === 'MEMORY' ? '共同回忆' : props.modelValue.kind === 'NOTE' ? '日常' : '',
+    props.modelValue.photosOnly ? '有照片' : '', '标题和正文、日期、地点'].filter(Boolean).join(' · ')
+})
+const activeCount = computed(() =>
+  Object.values(props.modelValue).filter(Boolean).length + Number(!!props.keyword.trim()),
+)
+const activeLabels = computed(() => {
+  const filters = props.modelValue
+  const labels: string[] = []
+  if (props.keyword.trim()) labels.push('关键词：' + props.keyword.trim())
+  if (filters.circleId) labels.push(circleOptions.value.find((item) => item.value === String(filters.circleId))?.label ?? '指定圈子')
+  if (filters.authorId) labels.push(authorOptions.value.find((item) => item.value === String(filters.authorId))?.label ?? '指定作者')
+  if (filters.fromDate) labels.push('从 ' + filters.fromDate)
+  if (filters.toDate) labels.push('至 ' + filters.toDate)
+  if (filters.kind) labels.push(filters.kind === 'MEMORY' ? '共同回忆' : '日常')
+  if (filters.photosOnly) labels.push('有照片')
+  return labels
+})
+watch([opened, () => props.modelValue.circleId, () => space.refreshKey, retryKey], async () => {
+  const request = ++serial
+  if (!opened.value) return
+  authors.value = []
+  error.value = ''
+  try {
+    const data = await api.postAuthors(props.modelValue.circleId)
+    if (request === serial) {
+      authors.value = data
+      error.value = ''
+    }
+  } catch (cause) {
+    if (request === serial) error.value = errorMessage(cause)
+  }
+})
+onBeforeUnmount(() => {
+  serial++
+})
+function set(key: keyof ContentFilters, value: string | boolean) {
+  const next = { ...props.modelValue }
+  if (value === '' || value === false) delete next[key]
+  else if (key === 'circleId' || key === 'authorId') next[key] = Number(value)
+  else Object.assign(next, { [key]: value })
+  if (key === 'circleId') delete next.authorId
+  emit('update:modelValue', next)
+}
+</script>
+<template>
+  <section class="content-search paper-panel" aria-label="记录搜索与筛选">
+    <form
+      class="content-search-row"
+      role="search"
+      @submit.prevent="submit"
+    >
+      <label class="content-search-input"
+        ><Search :size="16" aria-hidden="true" /><input
+          :value="text"
+          @input="input"
+          @compositionstart="compositionStart"
+          @compositionend="compositionEnd"
+          @focus="history.load()"
+          type="search"
+          autocomplete="off"
+          maxlength="100"
+        aria-label="搜索有权限查看的记录"
+          placeholder="搜索标题、正文、日期或地点…"
+      /></label>
+      <button type="submit" class="button button-primary content-search-submit">搜索</button>
+    </form>
+    <div class="content-search-toolbar">
+      <p class="content-search-scope" aria-live="polite"><span>搜索范围：</span>{{ searchScope }}</p>
+      <button
+        type="button"
+        class="button content-filter-toggle"
+        :aria-expanded="opened"
+        :aria-label="'筛选' + (activeCount ? '，' + activeCount + ' 项条件已生效' : '')"
+        @click="opened = !opened"
+      >
+        <SlidersHorizontal :size="14" />筛选{{ activeCount ? ' · ' + activeCount : '' }}
+      </button>
+    </div>
+    <div v-if="history.keywords.length" class="content-search-recent" aria-label="最近搜索，仅本人可见">
+      <div class="content-search-recent-heading"><span>最近搜索 · 仅本人可见</span>
+        <button type="button" class="text-link" :disabled="history.busy" @click="history.forget()">清空最近搜索</button>
+      </div>
+      <ul class="content-search-recent-list">
+        <li v-for="word in history.keywords" :key="word">
+          <button type="button" :aria-label="'搜索：' + word" @click="choose(word)">{{ word }}</button>
+          <button type="button" :aria-label="'删除最近搜索：' + word" :disabled="history.busy" @click="history.forget(word)">×</button>
+        </li>
+      </ul>
+    </div>
+    <p v-if="history.error" class="field-hint" role="status">最近搜索未更新：{{ history.error }} <button type="button" class="text-link" :disabled="history.busy" @click="history.retryFailed()">重试最近搜索</button></p>
+    <div v-if="activeCount" class="content-search-active" aria-live="polite">
+      <span class="content-search-active-label">当前生效：{{ activeLabels.join(' · ') }}</span>
+      <button type="button" class="text-link" @click="choose(''); emit('update:modelValue', {})">
+        全部清除
+      </button>
+    </div>
+    <div v-if="opened" class="content-filter-fields">
+      <FilterSelect
+        :model-value="String(modelValue.circleId ?? '')"
+        label="按圈子筛选"
+        :options="circleOptions"
+        @update:model-value="set('circleId', $event)"
+      />
+      <FilterSelect
+        :model-value="String(modelValue.authorId ?? '')"
+        label="按作者筛选"
+        :options="authorOptions"
+        @update:model-value="set('authorId', $event)"
+      />
+      <DatePicker
+        :model-value="modelValue.fromDate ?? ''"
+        label="发布开始日期"
+        min="1900-01-01"
+        :max="today"
+        @update:model-value="set('fromDate', $event)"
+      />
+      <DatePicker
+        :model-value="modelValue.toDate ?? ''"
+        label="发布结束日期"
+        min="1900-01-01"
+        :max="today"
+        @update:model-value="set('toDate', $event)"
+      />
+      <FilterSelect
+        v-if="!memoryOnly"
+        :model-value="modelValue.kind ?? ''"
+        label="按内容类型筛选"
+        :options="[
+          { value: '', label: '全部类型' },
+          { value: 'NOTE', label: '日常' },
+          { value: 'MEMORY', label: '共同回忆' },
+        ]"
+        @update:model-value="set('kind', $event)"
+      />
+      <label class="content-photo-filter"
+        ><input
+          type="checkbox"
+          :checked="modelValue.photosOnly"
+          @change="set('photosOnly', ($event.target as HTMLInputElement).checked)"
+        />只看有照片的内容</label
+      >
+      <label v-if="!memoryOnly" class="content-photo-filter"><input type="checkbox"
+        :checked="modelValue.kind === 'MEMORY'" @change="set('kind', ($event.target as HTMLInputElement).checked ? 'MEMORY' : '')"
+      />只看共同回忆</label>
+      <p class="field-hint content-filter-note">多个条件同时生效；日期按北京时间的发布时间筛选。</p>
+      <p v-if="error" class="error-text content-filter-note" role="alert">{{ error }} <button type="button" class="text-link" @click="retryKey++">重试加载作者</button></p>
+    </div>
+  </section>
+</template>

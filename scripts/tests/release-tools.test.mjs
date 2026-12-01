@@ -19,6 +19,8 @@ async function temporary(run) {
 test('过期媒体清理排除已用头像和圈子封面', async () => {
   const source = await readFile(new URL('../release-media-clean.mjs', import.meta.url), 'utf8')
   assert.match(source, /post_id IS NULL AND cover_circle_id IS NULL AND avatar_user_id IS NULL/)
+  assert.match(source, /profile_cover_user_id IS NULL/)
+  assert.match(source, /capsule_entry_id IS NULL AND memory_call_submission_id IS NULL/)
   assert.match(source, /NOT EXISTS \(SELECT 1 FROM draft_media/)
 })
 
@@ -27,6 +29,7 @@ test('随机环境文件不输出凭据且不覆盖已有配置', async () => te
   await createEnv(path)
   const env = await readEnv(path)
   assert.equal(env.SESSION_COOKIE_SECURE, 'true')
+  assert.equal(Buffer.from(env.BETWEEN_SECURITY_ENCRYPTION_KEY, 'base64').length, 32)
   const values = ['DB_PASSWORD', 'DB_MIGRATION_PASSWORD', 'MYSQL_ROOT_PASSWORD', 'BOOTSTRAP_PASSWORD'].map(key => env[key])
   assert.equal(values.every(value => /^[a-f0-9]{48}$/.test(value)), true)
   assert.equal(new Set(values).size, 4)

@@ -90,6 +90,13 @@ public class AccessPolicy {
     return circle;
   }
 
+  public boolean isManager(Long circleId, Long userId) {
+    if (circleId == null) return false;
+    return members.selectCount(new QueryWrapper<CircleMember>()
+      .eq("circle_id", circleId).eq("user_id", userId)
+      .in("role", List.of("OWNER", "ADMIN"))) > 0;
+  }
+
   /** 圈内写入与归档共用圈子行锁，等到锁后重新核对成员身份和当前状态。 */
   public Circle requireActive(Long id, Long userId) {
     var circle = circles.lockById(id);
@@ -103,6 +110,7 @@ public class AccessPolicy {
   public boolean canRead(Post post, Long userId) {
     return (
       inOriginalScope(post, userId) &&
+      !Boolean.TRUE.equals(post.deleted) &&
       !Boolean.TRUE.equals(post.moderationHidden) &&
       blocks.visible(userId, post.authorId)
     );
@@ -132,6 +140,7 @@ public class AccessPolicy {
     var contribution = contributions.selectById(id);
     if (
       contribution == null ||
+      Boolean.TRUE.equals(contribution.deleted) ||
       !postId.equals(contribution.postId) ||
       Boolean.TRUE.equals(contribution.moderationHidden) ||
       !blocks.visible(userId, contribution.authorId)

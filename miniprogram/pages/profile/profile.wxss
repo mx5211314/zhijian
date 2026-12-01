@@ -1,0 +1,111 @@
+.page {
+    box-sizing: border-box;
+    min-height: 100vh;
+    padding: 32rpx 28rpx 64rpx;
+}
+
+.profile-card {
+    display: flex;
+    align-items: center;
+    padding: 36rpx;
+    border-radius: 20rpx;
+    background: #2F6F6B;
+}
+
+.avatar {
+    display: flex;
+    width: 112rpx;
+    height: 112rpx;
+    flex-shrink: 0;
+    align-items: center;
+    border: 4rpx solid rgba(255, 255, 255, 0.4);
+    border-radius: 50%;
+    background: #5C8F88;
+    color: #FFFFFF;
+    font-size: 44rpx;
+    justify-content: center;
+}
+
+.profile-info {
+    display: flex;
+    margin-left: 24rpx;
+    flex-direction: column;
+}
+
+.name {
+    color: #FFFFFF;
+    font-size: 36rpx;
+    font-weight: 600;
+}
+
+.bio {
+    margin-top: 10rpx;
+    color: #D6E6E2;
+    font-size: 24rpx;
+}
+
+.stats {
+    display: flex;
+    margin-top: 24rpx;
+    padding: 28rpx 0;
+    border: 2rpx solid #EDEAE3;
+    border-radius: 16rpx;
+    background: #FFFFFF;
+}
+
+.stat {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    flex-direction: column;
+}
+
+.stat-value {
+    color: #2F6F6B;
+    font-size: 36rpx;
+    font-weight: 600;
+}
+
+.stat-label {
+    margin-top: 6rpx;
+    color: #8A8F8C;
+    font-size: 22rpx;
+}
+
+.menu-group {
+    margin-top: 24rpx;
+    border: 2rpx solid #EDEAE3;
+    border-radius: 16rpx;
+    background: #FFFFFF;
+    overflow: hidden;
+}
+
+.menu-item {
+    display: flex;
+    align-items: center;
+    padding: 28rpx 32rpx;
+    border-bottom: 2rpx solid #F2F0EB;
+}
+
+.menu-item:last-child {
+    border-bottom: none;
+}
+
+.menu-text {
+    flex: 1;
+    color: #1F2329;
+    font-size: 28rpx;
+}
+
+.menu-arrow {
+    color: #C4C9CE;
+    font-size: 36rpx;
+}
+
+.footer-note {
+    display: block;
+    margin-top: 48rpx;
+    color: #B0B4B8;
+    font-size: 22rpx;
+    text-align: center;
+}

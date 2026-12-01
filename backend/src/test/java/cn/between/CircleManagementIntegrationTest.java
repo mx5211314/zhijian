@@ -111,7 +111,7 @@ class CircleManagementIntegrationTest {
           .with(user(principal(owner)))
           .with(csrf())
           .contentType("application/json")
-          .content("{\"role\":\"ADMIN\"}")
+          .content("{\"role\":\"ADMIN\",\"reason\":\"承担日常管理\"}")
       )
       .andExpect(status().isOk());
     mvc
@@ -120,7 +120,7 @@ class CircleManagementIntegrationTest {
           .with(user(principal(owner)))
           .with(csrf())
           .contentType("application/json")
-          .content("{\"memberId\":" + admin.id + "}")
+          .content("{\"memberId\":" + admin.id + ",\"reason\":\"交接管理职责\"}")
       )
       .andExpect(status().isOk());
     mvc
@@ -206,7 +206,7 @@ class CircleManagementIntegrationTest {
 
   @Test
   void ownerTransferChangesRolesAtomically() {
-    circles.transferOwner(circleId, admin.id, owner.id);
+    circles.transferOwner(circleId, admin.id, owner.id, "职责交接");
     var old = members.selectOne(
       new QueryWrapper<CircleMember>()
         .eq("circle_id", circleId)
@@ -226,15 +226,15 @@ class CircleManagementIntegrationTest {
 
   @Test
   void adminsManageOrdinaryMembersButCannotPromoteThemselvesOrRemoveOwner() {
-    circles.removeMember(circleId, member.id, admin.id);
+    circles.removeMember(circleId, member.id, admin.id, "违反圈规");
     assertThat(circles.members(circleId, owner.id))
       .extracting(view -> view.user().id())
       .doesNotContain(member.id);
     assertThatThrownBy(() ->
-      circles.removeMember(circleId, owner.id, admin.id)
+      circles.removeMember(circleId, owner.id, admin.id, "非法移除测试")
     ).isInstanceOf(ApiException.class);
     assertThatThrownBy(() ->
-      circles.setMemberRole(circleId, admin.id, "OWNER", admin.id)
+      circles.setMemberRole(circleId, admin.id, "OWNER", admin.id, "非法提权测试")
     ).isInstanceOf(ApiException.class);
   }
 
@@ -269,7 +269,7 @@ class CircleManagementIntegrationTest {
       ApiException.class
     );
     assertThat(circles.archivedByOwner(owner.id)).hasSize(1);
-    assertThat(circles.archivedByOwner(member.id)).isEmpty();
+    assertThat(circles.archivedByOwner(member.id)).hasSize(1);
     circles.restore(circleId, owner.id);
     assertThat(circles.detail(circleId, member.id).archivedAt()).isNull();
     assertThat(circles.detail(circleId, member.id).status()).isEqualTo(

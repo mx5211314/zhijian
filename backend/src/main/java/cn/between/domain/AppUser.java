@@ -23,6 +23,12 @@ public class AppUser {
   public String avatarColor;
   /** 当前私有照片头像。 */
   public String avatarMediaId;
+  /** 仅账号安全模块可读的已验证邮箱，不进入共享用户投影。 */
+  public String emailAddress;
+  public LocalDateTime emailVerifiedAt;
+  /** 私有个人空间封面，公开投影不返回。 */
+  public String profileCoverMediaId;
+  public Integer profileCoverPosition;
   /** 账号创建时间，UTC。 */
   public LocalDateTime createdAt;
   /** 认证版本，修改密码或退出全部登录后递增。 */

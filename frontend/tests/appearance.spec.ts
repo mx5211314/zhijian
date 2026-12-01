@@ -1,3 +1,4 @@
+import { clickCircleManagement } from './helpers/circle-navigation'
 import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
@@ -41,7 +42,7 @@ test('自己的照片、封面焦点和主题可创建、修改并在刷新后�
   await page.reload()
   await expect(cover).toHaveAttribute('src', media!)
   await expect(cover).toHaveCSS('object-position', '50% 75%')
-  await page.getByRole('button', { name: '编辑圈子', exact: true }).click()
+  await clickCircleManagement(page, '编辑圈子')
   const edit = page.getByRole('dialog', { name: '编辑圈子资料' })
   await edit.getByRole('button', { name: '暮色漫谈主题' }).click()
   await edit.getByRole('slider', { name: /调整封面显示位置/ }).fill('25')
@@ -54,7 +55,7 @@ test('自己的照片、封面焦点和主题可创建、修改并在刷新后�
     .filter({ has: page.getByRole('heading', { name: '海边放映室', exact: true }) })
   await expect(card.getByRole('img', { name: '海边放映室的封面' })).toHaveAttribute('src', media!)
   await page.goto(url)
-  await page.getByRole('button', { name: '编辑圈子', exact: true }).click()
+  await clickCircleManagement(page, '编辑圈子')
   await edit.getByRole('button', { name: '恢复默认风景' }).click()
   await edit.getByRole('button', { name: '保存修改' }).click()
   await expect(edit).not.toBeVisible()

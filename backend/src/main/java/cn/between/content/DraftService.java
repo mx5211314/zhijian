@@ -23,6 +23,8 @@ public class DraftService {
   private final MediaService media;
   private final PostService posts;
   private final DraftMediaMapper draftMedia;
+  private final MentionService mentions;
+  private final DraftCollaborationMapper collaborations;
 
   public DraftService(
     PostDraftMapper drafts,
@@ -30,7 +32,9 @@ public class DraftService {
     AccessPolicy access,
     MediaService media,
     PostService posts,
-    DraftMediaMapper draftMedia
+    DraftMediaMapper draftMedia,
+    MentionService mentions,
+    DraftCollaborationMapper collaborations
   ) {
     this.drafts = drafts;
     this.circles = circles;
@@ -38,6 +42,8 @@ public class DraftService {
     this.media = media;
     this.posts = posts;
     this.draftMedia = draftMedia;
+    this.mentions = mentions;
+    this.collaborations = collaborations;
   }
 
   public record DraftView(
@@ -56,7 +62,8 @@ public class DraftService {
     List<MediaView> images,
     LocalDateTime createdAt,
     LocalDateTime updatedAt,
-    boolean canPublish
+    boolean canPublish,
+    List<MentionView> mentions
   ) {}
 
   private PostDraft owned(Long id, Long userId) {
@@ -129,7 +136,8 @@ public class DraftService {
       pictures,
       draft.createdAt,
       draft.updatedAt,
-      canPublish
+      canPublish,
+      mentions.selected(draft.circleId, mentionIds(draft), userId)
     );
   }
 
@@ -160,7 +168,9 @@ public class DraftService {
     fill(draft, input);
     drafts.insert(draft);
     media.replaceDraft(draft.id, userId, input.mediaIds());
-    return view(draft, userId);
+    media.organize(userId, input.mediaIds(), input.mediaCaptions());
+    // 创建与后续保存都返回数据库实际持久化的时间精度。
+    return detail(draft.id, userId);
   }
 
   private void fill(PostDraft draft, DraftController.Input input) {
@@ -175,6 +185,14 @@ public class DraftService {
     draft.timeLabel = input.timeLabel();
     draft.location = input.location();
     draft.linkUrl = input.linkUrl();
+    var requested = input.mentionUserIds() == null ? mentionIds(draft) : input.mentionUserIds();
+    draft.mentionUserIds = mentions.validate(draft.circleId, draft.authorId, requested).toString();
+  }
+
+  private List<Long> mentionIds(PostDraft draft) {
+    if (draft.mentionUserIds == null || draft.mentionUserIds.equals("[]")) return List.of();
+    return Arrays.stream(draft.mentionUserIds.replace("[", "").replace("]", "").split(","))
+      .map(String::strip).filter(s -> !s.isEmpty()).map(Long::valueOf).toList();
   }
 
   @Transactional(isolation = Isolation.READ_COMMITTED)
@@ -197,11 +215,13 @@ public class DraftService {
         .set("time_label", draft.timeLabel)
         .set("location", draft.location)
         .set("link_url", draft.linkUrl)
+        .set("mention_user_ids", draft.mentionUserIds)
         .set("revision", input.revision() + 1)
         .set("updated_at", LocalDateTime.now(Clock.systemUTC()))
     );
     if (changed != 1) throw conflict();
     media.replaceDraft(id, userId, input.mediaIds());
+    media.organize(userId, input.mediaIds(), input.mediaCaptions());
     return detail(id, userId);
   }
 
@@ -222,7 +242,20 @@ public class DraftService {
   /** 先锁定当前草稿；发布、绑定附件与删除草稿处于同一个事务。 */
   @Transactional(isolation = Isolation.READ_COMMITTED)
   public PostView publish(Long id, Long userId, Long revision) {
+    return publishLocked(id, userId, revision, false);
+  }
+
+  @Transactional(isolation = Isolation.READ_COMMITTED)
+  public PostView publishCollaboration(Long id, Long userId, Long revision) {
+    return publishLocked(id, userId, revision, true);
+  }
+
+  private PostView publishLocked(Long id, Long userId, Long revision, boolean reviewedCollaboration) {
     var draft = lockAtRevision(id, userId, revision);
+    if (!reviewedCollaboration && collaborations.selectCount(
+        new QueryWrapper<cn.between.domain.DraftCollaboration>().eq("draft_id", id)) > 0)
+      throw new ApiException(org.springframework.http.HttpStatus.CONFLICT, "COLLABORATION_REVIEW_REQUIRED",
+        "请在共同回忆协作中审阅并发布");
     if (draft.body.isBlank()) throw ApiException.bad("发布前请写一点正文");
     // 圈内发布先锁圈子再锁照片，和直接发布的顺序一致。
     if (draft.circleId != null) access.requireActive(draft.circleId, userId);
@@ -236,7 +269,8 @@ public class DraftService {
       draft.timeLabel,
       draft.location,
       draft.linkUrl,
-      media.takeDraftImages(id, userId)
+      media.takeDraftImages(id, userId),
+      mentionIds(draft)
     );
     var post = posts.create(userId, input);
     drafts.deleteById(id);
@@ -244,6 +278,10 @@ public class DraftService {
   }
 
   private PostDraft lockAtRevision(Long id, Long userId, Long revision) {
+    // 协作操作先锁圈子再锁原稿；个人编辑和删除遵循相同顺序，避免反向等待。
+    var collaboration = collaborations.selectOne(
+      new QueryWrapper<cn.between.domain.DraftCollaboration>().eq("draft_id", id).eq("author_id", userId));
+    if (collaboration != null) circles.lockById(collaboration.circleId);
     var draft = drafts.lockOwned(id, userId);
     if (draft == null) throw ApiException.notFound();
     if (!Objects.equals(revision, draft.revision)) throw conflict();

@@ -33,6 +33,17 @@ logging:
   pattern:
     level: "%5p [requestId=%X{requestId}]"
 between:
+  admin:
+    ids: "${BETWEEN_ADMIN_IDS:}"
+    mail-config-file: ${BETWEEN_MAIL_CONFIG_FILE:}
+  email:
+    enabled: ${EMAIL_ENABLED:false}
+    host: ${SMTP_HOST:}
+    port: ${SMTP_PORT:587}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    from: ${SMTP_FROM:}
+    security: ${SMTP_SECURITY:STARTTLS}
   demo: false
   registration:
     mode: ${REGISTRATION_MODE:OPEN}

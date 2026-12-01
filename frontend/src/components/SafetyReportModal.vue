@@ -46,7 +46,7 @@ async function submit() {
     :busy="busy"
     @close="space.safetyReport = undefined"
   >
-    <form class="space-y-5" @submit.prevent="submit">
+    <form :aria-busy="busy" class="space-y-5" @submit.prevent="submit">
       <p class="field-hint">举报只会进入授权审核流程，对方看不到你的身份或说明。</p>
       <label class="field">
         <span class="field-label">举报原因</span>

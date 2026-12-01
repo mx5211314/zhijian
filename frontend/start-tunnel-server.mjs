@@ -1,4 +1,5 @@
-import { createServer, request as proxyRequest } from 'node:http'
+import { createServer } from 'node:http'
+import { proxyApi } from './tunnel-proxy.mjs'
 import { createReadStream } from 'node:fs'
 import { stat, realpath } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
@@ -9,28 +10,21 @@ const dist = resolve(root, 'dist')
 const port = Number(process.env.BETWEEN_TUNNEL_PORT || 3000)
 const allowedHosts = new Set(['xin521.zh.kg', '127.0.0.1', 'localhost'])
 const backend = new URL('http://127.0.0.1:18082')
-const maxBodyBytes = 9 * 1024 * 1024
-const hopHeaders = new Set([
-  'connection',
-  'keep-alive',
-  'proxy-authenticate',
-  'proxy-authorization',
-  'te',
-  'trailer',
-  'transfer-encoding',
-  'upgrade',
-])
 const types = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.ico': 'image/x-icon',
   '.woff2': 'font/woff2',
+  '.wasm': 'application/wasm',
+  '.gz': 'application/octet-stream',
+  '.txt': 'text/plain; charset=utf-8',
 }
 
 function error(response, status, message) {
@@ -40,51 +34,6 @@ function error(response, status, message) {
     'Cache-Control': 'no-store',
   })
   response.end(JSON.stringify({ code: 'TUNNEL_REQUEST_FAILED', message }))
-}
-
-function proxy(request, response) {
-  if (Number(request.headers['content-length'] || 0) > maxBodyBytes) {
-    request.resume()
-    return error(response, 413, '上传内容超过请求上限')
-  }
-  const headers = Object.fromEntries(
-    Object.entries(request.headers).filter(
-      ([key]) => !hopHeaders.has(key) && !key.startsWith('x-forwarded-'),
-    ),
-  )
-  headers.host = backend.host
-  const upstream = proxyRequest(
-    {
-      hostname: backend.hostname,
-      port: backend.port,
-      method: request.method,
-      path: request.url,
-      headers,
-    },
-    (result) => {
-      const replyHeaders = Object.fromEntries(
-        Object.entries(result.headers).filter(([key]) => !hopHeaders.has(key)),
-      )
-      response.writeHead(result.statusCode || 502, replyHeaders)
-      result.on('error', () => response.destroy())
-      result.pipe(response)
-    },
-  )
-  upstream.setTimeout(30000, () => upstream.destroy(new Error('upstream-timeout')))
-  upstream.on('error', () => error(response, 502, '网站后端暂时不可用，请稍后重试'))
-  let received = 0
-  request.on('data', (chunk) => {
-    received += chunk.length
-    if (received > maxBodyBytes) {
-      error(response, 413, '上传内容超过请求上限')
-      request.unpipe(upstream)
-      upstream.destroy()
-      request.resume()
-    }
-  })
-  request.on('aborted', () => upstream.destroy())
-  response.on('close', () => upstream.destroy())
-  request.pipe(upstream)
 }
 
 const server = createServer(async (request, response) => {
@@ -107,7 +56,11 @@ const server = createServer(async (request, response) => {
   } catch {
     return error(response, 400, '请求地址不正确')
   }
-  if (pathname.startsWith('/api/')) return proxy(request, response)
+  if (pathname.startsWith('/api/')) return proxyApi(request, response, backend)
+  if (pathname.startsWith('/ocr/v7/')) {
+    response.setHeader('Content-Security-Policy',
+      "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; worker-src 'self'; object-src 'none'")
+  }
   if (!['GET', 'HEAD'].includes(request.method)) return error(response, 405, '请求方式不受支持')
   if (
     pathname.includes('\\') ||
@@ -132,7 +85,7 @@ const server = createServer(async (request, response) => {
       'Content-Length': info.size,
       'Cache-Control': pathname.startsWith('/assets/')
         ? 'public, max-age=31536000, immutable'
-        : extname(path) === '.html'
+        : extname(path) === '.html' || ['/sw.js', '/build-version.json'].includes(pathname)
           ? 'no-store'
           : 'public, max-age=3600',
     })

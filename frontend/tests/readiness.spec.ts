@@ -11,7 +11,8 @@ test('未登录可阅读隐私与使用说明，手机无横向溢出', async ({
   await expect(page.getByText('已经被别人保存的副本', { exact: false })).toBeVisible()
   await page.getByRole('link', { name: '阅读使用约定' }).click()
   await expect(page.getByRole('heading', { name: '使用约定', exact: true })).toBeVisible()
-  await expect(page.getByText('当前没有邮件或短信找回', { exact: false })).toBeVisible()
+  await expect(page.getByText('邮件服务启用后绑定并验证邮箱', { exact: false })).toBeVisible()
+  await expect(page.getByText('当前没有短信找回', { exact: false })).toBeVisible()
   await page.setViewportSize({ width: 320, height: 844 })
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,

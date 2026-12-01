@@ -36,7 +36,13 @@ public class ApiErrorHandler {
     var response = ResponseEntity.status(e.status);
     if (e.status == HttpStatus.TOO_MANY_REQUESTS) response.header(
       "Retry-After",
-      "UPLOAD_BUSY".equals(e.code) ? "2" : "900"
+      "UPLOAD_BUSY".equals(e.code)
+        ? "2"
+        : "MAIL_CONFIGURATION_COOLDOWN".equals(e.code)
+          ? "10"
+          : "EMAIL_COOLDOWN".equals(e.code)
+            ? "60"
+            : "900"
     );
     return response.body(body(e.code, e.getMessage()));
   }

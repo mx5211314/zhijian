@@ -149,6 +149,7 @@ test('编辑撤回旧链接，重新确认生成新链接，过时预览不能�
   await modal.getByRole('button', { name: '确认并生成链接' }).click()
   const oldUrl = await modal.getByLabel('分享链接', { exact: true }).inputValue()
   await modal.getByRole('button', { name: '关闭', exact: true }).click()
+  await card.locator('.post-more-menu > summary').click()
   await card.getByRole('button', { name: '编辑记录', exact: true }).click()
   const editor = page.getByRole('dialog', { name: '编辑这件小事' })
   await editor.locator('textarea').first().fill('编辑后的正文，需要重新确认分享。')

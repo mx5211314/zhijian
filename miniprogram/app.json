@@ -1,0 +1,31 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/circles/circles",
+    "pages/publish/publish",
+    "pages/profile/profile",
+    "pages/circle-detail/circle-detail"
+  ],
+  "window": {
+    "navigationBarTitleText": "之间",
+    "navigationBarBackgroundColor": "#2F6F6B",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#F7F5F0",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "color": "#8A8F8C",
+    "selectedColor": "#2F6F6B",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "black",
+    "list": [
+      { "pagePath": "pages/index/index", "text": "首页" },
+      { "pagePath": "pages/circles/circles", "text": "圈子" },
+      { "pagePath": "pages/publish/publish", "text": "发布" },
+      { "pagePath": "pages/profile/profile", "text": "我的" }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

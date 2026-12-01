@@ -1,0 +1,123 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { createNotificationGroupState } from './notification-groups'
+import type { NotificationGroup } from '../lib/notification-groups'
+import type { User } from '../types'
+const mocks = vi.hoisted(() => ({ page: vi.fn(), read: vi.fn() }))
+vi.mock('../lib/notification-groups', async original => ({ ...await original<object>(), notificationGroups: mocks }))
+
+function group(id: number, postId = id, unreadCount = 3): NotificationGroup {
+  return { id, latest: { id, postId, postTitle: '海边', body: '一起', actor: { id: 1, displayName: '朋友' } as User, kind: 'COMMENT', createdAt: '2026-11-27T08:00:00Z', read: false }, count: 3, actorCount: 1, actors: [], unreadCount }
+}
+function pending<T>() { let resolve!: (value: T) => void; const promise = new Promise<T>(done => { resolve = done }); return { promise, resolve } }
+beforeEach(() => vi.clearAllMocks())
+describe('合并通知列表状态', () => {
+  it('先按组分页，追加保留内容和语义去重', async () => {
+    const state = createNotificationGroupState()
+    mocks.page.mockResolvedValueOnce({ items: [group(10, 1)], nextCursor: 10, unreadCount: 9 })
+    await state.load()
+    mocks.page.mockResolvedValueOnce({ items: [group(9, 1), group(8, 2)], nextCursor: null, unreadCount: 9 })
+    await state.load(true)
+    expect(state.items.value.map(item => item.id)).toEqual([10, 8])
+    expect(state.hasMore.value).toBe(false)
+    expect(mocks.page.mock.calls[1][0]).toBe(10)
+  })
+  it('分页失败保留内容和游标，允许原位置重试', async () => {
+    const state = createNotificationGroupState()
+    mocks.page.mockResolvedValueOnce({ items: [group(10)], nextCursor: 10, unreadCount: 3 })
+    await state.load()
+    mocks.page.mockRejectedValueOnce(new Error('暂时无法连接'))
+    await expect(state.load(true)).rejects.toThrow('暂时无法连接')
+    expect(state.items.value).toHaveLength(1); expect(state.cursor.value).toBe(10)
+    mocks.page.mockResolvedValueOnce({ items: [group(8)], nextCursor: null, unreadCount: 6 })
+    await state.load(true)
+    expect(state.items.value).toHaveLength(2); expect(state.error.value).toBe('')
+  })
+  it('刷新失败保留卡片，明确失权才清除内容', async () => {
+    const state = createNotificationGroupState()
+    mocks.page.mockResolvedValueOnce({ items: [group(10)], unreadCount: 3 })
+    await state.load()
+    mocks.page.mockRejectedValueOnce(new Error('暂时中断'))
+    await expect(state.load()).rejects.toThrow()
+    expect(state.items.value).toHaveLength(1)
+    mocks.page.mockRejectedValueOnce({ isAxiosError: true, response: { status: 403 } })
+    await expect(state.load()).rejects.toBeDefined()
+    expect(state.items.value).toHaveLength(0); expect(state.unread.value).toBe(0)
+  })
+  it('忽略取消后迟到的旧响应以及退出后的写入回包', async () => {
+    const state = createNotificationGroupState(), old = pending<unknown>()
+    mocks.page.mockReturnValueOnce(old.promise)
+    const first = state.load()
+    mocks.page.mockResolvedValueOnce({ items: [group(20)], unreadCount: 3 })
+    await state.load()
+    old.resolve({ items: [group(10)], unreadCount: 30 }); await first
+    expect(state.items.value[0].id).toBe(20)
+    const write = pending<{ markedCount: number }>(); mocks.read.mockReturnValueOnce(write.promise)
+    const reading = state.read([20]); state.reset(); write.resolve({ markedCount: 3 }); await reading
+    expect(state.items.value).toEqual([]); expect(state.unread.value).toBe(0)
+  })
+  it('已读按服务器实际数量扣减，旧快照不会覆盖写入后的状态', async () => {
+    const state = createNotificationGroupState()
+    mocks.page.mockResolvedValueOnce({ items: [group(10)], unreadCount: 7 }); await state.load()
+    const old = pending<unknown>(); mocks.page.mockReturnValueOnce(old.promise)
+    const refresh = state.load()
+    mocks.read.mockResolvedValueOnce({ markedCount: 3 }); await state.read([10])
+    expect(state.unread.value).toBe(4); expect(state.items.value[0].unreadCount).toBe(0)
+    mocks.page.mockResolvedValueOnce({ items: [group(11, 10, 1)], unreadCount: 5 })
+    old.resolve({ items: [group(10)], unreadCount: 7 }); await refresh
+    expect(state.items.value[0].id).toBe(11); expect(state.unread.value).toBe(5)
+  })
+  it('已读失败保留未读，超过80组分批提交且不扩大范围', async () => {
+    const state = createNotificationGroupState(() => 'comments')
+    mocks.page.mockResolvedValueOnce({ items: [group(10)], unreadCount: 3 }); await state.load()
+    mocks.read.mockRejectedValueOnce(new Error('保存失败'))
+    await expect(state.read([10])).rejects.toThrow('保存失败')
+    expect(state.unread.value).toBe(3); expect(state.items.value[0].unreadCount).toBe(3)
+    mocks.read.mockResolvedValue({ markedCount: 0 })
+    const ids = Array.from({ length: 90 }, (_, i) => i + 1)
+    await state.read(ids)
+    expect(mocks.read.mock.calls.slice(1).map(call => call[0].length)).toEqual([80, 10])
+    expect(mocks.read.mock.calls[1][1]).toBe('comments')
+  })
+  it('逐条已读同步组内计数，重复事件不重扣且保留分页', async () => {
+    const state = createNotificationGroupState()
+    const current = group(10)
+    mocks.page.mockResolvedValueOnce({ items: [current], nextCursor: 8, unreadCount: 7 })
+    await state.load()
+    state.markSingle(current.latest)
+    state.markSingle(current.latest)
+    expect(state.items.value[0].unreadCount).toBe(2)
+    expect(state.items.value[0].latest.read).toBe(true)
+    expect(state.unread.value).toBe(6)
+    expect(state.cursor.value).toBe(8)
+    expect(mocks.page).toHaveBeenCalledTimes(1)
+  })
+  it('逐条已读不影响其他分类、记录或更新的通知快照', async () => {
+    const state = createNotificationGroupState(() => 'comments')
+    const current = group(10)
+    mocks.page.mockResolvedValueOnce({ items: [current], unreadCount: 3 })
+    await state.load()
+    state.markSingle({ ...current.latest, id: 11 })
+    state.markSingle({ ...current.latest, id: 9, postId: 99 })
+    state.markSingle({ ...current.latest, id: 8, kind: 'CONTRIBUTION' })
+    expect(state.items.value[0].unreadCount).toBe(3)
+    expect(state.unread.value).toBe(3)
+    state.markSingle({ ...current.latest, id: 7 })
+    expect(state.items.value[0].unreadCount).toBe(2)
+    expect(state.items.value[0].latest.read).toBe(false)
+  })
+  it('单条已读使旧刷新失效，新回应刷新后重新显示未读', async () => {
+    const state = createNotificationGroupState(), current = group(10)
+    mocks.page.mockResolvedValueOnce({ items: [current], unreadCount: 3 })
+    await state.load()
+    const old = pending<unknown>(); mocks.page.mockReturnValueOnce(old.promise)
+    const refresh = state.load()
+    state.markSingle(current.latest)
+    old.resolve({ items: [group(10)], unreadCount: 3 }); await refresh
+    expect(state.items.value[0].unreadCount).toBe(2)
+    mocks.page.mockResolvedValueOnce({ items: [group(11, 10, 3)], unreadCount: 3 })
+    await state.load()
+    expect(state.items.value[0].id).toBe(11)
+    expect(state.items.value[0].unreadCount).toBe(3)
+    expect(state.items.value[0].latest.read).toBe(false)
+  })
+})

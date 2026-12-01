@@ -6,11 +6,14 @@ param(
   [ValidateSet('auto', 'mysql', 'h2')]
   [string]$Database = 'auto',
   [switch]$SkipBuild,
+  [switch]$Rebuild,
   [switch]$NoBrowser,
   [switch]$LocalOnly
 )
 
 $ErrorActionPreference = 'Stop'
+$startupTimer = [Diagnostics.Stopwatch]::StartNew()
+if ($SkipBuild -and $Rebuild) { throw 'Rebuild 和 SkipBuild 不能同时使用。' }
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $websiteUrl = if ($LocalOnly) { 'http://127.0.0.1:5173' } else { 'http://xin521.zh.kg/' }
 function Open-Website {
@@ -40,35 +43,10 @@ if (-not (Test-Path -LiteralPath $devScript)) {
   throw "找不到开发启动脚本：$devScript"
 }
 
-$runtimeJar = Join-Path $root 'runtime\zhijian-api-dev.jar'
-$viteScript = Join-Path $root 'frontend\node_modules\vite\bin\vite.js'
-$apiListener = Get-NetTCPConnection -LocalPort 18082 -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
-$webListener = Get-NetTCPConnection -LocalPort 5173 -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
-$localReady = $false
-if ($apiListener -and $webListener) {
-  $apiProcess = Get-CimInstance Win32_Process -Filter "ProcessId = $($apiListener.OwningProcess)" -ErrorAction SilentlyContinue
-  $webProcess = Get-CimInstance Win32_Process -Filter "ProcessId = $($webListener.OwningProcess)" -ErrorAction SilentlyContinue
-  # 只有两个端口都由本项目进程占用且健康时才复用，避免认错其他本地服务。
-  if ($apiProcess.CommandLine -like "*$runtimeJar*" -and $webProcess.CommandLine -like "*$viteScript*") {
-    try {
-      $api = Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:18082/api/auth/config' -TimeoutSec 2
-      $web = Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:5173' -TimeoutSec 2
-      if ($api.StatusCode -eq 200 -and $web.StatusCode -eq 200) {
-        Write-Output '之间已在运行：http://127.0.0.1:5173'
-        $localReady = $true
-      }
-    } catch {}
-  }
-}
-
-if (-not $localReady) {
-  if ($SkipBuild) {
-    & $devScript -Database $Database -SkipBuild
-  } else {
-    & $devScript -Database $Database
-  }
-}
+# 统一由开发脚本识别并恢复每个服务，重复启动时也修复进程记录。
+& $devScript -Database $Database -SkipBuild:$SkipBuild -Rebuild:$Rebuild
 if (-not $LocalOnly) {
-  & (Join-Path $root 'scripts/start-tunnel.ps1') -SkipBuild:$SkipBuild
+  & (Join-Path $root 'scripts/start-tunnel.ps1') -SkipBuild:$SkipBuild -Rebuild:$Rebuild
 }
+Write-Output ('网站启动完成，总耗时 {0:N1} 秒。' -f $startupTimer.Elapsed.TotalSeconds)
 Open-Website

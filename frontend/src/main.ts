@@ -3,6 +3,19 @@ import { createPinia } from 'pinia'
 import App from './App.vue'
 import { router } from './router'
 import './style.css'
+import './styles/content-organization.css'
+import './styles/circle-interactions.css'
+import './styles/occasions.css'
+import './styles/homepage-personalization.css'
+import './styles/accessibility.css'
+import './styles/touch.css'
+import './styles/interface-refinement.css'
+import './styles/visual-refinement.css'
+import './styles/interaction-polish.css'
+import { waitForAppStyles } from './lib/app-styles'
+import { initializePwa } from './lib/pwa'
+import { initializeRoutePreloading } from './lib/route-preloading'
+initializePwa()
 
 const app = createApp(App).use(createPinia()).use(router)
 const startup = document.getElementById('startup')
@@ -12,16 +25,22 @@ const retry = document.getElementById('startup-retry')
 const delay = window.setTimeout(() => {
   if (startup) startup.hidden = false
 }, 500)
-void router.isReady().then(
+void Promise.all([router.isReady(), waitForAppStyles()]).then(
   () => {
     clearTimeout(delay)
     app.mount('#app')
+    document.documentElement.setAttribute('data-between-ready', 'true')
     startup?.remove()
+    initializeRoutePreloading(router)
   },
   () => {
     clearTimeout(delay)
     if (startup) startup.hidden = false
-    if (message) message.textContent = '页面暂时没有加载完成，请检查网络后重试。'
+    if (message) {
+      message.textContent = '页面暂时没有加载完成，请检查网络后重试。'
+      message.setAttribute('role', 'alert')
+      message.setAttribute('aria-busy', 'false')
+    }
     if (retry) retry.hidden = false
   },
 )

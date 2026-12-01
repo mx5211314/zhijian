@@ -49,6 +49,8 @@ class ApiIntegrationTest {
 
   @Autowired
   CircleService circles;
+  @Autowired
+  cn.between.circle.JoinRequestService joinRequests;
 
   @Autowired
   PostService posts;
@@ -315,7 +317,7 @@ class ApiIntegrationTest {
     asset.height = 1;
     asset.createdAt = LocalDateTime.now(java.time.Clock.systemUTC());
     media.insert(asset);
-    circles.removeMember(circleId, member.id, owner.id);
+    circles.removeMember(circleId, member.id, owner.id, "测试操作原因");
     mvc
       .perform(
         get("/api/posts")
@@ -352,6 +354,8 @@ class ApiIntegrationTest {
         delete("/api/circles/" + circleId + "/members/" + owner.id)
           .with(user(principal(member)))
           .with(csrf())
+          .contentType("application/json")
+          .content(body(Map.of("reason", "验证普通成员不能移除圈主")))
       )
       .andExpect(status().isForbidden());
     mvc
@@ -359,6 +363,8 @@ class ApiIntegrationTest {
         delete("/api/circles/" + circleId + "/members/" + owner.id)
           .with(user(principal(owner)))
           .with(csrf())
+          .contentType("application/json")
+          .content(body(Map.of("reason", "验证圈主必须先交接再退出")))
       )
       .andExpect(status().isBadRequest());
   }
@@ -374,6 +380,10 @@ class ApiIntegrationTest {
     circles.accept(invite.token(), outsider.id);
     circles.accept(invite.token(), outsider.id);
     assertThat(invites.selectById(invite.id()).useCount).isEqualTo(1);
+    mvc.perform(get("/api/posts/" + postId).with(user(principal(outsider))))
+      .andExpect(status().isNotFound());
+    var request = joinRequests.mine(outsider.id, null).items().getFirst();
+    joinRequests.decision(circleId, request.id(), owner.id, "APPROVE", "");
     mvc
       .perform(get("/api/posts/" + postId).with(user(principal(outsider))))
       .andExpect(status().isOk());
@@ -432,7 +442,8 @@ class ApiIntegrationTest {
       )
       .andExpect(status().isOk())
       .andExpect(jsonPath("$.user.displayName").value("新朋友"))
-      .andExpect(jsonPath("$.circleId").value(circleId))
+      .andExpect(jsonPath("$.circleId").doesNotExist())
+      .andExpect(jsonPath("$.joinRequestId").isNumber())
       .andExpect(jsonPath("$.user.passwordHash").doesNotExist());
     var created = users.selectOne(
       new QueryWrapper<AppUser>().eq("username", "newfriend")
@@ -440,6 +451,9 @@ class ApiIntegrationTest {
     assertThat(
       passwords.matches("NewFriend2026!", created.passwordHash)
     ).isTrue();
+    assertThat(circles.list(created.id)).isEmpty();
+    var request = joinRequests.mine(created.id, null).items().getFirst();
+    joinRequests.decision(circleId, request.id(), owner.id, "APPROVE", "");
     assertThat(circles.list(created.id)).hasSize(1);
     assertThat(invites.selectById(invite.id()).useCount).isEqualTo(1);
   }

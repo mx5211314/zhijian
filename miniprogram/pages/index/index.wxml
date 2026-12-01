@@ -1,0 +1,50 @@
+<view class="page">
+    <view class="brand-bar">
+        <text class="brand-name">之间</text>
+        <text class="brand-tagline">熟人圈子里的共同记录</text>
+    </view>
+
+    <view class="loading-state" wx:if="{{loading}}">
+        <view class="spinner"></view>
+        <text>正在加载</text>
+    </view>
+
+    <view class="empty-state" wx:elif="{{posts.length === 0}}">
+        <text class="empty-icon">○</text>
+        <text class="empty-title">还没有记录</text>
+        <text class="empty-desc">去圈子里写下第一条吧</text>
+    </view>
+
+    <view class="feed" wx:else>
+        <view class="post-card" wx:for="{{posts}}" wx:key="id">
+            <view class="post-head">
+                <view class="avatar" style="background: {{item.avatarColor}}">{{item.avatarText}}</view>
+                <view class="post-meta">
+                    <text class="author">{{item.author}}</text>
+                    <text class="circle-tag" data-circleid="{{item.circleId}}" bindtap="openCircle">{{item.circleName}}</text>
+                </view>
+                <text class="post-date">{{item.occurredAt}}</text>
+            </view>
+
+            <text class="post-title">{{item.title}}</text>
+            <text class="post-body">{{item.body}}</text>
+
+            <view class="post-location" wx:if="{{item.location}}">
+                <text class="location-icon">⌖</text>
+                <text>{{item.location}}</text>
+            </view>
+
+            <view class="post-actions">
+                <view class="action" data-id="{{item.id}}" bindtap="toggleLike">
+                    <text class="action-icon {{item.liked ? 'liked' : ''}}">{{item.liked ? '♥' : '♡'}}</text>
+                    <text class="{{item.liked ? 'liked' : ''}}">{{item.likes}}</text>
+                </view>
+                <view class="action">
+                    <text class="action-icon">◌</text>
+                    <text>{{item.comments}}</text>
+                </view>
+                <text class="image-count" wx:if="{{item.imageCount > 0}}">{{item.imageCount}} 张照片</text>
+            </view>
+        </view>
+    </view>
+</view>

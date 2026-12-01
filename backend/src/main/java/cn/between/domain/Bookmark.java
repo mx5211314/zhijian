@@ -15,6 +15,8 @@ public class Bookmark {
   public Long userId;
   /** 被收藏的记录主键，与用户组成唯一关系。 */
   public Long postId;
+  /** 空值表示默认收藏。 */
+  public Long folderId;
   /** 收藏时间，UTC。 */
   public LocalDateTime createdAt;
 }

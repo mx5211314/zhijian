@@ -1,0 +1,145 @@
+.page {
+    box-sizing: border-box;
+    min-height: 100vh;
+    padding: 32rpx 28rpx 64rpx;
+}
+
+.form-head {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 28rpx;
+}
+
+.form-title {
+    color: #1F2329;
+    font-size: 40rpx;
+    font-weight: 700;
+}
+
+.form-desc {
+    margin-top: 8rpx;
+    color: #8A8F8C;
+    font-size: 24rpx;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 28rpx;
+}
+
+.field.half {
+    width: 48%;
+}
+
+.field-row {
+    display: flex;
+    justify-content: space-between;
+}
+
+.field-label {
+    margin-bottom: 12rpx;
+    color: #4E5359;
+    font-size: 26rpx;
+    font-weight: 500;
+}
+
+.input,
+.textarea,
+.picker-value {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 22rpx 24rpx;
+    border: 2rpx solid #E5E2DA;
+    border-radius: 12rpx;
+    background: #FFFFFF;
+    color: #1F2329;
+    font-size: 28rpx;
+}
+
+.textarea {
+    height: 260rpx;
+    line-height: 1.6;
+}
+
+.picker-value {
+    color: #1F2329;
+}
+
+.error {
+    margin-bottom: 20rpx;
+    padding: 18rpx 24rpx;
+    border-radius: 10rpx;
+    background: #FBEEE9;
+    color: #C0563F;
+    font-size: 26rpx;
+}
+
+.primary-button {
+    width: 100%;
+    border-radius: 12rpx;
+    background: #2F6F6B;
+    color: #FFFFFF;
+    font-size: 30rpx;
+}
+
+.privacy-note {
+    display: block;
+    margin-top: 16rpx;
+    color: #9AA0A6;
+    font-size: 22rpx;
+    text-align: center;
+}
+
+.result-card {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    margin-top: 60rpx;
+    padding: 48rpx 36rpx;
+    border: 2rpx solid #EDEAE3;
+    border-radius: 20rpx;
+    background: #FFFFFF;
+}
+
+.result-icon {
+    display: flex;
+    width: 96rpx;
+    height: 96rpx;
+    align-items: center;
+    border-radius: 50%;
+    background: #EEF4F2;
+    color: #2F6F6B;
+    font-size: 52rpx;
+    justify-content: center;
+}
+
+.result-title {
+    margin-top: 24rpx;
+    color: #1F2329;
+    font-size: 36rpx;
+    font-weight: 600;
+}
+
+.result-circle,
+.result-date {
+    margin-top: 14rpx;
+    color: #646A73;
+    font-size: 24rpx;
+}
+
+.result-title-text {
+    margin-top: 20rpx;
+    color: #1F2329;
+    font-size: 30rpx;
+    font-weight: 500;
+    text-align: center;
+}
+
+.result-note {
+    margin-top: 28rpx;
+    margin-bottom: 32rpx;
+    color: #9AA0A6;
+    font-size: 22rpx;
+    text-align: center;
+}

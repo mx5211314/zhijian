@@ -69,7 +69,7 @@ onBeforeUnmount(() => {
         <span class="field-hint">一篇主动分享的日常</span>
       </header>
       <section class="paper-panel p-5 sm:p-9" aria-label="分享的日常">
-        <p v-if="loading" class="loading" role="status">
+        <p :aria-busy="loading" v-if="loading" class="loading" role="status">
           <LoaderCircle :size="18" class="spinner" />正在打开分享…
         </p>
         <template v-else-if="post">

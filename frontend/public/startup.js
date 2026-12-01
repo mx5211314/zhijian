@@ -13,7 +13,7 @@ window.setTimeout(showFailure, 15000)
 window.addEventListener(
   'error',
   (event) => {
-    if (event.target instanceof HTMLScriptElement && event.target.type === 'module') showFailure()
+    if ((event.target instanceof HTMLScriptElement && event.target.type === 'module') || (event.target instanceof HTMLLinkElement && event.target.rel === 'stylesheet')) showFailure()
   },
   true,
 )

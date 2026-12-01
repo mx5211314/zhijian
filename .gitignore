@@ -13,6 +13,7 @@ data/
 playwright-report/
 test-results/
 coverage/
+frontend/public/ocr/v7/
 tunnel-client/frpc.toml
 tunnel-client/run-frpc.bat
 tunnel-client/frpc.exe
@@ -20,3 +21,5 @@ tunnel-client/run-backend.bat
 tunnel-client/run-frontend.bat
 *.tsbuildinfo
 !.env.example
+.workbuddy/
+.wbapp_*.genie

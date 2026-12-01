@@ -1,0 +1,45 @@
+CREATE TABLE circle_checklist (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  circle_id BIGINT NOT NULL,
+  creator_id BIGINT NOT NULL,
+  title VARCHAR(80) NOT NULL,
+  description VARCHAR(1000) NOT NULL,
+  category VARCHAR(20) NOT NULL,
+  revision BIGINT NOT NULL DEFAULT 0,
+  deleted BOOLEAN NOT NULL DEFAULT FALSE,
+  request_key VARCHAR(36) NOT NULL,
+  request_hash VARCHAR(64) NOT NULL,
+  created_at DATETIME(6) NOT NULL,
+  updated_at DATETIME(6) NOT NULL,
+  CONSTRAINT fk_checklist_circle FOREIGN KEY(circle_id) REFERENCES circle(id),
+  CONSTRAINT fk_checklist_creator FOREIGN KEY(creator_id) REFERENCES app_user(id),
+  CONSTRAINT uq_checklist_request UNIQUE(circle_id, creator_id, request_key),
+  CONSTRAINT ck_checklist_category CHECK(category IN ('WISH', 'PREPARATION'))
+);
+CREATE INDEX ix_checklist_circle ON circle_checklist(circle_id, deleted, category, id);
+CREATE TABLE checklist_item (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  list_id BIGINT NOT NULL,
+  creator_id BIGINT NOT NULL,
+  title VARCHAR(100) NOT NULL,
+  note VARCHAR(2000) NOT NULL,
+  due_on DATE,
+  assignee_member_id BIGINT,
+  status VARCHAR(10) NOT NULL DEFAULT 'OPEN',
+  completed_at DATETIME(6),
+  revision BIGINT NOT NULL DEFAULT 0,
+  deleted BOOLEAN NOT NULL DEFAULT FALSE,
+  memory_post_id BIGINT,
+  memory_hash VARCHAR(64),
+  request_key VARCHAR(36) NOT NULL,
+  request_hash VARCHAR(64) NOT NULL,
+  created_at DATETIME(6) NOT NULL,
+  updated_at DATETIME(6) NOT NULL,
+  CONSTRAINT fk_checkitem_list FOREIGN KEY(list_id) REFERENCES circle_checklist(id),
+  CONSTRAINT fk_checkitem_creator FOREIGN KEY(creator_id) REFERENCES app_user(id),
+  CONSTRAINT fk_checkitem_member FOREIGN KEY(assignee_member_id) REFERENCES circle_member(id) ON DELETE SET NULL,
+  CONSTRAINT fk_checkitem_memory FOREIGN KEY(memory_post_id) REFERENCES post(id) ON DELETE SET NULL,
+  CONSTRAINT uq_checkitem_request UNIQUE(list_id, creator_id, request_key),
+  CONSTRAINT ck_checkitem_status CHECK(status IN ('OPEN', 'DONE'))
+);
+CREATE INDEX ix_checkitem_list ON checklist_item(list_id, deleted, status, id);

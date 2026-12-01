@@ -5,5 +5,9 @@ spring:
     password:
     driver-class-name: org.h2.Driver
 between:
+  notifications:
+    scheduling-enabled: false
+  occasion:
+    scheduling-enabled: false
   demo: false
   media-directory: ./target/test-uploads

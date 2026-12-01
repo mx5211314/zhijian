@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { Copy, ExternalLink, LoaderCircle, Share2 } from '@lucide/vue'
 import BaseModal from './BaseModal.vue'
 import PublicPostBody from './PublicPostBody.vue'
+import DiscoveryConsent from './DiscoveryConsent.vue'
 import { api, errorMessage } from '../lib/api'
 import { useSpaceStore } from '../stores/space'
 import type { PublicationOptions, PublicationStatus } from '../types'
@@ -20,6 +21,7 @@ const loading = ref(false)
 const error = ref('')
 const shareInput = ref<HTMLInputElement>()
 let request = 0
+const retryKey = ref(0)
 const url = computed(() =>
   status.value?.path ? new URL(status.value.path, window.location.origin).href : '',
 )
@@ -45,8 +47,8 @@ watch(
   { deep: true },
 )
 watch(
-  () => space.publicationPostId,
-  async (id) => {
+  [() => space.publicationPostId, retryKey],
+  async ([id]) => {
     const serial = ++request
     status.value = undefined
     confirmed.value = false
@@ -65,6 +67,7 @@ watch(
       if (serial === request) loading.value = false
     }
   },
+  { immediate: true, flush: 'sync' },
 )
 async function publish() {
   const id = space.publicationPostId
@@ -103,6 +106,7 @@ async function revoke() {
   }
 }
 async function copy() {
+  error.value = ''
   try {
     if (await copyText(url.value)) {
       space.message('已复制分享链接')
@@ -110,11 +114,11 @@ async function copy() {
     }
     shareInput.value?.focus()
     shareInput.value?.select()
-    space.message('链接已选中，请按 Ctrl+C 复制；也可以长按选择。', true)
+    error.value = '链接已选中，请按 Ctrl+C 复制；也可以长按选择，也可再次点击复制链接。'
   } catch {
     shareInput.value?.focus()
     shareInput.value?.select()
-    space.message('链接已选中，请按 Ctrl+C 复制；也可以长按选择。', true)
+    error.value = '链接已选中，请按 Ctrl+C 复制；也可以长按选择，也可再次点击复制链接。'
   }
 }
 </script>
@@ -127,10 +131,11 @@ async function copy() {
     :busy="busy"
     @close="space.publicationPostId = undefined"
   >
-    <p v-if="loading" class="loading">
+    <p :aria-busy="loading" role="status" v-if="loading" class="loading">
       <LoaderCircle :size="18" class="spinner" />正在检查分享范围…
     </p>
     <p v-if="error" role="alert" class="error-text mb-4">{{ error }}</p>
+    <button v-if="error && !status" type="button" class="button mb-4" :disabled="loading || busy" @click="retryKey++">重新加载分享预览</button>
     <template v-if="status">
       <p v-if="!status.eligible" class="field-hint">{{ status.reason }}</p>
       <template v-else>
@@ -186,6 +191,7 @@ async function copy() {
             </button>
           </div>
         </div>
+        <DiscoveryConsent v-if="space.publicationPostId" :post-id="space.publicationPostId" :revision="status.revision" :active="status.active && !changed" />
         <template v-if="!status.active || changed">
           <label class="flex items-start gap-3 text-sm leading-6 text-[#526447] py-3"
             ><input

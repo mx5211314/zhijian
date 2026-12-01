@@ -12,7 +12,7 @@
     docker compose --env-file .env -p between-prod build
     docker compose --env-file .env -p between-prod up -d --wait --wait-timeout 180
 
-环境文件只在本地保存随机密码，已存在时拒绝覆盖。首次登录账号 owner，初始密码从本机 .env 的 BOOTSTRAP_PASSWORD 读取，不要将文件发送到聊天或上传。首次登录后生成恢复码；已有用户不会被初始化脚本覆盖。数据库应用账号仅 DML，Flyway 单独使用迁移账号。
+环境文件只在本地保存随机密码及 32 字节随机的账号安全加密密钥，已存在时拒绝覆盖。首次登录账号 owner，初始密码从本机 .env 的 BOOTSTRAP_PASSWORD 读取，不要将文件发送到聊天或上传。首次登录后生成恢复码；已有用户不会被初始化脚本覆盖。数据库应用账号仅 DML，Flyway 单独使用迁移账号。
 
 生产 Cookie 默认 Secure，需要外层 HTTPS 代理。Compose 只在 127.0.0.1:8088 发布前端端口，不向宿主发布数据库与 API。仅做本机 HTTP 演练时，明确将 SESSION_COOKIE_SECURE 改为 false；正式使用 HTTPS 时恢复 true。域名、TLS 与实际访问入口不由本脚本自动配置。
 
@@ -39,7 +39,7 @@ GET /api/health/live 只判断进程；GET /api/health/ready 检查数据库连�
 
 默认在 runtime/backups 下新建目录，也可用 --output 指定新目录。工具先核对 Compose 项目标签，然后停止本栈后端，使数据库和图片处于同一写入边界；导出完成或失败后恢复原本运行的后端。短暂维护期间前端 API 会不可用。
 
-备份包括 database.sql.gz、media.tar.gz 和 manifest.json；清单记录迁移版本、大小与 SHA-256，不保存明文环境密码。不要手动修改备份文件。导出用迁移账号只操作 zhijian_db，不读取其他实例或其他库。
+备份包括 database.sql.gz、media.tar.gz 和 manifest.json；清单记录迁移版本、大小与 SHA-256，不保存明文环境密码，也不包含 `.env`。请使用不与备份目录放在一起的安全存储，单独备份 `.env`，特别是 `BETWEEN_SECURITY_ENCRYPTION_KEY`。恢复账号安全数据需要原加密密钥；若密钥遗失，已保存的验证器密钥将无法解密。不要手动修改备份文件。导出用迁移账号只操作 zhijian_db，不读取其他实例或其他库。
 
 ## 恢复到新环境
 

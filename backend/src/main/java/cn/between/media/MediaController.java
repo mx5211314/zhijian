@@ -14,9 +14,11 @@ import org.springframework.web.multipart.MultipartFile;
 public class MediaController {
 
   private final MediaService service;
+  private final MediaThumbnails thumbnails;
 
-  public MediaController(MediaService service) {
+  public MediaController(MediaService service, MediaThumbnails thumbnails) {
     this.service = service;
+    this.thumbnails = thumbnails;
   }
 
   @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -30,6 +32,7 @@ public class MediaController {
   @GetMapping("/{id}")
   public ResponseEntity<Resource> read(
     @PathVariable String id,
+    @RequestParam(required = false) Integer width,
     @AuthenticationPrincipal MemberPrincipal p
   ) throws IOException {
     var asset = service.readable(id, p.id());
@@ -38,7 +41,9 @@ public class MediaController {
     return ResponseEntity.ok()
       .contentType(MediaType.parseMediaType(asset.contentType))
       .cacheControl(CacheControl.noStore())
+      .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.inline()
+        .filename("image/png".equals(asset.contentType) ? "image.png" : "image.jpg").build().toString())
       .header("X-Content-Type-Options", "nosniff")
-      .body(resource);
+      .body(width == null ? resource : thumbnails.read(asset, resource, width));
   }
 }

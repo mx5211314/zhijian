@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import ResponsiveImage from '../components/ResponsiveImage.vue'
 import { onMounted, ref } from 'vue'
+import { isAxiosError } from 'axios'
 import { ArrowRight, LoaderCircle, LockKeyhole, Users } from '@lucide/vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
@@ -17,6 +19,8 @@ const invitation = ref<InvitePreview>(),
   loading = ref(true),
   busy = ref(false)
 const token = String(route.params.token)
+const message = ref(''),
+  completed = ref(false)
 onMounted(async () => {
   try {
     invitation.value = await api.invitation(token)
@@ -27,15 +31,29 @@ onMounted(async () => {
   }
 })
 async function join() {
+  if (busy.value || completed.value || !invitation.value) return
+  if (!message.value.trim()) {
+    error.value = '请简单说明你是谁，让朋友确认身份'
+    return
+  }
   busy.value = true
   error.value = ''
   try {
-    const result = await api.accept(token)
+    const result = await api.accept(token, message.value.trim())
+    completed.value = true
+    invitation.value = undefined
     await space.changed()
-    await router.push('/circles/' + result.circleId)
-    space.message('朋友到齐，故事可以继续了。')
+    await router.replace(
+      result.currentMember ? '/circles/' + result.circleId : '/join-requests?request=' + result.id,
+    )
+    space.message(
+      result.currentMember ? '你已经在圈子里了。' : '申请已提交，等待圈主或管理员确认。',
+    )
   } catch (e) {
-    error.value = errorMessage(e)
+    if (isAxiosError(e) && e.response?.status === 410) invitation.value = undefined
+    error.value = completed.value
+      ? '申请已经提交，请从“我的入圈申请”查看进度，不用再次申请。'
+      : errorMessage(e)
   } finally {
     busy.value = false
   }
@@ -44,41 +62,70 @@ async function join() {
 <template>
   <main class="min-h-dvh flex justify-center items-center p-6 bg-[#f4f7eb]">
     <section class="paper-panel w-full max-w-md overflow-hidden">
-      <img
+      <ResponsiveImage
         v-if="invitation"
+        sizes="(max-width: 639px) 90vw, 448px"
+        priority
         :src="coverUrl(invitation.coverKey)"
         :alt="invitation.circleName + '的封面'"
         class="w-full h-44"
       />
       <div class="p-7">
-        <div v-if="loading" class="loading">
+        <div :aria-busy="loading" role="status" v-if="loading" class="loading">
           <LoaderCircle :size="20" class="spinner" />正在打开朋友的邀请…
         </div>
         <template v-if="invitation"
           ><div class="section-kicker flex items-center gap-2">
-            <Users :size="13" />YOU ARE ONE OF US
+            <Users :size="13" />A FRIEND'S INVITATION
           </div>
-          <h1 class="page-title mt-3">「{{ invitation.circleName }}」<br />给你留了一个位置。</h1>
+          <h1 class="page-title mt-3">申请加入<br />「{{ invitation.circleName }}」</h1>
           <p class="page-description mb-6">{{ invitation.description }}</p>
-          <RegisterForm v-if="!auth.user" :token="token" /><template v-else
-            ><p class="text-[12px] mt-5 text-[#5d784b]">
-              以 {{ auth.user.displayName }} 的身份加入圈子
+          <RouterLink
+            v-if="invitation.requestId"
+            :to="'/join-requests?request=' + invitation.requestId"
+            class="button button-primary w-full"
+            >查看我的申请<ArrowRight :size="14"
+          /></RouterLink>
+          <RegisterForm v-else-if="!auth.user" :token="token" />
+          <form :aria-busy="busy" v-else @submit.prevent="join">
+            <p class="text-[12px] mt-5 text-[#5d784b]">
+              以 {{ auth.user.displayName }} 的身份提交申请
             </p>
-            <button class="button button-primary w-full mt-5" :disabled="busy" @click="join">
-              <LoaderCircle v-if="busy" :size="15" class="spinner" />加入这个小圈子<ArrowRight
+            <label class="field mt-4"
+              ><span class="field-label">我是谁 · 申请说明</span
+              ><textarea
+                v-model="message"
+                class="input !min-h-24"
+                required
+                maxlength="200"
+                :disabled="busy || completed"
+                placeholder="让圈主认出你，简单说说你是谁。"
+              />
+            </label>
+            <button
+              class="button button-primary w-full mt-5"
+              type="submit"
+              :disabled="busy || completed"
+            >
+              <LoaderCircle v-if="busy" :size="15" class="spinner" />提交入圈申请<ArrowRight
                 :size="14"
-              /></button></template
-          ><RouterLink
+              />
+            </button>
+          </form>
+          <RouterLink
             v-if="!auth.user"
             :to="{ path: '/login', query: { redirect: route.fullPath } }"
             class="text-link justify-center w-full mt-4"
             >已经有账号？先登录</RouterLink
           >
           <p class="field-hint mt-6 flex gap-2 items-center">
-            <LockKeyhole :size="12" />圈内内容仅对成员可见。
+            <LockKeyhole :size="12" />一条邀请只供一人申请。朋友确认后，才会开放圈内内容。
           </p></template
         >
         <p v-if="error" role="alert" class="error-text mt-4">{{ error }}</p>
+        <RouterLink v-if="completed" to="/join-requests" class="button mt-5"
+          >我的入圈申请</RouterLink
+        >
         <RouterLink v-if="error && !invitation" to="/" class="button mt-5">回到首页</RouterLink>
       </div>
     </section>

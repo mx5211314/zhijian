@@ -12,6 +12,7 @@ import {
 import { api, errorMessage } from '../lib/api'
 import { fullDate, relativeDate } from '../lib/format'
 import { useSpaceStore } from '../stores/space'
+import { useConfirmationStore } from '../stores/confirmation'
 import type { ContentReport, ModerationItem, SafetyPage, UserBlock } from '../types'
 import Avatar from '../components/Avatar.vue'
 
@@ -26,6 +27,7 @@ const error = ref('')
 const notes = ref<Record<number, string>>({})
 const busyId = ref<number>()
 const space = useSpaceStore()
+const confirmation = useConfirmationStore()
 const reasonLabel: Record<ContentReport['reason'], string> = {
   SPAM: '垃圾或误导内容',
   HARASSMENT: '骚扰或攻击',
@@ -77,7 +79,15 @@ async function load(moreReports = false, moreQueue = false) {
 
 async function unblock(block: UserBlock) {
   if (busyId.value || loading.value) return
-  if (!confirm('解除对「' + block.displayName + '」的屏蔽？对方仍可能单独屏蔽你。')) return
+  if (
+    !(await confirmation.ask({
+      title: '解除对「' + block.displayName + '」的屏蔽？',
+      message: '解除后可以重新看到符合圈子权限的内容；对方的屏蔽设置不受影响。',
+      confirmLabel: '解除屏蔽',
+    }))
+  )
+    return
+  if (busyId.value || loading.value) return
   busyId.value = -block.userId
   error.value = ''
   try {
@@ -121,7 +131,7 @@ onMounted(() => void load())
 </script>
 
 <template>
-  <RouterLink to="/profile" class="text-link mb-5"><ArrowLeft :size="13" />回到我的空间</RouterLink>
+  <RouterLink to="/profile" class="workspace-back-link"><ArrowLeft :size="16" />回到我的空间</RouterLink>
   <header class="mb-6">
     <h1 class="page-title">社区安全</h1>
     <p class="page-description">
@@ -129,7 +139,7 @@ onMounted(() => void load())
     </p>
   </header>
   <p v-if="error" class="error-text mb-5" role="alert">{{ error }}</p>
-  <p v-if="loading" class="field-hint mb-5" role="status">正在读取社区安全记录…</p>
+  <p :aria-busy="loading" v-if="loading" class="field-hint mb-5" role="status">正在读取社区安全记录…</p>
 
   <section class="paper-panel p-5 mb-5" aria-labelledby="blocked-title">
     <div class="section-heading">

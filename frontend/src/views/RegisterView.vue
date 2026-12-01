@@ -16,6 +16,7 @@ const auth = useAuthStore()
 const useInvitation = ref(false)
 const requiresInvitation = computed(() => auth.config.registrationMode === 'INVITE_ONLY')
 async function verify() {
+  if (busy.value) return
   error.value = ''
   const value = inviteToken(invitation.value)
   if (!value) {
@@ -43,15 +44,23 @@ function withoutInvitation() {
 }
 </script>
 <template>
-  <AuthLayout
+  <AuthLayout class="register-layout"
     ><span class="section-kicker">A LITTLE SPACE FOR YOU</span>
-    <h1 class="mt-3">
-      {{ requiresInvitation || useInvitation ? '朋友给你留了个位置。' : '先拥有一个自己的空间。' }}
+    <h1
+      class="register-title mt-3"
+      :aria-label="
+        requiresInvitation || useInvitation ? '朋友给你留了个位置。' : '先拥有一个自己的空间。'
+      "
+    >
+      <template v-if="requiresInvitation || useInvitation"
+        >朋友给你<span class="register-title-phrase">留了个位置。</span></template
+      >
+      <template v-else>先拥有一个<span class="register-title-phrase">自己的空间。</span></template>
     </h1>
     <p class="text-[12px] text-[#56684a] mt-3 mb-6">
       {{
         requiresInvitation || useInvitation
-          ? '确认邀请后创建账号，就能加入朋友的圈子。'
+          ? '创建账号并说明你是谁，圈主或管理员确认后即可加入。'
           : '设置昵称、账号和密码，就可以开始记录。'
       }}
     </p>
@@ -59,19 +68,20 @@ function withoutInvitation() {
       <RegisterForm />
       <button
         type="button"
-        class="text-link justify-center w-full mt-5"
+        class="button register-invite-entry w-full mt-4"
         @click="useInvitation = true"
       >
-        我有朋友的邀请
+        <Users :size="15" />我有朋友的邀请<ArrowRight :size="14" />
       </button>
     </template>
-    <form v-else-if="!preview" class="space-y-5" @submit.prevent="verify">
+    <form :aria-busy="busy" v-else-if="!preview" class="space-y-5" @submit.prevent="verify">
       <label class="field"
         ><span class="field-label">朋友的邀请链接或邀请码</span
         ><textarea
           v-model="invitation"
           class="input !min-h-24"
           required
+          :disabled="busy"
           maxlength="500"
           placeholder="粘贴朋友发给你的邀请链接"
         />

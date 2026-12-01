@@ -1,0 +1,3 @@
+ALTER TABLE notification_preference ADD COLUMN subscribed_verified_at TIMESTAMP;
+ALTER TABLE notification_preference ADD COLUMN response_subscribed_at TIMESTAMP;
+ALTER TABLE notification_preference ADD COLUMN announcement_subscribed_at TIMESTAMP;

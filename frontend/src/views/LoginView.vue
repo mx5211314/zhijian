@@ -8,6 +8,8 @@ import { loginRedirect } from '../lib/auth-validation'
 import { recoveryQuery } from '../lib/recovery-validation'
 import AuthLayout from '../components/AuthLayout.vue'
 import PasswordInput from '../components/PasswordInput.vue'
+import { isAxiosError } from 'axios'
+import { advancedSecurity, passkeyError, passkeySupported } from '../lib/advanced-security'
 const auth = useAuthStore(),
   route = useRoute(),
   router = useRouter()
@@ -15,6 +17,29 @@ const username = ref(recoveryQuery(route.query.username, undefined).username ?? 
   password = ref(''),
   error = ref(''),
   busy = ref(false)
+const secondStep = ref(false),
+  code = ref(''),
+  trustDevice = ref(false)
+const supported = passkeySupported()
+async function completeLogin(kind: 'code' | 'passkey') {
+  if (busy.value) return
+  busy.value = true
+  error.value = ''
+  try {
+    await refreshCsrf()
+    auth.user =
+      kind === 'code'
+        ? await advancedSecurity.verify(code.value, trustDevice.value)
+        : await advancedSecurity.loginPasskey()
+    auth.contentHidden = false
+    password.value = code.value = ''
+    await router.replace(loginRedirect(route.query.redirect))
+  } catch (cause) {
+    error.value = passkeyError(cause) ?? errorMessage(cause)
+  } finally {
+    busy.value = false
+  }
+}
 async function login(demo = false) {
   if (busy.value) return
   busy.value = true
@@ -28,7 +53,11 @@ async function login(demo = false) {
     )
     await router.replace(loginRedirect(route.query.redirect))
   } catch (e) {
-    error.value = errorMessage(e)
+    if (isAxiosError(e) && e.response?.data?.code === 'TWO_FACTOR_REQUIRED') {
+      secondStep.value = true
+      password.value = ''
+      await refreshCsrf()
+    } else error.value = errorMessage(e)
   } finally {
     busy.value = false
   }
@@ -52,7 +81,7 @@ async function login(demo = false) {
     <p v-if="route.query.expired === '1'" role="status" class="field-hint mb-5">
       登录已过期，请重新登录，随后返回刚才的页面。
     </p>
-    <form class="space-y-5" @submit.prevent="login()">
+    <form v-if="!secondStep" :aria-busy="busy" class="space-y-5" @submit.prevent="login()">
       <label class="field"
         ><span class="field-label">账号</span
         ><input
@@ -71,15 +100,79 @@ async function login(demo = false) {
           >忘记密码？</RouterLink
         >
       </div>
-      <p v-if="error" class="error-text" role="alert">{{ error }}</p>
       <button type="submit" class="button button-primary w-full" :disabled="busy">
         <LoaderCircle v-if="busy" :size="15" class="spinner" />{{
           busy ? '正在登录…' : '走进我们的空间'
         }}<ArrowRight v-if="!busy" :size="14" />
       </button>
     </form>
+    <form v-else class="space-y-5" :aria-busy="busy" @submit.prevent="completeLogin('code')">
+      <p class="field-hint">密码已确认，请打开验证器完成第二步。验证码成功使用后不可重复使用。</p>
+      <label class="field"
+        ><span class="field-label">登录验证码</span
+        ><input
+          v-model="code"
+          class="input"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          maxlength="6"
+          pattern="[0-9]{6}"
+          required
+          autofocus
+          placeholder="6 位验证码"
+          :disabled="busy"
+      /></label>
+      <label class="flex items-start gap-3 text-[12px] leading-6"
+        ><input
+          v-model="trustDevice"
+          type="checkbox"
+          class="mt-1 size-4 shrink-0"
+          :disabled="busy"
+        /><span>信任此设备 30 天，下次密码登录免输验证码。请勿在公用设备选择。</span></label
+      >
+      <p v-if="error" class="error-text" role="alert">{{ error }}</p>
+      <button
+        type="submit"
+        class="button button-primary w-full"
+        :disabled="busy || code.length !== 6"
+      >
+        <LoaderCircle v-if="busy" :size="15" class="spinner" />验证并登录
+      </button>
+      <button
+        type="button"
+        class="text-link"
+        :disabled="busy"
+        @click="
+          secondStep = false;
+          code = '';
+          error = '';
+          trustDevice = false
+        "
+      >
+        重新输入账号密码
+      </button>
+      <p class="field-hint">
+        验证器遗失？<RouterLink
+          :to="{ path: '/recover', query: recoveryQuery(username, route.query.redirect) }"
+          class="text-link"
+          >使用恢复码或邮箱找回</RouterLink
+        >
+      </p>
+    </form>
     <button
-      v-if="auth.config.demo"
+      type="button"
+      class="button w-full mt-3"
+      :disabled="busy || !supported"
+      @click="completeLogin('passkey')"
+    >
+      使用 Passkey / 生物识别登录
+    </button>
+    <p v-if="error && !secondStep" class="error-text mt-3" role="alert">{{ error }}</p>
+    <p v-if="!supported" class="field-hint mt-2">
+      当前浏览器或地址不支持 Passkey，可继续使用账号密码。
+    </p>
+    <button
+      v-if="auth.config.demo && !secondStep"
       class="button w-full mt-3"
       :disabled="busy"
       @click="login(true)"

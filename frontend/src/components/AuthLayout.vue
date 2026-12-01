@@ -1,14 +1,22 @@
 <script setup lang="ts">
 import { Leaf } from '@lucide/vue'
+import ResponsiveImage from './ResponsiveImage.vue'
+import AccessibilitySettings from './AccessibilitySettings.vue'
 </script>
 <template>
   <div class="login-layout">
     <section class="login-cover">
-      <img src="/images/mountain.jpg" alt="宁静的山间湖泊" /><RouterLink
+      <ResponsiveImage class="login-cover-photo" src="/images/mountain.jpg" alt="宁静的山间湖泊" sizes="(max-width: 767px) 100vw, 50vw" priority /><RouterLink
         to="/"
-        class="flex gap-3 items-center w-fit"
-        ><span class="brand-symbol !bg-white/15 !text-white">间</span
-        ><span
+        class="login-brand"
+        ><img
+          class="brand-symbol"
+          src="/brand-mark.svg"
+          alt="之间 · 共同空间标志"
+          width="44"
+          height="44"
+          style="width: 44px; height: 44px"
+        /><span
           ><span class="block text-[25px] tracking-[5px]">之间</span
           ><span class="block text-[11px] tracking-[2px] text-white/80">BETWEEN US</span></span
         ></RouterLink
@@ -26,12 +34,14 @@ import { Leaf } from '@lucide/vue'
         <Leaf :size="12" />从熟悉的人开始，让故事慢慢发生。
       </p>
     </section>
-    <main class="login-panel">
+    <main id="main-content" tabindex="-1" class="login-panel">
       <div class="login-form">
+        <div class="auth-accessibility"><AccessibilitySettings /></div>
         <slot />
         <nav aria-label="使用与隐私" class="flex justify-center flex-wrap gap-5 mt-6 text-xs">
           <RouterLink to="/privacy" class="text-link min-h-11">隐私说明</RouterLink
           ><RouterLink to="/terms" class="text-link min-h-11">使用约定</RouterLink>
+          <RouterLink to="/help" class="text-link min-h-11">帮助中心</RouterLink>
         </nav>
       </div>
     </main>

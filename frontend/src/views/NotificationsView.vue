@@ -1,105 +1,172 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { CheckCheck, LoaderCircle, MessageCircle, Users } from '@lucide/vue'
-import { useSpaceStore } from '../stores/space'
-import { api, errorMessage } from '../lib/api'
-import { relativeDate } from '../lib/format'
-import Avatar from '../components/Avatar.vue'
-import EmptyState from '../components/EmptyState.vue'
-const space = useSpaceStore()
-const reading = ref(false)
-async function retry() {
-  if (space.loading) return
-  try {
-    await space.load()
-  } catch {
-    /* 具体原因由列表错误区域展示。 */
-  }
+import { computed, onMounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { Settings2 } from '@lucide/vue'
+import AnnouncementTimeline from '../components/AnnouncementTimeline.vue'
+import JoinRequestNotices from '../components/JoinRequestNotices.vue'
+import OccasionNotices from '../components/OccasionNotices.vue'
+import CapsuleNotices from '../components/CapsuleNotices.vue'
+import SharedItemNotices from '../components/SharedItemNotices.vue'
+import '../styles/shared-items.css'
+import { useJoinRequestStore } from '../stores/join-requests'
+import NotificationSettingsPanel from '../components/NotificationSettingsPanel.vue'
+import NotificationCategoryList from '../components/NotificationCategoryList.vue'
+import NotificationGroupList from '../components/NotificationGroupList.vue'
+import SecurityEventsPanel from '../components/SecurityEventsPanel.vue'
+import { categoryLabels, type NotificationCategory } from '../lib/notification-categories'
+import { useNotificationUnreadStore } from '../stores/notification-unread'
+import NotificationCategoryRead from '../components/NotificationCategoryRead.vue'
+const unread = useNotificationUnreadStore()
+const route = useRoute(),
+  router = useRouter()
+const joins = useJoinRequestStore()
+const primaryCategories: NotificationCategory[] = ['comments', 'mentions', 'contributions', 'activities']
+function refreshCategories() { void unread.refresh() }
+onMounted(() => { refreshCategories(); void joins.load() })
+const selectedCategory = computed(() =>
+  primaryCategories.includes(route.query.tab as NotificationCategory)
+    ? (route.query.tab as NotificationCategory)
+    : undefined,
+)
+const settingsOpen = computed(() => route.query.settings === '1')
+async function showSettings(open: boolean) {
+  const query = { ...route.query }
+  if (open) query.settings = '1'
+  else delete query.settings
+  await router.replace({ query })
 }
-async function readAll() {
-  if (reading.value || !space.unread || space.loading) return
-  reading.value = true
-  // 仅标记本次已加载的通知；提交期间新收到的消息不在本地误标已读。
-  const ids = new Set(space.notifications.map((item) => item.id))
-  try {
-    await api.readNotifications()
-    space.notifications = space.notifications.map((item) =>
-      ids.has(item.id) ? { ...item, read: true } : item,
-    )
-    space.message('消息都看过啦')
-    try {
-      await space.load()
-    } catch {
-      /* 已读已成功，刷新失败不能假报标记失败。 */
-    }
-  } catch (e) {
-    space.message(errorMessage(e), true)
-  } finally {
-    reading.value = false
-  }
+const tab = computed(
+  () =>
+    selectedCategory.value ??
+    (route.query.tab === 'security'
+      ? 'security'
+      : route.query.tab === 'items'
+        ? 'items'
+        : route.query.tab === 'capsules'
+          ? 'capsules'
+          : route.query.tab === 'occasions'
+            ? 'occasions'
+            : route.query.tab === 'requests'
+              ? 'requests'
+              : route.query.tab === 'responses'
+                ? 'responses'
+                : 'announcements'),
+)
+async function setTab(
+  value:
+    | NotificationCategory
+    | 'security'
+    | 'announcements'
+    | 'responses'
+    | 'requests'
+    | 'occasions'
+    | 'capsules'
+    | 'items',
+) {
+  if (value === 'requests') void joins.load()
+  await router.replace({ query: { ...route.query, tab: value } })
 }
 </script>
 <template>
-  <header class="pt-2 mb-6">
-    <div class="section-kicker">SOMEONE REMEMBERS TOO</div>
-    <h1 class="page-title mt-3">你的故事，有人回应。</h1>
-    <p class="page-description">朋友补上的记忆、接上的话，都在这里。</p>
+  <header class="notification-center-header">
+    <div class="section-kicker">NEWS & CONNECTIONS</div>
+    <h1 class="page-title mt-3">通知中心</h1>
+    <p class="page-description">评论、提及、共同回忆和账号动态，按分类查看。</p>
+    <button type="button" class="button button-small mt-4" @click="showSettings(true)">
+      <Settings2 :size="15" aria-hidden="true" />提醒设置
+    </button>
   </header>
-  <div class="section-heading">
-    <span class="text-[12px] text-[#667057]">{{
-      space.unread ? space.unread + ' 条还没读的回应' : '所有回应'
-    }}</span
-    ><button
-      class="text-link"
-      v-if="space.unread"
-      :disabled="reading || space.loading"
-      @click="readAll"
-    >
-      <LoaderCircle v-if="reading" :size="14" class="spinner" /><CheckCheck v-else :size="14" />{{
-        reading ? '正在标记…' : '全部标为已读'
-      }}
-    </button>
-  </div>
-  <div v-if="space.loadError" class="mb-4">
-    <p class="error-text" role="alert">{{ space.loadError }}</p>
-    <button class="button mt-3" :disabled="space.loading" @click="retry">重新加载消息</button>
-  </div>
-  <p v-if="space.loading" class="loading" role="status">
-    <LoaderCircle :size="18" class="spinner" />正在取回回应…
-  </p>
-  <section
-    v-if="space.notifications.length"
-    class="paper-panel overflow-hidden"
-    :aria-busy="space.loading"
-  >
+  <NotificationSettingsPanel v-if="settingsOpen" @close="showSettings(false)" />
+  <div class="notification-center-tabs" role="group" aria-label="通知分类">
     <button
-      v-for="item in space.notifications"
-      :key="item.id"
-      class="notification-item"
-      :class="{ unread: !item.read }"
-      @click="space.postId = item.postId"
+      type="button"
+      :aria-pressed="tab === 'responses'"
+      :class="{ selected: tab === 'responses' }"
+      @click="setTab('responses')"
     >
-      <Avatar :user="item.actor" :size="38" />
-      <div class="flex-1 min-w-0">
-        <div class="text-[12px] text-[#5d714e]">
-          <span class="font-medium">{{ item.actor.displayName }}</span
-          >{{ item.kind === 'CONTRIBUTION' ? ' 给回忆补上了一个视角' : ' 和你聊了聊这件小事' }}
-        </div>
-        <p class="text-[11px] text-[#656f59] mt-2 line-clamp-2">{{ item.body }}</p>
-        <div class="text-[11px] text-[#666e5c] mt-3 flex items-center gap-2">
-          <Users v-if="item.kind === 'CONTRIBUTION'" :size="11" /><MessageCircle
-            v-else
-            :size="11"
-          /><span class="truncate">{{ item.postTitle }}</span
-          ><span class="ml-auto shrink-0">{{ relativeDate(item.createdAt) }}</span>
-        </div>
-      </div>
-      <span v-if="!item.read" class="size-1.5 rounded-full bg-[#b79b69] mt-2 shrink-0" />
+      朋友互动<span v-if="unread.responses">{{ unread.responses }}</span>
     </button>
-  </section>
-  <EmptyState
-    v-if="space.loaded && !space.loading && !space.loadError && !space.notifications.length"
-    title="暂时没有新回应"
-    text="发一条小事、邀请一位朋友，故事会慢慢热闹起来。"
+    <button
+      v-for="category in primaryCategories"
+      :key="category"
+      type="button"
+      :aria-pressed="tab === category"
+      :class="{ selected: tab === category }"
+      @click="setTab(category)"
+    >
+      {{ categoryLabels[category]
+      }}<span v-if="unread.counts[category]">{{ unread.counts[category] }}</span>
+    </button>
+    <button
+      type="button"
+      :aria-pressed="tab === 'requests'"
+      :class="{ selected: tab === 'requests' }"
+      @click="setTab('requests')"
+    >
+      入圈申请<span v-if="unread.counts.requests">{{ unread.counts.requests }}</span>
+    </button>
+    <button
+      type="button"
+      :aria-pressed="tab === 'announcements'"
+      :class="{ selected: tab === 'announcements' }"
+      @click="setTab('announcements')"
+    >
+      系统公告<span v-if="unread.counts.announcements">{{ unread.counts.announcements }}</span>
+    </button>
+    <button
+      type="button"
+      :aria-pressed="tab === 'security'"
+      :class="{ selected: tab === 'security' }"
+      @click="setTab('security')"
+    >
+      账号安全<span v-if="unread.counts.security">{{ unread.counts.security }}</span>
+    </button>
+    <button
+      type="button"
+      :aria-pressed="tab === 'occasions'"
+      :class="{ selected: tab === 'occasions' }"
+      @click="setTab('occasions')"
+    >
+      活动与纪念日<span v-if="unread.counts.occasions">{{ unread.counts.occasions }}</span>
+    </button>
+    <button
+      type="button"
+      :aria-pressed="tab === 'capsules'"
+      :class="{ selected: tab === 'capsules' }"
+      @click="setTab('capsules')"
+    >
+      时间胶囊<span v-if="unread.counts.capsules">{{ unread.counts.capsules }}</span>
+    </button>
+    <button
+      type="button"
+      :aria-pressed="tab === 'items'"
+      :class="{ selected: tab === 'items' }"
+      @click="setTab('items')"
+    >
+      共享物品与借还<span v-if="unread.counts.items">{{ unread.counts.items }}</span>
+    </button>
+  </div>
+  <NotificationCategoryRead :category="tab" />
+  <NotificationGroupList
+    v-if="selectedCategory && selectedCategory !== 'activities'"
+    :key="selectedCategory"
+    :category="selectedCategory"
+    @read="refreshCategories"
   />
+  <NotificationCategoryList
+    v-else-if="selectedCategory === 'activities'"
+    category="activities"
+    @read="refreshCategories"
+  />
+  <template v-else-if="tab === 'security'"
+    ><SecurityEventsPanel /><RouterLink class="button mb-5" to="/security"
+      >管理登录设备与账号安全</RouterLink
+    ></template
+  >
+  <SharedItemNotices v-else-if="tab === 'items'" />
+  <CapsuleNotices v-else-if="tab === 'capsules'" />
+  <OccasionNotices v-else-if="tab === 'occasions'" />
+  <AnnouncementTimeline v-else-if="tab === 'announcements'" />
+  <JoinRequestNotices v-else-if="tab === 'requests'" />
+  <NotificationGroupList v-else @read="refreshCategories" />
 </template>

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createPinia, setActivePinia } from 'pinia'
 import { createRenderer, h, nextTick, reactive, ssrContextKey, type Ref } from 'vue'
 import ProfileView from './ProfileView.vue'
 
@@ -9,11 +10,16 @@ const mocks = vi.hoisted(() => ({
   prepareImageUpload: vi.fn(),
   changed: vi.fn(),
   message: vi.fn(),
+  ask: vi.fn(),
   auth: { user: { displayName: '阿寻', bio: '日常', avatarColor: 'sage', avatarUrl: '/avatar' } },
 }))
 vi.mock('../stores/auth', () => ({ useAuthStore: () => mocks.auth }))
 vi.mock('../stores/space', () => ({
   useSpaceStore: () => ({ refreshKey: 0, changed: mocks.changed, message: mocks.message }),
+}))
+vi.mock('../stores/confirmation', () => ({ useConfirmationStore: () => ({ ask: mocks.ask }) }))
+vi.mock('../stores/notice', () => ({
+  useNoticeStore: () => ({ canManage: false, reset: vi.fn() }),
 }))
 vi.mock('vue-router', () => ({ useRoute: () => ({ query: {} }), useRouter: () => ({}) }))
 vi.mock('../lib/api', () => ({
@@ -40,10 +46,14 @@ type State = {
   cursor: Ref<number | undefined>
   retryMore: Ref<boolean>
   hasUnsavedChanges: Ref<boolean>
+  avatarMode: Ref<'photo' | 'text'>
+  previewUrl: Ref<string | undefined>
+  photo: Ref<File | undefined>
   load: (more?: boolean) => Promise<void>
   save: () => Promise<void>
-  closeEdit: () => void
+  closeEdit: () => Promise<void>
   restoreTextAvatar: () => void
+  usePhotoAvatar: () => void
   choosePhoto: (event: Event) => Promise<void>
 }
 
@@ -91,6 +101,7 @@ function deferred<T>() {
 }
 
 beforeEach(() => {
+  setActivePinia(createPinia())
   vi.clearAllMocks()
   mocks.auth.user = reactive({
     displayName: '阿寻',
@@ -100,6 +111,7 @@ beforeEach(() => {
   })
   mocks.feed.mockResolvedValue({ items: [], nextCursor: undefined })
   mocks.updateProfile.mockResolvedValue(mocks.auth.user)
+  mocks.ask.mockReset().mockResolvedValue(false)
   vi.stubGlobal('window', { confirm: vi.fn().mockReturnValue(false) })
   vi.spyOn(console, 'warn').mockImplementation(() => {})
 })
@@ -155,11 +167,11 @@ describe('个人资料交互回归', () => {
     const state = await openEditor()
     expect(state.hasUnsavedChanges.value).toBe(false)
     state[field].value = field === 'color' ? 'peach' : '修改后'
-    state.closeEdit()
-    expect(window.confirm).toHaveBeenCalledOnce()
+    await state.closeEdit()
+    expect(mocks.ask).toHaveBeenCalledOnce()
     expect(state.edit.value).toBe(true)
-    vi.mocked(window.confirm).mockReturnValueOnce(true)
-    state.closeEdit()
+    mocks.ask.mockResolvedValueOnce(true)
+    await state.closeEdit()
     await nextTick()
     expect(state.edit.value).toBe(false)
     state.edit.value = true
@@ -169,16 +181,16 @@ describe('个人资料交互回归', () => {
 
   it('移除照片也视为未保存修改；无修改关闭不确认', async () => {
     const state = await openEditor()
-    state.closeEdit()
+    await state.closeEdit()
     expect(window.confirm).not.toHaveBeenCalled()
     await nextTick()
     state.edit.value = true
     await nextTick()
     state.restoreTextAvatar()
     expect(state.hasUnsavedChanges.value).toBe(true)
-    state.closeEdit()
+    await state.closeEdit()
     expect(state.edit.value).toBe(true)
-    expect(window.confirm).toHaveBeenCalledOnce()
+    expect(mocks.ask).toHaveBeenCalledOnce()
   })
 
   it('照片处理和保存期间不能关闭，所选照片纳入未保存确认', async () => {
@@ -192,20 +204,20 @@ describe('个人资料交互回归', () => {
       target: { files: [file], value: 'photo.png' },
     } as unknown as Event)
     expect(state.busy.value).toBe(true)
-    state.closeEdit()
+    await state.closeEdit()
     expect(state.edit.value).toBe(true)
     expect(window.confirm).not.toHaveBeenCalled()
     prepared.resolve(file)
     await choosing
     expect(state.hasUnsavedChanges.value).toBe(true)
-    state.closeEdit()
-    expect(window.confirm).toHaveBeenCalledOnce()
+    await state.closeEdit()
+    expect(mocks.ask).toHaveBeenCalledOnce()
     const upload = deferred<{ id: string }>()
     mocks.upload.mockReturnValueOnce(upload.promise)
     const saving = state.save()
-    state.closeEdit()
+    await state.closeEdit()
     expect(state.edit.value).toBe(true)
-    expect(window.confirm).toHaveBeenCalledOnce()
+    expect(mocks.ask).toHaveBeenCalledOnce()
     upload.resolve({ id: 'media-1' })
     await saving
     expect(mocks.updateProfile).toHaveBeenCalledWith(
@@ -213,5 +225,92 @@ describe('个人资料交互回归', () => {
     )
     expect(state.edit.value).toBe(false)
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:photo')
+  })
+
+  it('已保存照片默认进入照片模式，切换文字再切回不制造修改', async () => {
+    const state = await openEditor()
+    expect(state.avatarMode.value).toBe('photo')
+    expect(state.previewUrl.value).toBe('/avatar')
+    state.restoreTextAvatar()
+    expect(state.previewUrl.value).toBeUndefined()
+    expect(state.hasUnsavedChanges.value).toBe(true)
+    state.usePhotoAvatar()
+    expect(state.previewUrl.value).toBe('/avatar')
+    expect(state.hasUnsavedChanges.value).toBe(false)
+    await state.closeEdit()
+    expect(mocks.ask).not.toHaveBeenCalled()
+    expect(mocks.updateProfile).not.toHaveBeenCalled()
+  })
+
+  it('文字头像不重复请求清除，空照片模式拒绝保存', async () => {
+    mocks.auth.user.avatarUrl = ''
+    const state = await openEditor()
+    expect(state.avatarMode.value).toBe('text')
+    state.usePhotoAvatar()
+    await state.save()
+    expect(state.error.value).toContain('请先选择一张照片')
+    expect(mocks.upload).not.toHaveBeenCalled()
+    expect(mocks.updateProfile).not.toHaveBeenCalled()
+    state.restoreTextAvatar()
+    await state.save()
+    expect(mocks.updateProfile.mock.calls[0]![0]).not.toHaveProperty('avatar')
+  })
+
+  it('恢复文字头像只在保存时清除已保存照片', async () => {
+    const state = await openEditor()
+    state.restoreTextAvatar()
+    expect(mocks.updateProfile).not.toHaveBeenCalled()
+    await state.save()
+    expect(mocks.upload).not.toHaveBeenCalled()
+    expect(mocks.updateProfile).toHaveBeenCalledWith(
+      expect.objectContaining({ avatar: { mediaId: null } }),
+    )
+    expect(window.confirm).not.toHaveBeenCalled()
+  })
+
+  it('选图失败保留原头像，取消文件选择不触发错误', async () => {
+    const state = await openEditor()
+    mocks.prepareImageUpload.mockRejectedValueOnce(new Error('无法读取图片'))
+    const file = new File(['bad'], '错误.png', { type: 'image/png' })
+    await state.choosePhoto({ target: { files: [file], value: '错误.png' } } as unknown as Event)
+    expect(state.previewUrl.value).toBe('/avatar')
+    expect(state.hasUnsavedChanges.value).toBe(false)
+    expect(state.error.value).toContain('错误.png')
+    expect(state.busy.value).toBe(false)
+    await state.choosePhoto({ target: { files: [], value: '' } } as unknown as Event)
+    expect(mocks.prepareImageUpload).toHaveBeenCalledOnce()
+  })
+
+  it('保存失败保留照片，重试复用上传结果', async () => {
+    const state = await openEditor()
+    const file = new File(['photo'], 'photo.png', { type: 'image/png' })
+    mocks.prepareImageUpload.mockResolvedValueOnce(file)
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:retry')
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
+    await state.choosePhoto({ target: { files: [file], value: '' } } as unknown as Event)
+    mocks.upload.mockResolvedValueOnce({ id: 'uploaded-once' })
+    mocks.updateProfile.mockRejectedValueOnce(new Error('保存失败'))
+    await state.save()
+    expect(state.edit.value).toBe(true)
+    expect(state.previewUrl.value).toBe('blob:retry')
+    expect(state.error.value).toBe('保存失败')
+    await state.save()
+    expect(mocks.upload).toHaveBeenCalledOnce()
+    expect(mocks.updateProfile).toHaveBeenLastCalledWith(
+      expect.objectContaining({ avatar: { mediaId: 'uploaded-once' } }),
+    )
+  })
+
+  it('照片处理完成前卸载不会再创建临时 URL', async () => {
+    const state = await openEditor()
+    const prepared = deferred<File>()
+    const file = new File(['photo'], 'photo.png', { type: 'image/png' })
+    const createUrl = vi.spyOn(URL, 'createObjectURL')
+    mocks.prepareImageUpload.mockReturnValueOnce(prepared.promise)
+    const choosing = state.choosePhoto({ target: { files: [file], value: '' } } as unknown as Event)
+    unmounts.splice(0).forEach((unmount) => unmount())
+    prepared.resolve(file)
+    await choosing
+    expect(createUrl).not.toHaveBeenCalled()
   })
 })

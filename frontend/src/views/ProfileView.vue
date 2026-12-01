@@ -1,20 +1,78 @@
 <script setup lang="ts">
+import { useOperationFeedback } from '../composables/use-operation-feedback'
+const reportFailure = useOperationFeedback()
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { Bookmark, Check, Leaf, LoaderCircle, LogOut, Pencil, Plus } from '@lucide/vue'
+import {
+  Bookmark,
+  Camera,
+  Check,
+  ImagePlus,
+  LoaderCircle,
+  LogOut,
+  Pencil,
+  Plus,
+  ShieldCheck,
+  ChevronRight,
+  FilePenLine,
+  Type,
+  Settings2,
+  LockKeyhole,
+  Archive,
+  Image,
+  BookHeart,
+  Trash2,
+} from '@lucide/vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { useSpaceStore } from '../stores/space'
+import { useConfirmationStore } from '../stores/confirmation'
 import { api, errorMessage } from '../lib/api'
 import { IMAGE_ACCEPT, prepareImageUpload } from '../lib/image-upload'
-import type { AvatarColor, Post } from '../types'
+import type { AvatarColor, Post, ProfileSummary } from '../types'
+import { useNoticeStore } from '../stores/notice'
 import Avatar from '../components/Avatar.vue'
+import ResponsiveImage from '../components/ResponsiveImage.vue'
 import BaseModal from '../components/BaseModal.vue'
 import PostCard from '../components/PostCard.vue'
 import EmptyState from '../components/EmptyState.vue'
+import ProfileCoverEditor from '../components/ProfileCoverEditor.vue'
+import ListPlaceholder from '../components/ListPlaceholder.vue'
+import InstallAppButton from '../components/InstallAppButton.vue'
+import { useSaveState } from '../composables/use-save-state'
+import SaveFeedback from '../components/SaveFeedback.vue'
+import PullToRefresh from '../components/PullToRefresh.vue'
 const auth = useAuthStore(),
   space = useSpaceStore(),
   router = useRouter(),
   route = useRoute()
+const confirmation = useConfirmationStore()
+const notice = useNoticeStore()
+const settingsOpen = ref(false),
+  personalTab = ref<'all' | 'memories' | 'photos'>('all')
+const summary = ref<ProfileSummary>()
+let summarySerial = 0
+async function loadSummary() {
+  const request = ++summarySerial
+  try {
+    const result = await api.profileSummary()
+    if (request === summarySerial) summary.value = result
+  } catch {
+    /* 不把统计失败变成主页加载失败。 */
+  }
+}
+watch(
+  () => space.refreshKey,
+  () => void loadSummary(),
+  { immediate: true },
+)
+const editCover = ref(false)
+const coverFailed = ref(false)
+watch(
+  () => auth.user?.profileCoverUrl,
+  () => {
+    coverFailed.value = false
+  },
+)
 const edit = ref(false),
   busy = ref(false),
   name = ref(''),
@@ -24,8 +82,13 @@ const edit = ref(false),
 const photo = ref<File>()
 const photoPreview = ref('')
 const uploadedId = ref<string>()
-const avatarChanged = ref(false)
-const removeAvatar = ref(false)
+const avatarInput = ref<HTMLInputElement>()
+const processingPhoto = ref(false)
+const avatarMode = ref<'photo' | 'text'>('text')
+const originalAvatarMode = ref<'photo' | 'text'>('text')
+const avatarChanged = computed(() =>
+  avatarMode.value === 'text' ? originalAvatarMode.value === 'photo' : !!photo.value,
+)
 const originalProfile = ref({ name: '', bio: '', color: 'sage' as AvatarColor })
 const hasUnsavedChanges = computed(
   () =>
@@ -34,14 +97,26 @@ const hasUnsavedChanges = computed(
     color.value !== originalProfile.value.color ||
     avatarChanged.value,
 )
-function closeEdit() {
+async function closeEdit() {
   if (busy.value) return
-  if (hasUnsavedChanges.value && !window.confirm('资料还没有保存，确定放弃修改吗？')) return
+  if (
+    hasUnsavedChanges.value &&
+    !(await confirmation.ask({
+      title: '放弃未保存的修改？',
+      message: '这次修改的头像、昵称和介绍还没有保存。继续编辑可以保留它们。',
+      confirmLabel: '放弃修改',
+      cancelLabel: '继续编辑',
+      tone: 'danger',
+    }))
+  )
+    return
+  if (busy.value) return
   edit.value = false
 }
 const previewUrl = computed(() =>
-  removeAvatar.value ? undefined : photoPreview.value || auth.user?.avatarUrl,
+  avatarMode.value === 'photo' ? photoPreview.value || auth.user?.avatarUrl : undefined,
 )
+let photoSerial = 0
 function clearPhoto() {
   if (photoPreview.value) URL.revokeObjectURL(photoPreview.value)
   photoPreview.value = ''
@@ -53,26 +128,34 @@ async function choosePhoto(event: Event) {
   const selected = input.files?.[0]
   input.value = ''
   if (!selected || busy.value) return
+  const request = ++photoSerial
   error.value = ''
   busy.value = true
+  processingPhoto.value = true
   try {
     const prepared = await prepareImageUpload(selected)
+    if (request !== photoSerial || !edit.value) return
     clearPhoto()
     photo.value = prepared
     photoPreview.value = URL.createObjectURL(prepared)
-    avatarChanged.value = true
-    removeAvatar.value = false
+    avatarMode.value = 'photo'
   } catch (cause) {
-    error.value = '「' + selected.name + '」：' + errorMessage(cause)
+    if (request === photoSerial) error.value = '「' + selected.name + '」：' + errorMessage(cause)
   } finally {
-    busy.value = false
+    if (request === photoSerial) {
+      busy.value = false
+      processingPhoto.value = false
+    }
   }
 }
 function restoreTextAvatar() {
   if (busy.value) return
-  clearPhoto()
-  avatarChanged.value = true
-  removeAvatar.value = true
+  avatarMode.value = 'text'
+  error.value = ''
+}
+function usePhotoAvatar() {
+  if (busy.value) return
+  avatarMode.value = 'photo'
   error.value = ''
 }
 const posts = ref<Post[]>([]),
@@ -80,13 +163,21 @@ const posts = ref<Post[]>([]),
   loadError = ref(''),
   cursor = ref<number>()
 const colors: AvatarColor[] = ['sage', 'peach', 'blue', 'lavender', 'sand']
+const colorLabels: Record<AvatarColor, string> = {
+  sage: '鼠尾草绿',
+  peach: '暖桃色',
+  blue: '雾蓝色',
+  lavender: '浅紫色',
+  sand: '沙米色',
+}
 let serial = 0
 const retryMore = ref(false)
 watch(edit, (open) => {
+  photoSerial++
   clearPhoto()
-  avatarChanged.value = false
-  removeAvatar.value = false
+  processingPhoto.value = false
   if (open && auth.user) {
+    avatarMode.value = originalAvatarMode.value = auth.user.avatarUrl ? 'photo' : 'text'
     name.value = auth.user.displayName
     bio.value = auth.user.bio
     color.value = auth.user.avatarColor
@@ -99,7 +190,12 @@ async function load(more = false) {
   loading.value = true
   loadError.value = ''
   try {
-    const result = await api.feed({ scope: 'mine', cursor: more ? cursor.value : undefined })
+    const result = await api.feed({
+      scope: 'mine',
+      cursor: more ? cursor.value : undefined,
+      ...(personalTab.value === 'memories' ? { kind: 'MEMORY' } : {}),
+      ...(personalTab.value === 'photos' ? { photosOnly: true } : {}),
+    })
     if (request === serial) {
       posts.value = more ? [...posts.value, ...result.items] : result.items
       cursor.value = result.nextCursor
@@ -120,9 +216,21 @@ watch(
   },
   { immediate: true },
 )
+watch(personalTab, () => {
+  posts.value = []
+  cursor.value = undefined
+  retryMore.value = false
+  void load()
+})
 onBeforeUnmount(() => {
   serial++
+  summarySerial++
+  photoSerial++
   clearPhoto()
+  photo.value = undefined
+  name.value = bio.value = ''
+  posts.value = []
+  summary.value = undefined
 })
 async function save() {
   if (busy.value) return
@@ -131,41 +239,61 @@ async function save() {
     error.value = '昵称不能为空，请填写怎么称呼你。'
     return
   }
+  if (avatarMode.value === 'photo' && !previewUrl.value) {
+    error.value = '请先选择一张照片，或切换为文字头像。'
+    return
+  }
+  if (!saveState.start()) return
   busy.value = true
   error.value = ''
   try {
-    if (photo.value && !uploadedId.value) uploadedId.value = (await api.upload(photo.value)).id
+    if (avatarMode.value === 'photo' && photo.value && !uploadedId.value)
+      uploadedId.value = (await api.upload(photo.value)).id
     auth.user = await api.updateProfile({
       displayName,
       bio: bio.value,
       avatarColor: color.value,
       ...(avatarChanged.value
-        ? { avatar: { mediaId: removeAvatar.value ? null : uploadedId.value! } }
+        ? { avatar: { mediaId: avatarMode.value === 'text' ? null : uploadedId.value! } }
         : {}),
     })
+    saveState.succeed()
     edit.value = false
     await space.changed()
     space.message('个人资料更新好了')
   } catch (e) {
+    saveState.fail(e)
     error.value = errorMessage(e)
   } finally {
     busy.value = false
   }
 }
 async function logout() {
+  const report = reportFailure.capture()
   try {
     await auth.logout()
     space.reset()
-    await router.push('/login')
+    notice.reset()
+    try {
+      await router.replace('/login')
+    } catch {
+      /* 退出成功后由 App 的隐私屏展示安全入口，不保留旧资料。 */
+    }
   } catch (e) {
-    space.message(errorMessage(e), true)
+    report(e, logout, '重试退出')
   }
 }
 function update(post: Post) {
   posts.value = posts.value.map((p) => (p.id === post.id ? post : p))
 }
+watch(() => space.postChange, change => { if (change) update(change.post) })
+const saveState = useSaveState({
+  snapshot: () => JSON.stringify([name.value, bio.value, color.value, avatarMode.value, photoPreview.value]),
+  active: () => edit.value, busy: () => busy.value || processingPhoto.value, retry: save,
+})
 </script>
 <template>
+  <PullToRefresh :refresh="() => load()" :disabled="loading">
   <section
     v-if="route.query.welcome === '1'"
     class="paper-panel p-5 mb-6"
@@ -191,158 +319,340 @@ function update(post: Post) {
       <RouterLink to="/security" class="button">生成账号恢复码</RouterLink>
     </div>
   </section>
-  <section v-if="auth.user" class="paper-panel overflow-hidden mb-7">
-    <div class="h-32 bg-[#e7edde] relative overflow-hidden">
-      <img
-        src="/images/forest.jpg"
-        alt="个人空间的森林封面"
-        class="size-full opacity-50 object-[center_60%]"
-      /><span class="absolute left-6 top-6 text-[11px] tracking-[2px] text-[#39582d]"
-        >A LITTLE SPACE OF MY OWN</span
-      >
+  <section v-if="auth.user" class="paper-panel profile-home-card">
+    <div class="personal-profile-cover">
+      <ResponsiveImage
+        sizes="(max-width: 767px) 100vw, 900px"
+        priority
+        :src="
+          !coverFailed && auth.user.profileCoverUrl
+            ? auth.user.profileCoverUrl
+            : '/images/forest.jpg'
+        "
+        :alt="auth.user.profileCoverUrl ? '个人空间的自定义封面' : '个人空间的森林封面'"
+        class="size-full"
+        :style="{ objectPosition: '50% ' + (auth.user.profileCoverPosition ?? 50) + '%' }"
+        @error="coverFailed = true"
+      /><span class="personal-cover-kicker">A LITTLE SPACE OF MY OWN</span>
+      <button type="button" class="personal-cover-edit" @click="editCover = true">
+        <Camera :size="14" />更换封面
+      </button>
     </div>
-    <div class="px-6 pb-6">
-      <div class="flex justify-between items-end -mt-7 relative">
+    <div class="profile-identity">
+      <div class="profile-identity-top">
         <button
           type="button"
-          class="min-h-11 min-w-11 rounded-full"
+          class="profile-avatar-button"
           aria-label="编辑头像和个人资料"
           @click="edit = true"
         >
-          <Avatar :user="auth.user" :size="68" /></button
-        ><button class="button button-small" @click="edit = true">
-          <Pencil :size="12" />编辑资料
+          <Avatar :user="auth.user" :size="88" />
         </button>
+        <div class="profile-header-actions">
+          <RouterLink v-if="notice.canManage" to="/admin" class="button button-primary">
+            <ShieldCheck :size="15" />站点管理
+          </RouterLink>
+          <button class="button" @click="edit = true"><Pencil :size="15" />编辑资料</button
+          ><button type="button" class="button" @click="settingsOpen = true">
+            <Settings2 :size="16" />设置
+          </button>
+        </div>
       </div>
-      <h1 class="text-[24px] text-[#435c35] mt-4 font-medium">{{ auth.user.displayName }}</h1>
-      <p class="text-[11px] text-[#686f5c] mt-1">@{{ auth.user.username }}</p>
-      <p class="text-[12px] text-[#646f55] mt-3">
-        {{ auth.user.bio || '还没想好怎么介绍自己，先写一点日常吧。' }}
-      </p>
-      <div class="flex flex-wrap gap-4 mt-6 pt-4 border-t border-[#eef1e7]">
-        <RouterLink to="/circles" class="text-link">{{ space.circles.length }} 个小圈子</RouterLink
-        ><RouterLink to="/saved" class="text-link"><Bookmark :size="12" />我的收藏</RouterLink
-        ><RouterLink to="/notifications" class="text-link"
-          >消息与回应{{ space.unread ? ' · ' + space.unread : '' }}</RouterLink
-        ><RouterLink to="/drafts" class="text-link">我的草稿</RouterLink
-        ><RouterLink to="/security" class="text-link">账号安全</RouterLink
-        ><RouterLink to="/community-safety" class="text-link">社区安全</RouterLink
-        ><button class="text-link ml-auto" @click="logout"><LogOut :size="12" />退出登录</button>
+      <div class="profile-introduction">
+        <span class="profile-overline">我的空间</span>
+        <h1>{{ auth.user.displayName }}</h1>
+        <p class="profile-handle">@{{ auth.user.username }}</p>
+        <p class="profile-bio">
+          {{ auth.user.bio || '在这里，慢慢收集生活里值得记住的片刻。' }}
+        </p>
+      </div>
+      <div class="profile-stats" aria-label="我的空间统计">
+        <span
+          ><strong>{{ summary?.total ?? '—' }}</strong
+          >件小事</span
+        ><span
+          ><strong>{{ summary?.memories ?? '—' }}</strong
+          >段回忆</span
+        ><RouterLink to="/circles"
+          ><strong>{{ space.circles.length }}</strong
+          >个圈子</RouterLink
+        ><span class="profile-private-label"><LockKeyhole :size="13" />只属于你的完整视角</span>
       </div>
     </div>
   </section>
-  <div class="section-heading">
-    <h2>我留下的小事</h2>
-    <button class="text-link" @click="space.openComposer()"><Plus :size="13" />再写一件</button>
-  </div>
-  <p class="field-hint mb-5 flex gap-1.5 items-center">
-    <Leaf :size="12" />不同圈子的记录分开可见，只有你能看见完整的自己。
-  </p>
-  <div v-if="loadError" class="mb-4">
-    <p role="alert" class="error-text">{{ loadError }}</p>
-    <button type="button" class="button mt-3" :disabled="loading" @click="load(retryMore)">
-      {{ retryMore ? '重试继续翻看' : '重新加载' }}
+  <nav class="profile-shortcuts profile-library profile-management profile-primary-shortcuts" aria-label="个人常用入口">
+    <RouterLink to="/relationships"
+      ><BookHeart :size="20" /><span><strong>关系档案</strong><small>把重要的朋友和共同经历记在心里</small></span
+      ><ChevronRight :size="16"
+    /></RouterLink>
+    <RouterLink to="/mood-journals"
+      ><BookHeart :size="20" /><span><strong>心情与生活手记</strong><small>给每天的心情留一个位置</small></span
+      ><ChevronRight :size="16"
+    /></RouterLink>
+    <RouterLink to="/saved"
+      ><Bookmark :size="20" /><span><strong>我的收藏</strong><small>把喜欢的故事留好</small></span
+      ><ChevronRight :size="16"
+    /></RouterLink>
+    <RouterLink to="/drafts"
+      ><FilePenLine :size="20" /><span
+        ><strong>我的草稿</strong><small>还没写完的那一页</small></span
+      ><ChevronRight :size="16"
+    /></RouterLink>
+    <RouterLink to="/security" class="profile-security-entry"
+      ><ShieldCheck :size="20" /><span
+        ><strong>账号安全</strong><small>邮箱找回 · 密码与恢复码</small></span
+      ><ChevronRight :size="16"
+    /></RouterLink>
+  </nav>
+  <button type="button" class="profile-logout-entry" @click="logout">
+    <LogOut :size="17" /><span>退出登录</span>
+  </button>
+  <div class="profile-posts-heading">
+    <div>
+      <h2>我留下的小事</h2>
+      <p>日常、回忆与照片，拼出你的生活。</p>
+    </div>
+    <button type="button" class="button button-primary" @click="space.openComposer('NOTE', 'self')">
+      <Plus :size="16" />写一件小事
     </button>
   </div>
-  <PostCard
-    v-for="post in posts"
-    :key="post.id"
-    :post="post"
-    @update="update"
-    @deleted="posts = posts.filter((p) => p.id !== $event)"
-  />
-  <div v-if="loading" class="loading"><LoaderCircle :size="18" class="spinner" />正在翻看…</div>
-  <EmptyState
-    v-if="!loading && !loadError && !posts.length"
-    title="你还没留下第一件小事"
-    text="不必想好完整的自我介绍，从今天的一句话开始。"
-    ><button class="button button-primary mt-3" @click="space.openComposer()">
-      写点什么
-    </button></EmptyState
-  ><button
-    v-if="cursor && !loadError"
-    class="button w-full"
-    :disabled="loading"
-    @click="load(true)"
+  <div class="profile-content-tabs" role="group" aria-label="个人记录类型">
+    <button
+      type="button"
+      :aria-pressed="personalTab === 'all'"
+      :class="{ selected: personalTab === 'all' }"
+      @click="personalTab = 'all'"
+    >
+      全部小事</button
+    ><button
+      type="button"
+      :aria-pressed="personalTab === 'memories'"
+      :class="{ selected: personalTab === 'memories' }"
+      @click="personalTab = 'memories'"
+    >
+      共同回忆</button
+    ><button
+      type="button"
+      :aria-pressed="personalTab === 'photos'"
+      :class="{ selected: personalTab === 'photos' }"
+      @click="personalTab = 'photos'"
+    >
+      <Image :size="14" />有照片的
+    </button>
+  </div>
+  <p v-if="route.query.adminDenied" class="error-text" role="alert">当前账号没有站点管理权限。</p>
+  <p v-if="route.query.adminUnavailable" class="error-text" role="alert">
+    管理入口暂时没有连接成功，请稍后重试。
+  </p>
+  <BaseModal
+    :open="settingsOpen"
+    title="空间设置"
+    class="profile-settings-modal"
+    @close="settingsOpen = false"
+    ><div class="profile-management profile-settings-list">
+      <RouterLink to="/security"
+        ><ShieldCheck :size="21" /><span
+          ><strong>账号安全</strong><small>绑定邮箱、修改密码、恢复码</small></span
+        ><ChevronRight :size="17" /></RouterLink
+      ><RouterLink to="/community-safety"
+        ><ShieldCheck :size="21" /><span
+          ><strong>社区安全</strong><small>屏蔽名单与举报处理</small></span
+        ><ChevronRight :size="17" /></RouterLink
+      ><RouterLink v-if="notice.canManage" to="/admin"
+        ><Settings2 :size="21" /><span
+          ><strong>站点管理</strong><small>发布公告、整理更新、邮件配置</small></span
+        ><ChevronRight :size="17" /></RouterLink
+      ><button type="button" class="profile-settings-logout" @click="logout">
+        <LogOut :size="20" /><span>退出登录</span>
+      </button>
+    </div><InstallAppButton /></BaseModal
   >
-    继续翻看
-  </button>
-  <BaseModal :open="edit" title="让朋友认出你" :busy="busy" @close="closeEdit"
-    ><form @submit.prevent="save" class="space-y-5">
-      <fieldset :disabled="busy" class="space-y-5">
-        <div class="flex items-center gap-5">
-          <Avatar
-            :user="{ displayName: name || '你', avatarColor: color, avatarUrl: previewUrl }"
-            :size="65"
-          />
-          <div>
-            <span class="field-label">选一个喜欢的颜色</span>
-            <div class="flex gap-2 mt-2">
-              <button
-                v-for="c in colors"
-                :key="c"
-                type="button"
-                class="avatar !size-7"
-                :class="'avatar-' + c"
-                :aria-label="c + '头像颜色'"
-                :aria-pressed="color === c"
-                @click="color = c"
-              >
-                <Check v-if="color === c" :size="14" />
-              </button>
+  <section class="stable-record-list" aria-label="个人记录列表" :aria-busy="loading">
+    <div v-if="loadError" class="mb-4">
+      <p role="alert" class="error-text">{{ loadError }}</p>
+      <button type="button" class="button mt-3" :disabled="loading" @click="load(retryMore)">
+        {{ retryMore ? '重试继续翻看' : '重新加载' }}
+      </button>
+    </div>
+    <PostCard
+      v-for="(post, index) in posts"
+      :key="post.id"
+      :post="post"
+      :priority="index === 0"
+      @update="update"
+      @deleted="posts = posts.filter((p) => p.id !== $event)"
+    />
+    <ListPlaceholder v-if="loading && !posts.length" />
+    <div :aria-busy="loading" v-else-if="loading" class="loading" role="status">
+      <LoaderCircle :size="18" class="spinner" />正在读取更多记录…
+    </div>
+    <EmptyState
+      v-if="!loading && !loadError && !posts.length"
+      title="你还没留下第一件小事"
+      text="不必想好完整的自我介绍，从今天的一句话开始。"
+      ><button class="button button-primary mt-3" @click="space.openComposer()">
+        写点什么
+      </button></EmptyState
+    ><button
+      v-if="cursor && !loadError"
+      class="button w-full"
+      :disabled="loading"
+      @click="load(true)"
+    >
+      继续翻看
+    </button>
+  </section>
+  </PullToRefresh>
+  <details class="profile-shortcuts-details">
+    <summary>更多空间工具</summary>
+    <nav class="profile-shortcuts profile-library profile-management" aria-label="更多空间工具">
+      <RouterLink to="/preservation"><Archive :size="20" /><span><strong>长期保存模式</strong><small>提醒、资料保护与账号生命周期</small></span><ChevronRight :size="16" /></RouterLink>
+      <RouterLink to="/capsules"><LockKeyhole :size="20" /><span><strong>时间胶囊</strong><small>给未来的自己和朋友，留一份心意</small></span><ChevronRight :size="16" /></RouterLink>
+      <RouterLink to="/memory-books"><Image :size="20" /><span><strong>回顾与回忆册</strong><small>每月回顾、年度回顾与专题整理</small></span><ChevronRight :size="16" /></RouterLink>
+      <RouterLink to="/data-migration"><FilePenLine :size="20" /><span><strong>批量导入与迁移</strong><small>预览导入旧照片和文字，续导与数据导出</small></span><ChevronRight :size="16" /></RouterLink>
+      <RouterLink to="/data-export"><FilePenLine :size="20" /><span><strong>个人数据导出</strong><small>带走本人的文字、日期与照片</small></span><ChevronRight :size="16" /></RouterLink>
+      <RouterLink to="/trash"><Trash2 :size="20" /><span><strong>删除回收站</strong><small>30 天内，找回误删的片刻</small></span><ChevronRight :size="16" /></RouterLink>
+    </nav>
+  </details>
+  <BaseModal
+    :open="edit"
+    title="编辑个人资料"
+    :busy="busy"
+    class="profile-editor"
+    @close="closeEdit"
+    ><form :aria-busy="busy" @submit.prevent="save" class="profile-editor-form">
+      <SaveFeedback :state="saveState" />
+      <div class="profile-editor-body">
+        <fieldset :disabled="busy" class="space-y-4">
+          <section class="profile-avatar-section" aria-labelledby="profile-avatar-heading">
+            <div class="profile-avatar-heading">
+              <span id="profile-avatar-heading" class="field-label">头像</span>
+              <div class="avatar-mode-picker" role="group" aria-label="头像样式">
+                <button
+                  type="button"
+                  :class="{ selected: avatarMode === 'photo' }"
+                  :aria-pressed="avatarMode === 'photo'"
+                  @click="usePhotoAvatar"
+                >
+                  <Camera :size="15" aria-hidden="true" />照片头像
+                </button>
+                <button
+                  type="button"
+                  :class="{ selected: avatarMode === 'text' }"
+                  :aria-pressed="avatarMode === 'text'"
+                  @click="restoreTextAvatar"
+                >
+                  <Type :size="15" aria-hidden="true" />文字头像
+                </button>
+              </div>
             </div>
-          </div>
-        </div>
-        <div class="space-y-2">
+            <div class="profile-avatar-card">
+              <div class="profile-avatar-preview">
+                <span v-if="avatarMode === 'photo' && !previewUrl" class="avatar-photo-placeholder">
+                  <Camera :size="30" aria-hidden="true" />
+                </span>
+                <Avatar
+                  v-else
+                  :user="{
+                    displayName: name.trim() || '你',
+                    avatarColor: color,
+                    avatarUrl: previewUrl,
+                  }"
+                  :size="88"
+                />
+                <span v-if="avatarMode === 'photo'" class="avatar-camera-badge" aria-hidden="true">
+                  <Camera :size="13" />
+                </span>
+              </div>
+              <div v-if="avatarMode === 'photo'" class="profile-avatar-controls">
+                <strong>{{ previewUrl ? '用照片，让朋友认出你' : '选一张喜欢的照片' }}</strong>
+                <p>头像会居中显示，保存前可以更换。</p>
+                <button
+                  type="button"
+                  class="button avatar-upload-button"
+                  :disabled="busy"
+                  @click="avatarInput?.click()"
+                >
+                  <LoaderCircle
+                    v-if="processingPhoto"
+                    :size="16"
+                    class="spinner"
+                    aria-hidden="true"
+                  />
+                  <ImagePlus v-else :size="16" aria-hidden="true" />
+                  {{ processingPhoto ? '正在处理照片…' : previewUrl ? '更换照片' : '上传照片' }}
+                </button>
+              </div>
+              <div v-else class="profile-avatar-controls">
+                <strong>昵称也可以是你的头像</strong>
+                <p>选一个底色，简单又好认。</p>
+                <div class="avatar-color-picker" role="group" aria-label="文字头像底色">
+                  <button
+                    v-for="c in colors"
+                    :key="c"
+                    type="button"
+                    class="avatar-color-option"
+                    :class="['avatar-' + c, { selected: color === c }]"
+                    :aria-label="colorLabels[c]"
+                    :aria-pressed="color === c"
+                    @click="color = c"
+                  >
+                    <Check v-if="color === c" :size="17" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+              <input
+                ref="avatarInput"
+                type="file"
+                :accept="IMAGE_ACCEPT"
+                :disabled="busy"
+                class="hidden"
+                aria-label="选择头像照片"
+                tabindex="-1"
+                @change="choosePhoto"
+              />
+            </div>
+            <p class="profile-avatar-privacy">
+              <ShieldCheck :size="13" aria-hidden="true" />
+              照片仅对共同圈友可见，公开分享使用文字头像。
+            </p>
+          </section>
           <label class="field">
-            <span class="field-label">选择本人照片作为头像</span>
+            <span class="profile-field-heading">
+              <span class="field-label">怎么称呼你</span>
+              <span id="profile-name-count" class="field-hint">{{ name.length }} / 30</span>
+            </span>
             <input
-              type="file"
-              :accept="IMAGE_ACCEPT"
-              :disabled="busy"
               class="input"
-              @change="choosePhoto"
+              v-model="name"
+              maxlength="30"
+              required
+              aria-describedby="profile-name-count"
             />
-            <span v-if="busy" class="field-hint" role="status">正在处理，请稍候…</span>
           </label>
-          <p class="field-hint">
-            照片会居中裁切；保存后仅你和仍在共同圈子的朋友可见，公开分享仍使用文字头像。
-          </p>
-          <button type="button" class="button min-h-11" @click="restoreTextAvatar">
-            恢复文字头像
-          </button>
-          <p v-if="removeAvatar" class="field-hint">保存后移除照片头像，使用昵称和所选颜色。</p>
-        </div>
-        <label class="field">
-          <span class="field-label">怎么称呼你</span>
-          <input
-            class="input"
-            v-model="name"
-            maxlength="30"
-            required
-            aria-describedby="profile-name-count"
-          />
-          <span id="profile-name-count" class="field-hint">{{ name.length }} / 30 字符</span>
-        </label>
-        <label class="field">
-          <span class="field-label">一句话介绍自己</span>
-          <textarea
-            class="input !min-h-24"
-            v-model="bio"
-            maxlength="200"
-            aria-describedby="profile-bio-count"
-            placeholder="最近喜欢的事，也可以。"
-          />
-          <span id="profile-bio-count" class="field-hint">{{ bio.length }} / 200 字符</span>
-        </label>
-      </fieldset>
-      <p v-if="error" class="error-text" role="alert">{{ error }}</p>
+          <label class="field">
+            <span class="profile-field-heading">
+              <span class="field-label">一句话介绍自己</span>
+              <span id="profile-bio-count" class="field-hint">{{ bio.length }} / 200</span>
+            </span>
+            <textarea
+              class="input !min-h-24"
+              v-model="bio"
+              maxlength="200"
+              aria-describedby="profile-bio-count"
+              placeholder="最近喜欢的事，也可以。"
+            />
+          </label>
+        </fieldset>
+        <p v-if="error" class="error-text mt-3" role="alert">{{ error }}</p>
+      </div>
       <div class="modal-footer !justify-end">
         <button class="button" type="button" :disabled="busy" @click="closeEdit">取消</button>
         <button class="button button-primary" type="submit" :disabled="busy">
-          <LoaderCircle v-if="busy" class="spinner" :size="14" />保存资料
+          <LoaderCircle v-if="busy" class="spinner" :size="14" />{{ saveState.label('保存资料') }}
         </button>
       </div>
     </form></BaseModal
   >
+  <ProfileCoverEditor :open="editCover" @close="editCover = false" />
 </template>

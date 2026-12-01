@@ -7,6 +7,10 @@ import java.time.*;
 @TableName("contribution")
 public class Contribution {
 
+  /** 共同补充独立进入回收站，不影响其他参与者。 */
+  @TableLogic(value = "0", delval = "1")
+  public Boolean deleted;
+
   /** 原作者编辑时递增的修订号。 */
   public Long revision;
   /** 最近编辑时间，不改写原发布时间。 */

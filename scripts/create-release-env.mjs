@@ -12,6 +12,7 @@ export async function createEnv(path, port = 8088, secure = true) {
     'DB_PASSWORD=' + secret(), 'DB_MIGRATION_PASSWORD=' + secret(),
     'MYSQL_ROOT_PASSWORD=' + secret(), 'BOOTSTRAP_USERNAME=owner',
     'BOOTSTRAP_PASSWORD=' + secret(), 'SESSION_COOKIE_SECURE=' + secure,
+    'BETWEEN_SECURITY_ENCRYPTION_KEY=' + randomBytes(32).toString('base64'),
     'HTTP_PORT=' + port, 'BETWEEN_MODERATOR_IDS=', '',
   ].join('\n'), { flag: 'wx', mode: 0o600 })
 }

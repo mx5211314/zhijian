@@ -1,5 +1,48 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { inspectImage, MAX_SOURCE_BYTES, prepareImageUpload } from './image-upload'
+import {
+  extractCaptureDate,
+  inspectImage,
+  inspectPhotoImport,
+  MAX_SOURCE_BYTES,
+  prepareImageUpload,
+} from './image-upload'
+
+function exifJpeg(date: string, littleEndian = true) {
+  const text = new TextEncoder().encode(date + '\0')
+  const tiff = new Uint8Array(8 + 2 + 12 + 4 + 2 + 12 + 4 + text.length)
+  tiff.set(littleEndian ? [0x49, 0x49] : [0x4d, 0x4d])
+  const view = new DataView(tiff.buffer)
+  const u16 = (offset: number, value: number) => view.setUint16(offset, value, littleEndian)
+  const u32 = (offset: number, value: number) => view.setUint32(offset, value, littleEndian)
+  u16(2, 42)
+  u32(4, 8)
+  u16(8, 1)
+  u16(10, 0x8769)
+  u16(12, 4)
+  u32(14, 1)
+  u32(18, 26)
+  u16(26, 1)
+  u16(28, 0x9003)
+  u16(30, 2)
+  u32(32, text.length)
+  u32(36, 44)
+  tiff.set(text, 44)
+  const payload = new Uint8Array(6 + tiff.length)
+  payload.set(new TextEncoder().encode('Exif\0\0'))
+  payload.set(tiff, 6)
+  const segmentLength = payload.length + 2
+  return new Uint8Array([
+    0xff,
+    0xd8,
+    0xff,
+    0xe1,
+    segmentLength >> 8,
+    segmentLength & 255,
+    ...payload,
+    0xff,
+    0xda,
+  ])
+}
 
 function png(width = 120, height = 80) {
   const bytes = new Uint8Array(32)
@@ -14,6 +57,25 @@ function png(width = 120, height = 80) {
 afterEach(() => vi.unstubAllGlobals())
 
 describe('图片内容与资源边界', () => {
+  it('只从有效 JPEG EXIF 读取拍摄日期，支持两种字节序并拒绝无效日期', () => {
+    expect(extractCaptureDate(exifJpeg('1998:07:06 12:30:45'))).toBe('1998-07-06')
+    expect(extractCaptureDate(exifJpeg('2001:12:31 23:59:59', false))).toBe('2001-12-31')
+    expect(extractCaptureDate(exifJpeg('1998:02:30 12:30:45'))).toBeUndefined()
+    expect(extractCaptureDate(png())).toBeUndefined()
+  })
+
+  it('计算原文件 SHA-256，HTTP 环境回退本机摘要算法', async () => {
+    const file = new File([exifJpeg('1998:07:06 12:30:45')], 'old.jpg', { type: 'image/jpeg' })
+    const actual = await inspectPhotoImport(file)
+    expect(actual.captureDate).toBe('1998-07-06')
+    expect(actual.fingerprint).toMatch(/^[a-f0-9]{64}$/)
+    vi.stubGlobal('crypto', {})
+    await expect(inspectPhotoImport(file)).resolves.toMatchObject({
+      captureDate: '1998-07-06',
+      capturedAt: '1998-07-06 12:30:45',
+      fingerprint: actual.fingerprint,
+    })
+  })
   it('识别 PNG 并拒绝超大像素和损坏文件', () => {
     expect(inspectImage(png())).toEqual({ type: 'image/png', width: 120, height: 80 })
     expect(() => inspectImage(png(10000, 10000))).toThrow('像素过大')

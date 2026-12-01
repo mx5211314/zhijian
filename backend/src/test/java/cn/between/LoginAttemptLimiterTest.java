@@ -40,4 +40,19 @@ class LoginAttemptLimiterTest {
       limiter.check("login", "someone", "127.0.0.2")
     ).doesNotThrowAnyException();
   }
+
+  @Test
+  void emailCooldownAndRecipientLimitCannotBeBypassedWithOtherAccounts() {
+    var limiter = new LoginAttemptLimiter(
+      Clock.fixed(Instant.parse("2026-11-23T00:00:00Z"), ZoneOffset.UTC)
+    );
+    limiter.emailRequest("BIND", "one", "same@example.test", "127.0.0.1");
+    assertThatThrownBy(() ->
+      limiter.emailRequest("BIND", "two", "same@example.test", "127.0.0.2")
+    ).isInstanceOf(ApiException.class);
+    // 不同用途允许刚绑定的本人立即申请找回，但共享收件地址总量限制。
+    assertThatCode(() ->
+      limiter.emailRequest("RESET", "one", "same@example.test", "127.0.0.1")
+    ).doesNotThrowAnyException();
+  }
 }

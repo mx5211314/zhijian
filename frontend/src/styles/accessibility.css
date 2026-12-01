@@ -1,0 +1,463 @@
+.accessibility-settings {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 1000;
+  top: 8px;
+  left: 8px;
+  padding: 12px 18px;
+  border: 2px solid #173e24;
+  border-radius: 8px;
+  background: #fff;
+  color: #173e24;
+  transform: translateY(-200%);
+}
+.skip-link:focus { transform: translateY(0); }
+.auth-accessibility { display: flex; justify-content: flex-end; margin-bottom: 20px; }
+
+/* 保留系统根字号；现有 px 排版通过 rem 正文下限响应系统大字体。 */
+body { font-size: max(14px, 0.875rem); }
+#app :where(p, span, a, label, button, input, textarea, select, small, time, li, summary, legend, figcaption):not(.avatar, .avatar *) {
+  font-size: max(100%, 0.75rem);
+}
+
+#app :is(button, a, summary, input, textarea, select, [tabindex]):focus-visible {
+  outline: 3px solid #345940;
+  outline-offset: 3px;
+}
+/* 这些入口已有圆角焦点提示；高对比度和系统强制配色继续显示轮廓。 */
+@media (forced-colors: none) {
+  :root:not([data-accessibility-high-contrast]) #app
+    :is(.search-box input, .notification-center-tabs button, .announcement-timeline button):focus-visible {
+    outline: none;
+  }
+}
+:is(button, a, input, select, textarea, summary) { scroll-margin-block: 20px; }
+:is(.page-description, .field-label, .accessibility-setting-copy, .modal-header h2) { overflow-wrap: anywhere; }
+.button { white-space: normal; }
+.modal-inner { min-width: 0; }
+.modal-header .icon-button { flex-shrink: 0; }
+.accessibility-settings-panel { max-height: calc(100dvh - 100px); overflow-y: auto; }
+
+/* 浅色说明文字仍保持层级，但不能依赖低对比度来弱化。 */
+:root { --color-subtle: #596451; }
+:is(.post-meta, .post-location, .section-kicker, .topbar-greeting, .field-hint) { color: #596451; }
+
+:root[data-accessibility-reduced-motion] *,
+:root[data-accessibility-reduced-motion] *::before,
+:root[data-accessibility-reduced-motion] *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0ms !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.accessibility-settings > summary {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 12px;
+  border: 1px solid #dce3d6;
+  border-radius: 12px;
+  background: #fffefa;
+  color: #304b35;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  list-style: none;
+  white-space: nowrap;
+}
+
+.accessibility-settings > summary::-webkit-details-marker {
+  display: none;
+}
+
+.accessibility-settings > summary:hover {
+  background: #f0f5e9;
+}
+
+.accessibility-settings-panel {
+  position: absolute;
+  z-index: 60;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(355px, calc(100vw - 28px));
+  padding: 20px;
+  border: 1px solid #dce3d6;
+  border-radius: 16px;
+  background: #fffefa;
+  box-shadow: 0 14px 40px #24332320;
+}
+
+.accessibility-settings-panel h2 {
+  margin: 0;
+  color: #294832;
+  font-size: 18px;
+}
+
+.accessibility-settings-intro {
+  margin: 6px 0 13px;
+  color: #52624f;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.accessibility-setting {
+  display: flex;
+  min-height: 68px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid #e9ede4;
+  cursor: pointer;
+}
+
+.accessibility-setting-copy {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: #34533a;
+}
+
+.accessibility-setting-copy > svg {
+  flex: 0 0 auto;
+}
+
+.accessibility-setting-copy > span {
+  display: grid;
+  gap: 2px;
+}
+
+.accessibility-setting-copy strong {
+  color: #2d3930;
+  font-size: 14px;
+}
+
+.accessibility-setting-copy small {
+  color: #596654;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.accessibility-setting input {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  accent-color: #315c3c;
+  cursor: pointer;
+}
+
+.accessibility-settings-status {
+  margin: 11px 0 0;
+  color: #475847;
+  font-size: 12px;
+}
+
+.home-easy-entry {
+  margin-bottom: 20px;
+  padding: 22px;
+  scroll-margin-top: 20px;
+}
+
+.home-easy-kicker {
+  margin: 0;
+  color: #4d6e48;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.home-easy-entry h1 {
+  margin: 5px 0;
+  color: #2d3930;
+  font-size: clamp(23px, 4vw, 29px);
+  line-height: 1.45;
+}
+
+.home-easy-description {
+  margin: 0;
+  color: #4b5949;
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.home-easy-record-heading {
+  margin: 4px 0 12px;
+  color: #2d4935;
+  font-size: 19px;
+  font-weight: 700;
+  scroll-margin-top: 20px;
+}
+
+.home-easy-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.home-easy-action {
+  display: flex;
+  min-width: 0;
+  min-height: 122px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 4px;
+  padding: 15px;
+  border: 1px solid #dce6d4;
+  border-radius: 14px;
+  background: #f7f9f1;
+  color: #2d4935;
+  text-align: left;
+  text-decoration: none;
+}
+
+.home-easy-action:hover {
+  border-color: #829b76;
+  background: #f0f5e9;
+}
+
+.home-easy-action:focus-visible,
+.accessibility-settings > summary:focus-visible,
+.accessibility-setting input:focus-visible {
+  outline: 3px solid #345f3b;
+  outline-offset: 3px;
+}
+
+.home-easy-icon {
+  display: inline-grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 12px;
+  background: #e8f0df;
+  color: #355b3c;
+}
+
+.home-easy-label {
+  color: #294832;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.home-easy-hint {
+  color: #566450;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+:root[data-accessibility-large-text] body {
+  font-size: 1.125rem;
+}
+
+:root[data-accessibility-large-text]
+  #app
+  :where(p, span, a, label, button, input, textarea, select, small, time, li, summary, legend, figcaption, td, th):not(.avatar, .avatar *) {
+  font-size: max(100%, 1.125rem);
+  line-height: 1.65;
+}
+
+:root[data-accessibility-large-text] #app :is(button, a.button, input:not([type='checkbox']):not([type='radio']), select, summary) {
+  min-height: max(44px, 2.75rem);
+}
+
+:root[data-accessibility-large-text] #app button,
+:root[data-accessibility-large-text] #app a.button,
+:root[data-accessibility-large-text] #app select,
+:root[data-accessibility-large-text] #app summary {
+  min-width: max(44px, 2.75rem);
+}
+
+:root[data-accessibility-large-text] #app input[type='checkbox'] {
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  min-height: 28px;
+}
+
+:root[data-accessibility-large-text] .accessibility-settings-panel {
+  font-size: 1rem;
+}
+
+:root[data-accessibility-large-text] .home-easy-actions {
+  gap: 16px;
+}
+
+:root[data-accessibility-large-text] .home-easy-action {
+  min-height: 146px;
+  padding: 18px;
+}
+
+:root[data-accessibility-large-text] .photo-viewer .button {
+  min-width: 54px;
+  min-height: 54px;
+}
+
+:root[data-accessibility-high-contrast] {
+  color: #142219;
+  background: #fff;
+  --color-subtle: #3f4940;
+  --color-line: #767f75;
+}
+
+:root[data-accessibility-high-contrast] .app-shell {
+  color: #142219;
+  background: #fff;
+}
+
+:root[data-accessibility-high-contrast] .sidebar,
+:root[data-accessibility-high-contrast] .topbar,
+:root[data-accessibility-high-contrast] .paper-panel,
+:root[data-accessibility-high-contrast] .accessibility-settings-panel {
+  border-color: #667065;
+  background-color: #fff;
+}
+
+:root[data-accessibility-high-contrast]
+  :is(.field-hint, .field-label, .page-description, .text-link, .post-meta, .post-location, .post-tag, .nav-link, .rail-footer, .accessibility-setting-copy small, .accessibility-settings-intro, .accessibility-settings-status) {
+  color: #26352a;
+}
+
+:root[data-accessibility-high-contrast] :focus-visible {
+  outline: 3px solid #123d20;
+  outline-offset: 3px;
+}
+
+:root[data-accessibility-high-contrast] .button,
+:root[data-accessibility-high-contrast] input,
+:root[data-accessibility-high-contrast] textarea,
+:root[data-accessibility-high-contrast] select {
+  border-color: #405343;
+}
+
+:root[data-accessibility-high-contrast] :is(.modal, .login-panel, .input, .button:not(.button-primary), .filter-select-panel) {
+  background-color: #fff;
+  color: #142219;
+  border-color: #405343;
+}
+
+:root[data-accessibility-high-contrast] :is(.button-primary, .publish-mobile) {
+  background-color: #173e24;
+  color: #fff;
+  border-color: #173e24;
+}
+
+:root[data-accessibility-high-contrast] :is(.button-primary, .publish-mobile) :is(span, strong, small) {
+  color: inherit;
+}
+
+:root[data-accessibility-high-contrast] :is(.error-text, .field-error, .button-danger) {
+  color: #84291d;
+}
+
+:root[data-accessibility-high-contrast] ::placeholder {
+  color: #465148;
+  opacity: 1;
+}
+
+.photo-viewer button:disabled {
+  background: #dfe5da;
+  color: #414e42;
+  cursor: not-allowed;
+  opacity: 0.72;
+}
+
+@media (max-width: 540px) {
+  .topbar { height: auto; min-height: calc(72px + env(safe-area-inset-top)); flex-wrap: wrap; padding-bottom: 8px; }
+  .topbar > .min-w-0 { min-width: 0; flex: 1 1 5rem; }
+  .topbar > .flex { flex: 1 1 auto; flex-wrap: wrap; gap: 4px; }
+  .topbar .search-box { order: 2; flex: 1 1 100%; width: 100%; }
+  .content-layout, .main-column, .login-form, .login-panel { min-width: 0; }
+  .modal-inner { padding: 16px; }
+  .modal-footer { flex-wrap: wrap; }
+  .accessibility-settings-panel { position: fixed; top: calc(80px + env(safe-area-inset-top)); left: 12px; right: 12px; width: auto; max-height: calc(100dvh - 100px); }
+  .auth-accessibility .accessibility-settings-panel { top: 12px; max-height: calc(100dvh - 24px); }
+  .mobile-nav a { min-width: 0; }
+  .profile-content-tabs, .notice-kind-filter, .announcement-order { flex-wrap: wrap; min-width: 0; max-width: 100%; }
+  .profile-content-tabs button, .profile-header-actions .button, .notice-kind-filter button, .announcement-order button { white-space: normal; min-width: 0; max-width: 100%; }
+  .circle-card-count { white-space: normal; overflow-wrap: anywhere; }
+  :root[data-accessibility-large-text] .topbar { align-items: flex-start; }
+  :root[data-accessibility-large-text] .profile-header-actions { grid-template-columns: 1fr; }
+  :root[data-accessibility-large-text] .profile-content-tabs { gap: 8px 16px; }
+  :root[data-accessibility-large-text] .topbar-title { max-width: none; white-space: normal; }
+  :root[data-accessibility-large-text] #app .mobile-nav a span { font-size: 0.875rem; }
+  :root[data-accessibility-large-text] .mobile-nav { gap: 2px; }
+  :root[data-accessibility-large-text] .post-author,
+  :root[data-accessibility-large-text] .post-actions,
+  :root[data-accessibility-large-text] .compose-tools,
+  :root[data-accessibility-large-text] .feed-tabs { flex-wrap: wrap; height: auto; }
+  :root[data-accessibility-large-text] .post-card-controls { flex-wrap: wrap; }
+
+  .accessibility-settings > summary {
+    width: 44px;
+    padding: 0;
+  }
+
+  .accessibility-settings > summary > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .home-easy-entry {
+    padding: 17px;
+  }
+
+  .home-easy-actions {
+    grid-template-columns: 1fr;
+    gap: 9px;
+    margin-top: 14px;
+  }
+
+  .home-easy-action {
+    min-height: 88px;
+    display: grid;
+    grid-template-columns: 46px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-content: center;
+    align-items: center;
+    column-gap: 12px;
+    padding: 12px 14px;
+  }
+
+  .home-easy-icon {
+    grid-row: 1 / span 2;
+  }
+}
+
+@media (forced-colors: active) {
+  .accessibility-settings > summary,
+  .home-easy-action,
+  .accessibility-setting input {
+    border: 1px solid ButtonText;
+  }
+
+  .home-easy-action:focus-visible,
+  .accessibility-settings > summary:focus-visible,
+  .accessibility-setting input:focus-visible {
+    outline: 3px solid Highlight;
+  }
+}

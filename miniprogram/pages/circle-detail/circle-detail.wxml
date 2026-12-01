@@ -1,0 +1,42 @@
+<view class="page">
+    <view class="loading-state" wx:if="{{loading}}">
+        <view class="spinner"></view>
+        <text>正在加载</text>
+    </view>
+
+    <view class="not-found" wx:elif="{{notFound}}">
+        <text class="not-found-icon">○</text>
+        <text>圈子不存在或已归档</text>
+        <button class="back-button" bindtap="goBack">返回</button>
+    </view>
+
+    <view class="content" wx:else>
+        <view class="hero">
+            <text class="hero-name">{{detail.name}}</text>
+            <text class="hero-desc">{{detail.description}}</text>
+            <text class="hero-members">{{detail.members}} 位成员</text>
+        </view>
+
+        <view class="notice" wx:if="{{detail.announcement}}">
+            <text class="notice-label">圈内公告</text>
+            <text class="notice-body">{{detail.announcement}}</text>
+        </view>
+
+        <view class="section">
+            <text class="section-title">近期活动</text>
+            <view class="activity" wx:for="{{detail.activities}}" wx:key="id">
+                <view class="activity-row">
+                    <text class="activity-title">{{item.title}}</text>
+                    <text class="activity-date">{{item.date}}</text>
+                </view>
+                <text class="activity-stat">{{item.going}} 人参加 · {{item.pending}} 人待定</text>
+            </view>
+            <view class="section-empty" wx:if="{{detail.activities.length === 0}}">
+                <text>暂无进行中的活动</text>
+            </view>
+        </view>
+
+        <button class="publish-button" bindtap="goPublish">写一条记录</button>
+        <text class="permission-note">仅当前圈友可见，内容不会对外公开</text>
+    </view>
+</view>

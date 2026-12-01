@@ -1,0 +1,246 @@
+.memory-games-page {
+  --game-ink: #354239;
+  --game-muted: #717b6d;
+  --game-line: #e1e8dc;
+  padding-bottom: 3rem;
+}
+
+.memory-games-intro {
+  border: 1px solid rgba(126, 153, 108, .25);
+  background: linear-gradient(135deg, #f1f5eb, #fbfaf3 70%);
+}
+
+.memory-game-card {
+  display: flex;
+  gap: 1rem;
+  padding: 1.15rem;
+  color: var(--game-ink);
+  transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+
+.memory-game-card:hover,
+.memory-game-card:focus-visible {
+  border-color: #a9c19d;
+  box-shadow: 0 12px 28px rgba(68, 92, 61, .08);
+  transform: translateY(-1px);
+}
+
+.memory-game-card__icon {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  flex: 0 0 2.6rem;
+  border-radius: 1rem;
+  color: #587247;
+  background: #e8f0e2;
+}
+
+.memory-game-card__icon.is-story {
+  color: #95694b;
+  background: #f6eadd;
+}
+
+.memory-game-card__body {
+  min-width: 0;
+  flex: 1;
+}
+
+.memory-game-card__meta,
+.memory-game-card__footer {
+  color: var(--game-muted);
+  font-size: .72rem;
+}
+
+.memory-game-card__meta {
+  display: flex;
+  gap: .35rem;
+  align-items: center;
+}
+
+.memory-game-card h2 {
+  margin: .35rem 0 .25rem;
+  color: #587247;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.memory-game-card p {
+  margin: 0;
+  color: #5f6c5c;
+  font-size: .86rem;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+.memory-game-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  margin-top: .8rem;
+}
+
+.memory-game-editor__items,
+.memory-game-materials {
+  display: grid;
+  gap: .7rem;
+}
+
+.memory-game-material,
+.memory-game-pair {
+  display: flex;
+  gap: .75rem;
+  align-items: flex-start;
+  padding: .75rem;
+  border: 1px solid var(--game-line);
+  border-radius: .9rem;
+  background: #fffef9;
+}
+
+.memory-game-material.is-selected {
+  border-color: #9ebd91;
+  background: #f2f7ed;
+}
+
+.memory-game-material img {
+  width: 4.2rem;
+  height: 3.5rem;
+  flex: 0 0 4.2rem;
+  border-radius: .55rem;
+  object-fit: cover;
+}
+
+.memory-game-material__body {
+  min-width: 0;
+  flex: 1;
+}
+
+.memory-game-material__title {
+  color: #526d40;
+  font-size: .82rem;
+  font-weight: 600;
+}
+
+.memory-game-material__summary {
+  display: -webkit-box;
+  overflow: hidden;
+  color: #717b6d;
+  font-size: .72rem;
+  line-height: 1.55;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.memory-game-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .85rem;
+}
+
+.memory-game-photo {
+  overflow: hidden;
+  border: 1px solid #e2e9dd;
+  border-radius: 1rem;
+  background: #e9eee5;
+}
+
+.memory-game-photo__stage {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: linear-gradient(135deg, #dce6d8, #f4f1e6);
+}
+
+.memory-game-photo__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: clip-path .35s ease;
+}
+
+.memory-game-photo__mask {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: rgba(67, 81, 63, .85);
+  background: linear-gradient(135deg, rgba(238, 243, 233, .93), rgba(206, 220, 200, .88));
+  font-size: .75rem;
+  letter-spacing: .08em;
+}
+
+.memory-game-photo__caption {
+  padding: .55rem .7rem .7rem;
+  color: #687462;
+  font-size: .72rem;
+}
+
+.memory-game-answer-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .7rem;
+}
+
+.memory-game-story-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: .75rem;
+  align-items: center;
+  padding: .8rem 0;
+  border-bottom: 1px solid #edf0e8;
+}
+
+.memory-game-story-row:last-child {
+  border-bottom: 0;
+}
+
+.memory-game-result {
+  border: 1px solid #e3d7bd;
+  background: linear-gradient(135deg, #fff9e9, #f8f3e8);
+}
+
+.memory-game-result__answer {
+  color: #805a3e;
+  font-weight: 600;
+}
+
+.memory-game-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  border-radius: 999px;
+  padding: .25rem .6rem;
+  color: #587247;
+  background: #eaf1e5;
+  font-size: .72rem;
+}
+
+.memory-game-muted {
+  color: var(--game-muted);
+  font-size: .78rem;
+}
+
+@media (max-width: 600px) {
+  .memory-game-card {
+    gap: .7rem;
+    padding: .9rem;
+  }
+
+  .memory-game-card__icon {
+    width: 2.25rem;
+    height: 2.25rem;
+    flex-basis: 2.25rem;
+    border-radius: .8rem;
+  }
+
+  .memory-game-photo-grid,
+  .memory-game-answer-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .memory-game-story-row {
+    grid-template-columns: 1fr;
+    gap: .45rem;
+  }
+}

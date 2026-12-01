@@ -7,6 +7,12 @@ import java.time.*;
 @TableName("post")
 public class Post {
 
+  /** 回收站记录在普通查询中统一过滤，实际清理由保留期任务执行。 */
+  @TableLogic(value = "0", delval = "1")
+  public Boolean deleted;
+  /** 圈内置顶顺序，为空时未置顶。 */
+  public Integer pinPosition;
+
   /** 编辑版本，避免两个浏览器覆盖同一记录。 */
   public Long revision;
 

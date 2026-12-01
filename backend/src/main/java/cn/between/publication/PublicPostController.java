@@ -50,6 +50,8 @@ public class PublicPostController {
       .cacheControl(CacheControl.noStore())
       .header("X-Robots-Tag", "noindex, nofollow, noarchive")
       .header("X-Content-Type-Options", "nosniff")
+      .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.inline()
+        .filename("image/png".equals(asset.contentType) ? "image.png" : "image.jpg").build().toString())
       .body(resource);
   }
 }

@@ -1,0 +1,154 @@
+.page {
+    box-sizing: border-box;
+    min-height: 100vh;
+    padding: 32rpx 28rpx 64rpx;
+}
+
+.loading-state,
+.not-found {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 500rpx;
+    color: #8A8F8C;
+    font-size: 26rpx;
+}
+
+.spinner {
+    width: 44rpx;
+    height: 44rpx;
+    margin-bottom: 20rpx;
+    border: 6rpx solid #DCEAE6;
+    border-top-color: #2F6F6B;
+    border-radius: 50%;
+}
+
+.not-found-icon {
+    color: #2F6F6B;
+    font-size: 72rpx;
+}
+
+.back-button {
+    margin-top: 24rpx;
+    background: #2F6F6B;
+    color: #FFFFFF;
+    font-size: 26rpx;
+}
+
+.hero {
+    display: flex;
+    flex-direction: column;
+    padding: 36rpx;
+    border-radius: 20rpx;
+    background: #2F6F6B;
+}
+
+.hero-name {
+    color: #FFFFFF;
+    font-size: 40rpx;
+    font-weight: 700;
+}
+
+.hero-desc {
+    margin-top: 12rpx;
+    color: #D6E6E2;
+    font-size: 26rpx;
+}
+
+.hero-members {
+    margin-top: 24rpx;
+    color: #B9D2CC;
+    font-size: 22rpx;
+}
+
+.notice {
+    display: flex;
+    flex-direction: column;
+    margin-top: 24rpx;
+    padding: 28rpx 32rpx;
+    border: 2rpx solid #F0D9C8;
+    border-radius: 16rpx;
+    background: #FDF6EF;
+}
+
+.notice-label {
+    color: #B5763F;
+    font-size: 24rpx;
+    font-weight: 600;
+}
+
+.notice-body {
+    margin-top: 10rpx;
+    color: #5A4632;
+    font-size: 26rpx;
+    line-height: 1.6;
+}
+
+.section {
+    margin-top: 32rpx;
+}
+
+.section-title {
+    color: #1F2329;
+    font-size: 30rpx;
+    font-weight: 600;
+}
+
+.activity {
+    margin-top: 16rpx;
+    padding: 24rpx 28rpx;
+    border: 2rpx solid #EDEAE3;
+    border-radius: 14rpx;
+    background: #FFFFFF;
+}
+
+.activity-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.activity-title {
+    color: #1F2329;
+    font-size: 28rpx;
+    font-weight: 500;
+}
+
+.activity-date {
+    color: #8A8F8C;
+    font-size: 24rpx;
+}
+
+.activity-stat {
+    display: block;
+    margin-top: 10rpx;
+    color: #646A73;
+    font-size: 22rpx;
+}
+
+.section-empty {
+    margin-top: 16rpx;
+    padding: 32rpx;
+    border: 2rpx dashed #E0DDD6;
+    border-radius: 14rpx;
+    color: #9AA0A6;
+    font-size: 24rpx;
+    text-align: center;
+}
+
+.publish-button {
+    margin-top: 40rpx;
+    border-radius: 12rpx;
+    background: #2F6F6B;
+    color: #FFFFFF;
+    font-size: 28rpx;
+}
+
+.permission-note {
+    display: block;
+    margin-top: 16rpx;
+    color: #9AA0A6;
+    font-size: 22rpx;
+    text-align: center;
+}

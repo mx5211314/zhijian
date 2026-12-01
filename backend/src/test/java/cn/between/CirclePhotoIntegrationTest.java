@@ -14,7 +14,10 @@ import cn.between.domain.AppUser;
 import cn.between.domain.MediaAsset;
 import cn.between.media.CirclePhotoService;
 import cn.between.persistence.AppUserMapper;
+import cn.between.persistence.ContributionMapper;
 import cn.between.persistence.MediaAssetMapper;
+import cn.between.persistence.PostMapper;
+import cn.between.safety.BlockService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
@@ -61,6 +64,15 @@ class CirclePhotoIntegrationTest {
 
   @Autowired
   MediaAssetMapper media;
+
+  @Autowired
+  PostMapper postRows;
+
+  @Autowired
+  ContributionMapper contributionRows;
+
+  @Autowired
+  BlockService blocks;
 
   private AppUser owner, friend, outsider;
   private Long circleId;
@@ -170,7 +182,8 @@ class CirclePhotoIntegrationTest {
           .with(user(principal(owner)))
       )
       .andExpect(status().isOk())
-      .andExpect(jsonPath("$.items").isEmpty());
+      .andExpect(jsonPath("$.items.length()").value(1))
+      .andExpect(jsonPath("$.items[0].id").value(story.id().intValue()));
   }
 
   @Test
@@ -201,7 +214,7 @@ class CirclePhotoIntegrationTest {
       .perform(get("/api/media/" + added).with(user(principal(friend))))
       .andExpect(status().isOk());
 
-    circles.removeMember(circleId, friend.id, friend.id);
+    circles.removeMember(circleId, friend.id, friend.id, "测试操作原因");
     for (String path : List.of(
       album(),
       "/api/posts/" + story.id(),
@@ -306,6 +319,271 @@ class CirclePhotoIntegrationTest {
     mvc
       .perform(get(album()).with(user(principal(outsider))))
       .andExpect(status().isNotFound());
+  }
+
+  @Test
+  void filtersByStoryMonthInsteadOfUploadMonthAndIncludesContributionPhotos()
+    throws Exception {
+    var main = upload(owner);
+    var extra = upload(friend);
+    var winter = upload(owner);
+    var undated = upload(owner);
+    var summer = posts.create(
+      owner.id,
+      datedStory("海边的夏天", LocalDate.of(2018, 8, 16), List.of(main))
+    );
+    posts.contribute(summer.id(), friend.id, "朋友记得的夏天", List.of(extra));
+    posts.create(
+      owner.id,
+      datedStory("冬天", LocalDate.of(2020, 12, 1), List.of(winter))
+    );
+    posts.create(owner.id, story(circleId, "日期还没想起", List.of(undated)));
+
+    var result = photos.list(circleId, friend.id, null, "2018-08", " 夏天 ");
+    assertThat(result.items())
+      .extracting(CirclePhoto::id)
+      .containsExactlyInAnyOrder(main, extra);
+    assertThat(result.items()).allSatisfy(photo ->
+      assertThat(photo.occurredOn()).isEqualTo(LocalDate.of(2018, 8, 16))
+    );
+    assertThat(photos.list(circleId, friend.id, null, "undated", null).items())
+      .extracting(CirclePhoto::id)
+      .containsExactly(undated);
+    assertThat(
+      photos.list(circleId, friend.id, null, "2018-09", null).items()
+    ).isEmpty();
+    mvc
+      .perform(
+        get(album())
+          .param("month", "2018-08")
+          .param("search", "夏天")
+          .with(user(principal(friend)))
+      )
+      .andExpect(status().isOk())
+      .andExpect(jsonPath("$.items.length()").value(2))
+      .andExpect(jsonPath("$.items[0].occurredOn").value("2018-08-16"));
+  }
+
+  @Test
+  void storySearchTreatsSqlWildcardsAsLiteralText() throws Exception {
+    var exact = upload(owner);
+    var other = upload(owner);
+    posts.create(
+      owner.id,
+      datedStory("记住100%_!的快乐", LocalDate.of(2026, 5, 1), List.of(exact))
+    );
+    posts.create(
+      owner.id,
+      datedStory("记住100XYZ的快乐", LocalDate.of(2026, 5, 1), List.of(other))
+    );
+    assertThat(photos.list(circleId, friend.id, null, null, "100%_!").items())
+      .extracting(CirclePhoto::id)
+      .containsExactly(exact);
+    assertThat(
+      photos.list(circleId, friend.id, null, null, "不存在' OR 1=1").items()
+    ).isEmpty();
+  }
+
+  @Test
+  void filteredPaginationBindsCircleUserAndFiltersAndSurvivesBoundaryDeletion()
+    throws Exception {
+    var timestamp = LocalDateTime.of(2026, 1, 2, 3, 4, 5);
+    var ids = new ArrayList<String>();
+    for (int i = 0; i < 28; i++) {
+      var asset = new MediaAsset();
+      asset.id = "filter-" + "%02d".formatted(i);
+      asset.ownerId = owner.id;
+      asset.storageKey = asset.id + ".png";
+      asset.contentType = "image/png";
+      asset.fileSize = 1L;
+      asset.width = asset.height = 1;
+      asset.createdAt = timestamp;
+      media.insert(asset);
+      ids.add(asset.id);
+    }
+    for (int i = 0; i < ids.size(); i += 6) {
+      posts.create(
+        owner.id,
+        datedStory(
+          "同一次远足 " + i,
+          LocalDate.of(2018, 8, 16),
+          ids.subList(i, Math.min(i + 6, ids.size()))
+        )
+      );
+    }
+    var first = photos.list(circleId, friend.id, null, "2018-08", "远足");
+    assertThat(first.items()).hasSize(24);
+    media.deleteById(first.items().getLast().id());
+    var second = photos.list(
+      circleId,
+      friend.id,
+      first.nextCursor(),
+      "2018-08",
+      " 远足 "
+    );
+    assertThat(second.items())
+      .extracting(CirclePhoto::id)
+      .containsExactly("filter-03", "filter-02", "filter-01", "filter-00");
+    assertThat(second.nextCursor()).isNull();
+    for (String month : List.of("2018-09", "undated", "")) {
+      mvc
+        .perform(
+          get(album())
+            .param("month", month)
+            .param("search", "远足")
+            .param("cursor", first.nextCursor())
+            .with(user(principal(friend)))
+        )
+        .andExpect(status().isBadRequest());
+    }
+    mvc
+      .perform(
+        get(album())
+          .param("month", "2018-08")
+          .param("search", "其他")
+          .param("cursor", first.nextCursor())
+          .with(user(principal(friend)))
+      )
+      .andExpect(status().isBadRequest());
+    mvc
+      .perform(
+        get(album())
+          .param("month", "2018-08")
+          .param("search", "远足")
+          .param("cursor", first.nextCursor())
+          .with(user(principal(owner)))
+      )
+      .andExpect(status().isBadRequest());
+    var other = circles.create(owner.id, "另一个相册", "", "forest").id();
+    circles.addMember(other, friend.id, "MEMBER");
+    mvc
+      .perform(
+        get("/api/circles/" + other + "/photos")
+          .param("month", "2018-08")
+          .param("search", "远足")
+          .param("cursor", first.nextCursor())
+          .with(user(principal(friend)))
+      )
+      .andExpect(status().isBadRequest());
+    var legacy = Base64.getUrlEncoder()
+      .withoutPadding()
+      .encodeToString(
+        (timestamp + "|filter-03").getBytes(
+          java.nio.charset.StandardCharsets.US_ASCII
+        )
+      );
+    assertThat(photos.list(circleId, friend.id, legacy).items()).hasSize(3);
+    mvc
+      .perform(
+        get(album())
+          .param("month", "2018-08")
+          .param("cursor", legacy)
+          .with(user(principal(friend)))
+      )
+      .andExpect(status().isBadRequest());
+  }
+
+  @Test
+  void filtersRetainMembershipHiddenAndBothDirectionsOfBlockRules()
+    throws Exception {
+    var main = upload(owner);
+    var extra = upload(friend);
+    var hidden = upload(owner);
+    var visible = posts.create(
+      owner.id,
+      datedStory("夏天可见", LocalDate.of(2018, 8, 16), List.of(main))
+    );
+    var contribution = posts
+      .contribute(visible.id(), friend.id, "朋友照片", List.of(extra))
+      .contributions()
+      .getFirst();
+    var hiddenPost = posts.create(
+      owner.id,
+      datedStory("夏天隐藏", LocalDate.of(2018, 8, 1), List.of(hidden))
+    );
+    var row = postRows.selectById(hiddenPost.id());
+    row.moderationHidden = true;
+    postRows.updateById(row);
+    var extraRow = contributionRows.selectById(contribution.id());
+    extraRow.moderationHidden = true;
+    contributionRows.updateById(extraRow);
+    assertThat(
+      photos.list(circleId, friend.id, null, "2018-08", "夏天").items()
+    )
+      .extracting(CirclePhoto::id)
+      .containsExactly(main);
+    extraRow.moderationHidden = false;
+    contributionRows.updateById(extraRow);
+    blocks.add(owner.id, friend.id);
+    assertThat(photos.list(circleId, owner.id, null, "2018-08", "夏天").items())
+      .extracting(CirclePhoto::id)
+      .containsExactly(main);
+    assertThat(
+      photos.list(circleId, friend.id, null, "2018-08", "夏天").items()
+    ).isEmpty();
+    mvc
+      .perform(
+        get(album())
+          .param("month", "2018-08")
+          .with(user(principal(outsider)))
+      )
+      .andExpect(status().isNotFound());
+    circles.removeMember(circleId, friend.id, friend.id, "测试操作原因");
+    mvc
+      .perform(
+        get(album())
+          .param("month", "2018-08")
+          .with(user(principal(friend)))
+      )
+      .andExpect(status().isNotFound());
+  }
+
+  @Test
+  void rejectsInvalidMonthsAndLongSearch() throws Exception {
+    for (String month : List.of(
+      "2026-00",
+      "2026-13",
+      "2026-1",
+      "2026-11-01",
+      "0000-01",
+      "9999-12",
+      "yesterday"
+    )) {
+      mvc
+        .perform(
+          get(album())
+            .param("month", month)
+            .with(user(principal(friend)))
+        )
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value("INVALID_INPUT"));
+    }
+    mvc
+      .perform(
+        get(album())
+          .param("search", "字".repeat(101))
+          .with(user(principal(friend)))
+      )
+      .andExpect(status().isBadRequest());
+  }
+
+  private PostInput datedStory(
+    String title,
+    LocalDate date,
+    List<String> images
+  ) {
+    return new PostInput(
+      "MEMORY",
+      "CIRCLE",
+      circleId,
+      title,
+      "故事发生时间与上传时间不同。",
+      date,
+      "",
+      "",
+      "",
+      images
+    );
   }
 
   private String album() {

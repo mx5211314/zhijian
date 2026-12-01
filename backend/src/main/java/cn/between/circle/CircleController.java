@@ -40,9 +40,17 @@ public class CircleController {
     @NotBlank @Pattern(regexp = "forest|sea|sunset|dusk") String theme
   ) {}
 
-  public record RoleUpdate(@NotBlank String role) {}
+  public record RoleUpdate(
+    @NotBlank String role,
+    @NotBlank(message = "操作原因不能为空") @Size(max = 200) String reason
+  ) {}
 
-  public record TransferOwner(@NotNull Long memberId) {}
+  public record TransferOwner(
+    @NotNull Long memberId,
+    @NotBlank(message = "操作原因不能为空") @Size(max = 200) String reason
+  ) {}
+
+  public record MemberAction(@NotBlank(message = "操作原因不能为空") @Size(max = 200) String reason) {}
 
   public record Announcement(
     @NotNull @Size(max = 2000, message = "公告最多 2000 个字符") String text
@@ -75,6 +83,22 @@ public class CircleController {
     return service.archivedByOwner(p.id());
   }
 
+  @GetMapping("/api/circles/page")
+  public cn.between.common.CursorPage<CircleView> page(
+    @AuthenticationPrincipal MemberPrincipal p,
+    @RequestParam(required = false) String cursor
+  ) {
+    return service.page(p.id(), cursor, false);
+  }
+
+  @GetMapping("/api/circles/archived/page")
+  public cn.between.common.CursorPage<CircleView> archivedPage(
+    @AuthenticationPrincipal MemberPrincipal p,
+    @RequestParam(required = false) String cursor
+  ) {
+    return service.page(p.id(), cursor, true);
+  }
+
   @PostMapping("/api/circles")
   public CircleView create(
     @AuthenticationPrincipal MemberPrincipal p,
@@ -101,9 +125,11 @@ public class CircleController {
   public CirclePhotoPage photos(
     @PathVariable Long id,
     @AuthenticationPrincipal MemberPrincipal p,
-    @RequestParam(required = false) String cursor
+    @RequestParam(required = false) String cursor,
+    @RequestParam(required = false) String month,
+    @RequestParam(required = false) String search
   ) {
-    return photos.list(id, p.id(), cursor);
+    return photos.list(id, p.id(), cursor, month, search);
   }
 
   @PatchMapping("/api/circles/{id}")
@@ -132,13 +158,22 @@ public class CircleController {
     return service.members(id, p.id());
   }
 
+  @GetMapping("/api/circles/{id}/members/management")
+  public CircleMembersView memberManagement(
+    @PathVariable Long id,
+    @AuthenticationPrincipal MemberPrincipal p
+  ) {
+    return service.memberManagement(id, p.id());
+  }
+
   @DeleteMapping("/api/circles/{id}/members/{memberId}")
   public void remove(
     @PathVariable Long id,
     @PathVariable Long memberId,
-    @AuthenticationPrincipal MemberPrincipal p
+    @AuthenticationPrincipal MemberPrincipal p,
+    @Valid @RequestBody MemberAction input
   ) {
-    service.removeMember(id, memberId, p.id());
+    service.removeMember(id, memberId, p.id(), input.reason());
   }
 
   @PatchMapping("/api/circles/{id}/members/{memberId}/role")
@@ -148,7 +183,7 @@ public class CircleController {
     @AuthenticationPrincipal MemberPrincipal p,
     @Valid @RequestBody RoleUpdate input
   ) {
-    service.setMemberRole(id, memberId, input.role(), p.id());
+    service.setMemberRole(id, memberId, input.role(), p.id(), input.reason());
   }
 
   @PostMapping("/api/circles/{id}/transfer-owner")
@@ -157,7 +192,7 @@ public class CircleController {
     @AuthenticationPrincipal MemberPrincipal p,
     @Valid @RequestBody TransferOwner input
   ) {
-    service.transferOwner(id, input.memberId(), p.id());
+    service.transferOwner(id, input.memberId(), p.id(), input.reason());
   }
 
   @PostMapping("/api/circles/{id}/archive")
@@ -194,15 +229,25 @@ public class CircleController {
   }
 
   @GetMapping("/api/invitations/{token}")
-  public Map<String, Object> invitation(@PathVariable String token) {
-    return service.preview(token);
-  }
-
-  @PostMapping("/api/invitations/{token}/accept")
-  public Map<String, Long> accept(
+  public Map<String, Object> invitation(
     @PathVariable String token,
     @AuthenticationPrincipal MemberPrincipal p
   ) {
-    return Map.of("circleId", service.accept(token, p.id()));
+    return service.preview(token, p == null ? null : p.id());
+  }
+
+  public record ApplyInvitation(@Size(max = 200) String message) {}
+
+  @PostMapping("/api/invitations/{token}/accept")
+  public JoinRequestService.RequestView accept(
+    @PathVariable String token,
+    @AuthenticationPrincipal MemberPrincipal p,
+    @Valid @RequestBody(required = false) ApplyInvitation input
+  ) {
+    return service.request(
+      token,
+      p.id(),
+      input == null ? null : input.message()
+    );
   }
 }

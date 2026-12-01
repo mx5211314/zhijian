@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { nextTick, onMounted, reactive, ref } from 'vue'
 import {
   ArrowLeft,
   Check,
@@ -16,13 +16,38 @@ import { passwordError } from '../lib/auth-validation'
 import { fullDate } from '../lib/format'
 import { useAuthStore } from '../stores/auth'
 import { useSpaceStore } from '../stores/space'
+import { useConfirmationStore } from '../stores/confirmation'
 import type { AccountSecurity } from '../types'
 import PasswordInput from '../components/PasswordInput.vue'
 import BaseModal from '../components/BaseModal.vue'
+import EmailSettingsPanel from '../components/EmailSettingsPanel.vue'
+import AccountDevicesPanel from '../components/AccountDevicesPanel.vue'
+import SecurityEventsPanel from '../components/SecurityEventsPanel.vue'
+import AdvancedSecurityPanel from '../components/AdvancedSecurityPanel.vue'
 import { copyText } from '../lib/clipboard'
+import { useOperationFeedback } from '../composables/use-operation-feedback'
+const reportFailure = useOperationFeedback()
 const auth = useAuthStore(),
   space = useSpaceStore(),
   router = useRouter()
+const dialogs = useConfirmationStore()
+type SecurityAction = 'change' | 'codes' | 'logout'
+type ErrorField = 'current' | 'password' | 'confirmation' | ''
+const feedback = reactive<Record<SecurityAction, { message: string; field: ErrorField }>>({
+  change: { message: '', field: '' },
+  codes: { message: '', field: '' },
+  logout: { message: '', field: '' },
+})
+const currentField = ref<InstanceType<typeof PasswordInput>>(),
+  newPasswordField = ref<InstanceType<typeof PasswordInput>>(),
+  confirmationField = ref<InstanceType<typeof PasswordInput>>(),
+  codePasswordField = ref<InstanceType<typeof PasswordInput>>(),
+  logoutPasswordField = ref<InstanceType<typeof PasswordInput>>()
+const changeAlert = ref<HTMLParagraphElement>(),
+  codeAlert = ref<HTMLParagraphElement>(),
+  logoutAlert = ref<HTMLParagraphElement>(),
+  activeAction = ref<SecurityAction>(),
+  signedOutChanged = ref(false)
 const security = ref<AccountSecurity>(),
   current = ref(''),
   password = ref(''),
@@ -39,6 +64,53 @@ const security = ref<AccountSecurity>(),
   busy = ref(false),
   completed = ref(false),
   error = ref('')
+function clearFeedback(action: SecurityAction, field?: ErrorField) {
+  const previous = feedback[action]
+  if (
+    !field ||
+    !previous.field ||
+    previous.field === field ||
+    (field === 'password' && previous.field === 'confirmation')
+  )
+    feedback[action] = { message: '', field: '' }
+}
+async function focusFeedback(action: SecurityAction) {
+  await nextTick()
+  const { message, field } = feedback[action]
+  if (!message) return
+  if (field) {
+    const control =
+      action === 'codes'
+        ? codePasswordField.value
+        : action === 'logout'
+          ? logoutPasswordField.value
+          : field === 'current'
+            ? currentField.value
+            : field === 'password'
+              ? newPasswordField.value
+              : confirmationField.value
+    control?.focus()
+  } else {
+    const alert =
+      action === 'change'
+        ? changeAlert.value
+        : action === 'codes'
+          ? codeAlert.value
+          : logoutAlert.value
+    alert?.focus({ preventScroll: true })
+    alert?.scrollIntoView({ block: 'center' })
+  }
+}
+function failed(action: SecurityAction, cause: unknown) {
+  const message = errorMessage(cause)
+  const field: ErrorField =
+    message === '当前密码不正确'
+      ? 'current'
+      : action === 'change' && message === '新密码不能与当前密码相同'
+        ? 'password'
+        : ''
+  feedback[action] = { message, field }
+}
 onMounted(load)
 async function load() {
   if (loading.value) return
@@ -53,6 +125,7 @@ async function load() {
   }
 }
 async function signedOut(changed = false) {
+  signedOutChanged.value = changed
   completed.value = true
   auth.user = null
   space.reset()
@@ -74,11 +147,24 @@ async function signedOut(changed = false) {
 }
 async function change() {
   if (busy.value || completed.value || loading.value || !security.value) return
-  error.value = !current.value
+  clearFeedback('change')
+  const message = !current.value
     ? '请输入当前密码'
     : passwordError(password.value, confirmation.value)
-  if (error.value) return
+  if (message) {
+    feedback.change = {
+      message,
+      field: !current.value
+        ? 'current'
+        : passwordError(password.value, password.value)
+          ? 'password'
+          : 'confirmation',
+    }
+    await focusFeedback('change')
+    return
+  }
   busy.value = true
+  activeAction.value = 'change'
   try {
     await api.changePassword({
       currentPassword: current.value,
@@ -87,25 +173,33 @@ async function change() {
     })
     await signedOut(true)
   } catch (e) {
-    error.value = errorMessage(e)
+    failed('change', e)
   } finally {
     busy.value = false
+    activeAction.value = undefined
+    await focusFeedback('change')
   }
 }
 async function generate() {
-  if (busy.value || loading.value || !security.value || modal.value) return
-  error.value = ''
+  if (busy.value || completed.value || loading.value || !security.value || modal.value) return
+  clearFeedback('codes')
   if (!codePassword.value) {
-    error.value = '请输入当前密码'
+    feedback.codes = { message: '请输入当前密码', field: 'current' }
+    await focusFeedback('codes')
     return
   }
   if (
-    !window.confirm(
-      '生成新恢复码后，所有旧恢复码立即失效。新码只展示一次，请准备好离线备份。继续吗？',
-    )
+    !(await dialogs.ask({
+      title: '生成新的恢复码？',
+      message: '所有旧恢复码会立即失效。新码只展示一次，请准备好离线保存。',
+      confirmLabel: '生成新恢复码',
+      tone: 'danger',
+    }))
   )
     return
+  if (busy.value || completed.value || loading.value || !security.value || modal.value) return
   busy.value = true
+  activeAction.value = 'codes'
   try {
     codes.value = await api.recoveryCodes(codePassword.value)
     codePassword.value = ''
@@ -115,39 +209,48 @@ async function generate() {
     security.value = { ...security.value!, recoveryCodesRemaining: codes.value.length }
     await load()
   } catch (e) {
-    error.value = errorMessage(e)
+    failed('codes', e)
   } finally {
     busy.value = false
+    activeAction.value = undefined
+    await focusFeedback('codes')
   }
 }
 async function logoutAll() {
   if (busy.value || completed.value || loading.value || !security.value) return
-  error.value = ''
+  clearFeedback('logout')
   if (!logoutPassword.value) {
-    error.value = '请输入当前密码'
+    feedback.logout = { message: '请输入当前密码', field: 'current' }
+    await focusFeedback('logout')
     return
   }
   busy.value = true
+  activeAction.value = 'logout'
   try {
     await api.logoutAll(logoutPassword.value)
     await signedOut()
   } catch (e) {
-    error.value = errorMessage(e)
+    failed('logout', e)
   } finally {
     busy.value = false
+    activeAction.value = undefined
+    await focusFeedback('logout')
   }
 }
 async function copy() {
+  const report = reportFailure.capture()
   copied.value = false
   try {
-    if (await copyText(codes.value.join(String.fromCharCode(10)))) copied.value = true
-    else space.message('浏览器未允许复制；为安全起见，请使用“下载到本地”保存恢复码。', true)
+    if (await copyText(codes.value.join(String.fromCharCode(10)))) {
+      copied.value = true
+      reportFailure.clear('重试复制恢复码')
+    } else report('浏览器未允许复制；也可使用“下载到本地”保存恢复码。', copy, '重试复制恢复码')
   } catch {
-    space.message('浏览器未允许复制；为安全起见，请使用“下载到本地”保存恢复码。', true)
+    report('浏览器未允许复制；也可使用“下载到本地”保存恢复码。', copy, '重试复制恢复码')
   }
 }
 function download() {
-  if (downloading.value || !codes.value.length) return
+  if (downloading.value || !codes.value.length) return false
   downloading.value = true
   downloadStarted.value = false
   const body = [
@@ -165,8 +268,9 @@ function download() {
     a.download = 'zhijian-recovery-codes.txt'
     a.click()
     downloadStarted.value = true
+    reportFailure.clear('重试下载恢复码')
   } catch {
-    space.message('无法发起下载，请复制恢复码并离线保存。', true)
+    reportFailure('无法发起下载，也可复制恢复码并离线保存。', download, '重试下载恢复码')
   } finally {
     if (url) {
       const downloadUrl = url
@@ -175,30 +279,57 @@ function download() {
     downloading.value = false
   }
 }
-function closeCodes() {
-  if (!window.confirm('已离线保存恢复码了吗？关闭后无法再次查看这些明文。')) return
+async function closeCodes() {
+  if (!modal.value) return
+  if (
+    !(await dialogs.ask({
+      title: '恢复码已经保存好了？',
+      message: '关闭后无法再次查看这组恢复码，请先复制或下载到安全的位置。',
+      confirmLabel: '已保存，关闭',
+      cancelLabel: '返回保存',
+    }))
+  )
+    return
   codes.value = []
   modal.value = false
 }
 </script>
 <template>
-  <RouterLink to="/profile" class="text-link mb-5"><ArrowLeft :size="13" />回到我的空间</RouterLink>
+  <RouterLink to="/profile" class="workspace-back-link"
+    ><ArrowLeft :size="16" />回到我的空间</RouterLink
+  >
   <header class="mb-6">
     <div class="section-kicker">KEEP YOUR SPACE SAFE</div>
     <h1 class="page-title mt-3">账号安全</h1>
     <p class="page-description">把账号交给自己保管，让朋友之间的小事更安心。</p>
   </header>
-  <p v-if="loading" role="status" class="field-hint mb-5">正在读取账号安全信息…</p>
+  <p :aria-busy="loading" v-if="loading" role="status" class="field-hint mb-5">
+    正在读取账号安全信息…
+  </p>
   <div v-if="loadError" class="paper-panel p-4 mb-5">
     <p role="alert" class="error-text">账号安全信息读取失败：{{ loadError }}</p>
     <button type="button" class="button mt-3" :disabled="loading || busy" @click="load">
       重新读取
     </button>
   </div>
-  <p v-if="error" role="alert" class="error-text mb-5">{{ error }}</p>
-  <template v-if="security">
-    <section class="paper-panel p-6 mb-5">
-      <h2 class="flex gap-2 items-center text-[15px]">
+  <section v-if="completed" class="paper-panel p-6" aria-labelledby="security-completed-heading">
+    <h2 id="security-completed-heading" class="flex gap-2 items-center text-[15px]">
+      <ShieldCheck :size="17" />{{ signedOutChanged ? '密码已更新' : '所有设备已退出' }}
+    </h2>
+    <p class="field-hint mt-3" role="status">{{ error || '正在打开登录页…' }}</p>
+    <RouterLink
+      class="button button-primary mt-4"
+      :to="{ path: '/login', query: signedOutChanged ? { changed: '1' } : { signedOut: '1' } }"
+      >重新登录</RouterLink
+    >
+  </section>
+  <template v-else-if="security">
+    <AccountDevicesPanel />
+    <AdvancedSecurityPanel />
+    <SecurityEventsPanel />
+    <EmailSettingsPanel />
+    <section class="paper-panel p-6 mb-5" aria-labelledby="password-settings-heading">
+      <h2 id="password-settings-heading" class="flex gap-2 items-center text-[15px]">
         <ShieldCheck :size="17" />登录账号 · {{ security?.username }}
       </h2>
       <p class="field-hint mt-2">
@@ -206,65 +337,119 @@ function closeCodes() {
           security?.passwordChangedAt ? fullDate(security.passwordChangedAt) : '尚未修改'
         }}
       </p>
-      <form class="mt-5 space-y-4" @submit.prevent="change">
+      <form :aria-busy="busy || loading" class="mt-5 space-y-4" @submit.prevent="change">
         <PasswordInput
+          ref="currentField"
           v-model="current"
           label="当前密码"
+          :error="feedback.change.field === 'current' ? feedback.change.message : ''"
           :disabled="busy || loading"
+          @update:model-value="clearFeedback('change', 'current')"
         /><PasswordInput
+          ref="newPasswordField"
           v-model="password"
           label="新密码"
           autocomplete="new-password"
           :minlength="8"
           :maxlength="60"
+          :error="feedback.change.field === 'password' ? feedback.change.message : ''"
           :disabled="busy || loading"
+          @update:model-value="clearFeedback('change', 'password')"
         /><PasswordInput
+          ref="confirmationField"
           v-model="confirmation"
           label="确认新密码"
           autocomplete="new-password"
           :minlength="8"
           :maxlength="60"
+          :error="feedback.change.field === 'confirmation' ? feedback.change.message : ''"
           :disabled="busy || loading"
+          @update:model-value="clearFeedback('change', 'confirmation')"
         />
         <p class="field-hint">更新密码后，包括当前浏览器在内的全部登录都会失效。</p>
+        <p
+          v-if="feedback.change.message && !feedback.change.field"
+          ref="changeAlert"
+          role="alert"
+          tabindex="-1"
+          class="error-text"
+        >
+          {{ feedback.change.message }}
+        </p>
         <button type="submit" class="button button-primary" :disabled="busy || loading">
-          <LoaderCircle v-if="busy" class="spinner" :size="14" />更新密码并重新登录
+          <LoaderCircle v-if="activeAction === 'change'" class="spinner" :size="14" />{{
+            activeAction === 'change' ? '正在更新密码…' : '更新密码并重新登录'
+          }}
         </button>
       </form>
     </section>
-    <section class="paper-panel p-6 mb-5">
-      <h2 class="flex gap-2 items-center text-[15px]"><KeyRound :size="17" />一次性恢复码</h2>
-      <p class="text-[12px] text-[#697d5a] mt-3 leading-7">
+    <section class="paper-panel p-6 mb-5" aria-labelledby="recovery-codes-heading">
+      <h2 id="recovery-codes-heading" class="flex gap-2 items-center text-[15px]">
+        <KeyRound :size="17" />一次性恢复码
+      </h2>
+      <p class="text-[12px] text-[#626e57] mt-3 leading-7">
         忘记密码时，用账号和任意一条未使用的恢复码找回。恢复码只展示一次，请离线保存，不要发到圈子或聊天中。
       </p>
       <p class="field-hint mt-2">
         剩余 {{ security?.recoveryCodesRemaining ?? 0 }} 条。重新生成会让旧码立即失效。
       </p>
       <p v-if="security.recoveryCodesRemaining === 0" role="alert" class="error-text mt-3">
-        当前没有可用恢复码。忘记密码时将无法自动找回，请现在生成并离线备份。
+        当前没有可用恢复码。建议生成并离线备份，也可以先绑定并验证找回邮箱。
       </p>
-      <form class="space-y-4 mt-5" @submit.prevent="generate">
+      <form :aria-busy="busy || loading" class="space-y-4 mt-5" @submit.prevent="generate">
         <PasswordInput
+          ref="codePasswordField"
           v-model="codePassword"
           label="确认当前密码以生成恢复码"
+          :error="feedback.codes.field === 'current' ? feedback.codes.message : ''"
           :disabled="busy || loading"
-        /><button type="submit" class="button" :disabled="busy || loading">
-          <LoaderCircle v-if="busy" class="spinner" :size="14" />生成新的恢复码
+          @update:model-value="clearFeedback('codes', 'current')"
+        />
+        <p
+          v-if="feedback.codes.message && !feedback.codes.field"
+          ref="codeAlert"
+          role="alert"
+          tabindex="-1"
+          class="error-text"
+        >
+          {{ feedback.codes.message }}
+        </p>
+        <button type="submit" class="button" :disabled="busy || loading">
+          <LoaderCircle v-if="activeAction === 'codes'" class="spinner" :size="14" />{{
+            activeAction === 'codes' ? '正在生成恢复码…' : '生成新的恢复码'
+          }}
         </button>
       </form>
     </section>
-    <section class="paper-panel p-6">
-      <h2 class="flex gap-2 items-center text-[15px]"><LogOut :size="17" />退出所有登录</h2>
+    <section class="paper-panel p-6" aria-labelledby="logout-all-heading">
+      <h2 id="logout-all-heading" class="flex gap-2 items-center text-[15px]">
+        <LogOut :size="17" />退出所有登录
+      </h2>
       <p class="field-hint mt-3">
         如果在其他设备登录后忘记退出，可以一次性退出所有设备，包括当前浏览器。此操作不会修改密码。
       </p>
-      <form class="space-y-4 mt-5" @submit.prevent="logoutAll">
+      <form :aria-busy="busy || loading" class="space-y-4 mt-5" @submit.prevent="logoutAll">
         <PasswordInput
+          ref="logoutPasswordField"
           v-model="logoutPassword"
           label="确认当前密码以退出全部登录"
+          :error="feedback.logout.field === 'current' ? feedback.logout.message : ''"
           :disabled="busy || loading"
-        /><button type="submit" class="button button-danger" :disabled="busy || loading">
-          退出所有设备
+          @update:model-value="clearFeedback('logout', 'current')"
+        />
+        <p
+          v-if="feedback.logout.message && !feedback.logout.field"
+          ref="logoutAlert"
+          role="alert"
+          tabindex="-1"
+          class="error-text"
+        >
+          {{ feedback.logout.message }}
+        </p>
+        <button type="submit" class="button button-danger" :disabled="busy || loading">
+          <LoaderCircle v-if="activeAction === 'logout'" class="spinner" :size="14" />{{
+            activeAction === 'logout' ? '正在退出所有设备…' : '退出所有设备'
+          }}
         </button>
       </form>
     </section>

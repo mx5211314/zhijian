@@ -1,0 +1,155 @@
+/* 品牌文字不继承通用 span 字号，英文副标保持一行并与标志居中。 */
+#app .sidebar .brand-text {
+  min-width: 0;
+  flex: 1;
+}
+#app .sidebar .brand-name {
+  display: block;
+  font-size: max(25px, 1.5625rem);
+  line-height: 1.15;
+  letter-spacing: 3px;
+}
+#app .sidebar .brand-caption {
+  font-size: max(12px, 0.75rem);
+  line-height: 1.4;
+  letter-spacing: 1px;
+  margin-top: 4px;
+  white-space: nowrap;
+}
+:root[data-accessibility-large-text] #app .sidebar .brand-name {
+  font-size: max(25px, 1.5625rem);
+  line-height: 1.15;
+}
+:root[data-accessibility-large-text] #app .sidebar .brand-caption {
+  font-size: max(12px, 0.75rem);
+  line-height: 1.4;
+  letter-spacing: 0.5px;
+}
+
+/* 普通模式用一层圆角光环，保留高对比与系统强制色彩的原有焦点轮廓。 */
+@media (forced-colors: none) {
+  :root:not([data-accessibility-high-contrast]) #app
+    :is(.input, .filter-select-trigger):focus-visible {
+    outline: none;
+    border-color: #7b9878;
+    box-shadow: 0 0 0 3px rgb(66 109 75 / 18%);
+  }
+}
+
+/* 让徽标在信息丰富时保持紧凑，也避免数字把侧栏文字挤偏。 */
+#app .sidebar .nav-link[href='/notifications'] .badge {
+  min-width: 22px;
+  max-width: 30px;
+  height: 22px;
+  padding: 0 5px;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 10px;
+  line-height: 20px;
+  text-align: center;
+  text-overflow: clip;
+}
+
+/* 移动端通知角标脱离图标的 flex 排版，避免把铃铛挤到角落或盖住图形。 */
+@media (max-width: 540px) {
+  #app .mobile-notification-link .mobile-nav-icon {
+    overflow: visible;
+  }
+  #app .mobile-notification-link .mobile-nav-icon > svg {
+    position: relative;
+    z-index: 0;
+  }
+  #app .mobile-notification-link .badge {
+    right: 1px;
+    top: -6px;
+    transform: translateX(25%);
+    z-index: 2;
+  }
+}
+
+/* 空通知状态使用清楚的说明层级，减少首次打开时的大块空白。 */
+.notification-preview-content .notice-preview-empty {
+  min-height: 64px;
+  margin-block: 8px;
+  padding: 16px 12px;
+  line-height: 1.7;
+}
+
+/* 同一行呈现通知类别和计数，但计数不再被误读为待办按钮。 */
+.notification-center-tabs button {
+  gap: 6px;
+}
+.notification-center-tabs button > span {
+  min-width: 20px;
+  padding-inline: 6px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  border-radius: 999px;
+}
+
+/* 年、月是原生选择器；恢复一致的点击高度，并在键盘操作时显示焦点。 */
+.date-picker-month select.date-picker-select {
+  min-height: 44px;
+  min-width: 72px;
+  padding: 8px 7px;
+  border: 1px solid transparent;
+  appearance: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.date-picker-month select.date-picker-select:hover {
+  background: #f2f6ec;
+}
+.date-picker-month select.date-picker-select:focus-visible {
+  outline: 3px solid #345940;
+  outline-offset: 1px;
+}
+
+@media (max-width: 540px) {
+  .notification-preview-content .notice-preview-empty {
+    min-height: 56px;
+    padding-block: 13px;
+  }
+  .date-picker-calendar {
+    position: fixed;
+    top: 50%;
+    right: max(12px, env(safe-area-inset-right));
+    left: max(12px, env(safe-area-inset-left));
+    width: auto;
+    max-width: none;
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    transform: translateY(-50%);
+    z-index: 60;
+  }
+  .date-picker-week {
+    gap: 3px;
+  }
+  .date-picker-week > button {
+    min-height: 44px;
+    border-radius: 12px;
+    font-size: 14px;
+  }
+  .date-picker-month {
+    flex: 1;
+    gap: 6px;
+  }
+  .date-picker-month select.date-picker-select {
+    flex: 1;
+    min-width: 0;
+    font-size: 14px;
+  }
+}
+
+:root[data-accessibility-large-text] .notification-preview-content .notice-preview-empty {
+  min-height: 0;
+}
+:root[data-accessibility-high-contrast] .date-picker-month select.date-picker-select {
+  border-color: #405343;
+}
+@media (forced-colors: active) {
+  .date-picker-month select.date-picker-select:focus-visible {
+    outline-color: Highlight;
+  }
+}

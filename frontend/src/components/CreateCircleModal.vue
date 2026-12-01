@@ -59,7 +59,7 @@ async function create() {
     title="建一个属于你们的圈子"
     :busy="busy || uploading"
     @close="space.createCircleOpen = false"
-    ><form class="space-y-5" @submit.prevent="create">
+    ><form :aria-busy="busy || uploading" class="space-y-5" @submit.prevent="create">
       <p class="text-[12px] text-[#656e59]">不用分类，不用标签。名字可以是你们之间的一个暗号。</p>
       <label class="field"
         ><span class="field-label">圈子名字</span

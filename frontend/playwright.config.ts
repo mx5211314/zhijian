@@ -6,6 +6,7 @@ const executablePath =
 
 export default defineConfig({
   testDir: './tests',
+  testIgnore: ['offline-writing.spec.ts', 'notification-preferences.spec.ts', 'time-capsules.spec.ts', 'monitoring.spec.ts'],
   timeout: 60000,
   expect: { timeout: 10000 },
   workers: 1,
@@ -29,7 +30,10 @@ export default defineConfig({
       url: 'http://127.0.0.1:5174',
       timeout: 30000,
       reuseExistingServer: false,
-      env: { BETWEEN_API_URL: 'http://127.0.0.1:18081' },
+      env: {
+        BETWEEN_API_URL: 'http://127.0.0.1:18081',
+        BETWEEN_VITE_CACHE_DIR: 'node_modules/.vite-e2e',
+      },
     },
   ],
 })

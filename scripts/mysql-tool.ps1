@@ -1,4 +1,4 @@
-param([Parameter(Mandatory=$true)][ValidateSet('prepare','inspect-source','migrate','verify','permissions','repair-comments','comments')][string]$Action, [string]$SourcePath)
+﻿param([Parameter(Mandatory=$true)][ValidateSet('prepare','inspect-source','migrate','verify','permissions','repair-comments','comments')][string]$Action, [string]$SourcePath)
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'Import-MySqlEnv.ps1')
 $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))

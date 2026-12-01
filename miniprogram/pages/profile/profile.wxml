@@ -1,0 +1,32 @@
+<view class="page">
+    <view class="profile-card">
+        <view class="avatar">{{profile.avatarText}}</view>
+        <view class="profile-info">
+            <text class="name">{{profile.name}}</text>
+            <text class="bio">{{profile.bio}}</text>
+        </view>
+    </view>
+
+    <view class="stats">
+        <view class="stat" wx:for="{{stats}}" wx:key="key">
+            <text class="stat-value">{{item.value}}</text>
+            <text class="stat-label">{{item.label}}</text>
+        </view>
+    </view>
+
+    <view class="menu-group" wx:for="{{menuGroups}}" wx:for-item="group" wx:key="key">
+        <view
+            class="menu-item"
+            wx:for="{{group.items}}"
+            wx:for-item="item"
+            wx:key="key"
+            data-path="{{item.path}}"
+            bindtap="handleMenuTap"
+        >
+            <text class="menu-text">{{item.text}}</text>
+            <text class="menu-arrow">›</text>
+        </view>
+    </view>
+
+    <text class="footer-note">之间 · 熟人圈子里的共同记录</text>
+</view>

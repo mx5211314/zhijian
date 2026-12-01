@@ -543,7 +543,7 @@ class ContentEditingIntegrationTest {
       List.of()
     );
     var created = drafts.create(friend.id, target);
-    circles.removeMember(circleId, friend.id, owner.id);
+    circles.removeMember(circleId, friend.id, owner.id, "测试操作原因");
     var mine = drafts.detail(created.id(), friend.id);
     assertThat(mine.body()).isEqualTo("我的未发布内容");
     assertThat(mine.circleName()).isEqualTo("原圈子已不可用");

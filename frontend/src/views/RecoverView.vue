@@ -57,17 +57,24 @@ async function recover() {
   <AuthLayout
     ><span class="section-kicker">FIND YOUR WAY BACK</span>
     <h1 class="mt-3">把账号，找回来。</h1>
-    <p class="text-[12px] text-[#697f5a] mt-3 mb-6">使用你之前保存的一次性恢复码，设置新密码。</p>
+    <p class="text-[12px] text-[#697f5a] mt-3 mb-6">
+      可以通过已验证邮箱或之前保存的恢复码设置新密码。
+    </p>
+    <RouterLink
+      :to="{ path: '/recover/email', query: recoveryQuery(username, route.query.redirect) }"
+      class="button button-primary w-full mb-5"
+      >用邮箱验证码找回</RouterLink
+    >
     <details class="paper-panel p-4 mb-5">
       <summary class="cursor-pointer text-[13px]">没有恢复码，怎么办？</summary>
       <p class="field-hint mt-3">
         如果其他设备仍然登录且记得当前密码，可到“账号安全”生成并离线备份恢复码。
-        没有可用恢复码且未绑定邮箱时，目前无法自动找回；本站尚未提供邮件找回服务。
+        如果已经验证过邮箱，可以使用上方邮箱找回入口。没有恢复码且未验证邮箱时，无法自动找回。
         昵称、照片或圈子名称不能作为重设密码的验证凭据。
       </p>
     </details>
     <h2 class="text-[14px] mb-4">我有恢复码</h2>
-    <form class="space-y-4" @submit.prevent="recover">
+    <form :aria-busy="busy" class="space-y-4" @submit.prevent="recover">
       <label class="field"
         ><span class="field-label">账号</span
         ><input

@@ -12,7 +12,9 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 @EnableConfigurationProperties({
   AppProperties.class,
   cn.between.auth.RegistrationProperties.class,
+  cn.between.auth.EmailProperties.class,
   ModerationProperties.class,
+  cn.between.admin.AdminProperties.class,
 })
 public class BetweenApplication {
 

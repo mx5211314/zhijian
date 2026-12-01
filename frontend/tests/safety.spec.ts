@@ -1,3 +1,4 @@
+import { approvePending } from './helpers/join-approval'
 import { test, expect, type APIRequestContext } from '@playwright/test'
 import type { Post } from '../src/types'
 
@@ -24,6 +25,7 @@ async function createNote(request: APIRequestContext, title: string, body: strin
 
 test('可以提交举报、屏蔽账号并从社区安全页解除屏蔽', async ({ page, browser }) => {
   await page.goto('/circles/1')
+  await page.locator('.circle-manager-menu > summary').click()
   await page.getByRole('button', { name: '邀请朋友', exact: true }).click()
   const invitation = page.getByRole('dialog', { name: '好朋友，就差你了' })
   const inviteUrl = await invitation.getByLabel('邀请链接').inputValue()
@@ -40,8 +42,10 @@ test('可以提交举报、屏蔽账号并从社区安全页解除屏蔽', async
     await friend.getByLabel('创建账号', { exact: true }).fill(username)
     await friend.getByLabel('设置密码', { exact: true }).fill(password)
     await friend.getByLabel('确认密码', { exact: true }).fill(password)
-    await friend.getByRole('button', { name: '注册并加入圈子' }).click()
-    await expect(friend).toHaveURL(/\/circles\/1$/)
+    await friend.getByLabel('我是谁 · 申请说明').fill('我是安全测试朋友')
+    await friend.getByRole('button', { name: '注册并申请加入' }).click()
+    await expect(friend).toHaveURL(/\/join-requests\?request=\d+$/)
+    await approvePending(page.request, friendContext.request, 1)
 
     const post = await createNote(
       friend.request,
@@ -53,6 +57,7 @@ test('可以提交举报、屏蔽账号并从社区安全页解除屏蔽', async
     await page.goto('/')
     const card = page.locator('[data-post-id="' + post.id + '"]')
     await expect(card).toBeVisible()
+    await card.locator('.post-more-menu > summary').click()
     await card.getByRole('button', { name: '举报来自' + displayName + '的记录' }).click()
     const report = page.getByRole('dialog', { name: '告诉我们哪里需要留意' })
     await report.getByLabel('举报原因').selectOption('PRIVACY')
@@ -67,8 +72,12 @@ test('可以提交举报、屏蔽账号并从社区安全页解除屏蔽', async
 
     await page.goto('/')
     const blockCard = page.locator('[data-post-id="' + post.id + '"]')
-    page.once('dialog', (dialog) => dialog.accept())
+    await blockCard.locator('.post-more-menu > summary').click()
     await blockCard.getByRole('button', { name: '屏蔽' + displayName }).click()
+    await page
+      .getByRole('alertdialog', { name: '屏蔽「' + displayName + '」？' })
+      .getByRole('button', { name: '屏蔽账号', exact: true })
+      .click()
     await expect(page.locator('[data-post-id="' + post.id + '"]')).toHaveCount(0)
     expect((await friend.request.get('/api/circles/1')).status()).toBe(200)
     expect((await page.request.get('/api/posts/' + post.id)).status()).toBe(404)
@@ -78,8 +87,11 @@ test('可以提交举报、屏蔽账号并从社区安全页解除屏蔽', async
     await page.goto('/community-safety')
     const blocked = page.getByRole('region', { name: '已屏蔽的账号' })
     await expect(blocked.getByText(displayName, { exact: true })).toBeVisible()
-    page.once('dialog', (dialog) => dialog.accept())
     await blocked.getByRole('button', { name: '解除屏蔽' }).click()
+    await page
+      .getByRole('alertdialog', { name: '解除对「' + displayName + '」的屏蔽？' })
+      .getByRole('button', { name: '解除屏蔽', exact: true })
+      .click()
     await expect(blocked.getByText(displayName, { exact: true })).toHaveCount(0)
     expect((await page.request.get('/api/posts/' + post.id)).status()).toBe(200)
     expect((await friend.request.get('/api/posts/' + ownerPost.id)).status()).toBe(200)
@@ -91,6 +103,7 @@ test('可以提交举报、屏蔽账号并从社区安全页解除屏蔽', async
 
 test('授权圈内审核员可在页面隐藏内容，举报人可看到处理结果', async ({ page, browser, baseURL }) => {
   await page.goto('/circles/1')
+  await page.locator('.circle-manager-menu > summary').click()
   await expect(page.getByRole('button', { name: '邀请朋友', exact: true })).toBeVisible()
   const targetBody = '验证审核状态会同步到举报人侧。'
   const post = await createNote(page.request, '等待审核的浏览器测试记录', targetBody)

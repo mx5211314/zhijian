@@ -1,24 +1,35 @@
 <script setup lang="ts">
+import { useOperationFeedback } from '../composables/use-operation-feedback'
+const reportFailure = useOperationFeedback()
 import { onBeforeUnmount, ref, watch } from 'vue'
 import { ArrowLeft, FilePenLine, LoaderCircle, LockKeyhole, Plus, Trash2 } from '@lucide/vue'
 import { api, errorMessage } from '../lib/api'
 import { relativeDate } from '../lib/format'
+import { DRAFT_REVISION_EVENT, recentDrafts } from '../lib/draft-autosave'
 import { useSpaceStore } from '../stores/space'
+import { useConfirmationStore } from '../stores/confirmation'
+import { RouterLink } from 'vue-router'
 import type { Draft } from '../types'
 import EmptyState from '../components/EmptyState.vue'
+import ResponsiveImage from '../components/ResponsiveImage.vue'
+import LocalDraftList from '../components/LocalDraftList.vue'
+import InstallAppButton from '../components/InstallAppButton.vue'
+const props = defineProps<{ localOnly?: boolean }>()
 const space = useSpaceStore(),
   drafts = ref<Draft[]>([]),
   loading = ref(false),
   error = ref(''),
   busy = ref<number>()
+const confirmation = useConfirmationStore()
 let request = 0
 async function load() {
+  if (props.localOnly || !navigator.onLine) return
   const serial = ++request
   loading.value = true
   error.value = ''
   try {
     const data = await api.drafts()
-    if (serial === request) drafts.value = data
+    if (serial === request) drafts.value = recentDrafts(data)
   } catch (e) {
     if (serial === request) error.value = errorMessage(e)
   } finally {
@@ -32,68 +43,85 @@ watch(
   },
   { immediate: true },
 )
-onBeforeUnmount(() => request++)
+function revisionChanged(event: StorageEvent) {
+  if (event.key === DRAFT_REVISION_EVENT) void load()
+}
+window.addEventListener('storage', revisionChanged)
+window.addEventListener('online', load)
+onBeforeUnmount(() => {
+  request++
+  window.removeEventListener('storage', revisionChanged)
+  window.removeEventListener('online', load)
+})
 async function open(draft: Draft) {
-  if (busy.value !== undefined || loading.value) return
+  const report = reportFailure.capture()
+  if (busy.value !== undefined || loading.value) return false
   busy.value = draft.id
   try {
     space.openDraft(await api.draft(draft.id))
+    reportFailure.clear('重试打开草稿')
   } catch (e) {
-    space.message(errorMessage(e), true)
+    report(e, () => open(drafts.value.find(item => item.id === draft.id) ?? draft), '重试打开草稿')
   } finally {
     busy.value = undefined
   }
 }
 async function publish(draft: Draft) {
-  if (busy.value !== undefined || loading.value || !draft.canPublish) return
-  const audience =
-    draft.visibility === 'SELF' ? '仅自己可见' : '「' + draft.circleName + '」的圈内成员可见'
-  if (!confirm('发布后' + audience + '。确定发布这份草稿吗？')) return
-  busy.value = draft.id
-  try {
-    await api.publishDraft(draft.id, draft.revision)
-    drafts.value = drafts.value.filter((item) => item.id !== draft.id)
-    await space.changed()
-    space.message('草稿已发布。')
-  } catch (e) {
-    space.message(errorMessage(e), true)
-    await load()
-  } finally {
-    busy.value = undefined
-  }
+  // 从最新内容进入同一个发布检查流程，避免列表快捷发布绕过检查。
+  return open(draft)
 }
 async function remove(draft: Draft) {
-  if (busy.value !== undefined || loading.value) return
-  if (!confirm('确定删除这份草稿吗？尚未发布的照片也会删除。')) return
+  const report = reportFailure.capture()
+  if (busy.value !== undefined || loading.value) return false
+  if (
+    !(await confirmation.ask({
+      title: '删除这份草稿？',
+      message: '草稿内容和未发布的照片会一起删除，无法恢复。',
+      confirmLabel: '删除草稿',
+      tone: 'danger',
+    }))
+  )
+    return false
+  if (busy.value !== undefined || loading.value) return false
   busy.value = draft.id
   try {
     await api.deleteDraft(draft.id, draft.revision)
     drafts.value = drafts.value.filter((item) => item.id !== draft.id)
     space.message('草稿已删除')
+    reportFailure.clear('重试删除草稿')
   } catch (e) {
-    error.value = errorMessage(e)
+    report(e, () => remove(drafts.value.find(item => item.id === draft.id) ?? draft), '重试删除草稿')
   } finally {
     busy.value = undefined
   }
 }
 </script>
 <template>
-  <RouterLink to="/profile" class="text-link mb-5"><ArrowLeft :size="13" />回到我的空间</RouterLink>
+  <RouterLink v-if="!localOnly" to="/profile" class="workspace-back-link"
+    ><ArrowLeft :size="16" />回到我的空间</RouterLink
+  >
   <header class="mb-6">
     <div class="section-kicker">STORIES IN THE MAKING</div>
     <h1 class="page-title mt-3">没写完的，也先留住。</h1>
-    <p class="page-description">草稿保存在服务端，只有你能看到。想好了，再发给朋友。</p>
-    <button class="button button-primary mt-5" @click="space.openComposer()">
-      <Plus :size="14" />写一件小事
-    </button>
+    <p class="page-description">
+      停止输入后自动保存，草稿按最近编辑排序。断网内容先留在本机，退出账号会清理本机草稿。
+    </p>
+    <div class="draft-page-actions">
+      <button class="button button-primary" @click="space.openComposer()">
+        <Plus :size="14" />写一件小事
+      </button>
+      <RouterLink v-if="!localOnly" to="/draft-collaborations" class="button">共同回忆协作</RouterLink>
+      <InstallAppButton />
+    </div>
   </header>
+  <LocalDraftList />
   <div v-if="error" class="mb-4">
     <p role="alert" class="error-text">{{ error }}</p>
     <button class="button mt-3" :disabled="loading || busy !== undefined" @click="load">
       重新加载草稿
     </button>
   </div>
-  <div v-if="loading" class="loading"><LoaderCircle :size="18" class="spinner" />正在取回草稿…</div>
+  <div :aria-busy="loading" role="status" v-if="loading" class="loading"><LoaderCircle :size="18" class="spinner" />正在取回草稿…</div>
   <article
     v-for="draft in drafts"
     :key="draft.id"
@@ -126,16 +154,19 @@ async function remove(draft: Draft) {
       </button>
     </div>
     <div v-if="draft.images.length" class="flex gap-2 mt-4">
-      <img
+      <ResponsiveImage
         v-for="image in draft.images.slice(0, 3)"
         :key="image.id"
         :src="image.url"
+        :width="image.width"
+        :height="image.height"
+        sizes="64px"
         alt="草稿照片，仅本人可见"
         class="size-16 rounded-lg"
       />
     </div>
     <div class="flex justify-between items-center mt-4">
-      <span class="field-hint flex items-center gap-1"><LockKeyhole :size="11" />仅自己可见</span>
+      <span class="field-hint flex items-center gap-1"><LockKeyhole :size="11" />{{ draft.visibility === 'SELF' ? '仅自己可见' : '尚未发布 · 仅自己可见' }}</span>
       <div class="flex gap-2">
         <button
           class="button button-small"
@@ -154,7 +185,7 @@ async function remove(draft: Draft) {
     </div>
   </article>
   <EmptyState
-    v-if="!loading && !error && !drafts.length"
+    v-if="!localOnly && !loading && !error && !drafts.length"
     title="还没有没写完的小事"
     text="在发布框里点击“保存草稿”，就能在这里继续。"
   />

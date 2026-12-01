@@ -1,3 +1,6 @@
+import { clickCircleManagement } from './helpers/circle-navigation'
+import { confirmPhotoReview } from './helpers/photo-review'
+import { approvePending } from './helpers/join-approval'
 import { expect, test, type APIRequestContext, type BrowserContext } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { resolve } from 'node:path'
@@ -45,8 +48,9 @@ test('两位朋友共同记录、补图、相册大图回看及退圈隔离', as
   await composer.getByLabel('事情发生的日期').fill('2026-08-16')
   await composer.getByLabel('或模糊的时间').fill('那个有海风的下午')
   await composer.getByLabel('地点（自愿填写）').fill('海边步道')
-  await composer.locator('input[type=file]').setInputFiles(resolve('public/images/coast.jpg'))
+  await composer.getByLabel('从相册选择照片', { exact: true }).setInputFiles(resolve('public/images/coast.jpg'))
   await expect(composer.getByAltText('待发布照片')).toBeVisible()
+  await confirmPhotoReview(composer)
   const publication = page.waitForResponse(
     (r) =>
       r.request().method() === 'POST' &&
@@ -57,7 +61,7 @@ test('两位朋友共同记录、补图、相册大图回看及退圈隔离', as
   await expect(composer).not.toBeVisible()
   const mainId = post.images[0].id as string
 
-  await page.getByRole('button', { name: '邀请朋友', exact: true }).click()
+  await clickCircleManagement(page, '邀请朋友')
   const invitation = page.getByRole('dialog', { name: '好朋友，就差你了' })
   const link = await invitation.getByLabel('邀请链接').inputValue()
   await invitation.getByRole('button', { name: '关闭', exact: true }).click()
@@ -72,6 +76,7 @@ test('两位朋友共同记录、补图、相册大图回看及退圈隔离', as
     expect(
       (await write(friend.request, 'post', '/api/invitations/' + token + '/accept')).ok(),
     ).toBeTruthy()
+    await approvePending(page.request, friend.request, circleId)
     const friendPage = await friend.newPage()
     friendPage.on('pageerror', (e) => errors.push(e.message))
     await friendPage.goto('/circles/' + circleId)
@@ -190,6 +195,9 @@ test('补充照片独立进入相册，删图后旧引用失效且失败可以�
   await page.getByRole('button', { name: '写下今天的故事', exact: true }).click()
   const composer = page.getByRole('dialog', { name: '记一件小事' })
   const title = '只有补充带照片 · ' + Date.now()
+  await composer.getByRole('button', { name: '共同记录', exact: true }).click()
+  // 相册用例明确发布到目标圈子，不依赖异步圈子摘要的加载时机。
+  await composer.getByLabel('留在哪里').selectOption('1')
   await composer.getByLabel('给这件事起个名字').fill(title)
   await composer
     .getByLabel('从你的视角开始，朋友可以接着补充')
@@ -219,7 +227,7 @@ test('补充照片独立进入相册，删图后旧引用失效且失败可以�
   await page.route(
     '**/api/circles/' + post.circleId + '/photos*',
     (route) => route.fulfill({ status: 503, json: { message: '相册暂时无法读取' } }),
-    { times: 1 },
+    { times: 3 },
   )
   await page.getByRole('button', { name: '相册', exact: true }).click()
   await expect(page.getByRole('alert')).toHaveText('相册暂时无法读取')
@@ -303,7 +311,7 @@ test('相册按照片分页，加载更多失败重试保留旧页且不重复',
   await page.route(
     '**/api/circles/' + circle.id + '/photos?cursor=*',
     (route) => route.fulfill({ status: 503, json: { message: '下一页暂时无法加载' } }),
-    { times: 1 },
+    { times: 3 },
   )
   await page.getByRole('button', { name: '加载更多照片', exact: true }).click()
   await expect(page.getByRole('alert')).toHaveText('下一页暂时无法加载')

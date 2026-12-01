@@ -1,0 +1,73 @@
+<view class="page">
+    <view class="result-card" wx:if="{{result}}">
+        <text class="result-icon">✓</text>
+        <text class="result-title">记录已提交</text>
+        <text class="result-circle">圈子：{{result.circleName}}</text>
+        <text class="result-title-text">{{result.title}}</text>
+        <text class="result-date">发生日期：{{result.occurredAt}}</text>
+        <text class="result-note">当前为本地演示，数据未保存到服务器</text>
+        <button class="primary-button" bindtap="reset">再写一条</button>
+    </view>
+
+    <view class="form" wx:else>
+        <view class="form-head">
+            <text class="form-title">写一条记录</text>
+            <text class="form-desc">和圈友一起记下这一刻</text>
+        </view>
+
+        <view class="field">
+            <text class="field-label">选择圈子</text>
+            <picker mode="selector" range="{{circleNames}}" value="{{circleIndex}}" bindchange="onCircleChange">
+                <view class="picker-value">{{circleNames[circleIndex]}}</view>
+            </picker>
+        </view>
+
+        <view class="field">
+            <text class="field-label">标题</text>
+            <input
+                class="input"
+                value="{{title}}"
+                placeholder="给这条记录起个标题"
+                maxlength="60"
+                bindinput="onTitleInput"
+            />
+        </view>
+
+        <view class="field">
+            <text class="field-label">正文</text>
+            <textarea
+                class="textarea"
+                value="{{body}}"
+                placeholder="写下发生的事、当时的心情…"
+                maxlength="2000"
+                bindinput="onBodyInput"
+            />
+        </view>
+
+        <view class="field-row">
+            <view class="field half">
+                <text class="field-label">发生日期</text>
+                <picker mode="date" value="{{occurredAt}}" bindchange="onDateChange">
+                    <view class="picker-value">{{occurredAt || '选择日期'}}</view>
+                </picker>
+            </view>
+            <view class="field half">
+                <text class="field-label">地点</text>
+                <input
+                    class="input"
+                    value="{{location}}"
+                    placeholder="选填"
+                    maxlength="40"
+                    bindinput="onLocationInput"
+                />
+            </view>
+        </view>
+
+        <view class="error" wx:if="{{error}}">{{error}}</view>
+
+        <button class="primary-button" loading="{{submitting}}" disabled="{{submitting}}" bindtap="submit">
+            {{submitting ? '提交中…' : '提交记录'}}
+        </button>
+        <text class="privacy-note">仅圈子成员可见，不会对外公开</text>
+    </view>
+</view>

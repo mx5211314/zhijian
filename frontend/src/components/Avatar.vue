@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import type { User } from '../types'
+import { avatarText } from '../lib/avatar-label'
+import ResponsiveImage from './ResponsiveImage.vue'
 const props = withDefaults(
   defineProps<{
     user: Pick<User, 'displayName' | 'avatarColor'> & Partial<Pick<User, 'avatarUrl'>>
@@ -8,7 +10,7 @@ const props = withDefaults(
   }>(),
   { size: 38 },
 )
-const label = computed(() => props.user.displayName.slice(-2))
+const label = computed(() => avatarText(props.user.displayName))
 const failed = ref(false)
 watch(
   () => props.user.avatarUrl,
@@ -20,19 +22,25 @@ watch(
 <template>
   <span
     class="avatar overflow-hidden"
+    role="img"
     :class="'avatar-' + user.avatarColor"
-    :style="{ width: size + 'px', height: size + 'px', fontSize: Math.max(11, size * 0.3) + 'px' }"
-    :aria-label="user.displayName"
+    :style="{
+      width: size + 'px',
+      height: size + 'px',
+      fontSize: Math.max(5, (size - 4) * label.scale) + 'px',
+    }"
+    :aria-label="user.displayName + '的头像'"
   >
-    <img
+    <ResponsiveImage
       v-if="user.avatarUrl && !failed"
       :key="user.avatarUrl"
       :src="user.avatarUrl"
+      :sizes="size + 'px'"
       alt=""
       class="size-full object-cover"
       referrerpolicy="no-referrer"
       @error="failed = true"
     />
-    <template v-else>{{ label }}</template>
+    <span v-else class="avatar-text" aria-hidden="true">{{ label.text }}</span>
   </span>
 </template>

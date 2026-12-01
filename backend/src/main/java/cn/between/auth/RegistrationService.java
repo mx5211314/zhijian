@@ -33,9 +33,9 @@ public class RegistrationService {
     this.properties = properties;
   }
 
-  public record Registration(AppUser account, Long circleId) {}
+  public record Registration(AppUser account, Long circleId, Long joinRequestId) {}
 
-  /** 无邀请创建个人账号；有邀请时，创建账号与入圈同进退。 */
+  /** 有邀请时账号与入圈申请同进退，审批通过之前不创建成员。 */
   @Transactional(isolation = Isolation.READ_COMMITTED)
   public Registration register(AuthController.Register input) {
     PasswordRules.validate(input.password(), input.confirmPassword());
@@ -61,9 +61,9 @@ public class RegistrationService {
     user.createdAt = LocalDateTime.now(Clock.systemUTC());
     user.authVersion = 0L;
     users.insert(user);
-    Long circleId = invitation.isEmpty()
+    var request = invitation.isEmpty()
       ? null
-      : circles.accept(invitation, user.id);
-    return new Registration(user, circleId);
+      : circles.request(invitation, user.id, input.joinMessage());
+    return new Registration(user, null, request == null ? null : request.id());
   }
 }

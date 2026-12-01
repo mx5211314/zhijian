@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import {
   CalendarDays,
   Expand,
   Flag,
   Heart,
+  History,
   ImagePlus,
   Link2,
   LoaderCircle,
@@ -20,22 +21,143 @@ import {
   X,
 } from '@lucide/vue'
 import BaseModal from './BaseModal.vue'
+import DetailText from './DetailText.vue'
+import { lockDetailBackground, revealDetailElement } from '../lib/post-detail'
+import { useStoryReadingMemory } from '../composables/use-story-reading-memory'
+import { waitForNotificationTarget } from '../lib/notification-navigation'
+import '../styles/post-detail.css'
+import PhotoOrganizer from './PhotoOrganizer.vue'
+import UndoNotices from './UndoNotices.vue'
+import { mediaCaptions } from '../lib/content-organization'
+import RecordHistoryPanel from './RecordHistoryPanel.vue'
+import CircleFiles from './CircleFiles.vue'
 import Avatar from './Avatar.vue'
+import MentionPicker from './MentionPicker.vue'
+import MentionTags from './MentionTags.vue'
+import PinButton from './PinButton.vue'
+import VoiceMemoSection from './VoiceMemoSection.vue'
+import { commentThreads } from '../lib/circle-interactions'
 import { useSpaceStore } from '../stores/space'
 import { useAuthStore } from '../stores/auth'
+import { useHomepageStore } from '../stores/homepage'
+import { useConfirmationStore } from '../stores/confirmation'
+import { useUndoStore } from '../stores/undo'
 import { api, errorMessage } from '../lib/api'
 import { IMAGE_ACCEPT } from '../lib/image-upload'
 import { fullDate, relativeDate, safeExternalUrl } from '../lib/format'
 import { storyPhotos } from '../lib/photos'
-import type { Comment, Contribution, Media, PostDetail } from '../types'
+import { recordProtection, recordTime } from '../lib/record-protection'
+import type { Comment, Contribution, Media, PostDetail, VoiceMemo } from '../types'
 const space = useSpaceStore()
+const historyOpen = ref(false)
+const historyBusy = ref(false)
+const busyVoices = ref(new Set<string>()), voiceMemos = ref<VoiceMemo[]>([]), voiceError = ref(''), voiceLoading = ref(false)
+const voiceBusy = computed(() => busyVoices.value.size > 0)
+function setVoiceBusy(key: string, value: boolean) { const next = new Set(busyVoices.value); if (value) next.add(key); else next.delete(key); busyVoices.value = next }
 const auth = useAuthStore()
+const homepage = useHomepageStore()
+const confirmation = useConfirmationStore()
+const undo = useUndoStore()
 const detail = ref<PostDetail>(),
   error = ref(''),
   loading = ref(false),
   busy = ref(false),
   text = ref('')
 const mode = ref<'comment' | 'contribution'>('comment')
+const mentionUserIds = ref<number[]>([]), editMentions = ref<number[]>([]), replyTo = ref<Comment>()
+const expandedThreads = ref(new Set<number>()), focused = ref(''), story = ref<HTMLElement>(), replyInput = ref<HTMLTextAreaElement>()
+const scrollBody = ref<HTMLElement>(), targetMessage = ref('')
+const { originLabel, expandedTexts, rememberExpandedText } = useStoryReadingMemory(space, detail, scrollBody, () => !!auth.user && !auth.contentHidden, expandedThreads)
+const notificationReadError = ref(''), notificationReading = ref(false)
+let targetController: AbortController | undefined
+let locatedTarget: typeof space.postTarget
+let readElement: HTMLElement | undefined
+watch([() => space.postId, () => space.postTarget, () => auth.user?.id, () => auth.contentHidden], () => {
+  targetController?.abort()
+  locatedTarget = undefined
+  readElement = undefined
+  notificationReadError.value = ''
+  notificationReading.value = false
+}, { flush: 'sync' })
+async function confirmNotificationRead() {
+  const target = space.postTarget, element = readElement, container = scrollBody.value, userId = auth.user?.id
+  if (!target?.notificationId || target.read || !element || !container || !userId || auth.contentHidden || notificationReading.value) return
+  targetController?.abort()
+  const controller = new AbortController()
+  targetController = controller
+  notificationReading.value = true
+  notificationReadError.value = ''
+  try {
+    await nextTick()
+    if (controller.signal.aborted || space.postTarget !== target || space.postId !== target.postId || auth.user?.id !== userId || auth.contentHidden) return
+    // 重试按钮可能位于滚动区顶部，先重新显示目标，再确认实际可见。
+    revealDetailElement(container, element)
+    if (!(await waitForNotificationTarget(container, element, controller.signal)) || controller.signal.aborted ||
+      space.postTarget !== target || space.postId !== target.postId || auth.user?.id !== userId || auth.contentHidden) return
+    await api.readNotification(target.notificationId, controller.signal)
+    if (!controller.signal.aborted && auth.user?.id === userId && !auth.contentHidden) {
+      if (target.notification) space.markResponseRead(target.notification)
+      else space.markResponsesRead([target.notificationId])
+      target.read = true
+    }
+  } catch (cause) {
+    if (!controller.signal.aborted) notificationReadError.value = '内容已打开，已读状态暂未保存：' + errorMessage(cause)
+  } finally {
+    if (targetController === controller) notificationReading.value = false
+  }
+}
+let releaseBackground: (() => void) | undefined
+let backgroundVersion = 0
+watch(() => !!space.postId, async open => {
+  const version = ++backgroundVersion
+  if (open) releaseBackground ??= lockDetailBackground()
+  else {
+    await nextTick()
+    if (version !== backgroundVersion) return
+    releaseBackground?.()
+    releaseBackground = undefined
+  }
+}, { flush: 'sync', immediate: true })
+const threads = computed(() => commentThreads(detail.value?.comments ?? []))
+function threadRows(thread: ReturnType<typeof commentThreads>[number]) { return [...(thread.root ? [thread.root] : []), ...(expandedThreads.value.has(thread.id) ? thread.replies : [])] }
+function toggleThread(id: number) { const next = new Set(expandedThreads.value); if (next.has(id)) next.delete(id); else next.add(id); expandedThreads.value = next }
+async function focusComposer(nextMode: 'comment' | 'contribution', comment?: Comment) {
+  if (!detail.value?.post.canInteract || busy.value || uploading.value) return
+  const postId = detail.value.post.id
+  mode.value = nextMode
+  await nextTick()
+  if (space.postId !== postId) return
+  replyTo.value = comment
+  await nextTick()
+  if (space.postId === postId) revealDetailElement(scrollBody.value, replyInput.value)
+}
+function startReply(comment: Comment) { void focusComposer('comment', comment) }
+watch(mode, () => { replyTo.value = undefined; mentionUserIds.value = [] })
+watch([detail, () => space.postTarget], async () => {
+  const target = space.postTarget
+  if (!detail.value || !target || target.postId !== detail.value.post.id || locatedTarget === target) return
+  locatedTarget = target
+  historyOpen.value = false
+  targetMessage.value = ''
+  if (target.type === 'COMMENT' && target.id) {
+    const comment = detail.value.comments.find(comment => comment.id === target.id)
+    if (comment?.threadRootId) expandedThreads.value = new Set([...expandedThreads.value, comment.threadRootId])
+  }
+  focused.value = target.type === 'PHOTO'
+    ? (target.id ? 'story-contribution-' + target.id : 'story-post')
+    : target.type === 'POST' || !target.id ? 'story-post' : 'story-' + target.type.toLowerCase() + '-' + target.id
+  await nextTick()
+  if (!detail.value || detail.value.post.id !== target.postId || space.postId !== target.postId || space.postTarget !== target) return
+  const element = target.type === 'PHOTO'
+    ? Array.from(story.value?.querySelectorAll<HTMLElement>('[data-story-photo-id]') ?? []).find(item => item.dataset.storyPhotoId === target.photoId)
+    : focused.value ? story.value?.querySelector<HTMLElement>('#' + focused.value) : undefined
+  if (element) {
+    revealDetailElement(scrollBody.value, element)
+    readElement = element
+    void confirmNotificationRead()
+  }
+  else if (target.id || target.type === 'PHOTO') { focused.value = ''; targetMessage.value = '这条互动或照片已删除或暂时不可见，下面显示你仍可查看的内容。' }
+})
 const images = ref<Media[]>([]),
   input = ref<HTMLInputElement>(),
   uploading = ref(false)
@@ -46,24 +168,50 @@ const editing = ref<{ kind: 'comment' | 'contribution'; id: number; revision: nu
 const external = computed(() => safeExternalUrl(detail.value?.post.linkUrl ?? ''))
 const photos = computed(() => (detail.value ? storyPhotos(detail.value) : []))
 let request = 0
+const retryKey = ref(0)
+onBeforeUnmount(() => { request++; voiceRequest++; backgroundVersion++; targetController?.abort(); releaseBackground?.() })
+let voiceRequest = 0
+async function refreshVoiceMemos() {
+  const postId = detail.value?.post.id, userId = auth.user?.id, serial = ++voiceRequest
+  if (!postId || !userId || detail.value?.post.kind !== 'MEMORY' || detail.value.post.visibility !== 'CIRCLE' || !detail.value.post.circleId) return
+  voiceError.value = ''
+  voiceLoading.value = true
+  try {
+    const items = await api.voiceMemos(postId)
+    if (serial === voiceRequest && space.postId === postId && auth.user?.id === userId && !auth.contentHidden) voiceMemos.value = items
+  } catch (cause) {
+    if (serial !== voiceRequest || space.postId !== postId || auth.user?.id !== userId || auth.contentHidden) return
+    voiceMemos.value = []
+    voiceError.value = errorMessage(cause)
+  } finally {
+    if (serial === voiceRequest) voiceLoading.value = false
+  }
+}
 watch(
-  () => space.postId,
-  async (id) => {
+  [() => space.postId, () => auth.user?.id, () => auth.contentHidden, retryKey],
+  async ([id, userId, hidden]) => {
     const serial = ++request
+    voiceRequest++; voiceMemos.value = []; voiceError.value = ''; busyVoices.value = new Set(); voiceLoading.value = false
     detail.value = undefined
+    historyOpen.value = false
     text.value = ''
     images.value = []
     editing.value = undefined
     editBody.value = ''
     editImages.value = []
+    mentionUserIds.value = []; editMentions.value = []; replyTo.value = undefined
+    expandedThreads.value = new Set(); focused.value = ''; targetMessage.value = ''
+    locatedTarget = undefined
     error.value = ''
     loading.value = !!id
-    if (!id) return
+    if (!id || !userId || hidden) { loading.value = false; space.postTarget = undefined; return }
     try {
       const data = await api.post(id)
-      if (serial === request) {
+      if (serial === request && auth.user?.id === userId && !auth.contentHidden) {
         detail.value = data
+        void homepage.record(id)
         mode.value = data.post.kind === 'MEMORY' ? 'contribution' : 'comment'
+        if (data.post.kind === 'MEMORY' && data.post.visibility === 'CIRCLE' && data.post.circleId) void refreshVoiceMemos()
       }
     } catch (e) {
       if (serial === request) error.value = errorMessage(e)
@@ -71,6 +219,7 @@ watch(
       if (serial === request) loading.value = false
     }
   },
+  { immediate: true, flush: 'sync' },
 )
 async function submit() {
   if (!detail.value?.post.canInteract || !text.value.trim() || busy.value || uploading.value) return
@@ -83,11 +232,15 @@ async function submit() {
             detail.value.post.id,
             text.value,
             images.value.map((i) => i.id),
+            mentionUserIds.value,
+            mediaCaptions(images.value),
           )
-        : await api.comment(detail.value.post.id, text.value)
+        : await api.comment(detail.value.post.id, text.value, replyTo.value?.id, mentionUserIds.value)
+    if (replyTo.value) expandedThreads.value = new Set([...expandedThreads.value, replyTo.value.threadRootId ?? replyTo.value.id])
     text.value = ''
     images.value = []
-    await space.changed()
+    mentionUserIds.value = []; replyTo.value = undefined
+    await space.changed(detail.value.post)
     space.message(mode.value === 'contribution' ? '你的那一段，也被好好留下来了。' : '留言已送达')
   } catch (e) {
     error.value = errorMessage(e)
@@ -121,14 +274,47 @@ async function upload(event: Event) {
   }
 }
 async function remove(type: 'comment' | 'contribution', id: number) {
-  if (!detail.value || !confirm('确定删除这段' + (type === 'comment' ? '评论' : '补充') + '吗？'))
+  if (!detail.value || busy.value || uploading.value) return
+  const postId = detail.value.post.id
+  const label = type === 'comment' ? '评论' : '补充'
+  const ownerId = auth.user?.id
+  if (
+    !(await confirmation.ask({
+      title: '删除这段' + label + '？',
+      message:
+        type === 'comment'
+          ? '删除后这条评论无法恢复。'
+          : detail.value.contributions.find((item) => item.id === id)?.author.id === auth.user?.id
+            ? '补充和照片将移入回收站，30 天内可在“我的空间 → 删除回收站”恢复。'
+            : '补充将作为管理删除，保留 30 天后清理。原作者不能自行恢复。',
+      confirmLabel: '删除' + label,
+      tone: 'danger',
+    }))
+  )
     return
+  if (busy.value || uploading.value || detail.value?.post.id !== postId || auth.user?.id !== ownerId) return
   busy.value = true
   try {
-    if (type === 'comment') await api.deleteComment(detail.value.post.id, id)
-    else await api.deleteContribution(detail.value.post.id, id)
-    detail.value = await api.post(detail.value.post.id)
-    await space.changed()
+    if (type === 'comment') await api.deleteComment(postId, id)
+    else {
+      const receipt = await api.deleteContribution(postId, id)
+      if (ownerId && auth.user?.id === ownerId && !auth.contentHidden) undo.offer({
+        key: 'deletion:' + receipt.deletionId, ownerId, text: '补充已移入回收站',
+        expiresAt: Date.parse(receipt.undoUntil),
+        undo: async () => {
+          await recordProtection.undoDeletion(receipt.deletionId)
+          if (auth.user?.id !== ownerId || auth.contentHidden) return
+          await space.changed()
+          if (space.postId !== postId) return
+          const restored = await api.post(postId)
+          if (space.postId === postId && auth.user?.id === ownerId && !auth.contentHidden) detail.value = restored
+        },
+      })
+    }
+    if (auth.user?.id !== ownerId || auth.contentHidden) return
+    const updated = await api.post(postId)
+    if (detail.value?.post.id === postId) detail.value = updated
+    await space.changed(updated.post)
   } catch (e) {
     error.value = errorMessage(e)
   } finally {
@@ -138,6 +324,7 @@ async function remove(type: 'comment' | 'contribution', id: number) {
 function startEdit(item: Comment | Contribution, kind: 'comment' | 'contribution') {
   editing.value = { kind, id: item.id, revision: item.revision }
   editBody.value = item.body
+  editMentions.value = item.mentions?.map(person => person.id) ?? []
   editImages.value = kind === 'contribution' ? [...(item as Contribution).images] : []
   error.value = ''
 }
@@ -145,9 +332,18 @@ function isEditing(kind: 'comment' | 'contribution', id: number) {
   return editing.value?.kind === kind && editing.value.id === id
 }
 async function blockAuthor(userId: number, displayName: string) {
-  if (userId === auth.user?.id) return
-  if (!confirm('屏蔽「' + displayName + '」后，你们的内容将互不可见，但仍保持圈子成员关系。'))
+  if (busy.value || userId === auth.user?.id) return
+  if (
+    !(await confirmation.ask({
+      title: '屏蔽「' + displayName + '」？',
+      message: '你们的内容将互不可见，但不会退出共同圈子。之后可以在社区安全中解除。',
+      confirmLabel: '屏蔽账号',
+      tone: 'danger',
+    }))
+  )
     return
+  if (busy.value) return
+  busy.value = true
   try {
     await api.block(userId)
     space.postId = undefined
@@ -155,6 +351,8 @@ async function blockAuthor(userId: number, displayName: string) {
     space.message('已屏蔽该账号；可在“社区安全”中解除。')
   } catch (cause) {
     error.value = errorMessage(cause)
+  } finally {
+    busy.value = false
   }
 }
 async function uploadEdit(event: Event) {
@@ -194,17 +392,19 @@ async function saveEdit() {
     const current = editing.value
     detail.value =
       current.kind === 'comment'
-        ? await api.editComment(detail.value.post.id, current.id, editBody.value, current.revision)
+        ? await api.editComment(detail.value.post.id, current.id, editBody.value, current.revision, editMentions.value)
         : await api.editContribution(
             detail.value.post.id,
             current.id,
             editBody.value,
             current.revision,
             editImages.value.map((image) => image.id),
+            editMentions.value,
+            mediaCaptions(editImages.value),
           )
     editing.value = undefined
     editImages.value = []
-    await space.changed()
+    await space.changed(detail.value.post)
     space.message('已保存修改，原作者和发布日期保留。')
   } catch (e) {
     error.value = errorMessage(e)
@@ -215,22 +415,44 @@ async function saveEdit() {
 </script>
 <template>
   <BaseModal
+    class="post-detail-modal"
     :open="!!space.postId"
     :title="detail?.post.kind === 'MEMORY' ? '把回忆，一起写完整' : '小小日常'"
     wide
-    :busy="busy || uploading"
+    :busy="busy || uploading || historyBusy || voiceBusy"
     @close="space.postId = undefined"
-    ><div v-if="loading" class="loading">
+    ><UndoNotices />
+    <div ref="scrollBody" class="post-detail-scroll" data-testid="post-detail-scroll"><div :aria-busy="loading" role="status" v-if="loading" class="loading">
       <LoaderCircle :size="20" class="spinner" />正在翻开这段故事…
     </div>
+    <p v-if="detail && originLabel" class="post-detail-target-message mb-4" data-testid="story-origin">{{ originLabel }}</p>
     <p v-if="error" class="error-text mb-4" role="alert">{{ error }}</p>
-    <p v-if="uploading" class="field-hint mb-4" role="status" aria-live="polite">
+    <p v-if="targetMessage" class="post-detail-target-message mb-4" role="status">{{ targetMessage }}</p>
+    <div v-if="notificationReadError" class="mb-4" role="alert">
+      <p class="error-text">{{ notificationReadError }}</p>
+      <button type="button" class="button mt-2" :disabled="notificationReading" @click="confirmNotificationRead">重试保存已读状态</button>
+    </div>
+    <button v-if="error && !detail" type="button" class="button mb-4" :disabled="loading" @click="retryKey++">重试加载记录</button>
+    <p :aria-busy="uploading" v-if="uploading" class="field-hint mb-4" role="status" aria-live="polite">
       正在处理并上传照片，请稍候…
     </p>
-    <template v-if="detail"
-      ><div class="post-author">
+    <RecordHistoryPanel
+      v-if="detail && historyOpen"
+      :post-id="detail.post.id"
+      @busy="historyBusy = $event"
+      @close="historyOpen = false"
+      @restored="
+        async (updated) => {
+          detail = updated
+          await space.changed(updated.post)
+          space.message('已恢复为新版本')
+        }
+      "
+    />
+    <div v-if="detail && !historyOpen" ref="story"
+      ><div class="post-author post-detail-author">
         <Avatar :user="detail.post.author" :size="38" />
-        <div>
+        <div class="post-identity">
           <div class="post-name">{{ detail.post.author.displayName }}</div>
           <div class="post-meta">
             {{ relativeDate(detail.post.createdAt) }}<span>·</span><LockKeyhole :size="10" />{{
@@ -238,30 +460,32 @@ async function saveEdit() {
             }}
           </div>
         </div>
+        <div class="post-detail-controls">
         <button
           v-if="detail.post.kind === 'NOTE' && detail.post.author.id === auth.user?.id"
-          class="text-link ml-auto"
+          class="text-link"
           @click="space.openPublication(detail.post.id)"
         >
           <Share2 :size="14" />分享链接
         </button>
-        <span v-if="detail.post.kind === 'MEMORY'" class="memory-tag ml-auto"
+        <span v-if="detail.post.kind === 'MEMORY'" class="memory-tag"
           ><Users :size="11" />共同记录</span
         ><button
           v-if="detail.post.author.id !== auth.user?.id"
-          class="icon-button !size-6 ml-auto"
+          class="icon-button"
           :aria-label="'举报来自' + detail.post.author.displayName + '的记录'"
           @click="space.openSafetyReport('POST', detail.post.id)"
         >
           <Flag :size="12" /></button
         ><button
           v-if="detail.post.author.id !== auth.user?.id"
-          class="icon-button !size-6"
+          class="icon-button"
           :aria-label="'屏蔽' + detail.post.author.displayName"
           @click="blockAuthor(detail.post.author.id, detail.post.author.displayName)"
         >
           <UserRoundX :size="12" />
         </button>
+        </div>
       </div>
       <input
         ref="editInput"
@@ -271,8 +495,21 @@ async function saveEdit() {
         multiple
         @change="uploadEdit"
       />
-      <div class="story-intro mt-5">
-        <p v-if="detail.post.kind === 'MEMORY'" class="field-hint mb-1">事情经过</p>
+      <div class="flex justify-between items-center gap-3 flex-wrap mt-4">
+        <span class="field-hint"
+          >最近修改：{{ recordTime(detail.post.updatedAt || detail.post.createdAt) }}</span
+        >
+        <button
+          class="text-link"
+          :disabled="busy || uploading || !!editing"
+          @click="historyOpen = true"
+        >
+          <History :size="14" />修改历史
+        </button>
+      </div>
+      <section id="story-post" tabindex="-1" class="story-intro story-section mt-5" aria-labelledby="story-body-heading" :class="{ 'interaction-highlight': focused === 'story-post' }">
+        <h3 id="story-body-heading" class="detail-section-title">正文</h3>
+        <div class="flex gap-2 items-center mb-2"><span v-if="detail.post.pinPosition != null" class="pin-badge">置顶</span><PinButton :post="detail.post" @update="detail.post = $event" /></div>
         <h3 v-if="detail.post.title" class="text-[22px] text-[#435837] font-medium wrap-anywhere">
           {{ detail.post.title }}
         </h3>
@@ -298,9 +535,24 @@ async function saveEdit() {
             <MapPin :size="12" class="shrink-0 mt-0.5" />{{ detail.post.location }}
           </span>
         </div>
-        <p class="post-text !text-sm mt-3">{{ detail.post.body }}</p>
-      </div>
-      <div v-if="detail.post.images.length" class="mt-4">
+        <DetailText id="story-post-text" class="mt-3" :text="detail.post.body" label="正文" :force-expanded="focused === 'story-post'" :expanded="expandedTexts.has('story-post-text')" @update:expanded="rememberExpandedText('story-post-text', $event)" />
+        <MentionTags :mentions="detail.post.mentions" />
+      </section>
+      <template v-if="detail.post.kind === 'MEMORY' && detail.post.visibility === 'CIRCLE' && detail.post.circleId">
+        <p :aria-busy="voiceLoading" v-if="voiceLoading" class="field-hint mt-3" role="status">正在加载语音手记…</p>
+        <p v-if="voiceError" class="error-text mt-3" role="alert">{{ voiceError }} <button class="text-link" type="button" @click="refreshVoiceMemos">重试加载语音</button></p>
+        <VoiceMemoSection
+          v-else
+          :key="'voice-post-' + detail.post.id"
+          :post-id="detail.post.id"
+          :memos="voiceMemos"
+          :can-record="!voiceLoading && detail.post.author.id === auth.user?.id && detail.post.canInteract"
+          @busy="setVoiceBusy('post', $event)"
+          @refresh="refreshVoiceMemos"
+        />
+      </template>
+      <section v-if="detail.post.images.length" class="story-section mt-7" aria-labelledby="story-photos-heading">
+        <h3 id="story-photos-heading" class="detail-section-title">照片 <span class="field-hint">{{ detail.post.images.length }} 张</span></h3>
         <p class="field-hint mb-2 wrap-anywhere">{{ detail.post.author.displayName }} 上传的照片</p>
         <div class="detail-photos" :class="{ single: detail.post.images.length === 1 }">
           <button
@@ -308,17 +560,18 @@ async function saveEdit() {
             :key="image.id"
             type="button"
             class="story-photo-thumb"
+            :data-story-photo-id="image.id"
             :disabled="busy || uploading"
             :aria-label="
               '查看主记录照片 ' + (i + 1) + '，' + detail.post.author.displayName + '上传'
             "
             @click="space.openPhotos(photos, image.id)"
           >
-            <img :src="image.url" alt="" loading="lazy" />
+            <img :src="image.url" :width="image.width" :height="image.height" alt="" :loading="i === 0 ? 'eager' : 'lazy'" :fetchpriority="i === 0 ? 'high' : 'auto'" decoding="async" />
             <span class="album-expand" aria-hidden="true"><Expand :size="13" /></span>
           </button>
         </div>
-      </div>
+      </section>
       <a
         v-if="external"
         :href="external"
@@ -327,6 +580,7 @@ async function saveEdit() {
         class="text-link mt-3 break-all"
         ><Link2 :size="14" />{{ external }}</a
       >
+      <CircleFiles v-if="detail.post.circleId" :key="'files-' + detail.post.id" :circle-id="detail.post.circleId" :post-id="detail.post.id" :archived="!detail.post.canInteract" compact />
       <section
         v-if="detail.post.kind === 'MEMORY'"
         class="story-section mt-7"
@@ -347,6 +601,9 @@ async function saveEdit() {
         <div
           v-for="contribution in detail.contributions"
           :key="contribution.id"
+          :id="'story-contribution-' + contribution.id"
+          tabindex="-1"
+          :class="{ 'interaction-highlight': focused === 'story-contribution-' + contribution.id }"
           class="contribution-item"
         >
           <div class="flex items-center gap-2 flex-wrap">
@@ -390,7 +647,7 @@ async function saveEdit() {
               <Trash2 :size="12" />
             </button>
           </div>
-          <form
+          <form :aria-busy="busy || uploading || loading"
             v-if="isEditing('contribution', contribution.id)"
             class="mt-3 space-y-3"
             @submit.prevent="saveEdit"
@@ -402,19 +659,8 @@ async function saveEdit() {
               maxlength="5000"
               required
             />
-            <div class="image-previews" v-if="editImages.length">
-              <div v-for="image in editImages" :key="image.id">
-                <img :src="image.url" alt="补充照片" /><button
-                  type="button"
-                  class="image-remove"
-                  aria-label="移除补充照片"
-                  :disabled="busy || uploading"
-                  @click="editImages = editImages.filter((i) => i.id !== image.id)"
-                >
-                  <X :size="12" />
-                </button>
-              </div>
-            </div>
+            <MentionPicker v-model="editMentions" :circle-id="detail.post.circleId" :disabled="busy || uploading" />
+            <PhotoOrganizer v-model="editImages" :context-key="space.postId + ':' + editing?.id" :disabled="busy || uploading" alt="补充照片" remove-label="移除补充照片" />
             <div class="flex flex-wrap gap-2 justify-end">
               <button
                 type="button"
@@ -439,7 +685,18 @@ async function saveEdit() {
               </button>
             </div>
           </form>
-          <p v-else class="post-text mt-3">{{ contribution.body }}</p>
+          <DetailText v-else :id="'story-contribution-' + contribution.id + '-text'" class="mt-3" :text="contribution.body" :label="'补充 ' + contribution.id" :force-expanded="focused === 'story-contribution-' + contribution.id" :expanded="expandedTexts.has('story-contribution-' + contribution.id + '-text')" @update:expanded="rememberExpandedText('story-contribution-' + contribution.id + '-text', $event)" />
+          <MentionTags v-if="!isEditing('contribution', contribution.id)" :mentions="contribution.mentions" />
+          <VoiceMemoSection
+            v-if="detail.post.visibility === 'CIRCLE' && detail.post.circleId && !voiceError && !isEditing('contribution', contribution.id)"
+            :key="'voice-contribution-' + contribution.id"
+            :post-id="detail.post.id"
+            :contribution-id="contribution.id"
+            :memos="voiceMemos"
+            :can-record="!voiceLoading && contribution.author.id === auth.user?.id && detail.post.canInteract"
+            @busy="setVoiceBusy('contribution-' + contribution.id, $event)"
+            @refresh="refreshVoiceMemos"
+          />
           <div
             class="detail-photos mt-3"
             :class="{ single: contribution.images.length === 1 }"
@@ -450,13 +707,14 @@ async function saveEdit() {
               :key="image.id"
               type="button"
               class="story-photo-thumb"
+              :data-story-photo-id="image.id"
               :disabled="busy || uploading"
               :aria-label="
                 '查看补充照片 ' + (i + 1) + '，' + contribution.author.displayName + '上传'
               "
               @click="space.openPhotos(photos, image.id)"
             >
-              <img :src="image.url" alt="" loading="lazy" />
+              <img :src="image.url" :width="image.width" :height="image.height" alt="" loading="lazy" decoding="async" />
               <span class="album-expand" aria-hidden="true"><Expand :size="13" /></span>
             </button>
           </div>
@@ -468,7 +726,9 @@ async function saveEdit() {
             detail.comments.length
           }}</span>
         </h3>
-        <div v-for="comment in detail.comments" :key="comment.id" class="reply-item">
+        <div v-for="thread in threads" :key="thread.id" class="comment-thread">
+        <p v-if="!thread.root" class="field-hint mt-3">原评论已删除或不可见</p>
+        <div v-for="comment in threadRows(thread)" :key="comment.id" :id="'story-comment-' + comment.id" tabindex="-1" class="reply-item" :class="{ 'thread-reply': !!comment.threadRootId, 'interaction-highlight': focused === 'story-comment-' + comment.id }">
           <Avatar :user="comment.author" :size="30" />
           <div class="flex-1 min-w-0">
             <div class="flex items-center gap-2">
@@ -478,7 +738,7 @@ async function saveEdit() {
                 }}<span v-if="comment.updatedAt"> · 已编辑</span></span
               >
             </div>
-            <form
+            <form :aria-busy="busy"
               v-if="isEditing('comment', comment.id)"
               class="mt-2 space-y-2"
               @submit.prevent="saveEdit"
@@ -490,6 +750,7 @@ async function saveEdit() {
                 maxlength="2000"
                 required
               />
+              <MentionPicker v-model="editMentions" :circle-id="detail.post.circleId" :disabled="busy" />
               <div class="flex flex-wrap justify-end gap-2">
                 <button
                   class="button button-small"
@@ -504,7 +765,7 @@ async function saveEdit() {
                 </button>
               </div>
             </form>
-            <p v-else>{{ comment.body }}</p>
+            <template v-else><p v-if="comment.replyToCommentId" class="reply-target">回复 {{ comment.replyToAuthor?.displayName ?? '原评论已删除或不可见' }}</p><DetailText :id="'story-comment-' + comment.id + '-text'" :text="comment.body" :label="'评论 ' + comment.id" :force-expanded="focused === 'story-comment-' + comment.id" :expanded="expandedTexts.has('story-comment-' + comment.id + '-text')" @update:expanded="rememberExpandedText('story-comment-' + comment.id + '-text', $event)" /><MentionTags :mentions="comment.mentions" /><button v-if="detail.post.canInteract" class="text-link mt-2" type="button" :disabled="busy || uploading" :aria-label="'回复' + comment.author.displayName + '的评论'" @click="startReply(comment)">回复</button></template>
           </div>
           <button
             v-if="comment.author.id !== auth.user?.id"
@@ -541,12 +802,15 @@ async function saveEdit() {
             <Trash2 :size="12" />
           </button>
         </div>
+        <button v-if="thread.replies.length" type="button" class="text-link thread-toggle" :aria-expanded="expandedThreads.has(thread.id)" @click="toggleThread(thread.id)">{{ expandedThreads.has(thread.id) ? '收起讨论' : '查看讨论（' + thread.replies.length + ' 条回复）' }}</button>
+        </div>
         <p v-if="!detail.comments.length" class="field-hint mt-4">还没有留言，来接上第一句话。</p>
       </section>
       <p v-if="!detail.post.canInteract" class="field-hint mt-6">
         圈子已归档，暂时不能评论或补充。
       </p>
-      <form v-else class="mt-6 space-y-3" @submit.prevent="submit">
+      <form :aria-busy="busy || uploading || loading" v-else class="post-detail-composer mt-6 space-y-3" @submit.prevent="submit">
+        <div v-if="replyTo && mode === 'comment'" class="reply-context"><span>回复 {{ replyTo.author.displayName }}：{{ replyTo.body }}</span><button type="button" class="icon-button" aria-label="取消回复" @click="replyTo = undefined"><X :size="14" /></button></div>
         <div class="type-picker" v-if="detail.post.kind === 'MEMORY'">
           <button
             type="button"
@@ -568,6 +832,7 @@ async function saveEdit() {
           ><span class="sr-only">{{ mode === 'contribution' ? '你的补充' : '你的评论' }}</span
           ><textarea
             v-model="text"
+            ref="replyInput"
             class="input !min-h-24"
             :maxlength="mode === 'contribution' ? 5000 : 2000"
             required
@@ -578,18 +843,8 @@ async function saveEdit() {
             "
           />
         </label>
-        <div class="image-previews" v-if="mode === 'contribution' && images.length">
-          <div v-for="image in images" :key="image.id">
-            <img :src="image.url" alt="准备补充的照片" /><button
-              type="button"
-              class="image-remove"
-              aria-label="移除补充照片"
-              @click="images = images.filter((i) => i.id !== image.id)"
-            >
-              <X :size="12" />
-            </button>
-          </div>
-        </div>
+        <MentionPicker v-model="mentionUserIds" :circle-id="detail.post.circleId" :disabled="busy || uploading" />
+        <PhotoOrganizer v-if="mode === 'contribution'" v-model="images" :context-key="space.postId + ':' + detail?.post.revision + ':' + detail?.post.contributionCount" :disabled="busy || uploading" alt="准备补充的照片" remove-label="移除补充照片" />
         <div class="flex justify-between items-center gap-3">
           <div>
             <input
@@ -624,7 +879,13 @@ async function saveEdit() {
             }}
           </button>
         </div>
-      </form></template
-    ></BaseModal
-  >
+      </form></div></div>
+    <footer v-if="detail && !historyOpen" class="post-detail-actions" aria-label="详情互动入口">
+      <template v-if="detail.post.canInteract">
+        <button type="button" class="button" :disabled="busy || uploading || !!editing" @click="focusComposer('comment')"><MessageCircle :size="16" />写评论</button>
+        <button v-if="detail.post.kind === 'MEMORY'" type="button" class="button button-primary" :disabled="busy || uploading || !!editing" @click="focusComposer('contribution')"><Users :size="16" />补充回忆</button>
+      </template>
+      <p v-else class="field-hint post-detail-readonly">圈子已归档，暂时不能评论或补充。</p>
+    </footer>
+  </BaseModal>
 </template>

@@ -7,7 +7,7 @@ export async function cleanMedia(settings, apply = false) {
   const active = (await run(settings, ['ps', '--status', 'running', '-q', 'backend'])).length > 0
   try {
     if (active) await run(settings, ['stop', 'backend'])
-    const expiredCondition = "post_id IS NULL AND cover_circle_id IS NULL AND avatar_user_id IS NULL AND created_at < UTC_TIMESTAMP() - INTERVAL 7 DAY AND NOT EXISTS (SELECT 1 FROM draft_media d WHERE d.media_id = media_asset.id)"
+    const expiredCondition = "post_id IS NULL AND cover_circle_id IS NULL AND avatar_user_id IS NULL AND profile_cover_user_id IS NULL AND capsule_entry_id IS NULL AND memory_call_submission_id IS NULL AND created_at < UTC_TIMESTAMP() - INTERVAL 7 DAY AND NOT EXISTS (SELECT 1 FROM draft_media d WHERE d.media_id = media_asset.id)"
     const expiredKeys = new Set((await mysql(settings, 'SELECT storage_key FROM media_asset WHERE ' + expiredCondition)).split(String.fromCharCode(10)).filter(Boolean))
     const retained = new Set((await mysql(settings, 'SELECT storage_key FROM media_asset')).split(String.fromCharCode(10)).filter(key => !expiredKeys.has(key)))
     const args = ['run', '--rm', '--no-deps', '-T', 'archive']

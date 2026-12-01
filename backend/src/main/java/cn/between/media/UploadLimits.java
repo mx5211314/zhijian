@@ -5,7 +5,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 import org.springframework.validation.annotation.Validated;
 
-/** 单实例的上传配额，可按实际内测规模调小；不允许无上限配置。 */
+/** 上传配额由账号行锁与数据库计数保护；不允许无上限配置。 */
 @Component
 @Validated
 @ConfigurationProperties(prefix = "between.upload")

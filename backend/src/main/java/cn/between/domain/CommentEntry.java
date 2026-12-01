@@ -6,6 +6,9 @@ import java.time.*;
 /** 围绕主记录的聊天评论。 */
 @TableName("comment_entry")
 public class CommentEntry {
+  /** 直接回复对象与讨论根评论，删除后保留讨论归属。 */
+  public Long replyToCommentId;
+  public Long threadRootId;
 
   /** 仅作者编辑时递增的修订号。 */
   public Long revision;

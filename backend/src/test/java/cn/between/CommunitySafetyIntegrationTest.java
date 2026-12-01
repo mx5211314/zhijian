@@ -218,6 +218,8 @@ class CommunitySafetyIntegrationTest {
         delete("/api/circles/" + circleId + "/members/" + member.id)
           .with(user(principal(owner)))
           .with(csrf())
+          .contentType("application/json")
+          .content("{\"reason\":\"验证屏蔽后仍由圈主决定成员关系\"}")
       )
       .andExpect(status().isOk());
   }
@@ -549,7 +551,7 @@ class CommunitySafetyIntegrationTest {
       noteInput("退圈测试", "成员的独立日常")
     );
     var memberPath = publish(memberNote.id(), member, 0);
-    circles.removeMember(circleId, member.id, owner.id);
+    circles.removeMember(circleId, member.id, owner.id, "测试操作原因");
     mvc.perform(get(memberPath)).andExpect(status().isNotFound());
     circles.addMember(circleId, member.id, "MEMBER");
     mvc.perform(get(memberPath)).andExpect(status().isNotFound());
@@ -645,7 +647,7 @@ class CommunitySafetyIntegrationTest {
     var path = publish(note.id(), owner, 0);
     var token = path.substring(path.lastIndexOf('/') + 1);
     moderators.setReviewerIds(String.valueOf(reviewer.id));
-    circles.removeMember(circleId, reviewer.id, owner.id);
+    circles.removeMember(circleId, reviewer.id, owner.id, "测试操作原因");
     var result = mvc
       .perform(
         post(path + "/reports")

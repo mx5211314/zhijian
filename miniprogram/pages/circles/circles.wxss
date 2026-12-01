@@ -1,0 +1,123 @@
+.page {
+    box-sizing: border-box;
+    min-height: 100vh;
+    padding: 32rpx 28rpx 48rpx;
+}
+
+.intro {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 28rpx;
+}
+
+.intro-title {
+    color: #1F2329;
+    font-size: 40rpx;
+    font-weight: 700;
+}
+
+.intro-desc {
+    margin-top: 8rpx;
+    color: #8A8F8C;
+    font-size: 24rpx;
+}
+
+.loading-state {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 400rpx;
+    color: #8A8F8C;
+    font-size: 26rpx;
+}
+
+.spinner {
+    width: 44rpx;
+    height: 44rpx;
+    margin-bottom: 20rpx;
+    border: 6rpx solid #DCEAE6;
+    border-top-color: #2F6F6B;
+    border-radius: 50%;
+}
+
+.circle-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.circle-card {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    margin-bottom: 20rpx;
+    padding: 20rpx;
+    border: 2rpx solid #EDEAE3;
+    border-radius: 18rpx;
+    background: #FFFFFF;
+}
+
+.cover {
+    display: flex;
+    width: 152rpx;
+    height: 152rpx;
+    flex-shrink: 0;
+    align-items: flex-end;
+    padding: 16rpx;
+    border-radius: 14rpx;
+    box-sizing: border-box;
+}
+
+.cover-name {
+    color: #FFFFFF;
+    font-size: 24rpx;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.circle-info {
+    display: flex;
+    flex: 1;
+    margin-left: 24rpx;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.circle-name {
+    color: #1F2329;
+    font-size: 32rpx;
+    font-weight: 600;
+}
+
+.circle-desc {
+    margin-top: 8rpx;
+    color: #8A8F8C;
+    font-size: 24rpx;
+    line-height: 1.4;
+}
+
+.circle-foot {
+    display: flex;
+    align-items: center;
+    margin-top: 16rpx;
+}
+
+.member-count {
+    color: #646A73;
+    font-size: 22rpx;
+}
+
+.unread {
+    margin-left: 16rpx;
+    padding: 4rpx 12rpx;
+    border-radius: 8rpx;
+    background: #FBEEE9;
+    color: #C0563F;
+    font-size: 20rpx;
+}
+
+.arrow {
+    margin-left: 12rpx;
+    color: #C4C9CE;
+    font-size: 44rpx;
+}

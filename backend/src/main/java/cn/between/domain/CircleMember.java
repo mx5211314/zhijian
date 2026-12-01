@@ -19,4 +19,8 @@ public class CircleMember {
   public String role;
   /** 加入圈子的时间，UTC。 */
   public LocalDateTime joinedAt;
+  /** 仅属于本成员的圈子展示偏好。 */
+  public Integer sortOrder;
+  public Boolean pinned;
+  public LocalDateTime inactivitySnoozedUntil;
 }

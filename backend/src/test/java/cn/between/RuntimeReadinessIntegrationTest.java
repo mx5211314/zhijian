@@ -19,12 +19,17 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.availability.ApplicationAvailability;
+import org.springframework.boot.availability.AvailabilityChangeEvent;
+import org.springframework.boot.availability.ReadinessState;
+import org.springframework.context.ApplicationContext;
 import org.springframework.boot.test.system.*;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -37,7 +42,16 @@ class RuntimeReadinessIntegrationTest {
   MockMvc mvc;
 
   @Autowired
+  ApplicationContext context;
+
+  @Autowired
+  ApplicationAvailability availability;
+
+  @Autowired
   AppUserMapper users;
+
+  @Autowired
+  JdbcTemplate jdbc;
 
   @Autowired
   PasswordEncoder passwords;
@@ -123,10 +137,40 @@ class RuntimeReadinessIntegrationTest {
   }
 
   @Test
+  void readinessWaitsForApplicationStartupAndKeepsLivenessAvailable() throws Exception {
+    var previous = availability.getReadinessState();
+    try {
+      AvailabilityChangeEvent.publish(context, ReadinessState.REFUSING_TRAFFIC);
+      mvc.perform(get("/api/health/ready")).andExpect(status().isServiceUnavailable())
+        .andExpect(jsonPath("$.status").value("DOWN"))
+        .andExpect(jsonPath("$.length()").value(1))
+        .andExpect(header().doesNotExist("Set-Cookie"));
+      mvc.perform(get("/api/health/live")).andExpect(status().isOk());
+      AvailabilityChangeEvent.publish(context, ReadinessState.ACCEPTING_TRAFFIC);
+      mvc.perform(get("/api/health/ready")).andExpect(status().isOk())
+        .andExpect(jsonPath("$.status").value("UP"));
+    } finally {
+      AvailabilityChangeEvent.publish(context, previous);
+    }
+  }
+
+  @Test
   void unknownRoutesDoNotBecomeServerErrorsOrLogRawPaths(CapturedOutput output) throws Exception {
     mvc.perform(get("/api/unknown/never-log-this-path").with(user(principal())))
       .andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("NOT_FOUND"));
     assertThat(output.getOut()).doesNotContain("never-log-this-path");
+  }
+
+  @Test
+  void authenticatedLegacyAccountRefreshesActivityWithoutProxyFieldAccess() throws Exception {
+    var idleSince=LocalDateTime.now(Clock.systemUTC()).minusHours(1);
+    jdbc.update("INSERT INTO account_preservation(user_id,last_active_at) VALUES(?,?)",owner.id,idleSince);
+
+    mvc.perform(get("/api/auth/config").with(user(principal())))
+      .andExpect(status().isOk());
+
+    assertThat(jdbc.queryForObject("SELECT last_active_at FROM account_preservation WHERE user_id=?",LocalDateTime.class,owner.id))
+      .isAfter(idleSince);
   }
 
   @Test

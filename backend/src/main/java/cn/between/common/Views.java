@@ -15,7 +15,10 @@ public final class Views {
     String bio,
     String avatarColor,
     String avatarMediaId,
-    String avatarUrl
+    String avatarUrl,
+    String profileCoverMediaId,
+    String profileCoverUrl,
+    int profileCoverPosition
   ) {}
 
   /** 无查看者的共享投影默认不携带私有头像。 */
@@ -25,6 +28,7 @@ public final class Views {
 
   public static UserView user(AppUser u, boolean includeAvatar) {
     var id = includeAvatar ? u.avatarMediaId : null;
+    var cover = includeAvatar ? u.profileCoverMediaId : null;
     return new UserView(
       u.id,
       u.username,
@@ -32,11 +36,23 @@ public final class Views {
       u.bio,
       u.avatarColor,
       id,
-      id == null ? null : "/api/media/" + id
+      id == null ? null : "/api/media/" + id,
+      cover,
+      cover == null ? null : "/api/media/" + cover,
+      cover == null || u.profileCoverPosition == null
+        ? 50
+        : u.profileCoverPosition
     );
   }
 
-  public record MemberView(UserView user, String role) {}
+  public record MemberView(UserView user, String role, OffsetDateTime joinedAt) {}
+
+  public record CircleMembersView(
+    List<MemberView> members,
+    List<cn.between.circle.JoinRequestService.RequestView> pendingRequests,
+    long pendingCount,
+    Long pendingNextCursor
+  ) {}
 
   public record CircleView(
     Long id,
@@ -54,10 +70,21 @@ public final class Views {
     List<UserView> members,
     String coverMediaId,
     int coverPosition,
-    String theme
+    String theme,
+    long pendingJoinCount,
+    boolean pinned,
+    int sortOrder,
+    LocalDateTime lastContentAt,
+    boolean inactivityHint
   ) {}
 
-  public record MediaView(String id, String url, int width, int height) {}
+  public record MediaView(String id, String url, int width, int height, String caption) {
+    public MediaView(String id, String url, int width, int height) {
+      this(id, url, width, height, "");
+    }
+  }
+
+  public record MentionView(Long id, String displayName) {}
 
   public record PhotoUploader(Long id, String displayName) {}
 
@@ -71,7 +98,9 @@ public final class Views {
     String postTitle,
     Long contributionId,
     PhotoUploader uploader,
-    LocalDateTime createdAt
+    LocalDateTime createdAt,
+    LocalDate occurredOn,
+    String caption
   ) {}
 
   public record CirclePhotoPage(List<CirclePhoto> items, String nextCursor) {}
@@ -98,9 +127,13 @@ public final class Views {
     long contributionCount,
     boolean reacted,
     boolean bookmarked,
+    Long bookmarkFolderId,
     boolean canDelete,
     boolean canEdit,
-    boolean canInteract
+    boolean canInteract,
+    List<MentionView> mentions,
+    Integer pinPosition,
+    boolean canPin
   ) {}
 
   public record CommentView(
@@ -111,7 +144,11 @@ public final class Views {
     boolean canDelete,
     boolean canEdit,
     Long revision,
-    LocalDateTime updatedAt
+    LocalDateTime updatedAt,
+    List<MentionView> mentions,
+    Long replyToCommentId,
+    Long threadRootId,
+    MentionView replyToAuthor
   ) {}
 
   public record ContributionView(
@@ -123,7 +160,8 @@ public final class Views {
     boolean canDelete,
     boolean canEdit,
     Long revision,
-    LocalDateTime updatedAt
+    LocalDateTime updatedAt,
+    List<MentionView> mentions
   ) {}
 
   public record PostDetail(
@@ -132,7 +170,7 @@ public final class Views {
     List<ContributionView> contributions
   ) {}
 
-  public record FeedPage(List<PostView> items, Long nextCursor) {}
+  public record FeedPage(List<PostView> items, Long nextCursor, String nextSortCursor) {}
 
   public record NotificationView(
     Long id,
@@ -142,6 +180,8 @@ public final class Views {
     String kind,
     String body,
     boolean read,
-    LocalDateTime createdAt
+    LocalDateTime createdAt,
+    String targetType,
+    Long activityId
   ) {}
 }

@@ -1,12 +1,48 @@
+import { readPhotoMetadata, type PhotoMetadata } from './photo-metadata'
+import { photoPerceptualHash } from './photo-fingerprint'
 export const IMAGE_ACCEPT =
   'image/jpeg,image/png,image/webp,image/gif,image/bmp,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.gif,.bmp,.heic,.heif'
 export const MAX_SOURCE_BYTES = 32 * 1024 * 1024
 export const MAX_UPLOAD_BYTES = 8 * 1024 * 1024
-const MAX_PIXELS = 40_000_000
-const MAX_EDGE = 16384
+export const MAX_PIXELS = 40_000_000
+export const MAX_EDGE = 16384
 
 type ImageInfo = { type: string; width: number; height: number }
 
+/** 兼容原有日期调用，完整时间和 GPS 仍只留在本机。 */
+export function extractCaptureDate(bytes: Uint8Array): string | undefined {
+  return readPhotoMetadata(bytes).captureDate
+}
+
+export interface PhotoInspection extends PhotoMetadata {
+  fingerprint?: string
+  perceptualHash?: string
+}
+
+export async function inspectPhotoImport(file: File): Promise<PhotoInspection> {
+  if (!file.size || file.size > MAX_SOURCE_BYTES) return {}
+  const bytes = new Uint8Array(await file.arrayBuffer())
+  let fingerprint: string | undefined
+  try {
+    if (globalThis.crypto?.subtle) {
+      const digest = new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', bytes))
+      fingerprint = Array.from(digest, value => value.toString(16).padStart(2, '0')).join('')
+    } else {
+      const { sha256 } = await import('@noble/hashes/sha2.js')
+      fingerprint = Array.from(sha256(bytes), value => value.toString(16).padStart(2, '0')).join('')
+    }
+  } catch {
+    // 指纹失败不阻止照片导入。
+  }
+  let perceptualHash: string | undefined
+  try {
+    inspectImage(bytes)
+    perceptualHash = await photoPerceptualHash(file)
+  } catch {
+    // 后续上传校验负责解释损坏文件；元数据解析本身仍可独立测试。
+  }
+  return { ...readPhotoMetadata(bytes), fingerprint, perceptualHash }
+}
 export function inspectImage(bytes: Uint8Array): ImageInfo {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
   const text = (start: number, end: number) => String.fromCharCode(...bytes.subarray(start, end))

@@ -1,0 +1,6 @@
+package cn.between.persistence;
+
+import cn.between.domain.HabitEntry;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+
+public interface HabitEntryMapper extends BaseMapper<HabitEntry> {}

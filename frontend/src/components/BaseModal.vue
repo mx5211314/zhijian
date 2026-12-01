@@ -1,6 +1,12 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { nextTick, onBeforeUnmount, ref, watch, useId } from 'vue'
 import { X } from '@lucide/vue'
+import { createTouchGesture, isTouchControl, scrollChainAtTop, touchElement } from '../lib/touch-gestures'
+import FeedbackErrors from './FeedbackErrors.vue'
+import { useFeedbackStore } from '../stores/feedback'
+const feedback = useFeedbackStore()
+const feedbackSurface = 'dialog:' + useId()
+defineExpose({ feedbackSurface })
 const props = withDefaults(
   defineProps<{ open: boolean; title: string; wide?: boolean; busy?: boolean }>(),
   { wide: false, busy: false },
@@ -14,27 +20,72 @@ function updateVisibleHeight() {
 window.visualViewport?.addEventListener('resize', updateVisibleHeight)
 window.addEventListener('resize', updateVisibleHeight)
 let opener: HTMLElement | undefined
+let transition = 0
+function restoreFocus() {
+  const target = opener
+  opener = undefined
+  if (target?.isConnected) target.focus({ preventScroll: true })
+}
 watch(
   () => props.open,
   async (open) => {
-    await nextTick()
+    const current = ++transition
     if (open && !dialog.value?.open) {
       opener = document.activeElement instanceof HTMLElement ? document.activeElement : undefined
+    }
+    if (!open) feedback.clearSurface(feedbackSurface)
+    await nextTick()
+    if (current !== transition) return
+    if (open && !dialog.value?.open) {
       dialog.value?.showModal()
+      const initial = dialog.value?.querySelector<HTMLElement>('[autofocus]') ??
+        dialog.value?.querySelector<HTMLElement>('button:not(:disabled)')
+      initial?.focus({ preventScroll: true })
     }
     if (!open && dialog.value?.open) {
       dialog.value.close()
-      if (opener?.isConnected) opener.focus({ preventScroll: true })
-      opener = undefined
+      restoreFocus()
     }
   },
-  { immediate: true },
+  { immediate: true, flush: 'sync' },
 )
 function close() {
   if (!props.busy) emit('close')
 }
+watch(
+  () => props.busy,
+  async (busy) => {
+    if (!busy) return
+    await nextTick()
+    const modal = dialog.value
+    const active = document.activeElement
+    if (!modal?.open || modal.querySelector('dialog[open]')) return
+    // 控件禁用后浏览器可能丢失焦点，把键盘入口移到可滚动内容区。
+    if (active === document.body || active === modal ||
+      (active instanceof HTMLElement && active.closest('dialog') === modal && active.matches(':disabled'))) {
+      modal.querySelector<HTMLElement>('.modal-inner')?.focus({ preventScroll: true })
+    }
+  },
+)
+let dismissOrigin: Element | null = null
+const dismissGesture = createTouchGesture({
+  axis: 'y', threshold: 96, positiveOnly: true,
+  canStart: (event) => {
+    const element = touchElement(event), modal = dialog.value
+    dismissOrigin = element
+    return props.open && !props.busy && !!element && !!modal && element !== modal &&
+      !isTouchControl(element) && !element.closest('.photo-viewer-stage') &&
+      scrollChainAtTop(element, modal)
+  },
+  canMove: () => props.open && !props.busy && !!dismissOrigin && !!dialog.value &&
+    scrollChainAtTop(dismissOrigin, dialog.value),
+  onSwipe: close,
+})
+watch(() => [props.open, props.busy], () => dismissGesture.reset())
 function keepFocus(event: KeyboardEvent) {
   if (event.key !== 'Tab' || !dialog.value) return
+  // 嵌套弹窗的 Tab 事件会冒泡，只有实际拥有焦点的弹窗处理。
+  if (event.target instanceof Element && event.target.closest('dialog') !== dialog.value) return
   // 部分浏览器反向切换焦点时会先进入浏览器工具栏；在弹窗内明确环回。
   const controls = [
     ...dialog.value.querySelectorAll<HTMLElement>(
@@ -43,27 +94,39 @@ function keepFocus(event: KeyboardEvent) {
   ].filter(
     (element) =>
       element.tabIndex >= 0 &&
-      !element.matches(':disabled, [hidden]') &&
+      !element.matches(':disabled') && !element.closest('[hidden], [inert]') &&
       element.getClientRects().length > 0 &&
       getComputedStyle(element).visibility !== 'hidden',
   )
   if (!controls.length) {
     event.preventDefault()
+    dialog.value.focus()
     return
   }
   const first = controls[0]!
   const last = controls[controls.length - 1]!
   const active = document.activeElement
-  if (event.shiftKey && active === first) {
+  if (!controls.some((element) => element === active)) {
+    event.preventDefault()
+    ;(event.shiftKey ? last : first).focus({ preventScroll: true })
+    return
+  }
+  if (event.shiftKey && (active === first || active === dialog.value)) {
     event.preventDefault()
     last.focus()
-  } else if (!event.shiftKey && active === last) {
+  } else if (!event.shiftKey && (active === last || active === dialog.value)) {
     event.preventDefault()
     first.focus()
   }
 }
 onBeforeUnmount(() => {
-  dialog.value?.close()
+  transition++
+  dismissGesture.reset()
+  feedback.clearSurface(feedbackSurface)
+  if (dialog.value?.open) {
+    dialog.value.close()
+    restoreFocus()
+  }
   window.visualViewport?.removeEventListener('resize', updateVisibleHeight)
   window.removeEventListener('resize', updateVisibleHeight)
 })
@@ -72,21 +135,28 @@ onBeforeUnmount(() => {
   <dialog
     ref="dialog"
     class="modal"
+    tabindex="-1"
+    :data-feedback-surface="feedbackSurface"
     :class="{ 'modal-wide': wide }"
     :style="{ '--visible-height': visibleHeight + 'px' }"
     :aria-busy="busy"
     :aria-label="title"
     @cancel.prevent="close"
     @keydown="keepFocus"
+    @touchstart.passive="dismissGesture.touchstart"
+    @touchmove="dismissGesture.touchmove"
+    @touchend="dismissGesture.touchend"
+    @touchcancel="dismissGesture.touchcancel"
     @click="(e) => e.target === dialog && close()"
   >
-    <div class="modal-inner" v-if="open">
+    <div class="modal-inner" v-if="open" :tabindex="busy ? 0 : undefined">
       <header class="modal-header">
         <h2>{{ title }}</h2>
         <button class="icon-button" type="button" aria-label="关闭" :disabled="busy" @click="close">
           <X :size="20" />
         </button>
       </header>
+      <FeedbackErrors :surface="feedbackSurface" />
       <slot />
     </div>
   </dialog>

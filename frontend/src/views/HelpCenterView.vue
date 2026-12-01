@@ -1,0 +1,481 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  BookOpen,
+  CircleHelp,
+  LoaderCircle,
+  MessageSquareText,
+  Search,
+} from '@lucide/vue'
+import { useRoute, useRouter } from 'vue-router'
+import axios from 'axios'
+import { helpApi, helpCategories, type HelpArticle, type HelpSummary } from '../lib/help'
+import { errorMessage } from '../lib/api'
+import { fullDate } from '../lib/format'
+
+const route = useRoute(),
+  router = useRouter()
+const query = ref(typeof route.query.query === 'string' ? route.query.query.slice(0, 100) : '')
+const kind = ref('all'),
+  category = ref('all')
+const items = ref<HelpSummary[]>([]),
+  article = ref<HelpArticle>()
+const loading = ref(false),
+  error = ref('')
+const slug = computed(() => (typeof route.params.slug === 'string' ? route.params.slug : ''))
+const paragraphs = computed(() => article.value?.body.split(/\n\s*\n/).filter(Boolean) ?? [])
+let controller: AbortController | undefined,
+  version = 0
+async function load() {
+  controller?.abort()
+  controller = new AbortController()
+  const request = ++version
+  loading.value = true
+  error.value = ''
+  article.value = undefined
+  try {
+    if (slug.value) article.value = await helpApi.detail(slug.value, controller.signal)
+    else
+      items.value = await helpApi.list(
+        { query: query.value.trim(), kind: kind.value, category: category.value },
+        controller.signal,
+      )
+  } catch (cause) {
+    if (request === version && !axios.isCancel(cause)) error.value = errorMessage(cause)
+  } finally {
+    if (request === version) loading.value = false
+  }
+}
+watch(slug, () => void load(), { immediate: true })
+watch([kind, category], () => {
+  if (!slug.value) void load()
+})
+onBeforeUnmount(() => {
+  version++
+  controller?.abort()
+})
+function search() {
+  void router.replace({
+    path: '/help',
+    query: query.value.trim() ? { query: query.value.trim() } : {},
+  })
+  void load()
+}
+</script>
+<template>
+  <main id="main-content" class="help-page" tabindex="-1">
+    <div class="help-topbar">
+      <RouterLink :to="slug ? '/help' : '/'" class="text-link"
+        ><ArrowLeft :size="16" />{{ slug ? '返回帮助中心' : '回到之间' }}</RouterLink
+      ><RouterLink to="/feedback" class="text-link"
+        ><MessageSquareText :size="16" />我的反馈</RouterLink
+      >
+    </div>
+    <header class="help-hero">
+      <div class="help-hero-icon"><BookOpen :size="26" /></div>
+      <p class="section-kicker">A LITTLE HELP, ALWAYS HERE</p>
+      <h1>{{ article ? article.title : '有问题，来这里找答案' }}</h1>
+      <p>{{ article ? article.summary : '从一份操作说明开始，也可以直接把问题告诉我们。' }}</p>
+    </header>
+    <div v-if="!slug" class="help-content">
+      <form class="help-search" role="search" @submit.prevent="search">
+        <Search :size="20" aria-hidden="true" /><label for="help-query" class="sr-only"
+          >搜索帮助</label
+        ><input
+          id="help-query"
+          v-model="query"
+          maxlength="100"
+          type="search"
+          placeholder="试试“上传失败”“权限”“找回账号”"
+        /><button class="button button-primary" type="submit" :disabled="loading">搜索</button>
+      </form>
+      <div class="help-toolbar">
+        <nav aria-label="帮助类型">
+          <button
+            v-for="entry in [
+              ['all', '全部帮助'],
+              ['FAQ', '常见问题'],
+              ['GUIDE', '操作说明'],
+            ] as const"
+            :key="entry[0]"
+            type="button"
+            :aria-pressed="kind === entry[0]"
+            @click="kind = entry[0]"
+          >
+            {{ entry[1] }}
+          </button>
+        </nav>
+        <label class="help-category"
+          ><span class="sr-only">帮助分类</span
+          ><select v-model="category" class="input">
+            <option value="all">所有分类</option>
+            <option v-for="(label, key) in helpCategories" :key="key" :value="key">
+              {{ label }}
+            </option>
+          </select></label
+        >
+      </div>
+      <p v-if="!loading && !error" class="help-result-count" role="status">
+        {{ query.trim() ? '搜索结果' : '为你整理的帮助' }} · {{ items.length }} 篇
+      </p>
+      <section v-if="!loading && !error && items.length" class="help-grid" aria-label="帮助文档">
+        <RouterLink
+          v-for="item in items"
+          :key="item.id"
+          :to="'/help/' + item.slug"
+          class="paper-panel help-card"
+          ><div class="help-card-meta">
+            <span
+              ><CircleHelp v-if="item.kind === 'FAQ'" :size="15" /><BookOpen v-else :size="15" />{{
+                item.kind === 'FAQ' ? '常见问题' : '操作说明'
+              }}</span
+            ><span>{{ helpCategories[item.category] }}</span>
+          </div>
+          <h2>{{ item.title }}</h2>
+          <p>{{ item.summary }}</p>
+          <span class="help-card-open">阅读说明<ArrowUpRight :size="16" /></span
+        ></RouterLink>
+      </section>
+      <div v-else-if="!loading && !error" class="paper-panel help-empty">
+        <CircleHelp :size="30" />
+        <h2>还没找到对应的说明</h2>
+        <p>换一个关键词试试，或提交问题，让管理员帮你看看。</p>
+        <RouterLink to="/feedback" class="button">提交问题</RouterLink>
+      </div>
+    </div>
+    <article v-else-if="article" class="paper-panel help-article">
+      <div class="help-article-meta">
+        <span
+          >{{ article.kind === 'FAQ' ? '常见问题' : '操作说明' }} ·
+          {{ helpCategories[article.category] }}</span
+        ><time :datetime="article.updatedAt">更新于 {{ fullDate(article.updatedAt) }}</time>
+      </div>
+      <div class="help-article-body">
+        <p v-for="(paragraph, index) in paragraphs" :key="index">{{ paragraph }}</p>
+      </div>
+      <RouterLink to="/help" class="text-link"><ArrowLeft :size="16" />查看其他帮助</RouterLink>
+    </article>
+    <p v-if="loading" role="status" class="help-loading">
+      <LoaderCircle :size="20" class="help-spinner" />正在读取帮助…
+    </p>
+    <div v-if="error" class="paper-panel help-empty">
+      <p class="error-text" role="alert">{{ error }}</p>
+      <button type="button" class="button" @click="load">重新读取</button
+      ><RouterLink to="/help" class="text-link">查看全部帮助</RouterLink>
+    </div>
+    <aside class="help-contact">
+      <div>
+        <h2>还需要一点帮助？</h2>
+        <p>描述遇到的情况，管理员会在站内回复。你可以随时查看处理进度。</p>
+      </div>
+      <RouterLink to="/feedback" class="button button-primary"
+        ><MessageSquareText :size="17" />提交问题</RouterLink
+      >
+    </aside>
+    <footer class="help-footer">
+      <span>之间 · 让小事慢慢发生</span><RouterLink to="/privacy">隐私说明</RouterLink>
+    </footer>
+  </main>
+</template>
+<style scoped>
+.help-page {
+  min-height: 100dvh;
+  background: #f4f6ed;
+  color: #33452f;
+  padding: 24px max(18px, calc((100vw - 960px) / 2)) 26px;
+  overflow-wrap: anywhere;
+}
+.help-topbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 13px;
+}
+.help-topbar a {
+  min-height: 44px;
+}
+.help-hero {
+  padding: 38px 0 32px;
+  max-width: 800px;
+}
+.help-hero-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 17px;
+  background: #e5ebda;
+  display: grid;
+  place-items: center;
+  margin-bottom: 20px;
+  color: #55714a;
+}
+.help-hero h1 {
+  font-size: clamp(26px, 4vw, 38px);
+  line-height: 1.5;
+  font-weight: 600;
+  margin: 10px 0;
+}
+.help-hero > p:last-child {
+  color: #62705a;
+  line-height: 1.8;
+  font-size: 15px;
+}
+.help-search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #fff;
+  padding: 10px 12px 10px 18px;
+  border: 1px solid #ccd6c1;
+  border-radius: 16px;
+  box-shadow: 0 4px 14px #3c573408;
+}
+.help-search input {
+  min-width: 0;
+  flex: 1;
+  padding: 10px 0;
+  background: none;
+  outline: none;
+  border: 0;
+  font-size: 14px;
+}
+.help-search:focus-within {
+  outline: 2px solid #6b845e;
+  outline-offset: 2px;
+}
+.help-search button {
+  min-height: 44px;
+}
+.help-toolbar {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 26px 0 16px;
+  flex-wrap: wrap;
+}
+.help-toolbar nav {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.help-toolbar nav button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 24px;
+  color: #5b6952;
+  border: 1px solid transparent;
+}
+.help-toolbar nav button[aria-pressed='true'] {
+  background: #e3ead9;
+  border-color: #c7d4bb;
+  color: #354c2f;
+  font-weight: 600;
+}
+.help-category {
+  min-width: 130px;
+}
+.help-category select {
+  min-height: 44px;
+  font-size: 13px;
+}
+.help-result-count {
+  font-size: 12px;
+  color: #606d58;
+  margin-bottom: 14px;
+}
+.help-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.help-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 10px;
+  padding: 24px;
+  background: #fdfef9;
+  transition:
+    transform 0.15s,
+    border-color 0.15s;
+}
+.help-card:hover {
+  border-color: #95ab81;
+  transform: translateY(-2px);
+}
+.help-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 11px;
+  color: #616f57;
+}
+.help-card-meta > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.help-card h2 {
+  font-size: 18px;
+  line-height: 1.6;
+  margin: 5px 0 0;
+}
+.help-card p {
+  font-size: 13px;
+  color: #606c59;
+  line-height: 1.8;
+  margin: 0;
+}
+.help-card-open {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 12px;
+  color: #48663b;
+  padding-top: 8px;
+  margin-top: auto;
+}
+.help-contact {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  align-items: center;
+  margin: 32px 0 20px;
+  padding: 25px;
+  background: #e8eddc;
+  border: 1px solid #d5dfc7;
+  border-radius: 18px;
+}
+.help-contact h2 {
+  font-size: 19px;
+  margin: 0 0 6px;
+}
+.help-contact p {
+  font-size: 13px;
+  color: #5c6951;
+  line-height: 1.8;
+  margin: 0;
+}
+.help-contact .button {
+  flex-shrink: 0;
+  min-height: 44px;
+}
+.help-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  color: #626f59;
+  font-size: 11px;
+  padding: 12px 0;
+}
+.help-footer a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.help-article {
+  padding: 28px clamp(18px, 4vw, 44px);
+  background: #fdfef9;
+}
+.help-article-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: #64715a;
+  border-bottom: 1px solid #e1e6d9;
+  padding-bottom: 18px;
+}
+.help-article-body {
+  padding: 10px 0 24px;
+  line-height: 2;
+  font-size: 15px;
+}
+.help-article-body p {
+  white-space: pre-wrap;
+  margin: 20px 0;
+}
+.help-loading,
+.help-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 36px 20px;
+  text-align: center;
+}
+.help-loading {
+  flex-direction: row;
+}
+.help-empty h2 {
+  font-size: 18px;
+  margin: 0;
+}
+.help-empty p {
+  margin: 0;
+  font-size: 14px;
+}
+.help-spinner {
+  animation: help-spin 1s linear infinite;
+}
+@keyframes help-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (max-width: 600px) {
+  .help-page {
+    padding-top: 12px;
+  }
+  .help-hero {
+    padding: 26px 0;
+  }
+  .help-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .help-card {
+    padding: 20px;
+  }
+  .help-contact {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px;
+  }
+  .help-search {
+    gap: 8px;
+    padding-left: 12px;
+  }
+  .help-search > svg {
+    display: none;
+  }
+  .help-toolbar {
+    gap: 10px;
+  }
+  .help-toolbar nav button {
+    padding: 8px 11px;
+  }
+  .help-category {
+    width: 100%;
+  }
+  .help-category select {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .help-card {
+    transition: none;
+  }
+  .help-spinner {
+    animation: none;
+  }
+}
+</style>

@@ -29,11 +29,17 @@ public class ProfileController {
 
   public record Avatar(@Size(min = 36, max = 36) String mediaId) {}
 
+  public record Cover(
+    @Size(min = 36, max = 36) String mediaId,
+    @NotNull @Min(0) @Max(100) Integer position
+  ) {}
+
   public record Update(
     @NotBlank(message = "昵称不能为空") @Size(max = 30) String displayName,
     @NotNull @Size(max = 200) String bio,
     @NotBlank String avatarColor,
-    @Valid Avatar avatar
+    @Valid Avatar avatar,
+    @Valid Cover cover
   ) {}
 
   @org.springframework.transaction.annotation.Transactional
@@ -54,6 +60,11 @@ public class ProfileController {
       current.avatarMediaId,
       input.avatar().mediaId()
     );
+    if (input.cover() != null) media.setProfileCover(
+      p.id(),
+      current.profileCoverMediaId,
+      input.cover().mediaId()
+    );
     // 资料编辑只更新展示字段，不能把并发修改后的密码或认证版本写回旧值。
     users.update(
       null,
@@ -62,6 +73,12 @@ public class ProfileController {
         .set("display_name", input.displayName().strip())
         .set("bio", input.bio().strip())
         .set("avatar_color", input.avatarColor())
+    );
+    if (input.cover() != null) users.update(
+      null,
+      new UpdateWrapper<AppUser>()
+        .eq("id", p.id())
+        .set("profile_cover_position", input.cover().position())
     );
     return Views.user(users.selectById(p.id()), true);
   }

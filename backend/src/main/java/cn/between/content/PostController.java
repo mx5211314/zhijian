@@ -5,6 +5,9 @@ import cn.between.common.Views.*;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import java.util.List;
+import java.util.Map;
+import java.time.LocalDate;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -13,31 +16,40 @@ import org.springframework.web.bind.annotation.*;
 public class PostController {
 
   private final PostService service;
+  private final ContentWriteService writes;
 
-  public PostController(PostService service) {
+  public PostController(PostService service, ContentWriteService writes) {
     this.service = service;
+    this.writes = writes;
   }
 
   public record CommentInput(
-    @NotBlank(message = "写一点内容吧") @Size(max = 2000) String body
+    @NotBlank(message = "写一点内容吧") @Size(max = 2000) String body,
+    @Positive Long replyToCommentId,
+    @Size(max = 20) List<@NotNull @Positive Long> mentionUserIds
   ) {}
 
   public record ContributionInput(
     @NotBlank(message = "写一点内容吧") @Size(max = 5000) String body,
-    @NotNull @Size(max = 6) List<@NotBlank @Size(max = 36) String> mediaIds
+    @NotNull @Size(max = 6) List<@NotBlank @Size(max = 36) String> mediaIds,
+    @Size(max = 20) List<@NotNull @Positive Long> mentionUserIds,
+    @Size(max = 6) Map<@NotBlank @Size(max = 36) String, @NotNull @Size(max = 300) String> mediaCaptions
   ) {}
 
   public record Toggle(boolean active) {}
 
   public record EditComment(
     @NotBlank @Size(max = 2000) String body,
-    @NotNull @Min(0) Long revision
+    @NotNull @Min(0) Long revision,
+    @Size(max = 20) List<@NotNull @Positive Long> mentionUserIds
   ) {}
 
   public record EditContribution(
     @NotBlank @Size(max = 5000) String body,
     @NotNull @Min(0) Long revision,
-    @NotNull @Size(max = 6) List<@NotBlank @Size(max = 36) String> mediaIds
+    @NotNull @Size(max = 6) List<@NotBlank @Size(max = 36) String> mediaIds,
+    @Size(max = 20) List<@NotNull @Positive Long> mentionUserIds,
+    @Size(max = 6) Map<@NotBlank @Size(max = 36) String, @NotNull @Size(max = 300) String> mediaCaptions
   ) {}
 
   @PatchMapping("/{id}")
@@ -61,7 +73,8 @@ public class PostController {
       commentId,
       p.id(),
       input.body(),
-      input.revision()
+      input.revision(),
+      input.mentionUserIds()
     );
   }
 
@@ -78,7 +91,9 @@ public class PostController {
       p.id(),
       input.body(),
       input.revision(),
-      input.mediaIds()
+      input.mediaIds(),
+      input.mentionUserIds(),
+      input.mediaCaptions()
     );
   }
 
@@ -90,7 +105,13 @@ public class PostController {
     @RequestParam(required = false) String search,
     @RequestParam(required = false) String scope,
     @RequestParam(required = false) Long cursor,
-    @RequestParam(defaultValue = "false") boolean photosOnly
+    @RequestParam(defaultValue = "false") boolean photosOnly,
+    @RequestParam(required = false) Long authorId,
+    @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fromDate,
+    @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate toDate,
+    @RequestParam(required = false) Long folderId,
+    @RequestParam(required = false) String sort,
+    @RequestParam(required = false) String sortCursor
   ) {
     return service.feed(
       p.id(),
@@ -99,16 +120,31 @@ public class PostController {
       search,
       scope,
       cursor,
-      photosOnly
+      photosOnly,
+      new PostService.SearchFilters(authorId, fromDate, toDate, folderId, sort),
+      sortCursor
     );
+  }
+
+  @GetMapping("/authors")
+  public List<PostService.AuthorOption> authors(@AuthenticationPrincipal MemberPrincipal p, @RequestParam(required = false) Long circleId) {
+    return service.authors(p.id(), circleId);
+  }
+
+  public record MoveBookmark(@Positive Long folderId) {}
+
+  @PutMapping("/{id}/bookmark-folder")
+  public PostView moveBookmark(@PathVariable Long id, @AuthenticationPrincipal MemberPrincipal p, @Valid @RequestBody MoveBookmark input) {
+    return service.moveBookmark(id, p.id(), input.folderId());
   }
 
   @PostMapping
   public PostView create(
     @AuthenticationPrincipal MemberPrincipal p,
+    @RequestHeader(value = "Idempotency-Key", required = false) String requestKey,
     @Valid @RequestBody PostInput input
   ) {
-    return service.create(p.id(), input);
+    return writes.createPost(p.id(), input, requestKey);
   }
 
   @GetMapping("/{id}")
@@ -120,11 +156,11 @@ public class PostController {
   }
 
   @DeleteMapping("/{id}")
-  public void delete(
+  public RecordTrashService.DeletionReceipt delete(
     @PathVariable Long id,
     @AuthenticationPrincipal MemberPrincipal p
   ) {
-    service.delete(id, p.id());
+    return service.delete(id, p.id());
   }
 
   @PostMapping("/{id}/comments")
@@ -133,7 +169,7 @@ public class PostController {
     @AuthenticationPrincipal MemberPrincipal p,
     @Valid @RequestBody CommentInput input
   ) {
-    return service.comment(id, p.id(), input.body());
+    return service.comment(id, p.id(), input.body(), input.replyToCommentId(), input.mentionUserIds());
   }
 
   @PostMapping("/{id}/contributions")
@@ -142,7 +178,7 @@ public class PostController {
     @AuthenticationPrincipal MemberPrincipal p,
     @Valid @RequestBody ContributionInput input
   ) {
-    return service.contribute(id, p.id(), input.body(), input.mediaIds());
+    return service.contribute(id, p.id(), input.body(), input.mediaIds(), input.mentionUserIds(), input.mediaCaptions());
   }
 
   @DeleteMapping("/{id}/comments/{commentId}")
@@ -155,12 +191,12 @@ public class PostController {
   }
 
   @DeleteMapping("/{id}/contributions/{contributionId}")
-  public void deleteContribution(
+  public RecordTrashService.DeletionReceipt deleteContribution(
     @PathVariable Long id,
     @PathVariable Long contributionId,
     @AuthenticationPrincipal MemberPrincipal p
   ) {
-    service.deleteContribution(id, contributionId, p.id());
+    return service.deleteContribution(id, contributionId, p.id());
   }
 
   @PutMapping("/{id}/reaction")
@@ -179,5 +215,14 @@ public class PostController {
     @RequestBody Toggle input
   ) {
     return service.bookmark(id, p.id(), input.active());
+  }
+
+  @PostMapping("/{id}/bookmark/restore")
+  public PostView restoreBookmark(
+    @PathVariable Long id,
+    @AuthenticationPrincipal MemberPrincipal p,
+    @Valid @RequestBody MoveBookmark input
+  ) {
+    return service.restoreBookmark(id, p.id(), input.folderId());
   }
 }

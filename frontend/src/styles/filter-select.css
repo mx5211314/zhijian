@@ -1,0 +1,83 @@
+.filter-select {
+  min-width: 0;
+}
+.filter-select-trigger {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid #dfe5d6;
+  border-radius: 9px;
+  color: #465e3d;
+  background: #fffefa;
+  text-align: left;
+  font-size: 12px;
+}
+.filter-select-trigger > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.filter-select-trigger > svg {
+  flex-shrink: 0;
+  color: #718360;
+  transition: transform 0.15s;
+}
+.filter-select-trigger.expanded {
+  border-color: #839d72;
+  box-shadow: 0 0 0 3px #d9e4d180;
+}
+.filter-select-trigger.expanded > svg {
+  transform: rotate(180deg);
+}
+.filter-select-menu {
+  position: fixed;
+  z-index: 180;
+  padding: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #dbe3d1;
+  border-radius: 12px;
+  background: #fffefa;
+  color: #3f5837;
+  box-shadow:
+    0 10px 35px #283b2321,
+    0 2px 8px #283b2310;
+}
+.filter-select-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 46px;
+  padding: 11px 12px;
+  border-radius: 7px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.filter-select-option > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.filter-select-option small {
+  display: block;
+  margin-top: 4px;
+  color: #69765e;
+  font-size: 10px;
+}
+.filter-select-option > svg {
+  flex-shrink: 0;
+}
+.filter-select-option.selected {
+  color: #345b39;
+  background: #f0f4e9;
+  font-weight: 600;
+}
+.filter-select-option.active {
+  background: #e8efde;
+  outline: 1px solid #cad9bc;
+  outline-offset: -1px;
+}

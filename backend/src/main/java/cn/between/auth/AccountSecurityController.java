@@ -1,6 +1,5 @@
 package cn.between.auth;
 
-import cn.between.common.ApiException;
 import jakarta.servlet.http.*;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
@@ -53,11 +52,18 @@ public class AccountSecurityController {
   @PostMapping("/recovery-codes")
   public Map<String, Object> codes(
     @AuthenticationPrincipal MemberPrincipal principal,
-    @Valid @RequestBody CurrentPassword input
+    @Valid @RequestBody CurrentPassword input,
+    HttpServletRequest request
   ) {
     return Map.of(
       "codes",
-      service.generateRecoveryCodes(principal.id(), input.currentPassword())
+      attempts.verify(
+        "current-password",
+        principal.username(),
+        request.getRemoteAddr(),
+        () ->
+          service.generateRecoveryCodes(principal.id(), input.currentPassword())
+      )
     );
   }
 
@@ -67,11 +73,19 @@ public class AccountSecurityController {
     @Valid @RequestBody ChangePassword input,
     HttpServletRequest request
   ) {
-    service.changePassword(
-      principal.id(),
-      input.currentPassword(),
-      input.newPassword(),
-      input.confirmPassword()
+    attempts.verify(
+      "current-password",
+      principal.username(),
+      request.getRemoteAddr(),
+      () -> {
+        service.changePassword(
+          principal.id(),
+          input.currentPassword(),
+          input.newPassword(),
+          input.confirmPassword()
+        );
+        return null;
+      }
     );
     clear(request);
     return ResponseEntity.noContent().build();
@@ -83,7 +97,15 @@ public class AccountSecurityController {
     @Valid @RequestBody CurrentPassword input,
     HttpServletRequest request
   ) {
-    service.logoutAll(principal.id(), input.currentPassword());
+    attempts.verify(
+      "current-password",
+      principal.username(),
+      request.getRemoteAddr(),
+      () -> {
+        service.logoutAll(principal.id(), input.currentPassword());
+        return null;
+      }
+    );
     clear(request);
     return ResponseEntity.noContent().build();
   }
@@ -95,19 +117,15 @@ public class AccountSecurityController {
   ) {
     String account = input.username().strip().toLowerCase(Locale.ROOT),
       address = request.getRemoteAddr();
-    attempts.check("recover", account, address);
-    try {
+    attempts.verify("recover", account, address, () -> {
       service.recover(
         account,
         input.recoveryCode(),
         input.newPassword(),
         input.confirmPassword()
       );
-    } catch (ApiException e) {
-      attempts.failure("recover", account, address);
-      throw e;
-    }
-    attempts.success("recover", account, address);
+      return null;
+    });
     clear(request);
     return ResponseEntity.noContent().build();
   }

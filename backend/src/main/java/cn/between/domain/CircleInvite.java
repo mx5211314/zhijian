@@ -23,6 +23,8 @@ public class CircleInvite {
   public Integer maxUses;
   /** 已经成功加入的新成员次数。 */
   public Integer useCount;
+  /** 成功消费单次邀请的账号；旧邀请不推测历史消费人。 */
+  public Long usedBy;
   /** 是否已撤销，撤销后不可再加入。 */
   public Boolean revoked;
 }

@@ -1,3 +1,4 @@
+import { clickCircleManagement } from './helpers/circle-navigation'
 import { test, expect } from '@playwright/test'
 
 test.beforeEach(async ({ page }) => {
@@ -41,7 +42,7 @@ for (const mode of ['missing', 'denied', 'modern'] as const) {
       }
     }, mode)
     await page.goto('/circles/1')
-    await page.getByRole('button', { name: '邀请朋友', exact: true }).click()
+    await clickCircleManagement(page, '邀请朋友')
     const dialog = page.getByRole('dialog', { name: '好朋友，就差你了' })
     const link = dialog.getByLabel('邀请链接')
     await expect(link).not.toHaveValue('')
@@ -83,7 +84,7 @@ test('真实浏览器弹窗内兼容复制写入完整链接', async ({ page, co
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined })
   })
   await page.goto('/circles/1')
-  await page.getByRole('button', { name: '邀请朋友', exact: true }).click()
+  await clickCircleManagement(page, '邀请朋友')
   const dialog = page.getByRole('dialog', { name: '好朋友，就差你了' })
   const value = await dialog.getByLabel('邀请链接').inputValue()
   await dialog.getByRole('button', { name: '复制链接', exact: true }).click()
@@ -155,6 +156,10 @@ test('恢复码同样支持 HTTP 复制，失败后不会保留成功状态', as
   await page.goto('/security')
   await page.getByLabel('确认当前密码以生成恢复码', { exact: true }).fill('Between2026!')
   await page.getByRole('button', { name: '生成新的恢复码', exact: true }).click()
+  await page
+    .getByRole('alertdialog', { name: '生成新的恢复码？' })
+    .getByRole('button', { name: '生成新恢复码', exact: true })
+    .click()
   const dialog = page.getByRole('dialog', { name: '这组恢复码，只展示这一次' })
   await expect(dialog.getByRole('listitem')).toHaveCount(8)
   const codes = await dialog.getByRole('listitem').allTextContents()

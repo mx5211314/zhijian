@@ -10,7 +10,7 @@ import cn.between.safety.BlockPolicy;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import java.net.URI;
-import java.time.LocalDateTime;
+import java.time.*;
 import java.util.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -31,6 +31,10 @@ public class PostService {
   private final MediaService media;
   private final BlockPolicy blocks;
   private final PostPublicationMapper publications;
+  private final BookmarkFolderService folders;
+  private final RecordHistoryService history;
+  private final RecordTrashService trash;
+  private final MentionService mentions;
 
   public PostService(
     PostMapper posts,
@@ -44,7 +48,11 @@ public class PostService {
     AccessPolicy access,
     MediaService media,
     BlockPolicy blocks,
-    PostPublicationMapper publications
+    PostPublicationMapper publications,
+    BookmarkFolderService folders,
+    RecordHistoryService history,
+    RecordTrashService trash,
+    MentionService mentions
   ) {
     this.posts = posts;
     this.users = users;
@@ -58,8 +66,23 @@ public class PostService {
     this.media = media;
     this.blocks = blocks;
     this.publications = publications;
+    this.folders = folders;
+    this.history = history;
+    this.trash = trash;
+    this.mentions = mentions;
   }
 
+  public record SearchFilters(Long authorId, LocalDate fromDate, LocalDate toDate, Long folderId, String sort) {}
+  public record AuthorOption(Long id, String displayName) {}
+
+  public List<AuthorOption> authors(Long userId, Long circleId) {
+    return posts.selectList(readableQuery(userId, circleId).select("DISTINCT author_id")).stream()
+      .map(p -> users.selectById(p.authorId)).filter(Objects::nonNull)
+      .map(u -> new AuthorOption(u.id, u.displayName))
+      .sorted(Comparator.comparing(AuthorOption::displayName).thenComparing(AuthorOption::id)).toList();
+  }
+
+  @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
   public FeedPage feed(
     Long userId,
     Long circleId,
@@ -69,25 +92,32 @@ public class PostService {
     Long cursor,
     boolean photosOnly
   ) {
-    var circleIds = access.circleIds(userId);
-    var q = new QueryWrapper<Post>();
-    // 权限过滤在数据库查询中完成，不能先读取全部内容再让前端隐藏。
-    q.and(w -> {
-      w.nested(n -> n.eq("visibility", "SELF").eq("author_id", userId));
-      if (!circleIds.isEmpty()) w.or(n ->
-        n.eq("visibility", "CIRCLE").in("circle_id", circleIds)
-      );
-    });
-    q.eq("moderation_hidden", false).and(w ->
-      w
-        .eq("author_id", userId)
-        .or()
-        .notInSql("author_id", blocks.excludedSql(userId))
-    );
-    if (circleId != null) {
-      access.requireCircle(circleId, userId);
-      q.eq("circle_id", circleId);
-    }
+    return feed(userId, circleId, kind, search, scope, cursor, photosOnly, new SearchFilters(null, null, null, null, null));
+  }
+
+  @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+  public FeedPage feed(
+    Long userId, Long circleId, String kind, String search, String scope, Long cursor,
+    boolean photosOnly, SearchFilters filters
+  ) {
+    return feed(userId, circleId, kind, search, scope, cursor, photosOnly, filters, null);
+  }
+
+  @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+  public FeedPage feed(
+    Long userId, Long circleId, String kind, String search, String scope, Long cursor,
+    boolean photosOnly, SearchFilters filters, String sortCursor
+  ) {
+    var q = readableQuery(userId, circleId);
+    if (scope != null && !Set.of("mine", "saved").contains(scope)) throw ApiException.bad("记录范围无效");
+    if (filters.authorId() != null) q.eq("author_id", filters.authorId());
+    if (filters.fromDate() != null && filters.toDate() != null && filters.fromDate().isAfter(filters.toDate()))
+      throw ApiException.bad("开始日期不能晚于结束日期");
+    for (var date : Arrays.asList(filters.fromDate(), filters.toDate()))
+      if (date != null && (date.getYear() < 1 || date.getYear() > 9998)) throw ApiException.bad("日期超出支持范围");
+    var zone = ZoneId.of("Asia/Shanghai");
+    if (filters.fromDate() != null) q.ge("created_at", filters.fromDate().atStartOfDay(zone).withZoneSameInstant(ZoneOffset.UTC).toLocalDateTime());
+    if (filters.toDate() != null) q.lt("created_at", filters.toDate().plusDays(1).atStartOfDay(zone).withZoneSameInstant(ZoneOffset.UTC).toLocalDateTime());
     if (kind != null && !kind.isBlank()) {
       if (!Set.of("NOTE", "MEMORY").contains(kind)) throw ApiException.bad(
         "记录类型无效"
@@ -96,23 +126,39 @@ public class PostService {
     }
     if (search != null && !search.isBlank()) {
       if (search.length() > 100) throw ApiException.bad("搜索词过长");
-      q.and(w ->
-        w.like("title", search.strip()).or().like("body", search.strip())
-      );
+      PostSearchIndex.search(q, search);
     }
     if ("mine".equals(scope)) q.eq("author_id", userId);
     if ("saved".equals(scope)) {
+      if (filters.folderId() != null && filters.folderId() < 0) throw ApiException.bad("收藏夹无效");
+      if (filters.folderId() != null && filters.folderId() > 0) folders.owned(filters.folderId(), userId);
+      var folderSql = filters.folderId() == null ? "" : filters.folderId() == 0 ? " AND folder_id IS NULL" : " AND folder_id = " + filters.folderId().longValue();
       q.inSql(
         "id",
-        "SELECT post_id FROM bookmark WHERE user_id = " + userId.longValue()
+        "SELECT post_id FROM bookmark WHERE user_id = " + userId.longValue() + folderSql
       );
+    } else if (filters.folderId() != null) throw ApiException.bad("收藏夹筛选只能用于收藏列表");
+    if (photosOnly) q.apply(PostOrdering.visiblePhotos(userId, blocks));
+    var sort = filters.sort() == null ? "newest" : filters.sort();
+    if (!Set.of("newest", "oldest", "occurred", "recentInteraction", "photosFirst", "participated", "savedNewest", "savedOldest").contains(sort)) throw ApiException.bad("排序方式无效");
+    boolean savedOrder = sort.startsWith("saved");
+    if (savedOrder && !"saved".equals(scope)) throw ApiException.bad("收藏时间排序只能用于收藏列表");
+    if ("participated".equals(sort)) PostOrdering.participated(q, userId);
+    boolean ascending = Set.of("oldest", "savedOldest").contains(sort);
+    String order = savedOrder ? "(SELECT b.id FROM bookmark b WHERE b.post_id = post.id AND b.user_id = " + userId.longValue() + ")" : "id";
+    PostOrdering.Paging paging = null;
+    if (savedOrder) {
+      if (sortCursor != null) throw ApiException.bad("记录分页位置无效，请重新加载");
+      if (cursor != null) {
+        if (cursor <= 0) throw ApiException.bad("分页位置无效");
+        q.apply(order + (ascending ? " > {0}" : " < {0}"), cursor);
+      }
+      q.last("ORDER BY " + order + (ascending ? " ASC" : " DESC") + " LIMIT 13");
+    } else {
+      paging = PostOrdering.apply(q, posts, blocks, userId, sort, cursor, sortCursor,
+        circleId, kind, search, scope, photosOnly, filters.authorId(), filters.fromDate(), filters.toDate(), filters.folderId());
     }
-    if (photosOnly) q.inSql(
-      "id",
-      "SELECT post_id FROM media_asset WHERE contribution_id IS NULL AND post_id IS NOT NULL"
-    );
-    if (cursor != null) q.lt("id", cursor);
-    var items = posts.selectList(q.orderByDesc("id").last("LIMIT 13"));
+    var items = posts.selectList(q);
     boolean more = items.size() > 12;
     var page = items.subList(0, Math.min(items.size(), 12));
     return new FeedPage(
@@ -120,11 +166,13 @@ public class PostService {
         .stream()
         .map(p -> view(p, userId))
         .toList(),
-      more ? page.getLast().id : null
+      more ? savedOrder ? bookmarks.selectOne(new QueryWrapper<Bookmark>().eq("post_id", page.getLast().id).eq("user_id", userId)).id : page.getLast().id : null,
+      more && paging != null ? paging.encode(page.getLast().id) : null
     );
   }
 
   public PostView view(Post p, Long userId) {
+    var bookmark = bookmarks.selectOne(new QueryWrapper<Bookmark>().eq("post_id", p.id).eq("user_id", userId));
     var circle = p.circleId == null ? null : circles.selectById(p.circleId);
     boolean editable = circle == null || "ACTIVE".equals(circle.status);
     var reactionVisibility = new QueryWrapper<PostReaction>()
@@ -181,13 +229,38 @@ public class PostService {
           .eq("post_id", p.id)
           .eq("user_id", userId)
       ) > 0,
-      bookmarks.selectCount(
-        new QueryWrapper<Bookmark>().eq("post_id", p.id).eq("user_id", userId)
-      ) > 0,
+      bookmark != null,
+      bookmark == null ? null : bookmark.folderId,
       access.canDelete(p, userId),
       p.authorId.equals(userId) && editable,
-      editable
+      editable,
+      mentions.view(p, "POST", p.id, userId),
+      p.pinPosition,
+      editable && access.isManager(p.circleId, userId)
     );
+  }
+
+  /** 动态与时间轴共用同一读权限前置条件，不用统计或分页绕开成员校验。 */
+  public QueryWrapper<Post> readableQuery(Long userId, Long circleId) {
+    var circleIds = access.circleIds(userId);
+    var q = new QueryWrapper<Post>();
+    q.and(w -> {
+      w.nested(n -> n.eq("visibility", "SELF").eq("author_id", userId));
+      if (!circleIds.isEmpty()) w.or(n ->
+        n.eq("visibility", "CIRCLE").in("circle_id", circleIds)
+      );
+    });
+    q.eq("moderation_hidden", false).and(w ->
+      w
+        .eq("author_id", userId)
+        .or()
+        .notInSql("author_id", blocks.excludedSql(userId))
+    );
+    if (circleId != null) {
+      access.requireCircle(circleId, userId);
+      q.eq("circle_id", circleId);
+    }
+    return q;
   }
 
   public PostDetail detail(Long postId, Long userId) {
@@ -216,7 +289,11 @@ public class PostService {
           c.authorId.equals(userId) || postView.canDelete(),
           c.authorId.equals(userId) && postView.canInteract(),
           c.revision,
-          c.updatedAt
+          c.updatedAt,
+          mentions.view(p, "COMMENT", c.id, userId),
+          c.replyToCommentId,
+          c.threadRootId,
+          replyAuthor(c, userId)
         )
       )
       .toList();
@@ -244,11 +321,21 @@ public class PostService {
           c.authorId.equals(userId) || postView.canDelete(),
           c.authorId.equals(userId) && postView.canInteract(),
           c.revision,
-          c.updatedAt
+          c.updatedAt,
+          mentions.view(p, "CONTRIBUTION", c.id, userId)
         )
       )
       .toList();
     return new PostDetail(postView, cs, additions);
+  }
+
+  private MentionView replyAuthor(CommentEntry comment, Long userId) {
+    if (comment.replyToCommentId == null) return null;
+    var original = comments.selectById(comment.replyToCommentId);
+    if (original == null || !comment.postId.equals(original.postId) || Boolean.TRUE.equals(original.moderationHidden)
+        || !blocks.visible(userId, original.authorId)) return null;
+    var author = users.selectById(original.authorId);
+    return author == null ? null : new MentionView(author.id, author.displayName);
   }
 
   @Transactional(isolation = Isolation.READ_COMMITTED)
@@ -283,6 +370,10 @@ public class PostService {
     p.revision = 0L;
     posts.insert(p);
     media.attach(userId, p.id, null, input.mediaIds());
+    media.organize(userId, input.mediaIds(), input.mediaCaptions());
+    var added = mentions.replace(p, "POST", p.id, userId, input.mentionUserIds());
+    mentions.notify(p, "POST", p.id, userId, p.body, added, null, true);
+    history.capture(p, "CREATE", null);
     return view(p, userId);
   }
 
@@ -319,6 +410,7 @@ public class PostService {
       "MEMORY".equals(post.kind) && input.title().isBlank()
     ) throw ApiException.bad("共同回忆需要标题");
     if (!input.linkUrl().isBlank()) validateUrl(input.linkUrl());
+    history.capture(post, "BASELINE", null);
     int changed = posts.update(
       null,
       new UpdateWrapper<Post>()
@@ -336,8 +428,12 @@ public class PostService {
     );
     if (changed != 1) throw conflict();
     media.replace(userId, postId, null, input.mediaIds());
+    media.organize(userId, input.mediaIds(), input.mediaCaptions());
     // 新正文和照片必须重新预览确认，不能沿用旧公开同意。
     publications.deleteById(postId);
+    history.capture(posts.selectById(postId), "EDIT", null);
+    var added = mentions.replace(post, "POST", postId, userId, input.mentionUserIds());
+    mentions.notify(post, "POST", postId, userId, input.body(), added, null, false);
     return view(posts.selectById(postId), userId);
   }
 
@@ -349,7 +445,12 @@ public class PostService {
     String text,
     Long revision
   ) {
-    access.requireWritablePost(postId, userId);
+    return editComment(postId, id, userId, text, revision, null);
+  }
+
+  @Transactional(isolation = Isolation.READ_COMMITTED)
+  public PostDetail editComment(Long postId, Long id, Long userId, String text, Long revision, List<Long> mentionUserIds) {
+    var post = access.requireWritablePost(postId, userId);
     var comment = comments.selectById(id);
     if (
       comment == null ||
@@ -370,6 +471,8 @@ public class PostService {
         .set("updated_at", LocalDateTime.now(java.time.Clock.systemUTC()))
     );
     if (changed != 1) throw conflict();
+    var added = mentions.replace(post, "COMMENT", id, userId, mentionUserIds);
+    mentions.notify(post, "COMMENT", id, userId, text, added, null, false);
     return detail(postId, userId);
   }
 
@@ -382,7 +485,17 @@ public class PostService {
     Long revision,
     List<String> images
   ) {
-    access.requireWritablePost(postId, userId);
+    return editContribution(postId, id, userId, text, revision, images, null);
+  }
+
+  @Transactional(isolation = Isolation.READ_COMMITTED)
+  public PostDetail editContribution(Long postId, Long id, Long userId, String text, Long revision, List<String> images, List<Long> mentionUserIds) {
+    return editContribution(postId, id, userId, text, revision, images, mentionUserIds, null);
+  }
+
+  @Transactional(isolation = Isolation.READ_COMMITTED)
+  public PostDetail editContribution(Long postId, Long id, Long userId, String text, Long revision, List<String> images, List<Long> mentionUserIds, Map<String, String> mediaCaptions) {
+    var post = access.requireWritablePost(postId, userId);
     var contribution = contributions.selectById(id);
     if (
       contribution == null ||
@@ -392,6 +505,7 @@ public class PostService {
     ) throw ApiException.notFound();
     if (!userId.equals(contribution.authorId)) throw ApiException.forbidden();
     if (text.isBlank()) throw ApiException.bad("补充内容不能为空");
+    history.capture(contribution, "BASELINE", null);
     int changed = contributions.update(
       null,
       new UpdateWrapper<Contribution>()
@@ -404,19 +518,25 @@ public class PostService {
     );
     if (changed != 1) throw conflict();
     media.replace(userId, postId, id, images);
+    media.organize(userId, images, mediaCaptions);
+    history.capture(contributions.selectById(id), "EDIT", null);
+    var added = mentions.replace(post, "CONTRIBUTION", id, userId, mentionUserIds);
+    mentions.notify(post, "CONTRIBUTION", id, userId, text, added, null, false);
     return detail(postId, userId);
   }
 
-  @Transactional
-  public void delete(Long postId, Long userId) {
-    var p = access.requirePostForRemoval(postId, userId);
-    if (!access.canDelete(p, userId)) throw ApiException.forbidden();
-    // 数据库级联移除关联元数据，残留文件由离线清理任务处理，不再可访问。
-    posts.deleteById(postId);
+  @Transactional(isolation = Isolation.READ_COMMITTED)
+  public RecordTrashService.DeletionReceipt delete(Long postId, Long userId) {
+    return trash.deletePost(postId, userId);
   }
 
   @Transactional(isolation = Isolation.READ_COMMITTED)
   public PostDetail comment(Long postId, Long userId, String body) {
+    return comment(postId, userId, body, null, List.of());
+  }
+
+  @Transactional(isolation = Isolation.READ_COMMITTED)
+  public PostDetail comment(Long postId, Long userId, String body, Long replyToCommentId, List<Long> mentionUserIds) {
     var p = access.requireWritablePost(postId, userId);
     if (body.isBlank()) throw ApiException.bad("先写一点想说的话吧");
     var c = new CommentEntry();
@@ -425,9 +545,18 @@ public class PostService {
     c.body = body.strip();
     c.createdAt = LocalDateTime.now(java.time.Clock.systemUTC());
     c.revision = 0L;
+    CommentEntry original = null;
+    if (replyToCommentId != null) {
+      original = comments.selectById(replyToCommentId);
+      if (original == null || !postId.equals(original.postId) || Boolean.TRUE.equals(original.moderationHidden)
+          || !blocks.visible(userId, original.authorId)) throw ApiException.notFound();
+      c.replyToCommentId = original.id;
+      c.threadRootId = original.threadRootId == null ? original.id : original.threadRootId;
+    }
     comments.insert(c);
     if (!p.authorId.equals(userId)) publications.deleteById(postId);
-    notifyAuthor(p, userId, "COMMENT", body, c.id);
+    var added = mentions.replace(p, "COMMENT", c.id, userId, mentionUserIds);
+    mentions.notify(p, "COMMENT", c.id, userId, body, added, original == null ? null : original.authorId, true);
     return detail(postId, userId);
   }
 
@@ -438,6 +567,16 @@ public class PostService {
     String body,
     List<String> images
   ) {
+    return contribute(postId, userId, body, images, List.of());
+  }
+
+  @Transactional(isolation = Isolation.READ_COMMITTED)
+  public PostDetail contribute(Long postId, Long userId, String body, List<String> images, List<Long> mentionUserIds) {
+    return contribute(postId, userId, body, images, mentionUserIds, null);
+  }
+
+  @Transactional(isolation = Isolation.READ_COMMITTED)
+  public PostDetail contribute(Long postId, Long userId, String body, List<String> images, List<Long> mentionUserIds, Map<String, String> mediaCaptions) {
     var p = access.requireWritablePost(postId, userId);
     if (!"MEMORY".equals(p.kind)) throw ApiException.bad(
       "只有共同记录可以补充视角，日常可以留言"
@@ -451,7 +590,10 @@ public class PostService {
     c.revision = 0L;
     contributions.insert(c);
     media.attach(userId, postId, c.id, images);
-    notifyAuthor(p, userId, "CONTRIBUTION", body, c.id);
+    media.organize(userId, images, mediaCaptions);
+    history.capture(c, "CREATE", null);
+    var added = mentions.replace(p, "CONTRIBUTION", c.id, userId, mentionUserIds);
+    mentions.notify(p, "CONTRIBUTION", c.id, userId, body, added, null, true);
     return detail(postId, userId);
   }
 
@@ -464,24 +606,13 @@ public class PostService {
       !c.authorId.equals(userId) && !access.canDelete(p, userId)
     ) throw ApiException.forbidden();
     comments.deleteById(id);
+    mentions.remove(postId, "COMMENT", id);
     notifications.deleteForHiddenActivity(postId, "COMMENT", c.authorId, id);
   }
 
-  @Transactional
-  public void deleteContribution(Long postId, Long id, Long userId) {
-    var p = access.requirePostForRemoval(postId, userId);
-    var c = contributions.selectById(id);
-    if (c == null || !c.postId.equals(postId)) throw ApiException.notFound();
-    if (
-      !c.authorId.equals(userId) && !access.canDelete(p, userId)
-    ) throw ApiException.forbidden();
-    contributions.deleteById(id);
-    notifications.deleteForHiddenActivity(
-      postId,
-      "CONTRIBUTION",
-      c.authorId,
-      id
-    );
+  @Transactional(isolation = Isolation.READ_COMMITTED)
+  public RecordTrashService.DeletionReceipt deleteContribution(Long postId, Long id, Long userId) {
+    return trash.deleteContribution(postId, id, userId);
   }
 
   @Transactional(isolation = Isolation.READ_COMMITTED)
@@ -503,8 +634,10 @@ public class PostService {
     return view(p, userId);
   }
 
-  @Transactional
+  @Transactional(isolation = Isolation.READ_COMMITTED)
   public PostView bookmark(Long postId, Long userId, boolean active) {
+    // 收藏、取消和移动共用账号锁，重复请求不重建关系，也不会丢失收藏夹归属。
+    users.lockById(userId);
     var p = access.requirePost(postId, userId);
     var q = new QueryWrapper<Bookmark>()
       .eq("post_id", postId)
@@ -518,6 +651,36 @@ public class PostService {
       bookmarks.insert(b);
     }
     return view(p, userId);
+  }
+
+  @Transactional(isolation = Isolation.READ_COMMITTED)
+  public PostView moveBookmark(Long postId, Long userId, Long folderId) {
+    // 收藏夹操作和移动按同一账号锁串行，避免删除收藏夹与移动竞争。
+    users.lockById(userId);
+    var post = access.requirePost(postId, userId);
+    if (folderId != null) folders.owned(folderId, userId);
+    var q = new QueryWrapper<Bookmark>().eq("post_id", postId).eq("user_id", userId);
+    if (bookmarks.selectCount(q) == 0) throw ApiException.bad("请先收藏这条记录");
+    bookmarks.update(null, new UpdateWrapper<Bookmark>().eq("post_id", postId).eq("user_id", userId).set("folder_id", folderId));
+    return view(post, userId);
+  }
+
+  @Transactional(isolation = Isolation.READ_COMMITTED)
+  public PostView restoreBookmark(Long postId, Long userId, Long folderId) {
+    users.lockById(userId);
+    var post = access.requirePost(postId, userId);
+    var query = new QueryWrapper<Bookmark>().eq("post_id", postId).eq("user_id", userId);
+    // 用户已重新收藏或移动时保留最新归属，避免旧撤销覆盖后续操作。
+    if (bookmarks.selectCount(query) == 0) {
+      var bookmark = new Bookmark();
+      bookmark.userId = userId;
+      bookmark.postId = postId;
+      bookmark.createdAt = LocalDateTime.now(java.time.Clock.systemUTC());
+      bookmark.folderId = folderId != null && folders.list(userId).stream().anyMatch(folder -> folderId.equals(folder.id()))
+          ? folderId : null;
+      bookmarks.insert(bookmark);
+    }
+    return view(post, userId);
   }
 
   private void notifyAuthor(

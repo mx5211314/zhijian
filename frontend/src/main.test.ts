@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const state = vi.hoisted(() => ({ mount: vi.fn(), ready: vi.fn() }))
+const state = vi.hoisted(() => ({ mount: vi.fn(), ready: vi.fn(), styles: vi.fn() }))
 vi.mock('vue', () => ({
   createApp: () => {
     const app = { use: () => app, mount: state.mount }
@@ -10,10 +10,21 @@ vi.mock('vue', () => ({
 vi.mock('pinia', () => ({ createPinia: vi.fn() }))
 vi.mock('./App.vue', () => ({ default: {} }))
 vi.mock('./router', () => ({ router: { isReady: state.ready } }))
+vi.mock('./lib/pwa', () => ({ initializePwa: vi.fn() }))
+vi.mock('./lib/route-preloading', () => ({ initializeRoutePreloading: vi.fn() }))
+vi.mock('./lib/app-styles', () => ({ waitForAppStyles: state.styles }))
+// 启动时序测试不编译样式；样式就绪由下方 getComputedStyle 桩明确控制。
+vi.mock('./style.css', () => ({}))
+vi.mock('./styles/content-organization.css', () => ({}))
+vi.mock('./styles/circle-interactions.css', () => ({}))
+vi.mock('./styles/occasions.css', () => ({}))
+vi.mock('./styles/homepage-personalization.css', () => ({}))
+vi.mock('./styles/accessibility.css', () => ({}))
+vi.mock('./styles/touch.css', () => ({}))
 
 describe('首次路由准备后才挂载页面', () => {
   const startup = { hidden: true, remove: vi.fn() }
-  const message = { textContent: '' }
+  const message = { textContent: '', setAttribute: vi.fn() }
   const retry = { hidden: true, addEventListener: vi.fn() }
   beforeEach(() => {
     vi.useFakeTimers()
@@ -22,16 +33,20 @@ describe('首次路由准备后才挂载页面', () => {
     startup.hidden = true
     retry.hidden = true
     vi.stubGlobal('document', {
+      documentElement: { setAttribute: vi.fn() },
       getElementById: (id: string) =>
         ({ startup, 'startup-message': message, 'startup-retry': retry })[id],
     })
     vi.stubGlobal('window', { setTimeout, location: { reload: vi.fn() } })
+    vi.stubGlobal('getComputedStyle', () => ({ getPropertyValue: () => '1' }))
   })
   afterEach(() => {
+    vi.clearAllTimers()
     vi.useRealTimers()
     vi.unstubAllGlobals()
   })
   it('慢加载只显示中性状态，不挂载业务页面', async () => {
+    state.styles.mockResolvedValue(undefined)
     let resolve!: () => void
     state.ready.mockReturnValue(
       new Promise<void>((done) => {
@@ -45,8 +60,11 @@ describe('首次路由准备后才挂载页面', () => {
     expect(state.mount).not.toHaveBeenCalled()
     resolve()
     await Promise.resolve()
+    await Promise.resolve()
+    expect(state.mount).toHaveBeenCalledExactlyOnceWith('#app')
   })
   it('鉴权等待期间不展示业务外壳，完成后挂载一次', async () => {
+    state.styles.mockResolvedValue(undefined)
     let resolve!: () => void
     state.ready.mockReturnValue(
       new Promise<void>((done) => {
@@ -57,16 +75,21 @@ describe('首次路由准备后才挂载页面', () => {
     expect(state.mount).not.toHaveBeenCalled()
     resolve()
     await Promise.resolve()
+    await Promise.resolve()
     expect(state.mount).toHaveBeenCalledExactlyOnceWith('#app')
     expect(startup.remove).toHaveBeenCalledOnce()
   })
   it('首次页面加载失败不挂载错误外壳，显示重试按钮', async () => {
+    state.styles.mockResolvedValue(undefined)
     state.ready.mockRejectedValue(new Error('chunk failed'))
     await import('./main')
+    await Promise.resolve()
     await Promise.resolve()
     expect(state.mount).not.toHaveBeenCalled()
     expect(startup.hidden).toBe(false)
     expect(retry.hidden).toBe(false)
     expect(message.textContent).toContain('重试')
+    expect(message.setAttribute).toHaveBeenCalledWith('role', 'alert')
+    expect(message.setAttribute).toHaveBeenCalledWith('aria-busy', 'false')
   })
 })

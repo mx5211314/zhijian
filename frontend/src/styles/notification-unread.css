@@ -1,0 +1,30 @@
+.notification-count {
+  position: absolute;
+  top: -2px;
+  right: -5px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: #995b39;
+  color: #fff;
+  font-size: 10px;
+  line-height: 1;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.notification-category-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 12px 0 16px;
+  color: #667057;
+  font-size: 12px;
+}
+.notification-category-actions > p { flex-basis: 100%; }
+.notification-category-actions > button { min-height: 44px; }

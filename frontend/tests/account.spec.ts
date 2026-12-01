@@ -1,3 +1,5 @@
+import { clickCircleManagement } from './helpers/circle-navigation'
+import { approvePending } from './helpers/join-approval'
 import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
@@ -25,7 +27,7 @@ test('登录密码显隐、直接注册和可选邀请、找回入口', async ({
 
 test('邀请注册校验、恢复码找回、改密码与全设备退出闭环', async ({ page, browser }) => {
   await page.goto('/circles/1')
-  await page.getByRole('button', { name: '邀请朋友', exact: true }).click()
+  await clickCircleManagement(page, '邀请朋友')
   const invitation = page.getByRole('dialog', { name: '好朋友，就差你了' })
   const link = await invitation.getByLabel('邀请链接').inputValue()
   const token = link.split('/').at(-1)!
@@ -40,20 +42,29 @@ test('邀请注册校验、恢复码找回、改密码与全设备退出闭环',
   await friend.getByLabel('创建账号', { exact: true }).fill(username)
   await friend.getByLabel('设置密码', { exact: true }).fill('Original2026!')
   await friend.getByLabel('确认密码', { exact: true }).fill('Mismatch2026!')
-  await friend.getByRole('button', { name: '注册并加入圈子', exact: true }).click()
+  await friend.getByLabel('我是谁 · 申请说明').fill('我是账号安全测试')
+  await friend.getByRole('button', { name: '注册并申请加入', exact: true }).click()
   await expect(friend.getByRole('alert')).toContainText('不一致')
   await friend.getByLabel('确认密码', { exact: true }).fill('Original2026!')
-  await friend.getByRole('button', { name: '注册并加入圈子', exact: true }).click()
-  await expect(friend).toHaveURL(new RegExp('/circles/1$'))
+  await friend.getByRole('button', { name: '注册并申请加入', exact: true }).click()
+  await expect(friend).toHaveURL(/\/join-requests\?request=\d+$/)
+  await approvePending(page.request, context.request, 1)
   await friend.goto('/security')
   await friend.getByLabel('确认当前密码以生成恢复码', { exact: true }).fill('Original2026!')
   await friend.getByRole('button', { name: '生成新的恢复码', exact: true }).click()
+  await friend
+    .getByRole('alertdialog', { name: '生成新的恢复码？' })
+    .getByRole('button', { name: '生成新恢复码', exact: true })
+    .click()
   const codes = friend.getByRole('dialog', { name: '这组恢复码，只展示这一次' })
   await expect(codes).toBeVisible()
   const firstCode = (await codes.locator('li').first().innerText()).trim()
   await expect(codes.locator('li')).toHaveCount(8)
-  friend.once('dialog', (dialog) => dialog.accept())
   await codes.getByRole('button', { name: '关闭', exact: true }).click()
+  await friend
+    .getByRole('alertdialog', { name: '恢复码已经保存好了？' })
+    .getByRole('button', { name: '已保存，关闭', exact: true })
+    .click()
   const recoveryContext = await browser.newContext()
   const recovery = await recoveryContext.newPage()
   await recovery.goto('/recover')
@@ -62,7 +73,12 @@ test('邀请注册校验、恢复码找回、改密码与全设备退出闭环',
   await recovery.getByLabel('新密码', { exact: true }).fill('Recovered2026!')
   await recovery.getByLabel('确认新密码', { exact: true }).fill('Recovered2026!')
   await recovery.getByRole('button', { name: '重设密码', exact: true }).click()
-  await expect(recovery).toHaveURL(new RegExp('/login[?]changed=1$'))
+  await expect(recovery).toHaveURL(
+    (url) =>
+      url.pathname === '/login' &&
+      url.searchParams.get('changed') === '1' &&
+      url.searchParams.get('username') === username,
+  )
   const denied = await context.request.get('/api/auth/me')
   expect(denied.status()).toBe(401)
   await recovery.getByLabel('账号', { exact: true }).fill(username)
@@ -82,7 +98,9 @@ test('邀请注册校验、恢复码找回、改密码与全设备退出闭环',
   await recovery.goto('/security')
   await recovery.getByLabel('确认当前密码以退出全部登录', { exact: true }).fill('Changed2026!')
   await recovery.getByRole('button', { name: '退出所有设备', exact: true }).click()
-  await expect(recovery).toHaveURL(new RegExp('/login$'))
+  await expect(recovery).toHaveURL(
+    (url) => url.pathname === '/login' && url.searchParams.get('signedOut') === '1',
+  )
   expect(token).toHaveLength(32)
   await context.close()
   await recoveryContext.close()
@@ -137,7 +155,11 @@ test('没有账号和邀请码也能注册、建立自己的空间、退出再�
   expect(posts.items).toHaveLength(1)
   expect(posts.items[0].visibility).toBe('SELF')
 
-  await page.locator('main').getByRole('button', { name: '退出登录', exact: true }).click()
+  await page.getByRole('button', { name: '设置', exact: true }).click()
+  await page
+    .getByRole('dialog', { name: '空间设置' })
+    .getByRole('button', { name: '退出登录', exact: true })
+    .click()
   await expect(page).toHaveURL(/\/login$/)
   expect((await page.request.get('/api/auth/me')).status()).toBe(401)
   await page.getByLabel('账号', { exact: true }).fill(username)

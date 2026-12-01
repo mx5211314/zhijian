@@ -1,6 +1,9 @@
+import { clickCircleManagement } from './helpers/circle-navigation'
+import { approvePending } from './helpers/join-approval'
 import { test, expect } from '@playwright/test'
 import { resolve } from 'node:path'
 import AxeBuilder from '@axe-core/playwright'
+import { confirmPhotoReview } from './helpers/photo-review'
 
 test('首页、完整发布、共同补充、收藏、搜索与刷新持久化', async ({ page }) => {
   const errors: string[] = []
@@ -10,12 +13,14 @@ test('首页、完整发布、共同补充、收藏、搜索与刷新持久化',
   await expect(page.locator('[data-post-id]')).toHaveCount(5)
   await page.getByRole('button', { name: '写下今天的故事' }).click()
   const dialog = page.getByRole('dialog', { name: '记一件小事' })
+  await dialog.getByRole('button', { name: '共同记录', exact: true }).click()
   await dialog.getByLabel('给这件事起个名字').fill('自动测试 · 一起去看海')
   await dialog
     .getByLabel('从你的视角开始，朋友可以接着补充')
     .fill('确认内容保存在服务端，而不是浏览器的临时状态。')
-  await dialog.locator('input[type=file]').setInputFiles(resolve('public/images/coast.jpg'))
+  await dialog.getByLabel('从相册选择照片', { exact: true }).setInputFiles(resolve('public/images/coast.jpg'))
   await expect(dialog.getByAltText('待发布照片')).toBeVisible()
+  await confirmPhotoReview(dialog)
   await dialog.getByRole('button', { name: '发布记录' }).click()
   await expect(dialog).not.toBeVisible()
   await expect(
@@ -81,6 +86,7 @@ test('作者可以分别编辑记录、自己的评论和自己的共同补充',
   await detail.getByRole('button', { name: '关闭', exact: true }).click()
 
   const card = page.locator('[data-post-id]').filter({ hasText: '可逐项编辑的共同回忆' })
+  await card.locator('.post-more-menu > summary').click()
   await card.getByRole('button', { name: '编辑记录', exact: true }).click()
   composer = page.getByRole('dialog', { name: '编辑这件小事' })
   await composer.getByLabel('从你的视角开始，朋友可以接着补充').fill('主记录也已更新。')
@@ -93,17 +99,18 @@ test('作者可以分别编辑记录、自己的评论和自己的共同补充',
   await expect(detail.getByText('只修改我自己的评论。', { exact: true })).toBeVisible()
 })
 
-test('草稿图片自动保存、刷新恢复、续写后发布', async ({ page }) => {
+test('草稿照片确认后保存、刷新恢复、续写后发布', async ({ page }) => {
   await page.goto('/drafts')
   await page.getByRole('button', { name: '写一件小事', exact: true }).click()
   let composer = page.getByRole('dialog', { name: '记一件小事' })
   await composer.getByRole('button', { name: '共同记录', exact: true }).click()
   await composer.getByLabel('给这件事起个名字').fill('自动保存的海边回忆')
   await composer.getByLabel('从你的视角开始，朋友可以接着补充').fill('先记下第一段。')
-  await composer.locator('input[type=file]').setInputFiles(resolve('public/images/coast.jpg'))
+  await composer.getByLabel('从相册选择照片', { exact: true }).setInputFiles(resolve('public/images/coast.jpg'))
   await expect(composer.getByAltText('待发布照片')).toBeVisible()
-  await expect(composer.getByText('草稿已保存', { exact: true })).toBeVisible({ timeout: 10000 })
-  await composer.getByRole('button', { name: '关闭', exact: true }).click()
+  await expect(composer.getByRole('button', { name: '保存草稿', exact: true })).toBeDisabled()
+  await confirmPhotoReview(composer)
+  await composer.getByRole('button', { name: '保存草稿', exact: true }).click()
   await expect(composer).not.toBeVisible()
 
   await page.reload()
@@ -142,7 +149,8 @@ test('自定义圈子、邀请注册、成员权限与退出后隔离', async ({
   await composer.getByRole('button', { name: '发布记录', exact: true }).click()
   await expect(composer).not.toBeVisible()
   const postId = Number(await page.locator('[data-post-id]').first().getAttribute('data-post-id'))
-  await page.getByRole('button', { name: '邀请朋友', exact: true }).click()
+  await page.locator('.circle-manager-menu > summary').click()
+  await clickCircleManagement(page, '邀请朋友')
   const invite = page.getByRole('dialog', { name: '好朋友，就差你了' })
   const inviteUrl = await invite.getByLabel('邀请链接').inputValue()
   expect(inviteUrl).toContain('/invite/')
@@ -156,7 +164,12 @@ test('自定义圈子、邀请注册、成员权限与退出后隔离', async ({
   await friend.getByLabel('创建账号', { exact: true }).fill(name)
   await friend.getByLabel('设置密码', { exact: true }).fill('FriendTest2026!')
   await friend.getByLabel('确认密码', { exact: true }).fill('FriendTest2026!')
-  await friend.getByRole('button', { name: '注册并加入圈子' }).click()
+  await friend.getByLabel('我是谁 · 申请说明').fill('我是新朋友测试，邀请我加入的人认识我。')
+  await friend.getByRole('button', { name: '注册并申请加入' }).click()
+  await expect(friend).toHaveURL(/\/join-requests\?request=\d+$/)
+  await approvePending(page.request, other.request, circleId)
+  await friend.reload()
+  await friend.getByRole('link', { name: '进入圈子', exact: true }).click()
   await expect(friend).toHaveURL(new RegExp('/circles/' + circleId + '$'))
   await expect(
     friend.getByRole('button', { name: '只有圈内能看到的记录', exact: true }),
@@ -164,8 +177,11 @@ test('自定义圈子、邀请注册、成员权限与退出后隔离', async ({
   const me = await (await other.request.get('http://127.0.0.1:5174/api/auth/me')).json()
   await page.reload()
   await page.getByRole('button', { name: /2 位朋友/ }).click()
-  page.once('dialog', (dialog) => dialog.accept())
   await page.getByRole('button', { name: '移出新朋友测试', exact: true }).click()
+  await page
+    .getByRole('alertdialog', { name: '移出「新朋友测试」？' })
+    .getByRole('button', { name: '移出圈子', exact: true })
+    .click()
   await expect(
     page.getByRole('dialog', { name: '圈子里的我们' }).getByText('新朋友测试', { exact: true }),
   ).not.toBeVisible()
@@ -179,7 +195,8 @@ test('自定义圈子、邀请注册、成员权限与退出后隔离', async ({
 
 test('已有账号登录后可以通过邀请链接加入圈子', async ({ page, browser }) => {
   await page.goto('/circles/1')
-  await page.getByRole('button', { name: '邀请朋友', exact: true }).click()
+  await page.locator('.circle-manager-menu > summary').click()
+  await clickCircleManagement(page, '邀请朋友')
   const invitation = page.getByRole('dialog', { name: '好朋友，就差你了' })
   const inviteUrl = await invitation.getByLabel('邀请链接').inputValue()
   await invitation.getByRole('button', { name: '关闭', exact: true }).click()
@@ -198,7 +215,11 @@ test('已有账号登录后可以通过邀请链接加入圈子', async ({ page,
     (url) => url.pathname === '/profile' && url.searchParams.get('welcome') === '1',
   )
 
-  await friend.locator('main').getByRole('button', { name: '退出登录', exact: true }).click()
+  await friend.getByRole('button', { name: '设置', exact: true }).click()
+  await friend
+    .getByRole('dialog', { name: '空间设置' })
+    .getByRole('button', { name: '退出登录', exact: true })
+    .click()
   await expect(friend).toHaveURL((url) => url.pathname === '/login')
   await friend.goto(inviteUrl)
   await friend.getByRole('link', { name: '已经有账号？先登录', exact: true }).click()
@@ -209,7 +230,12 @@ test('已有账号登录后可以通过邀请链接加入圈子', async ({ page,
   await friend.getByLabel('密码', { exact: true }).fill(password)
   await friend.getByRole('button', { name: '走进我们的空间', exact: true }).click()
   await expect(friend).toHaveURL(inviteUrl)
-  await friend.getByRole('button', { name: '加入这个小圈子', exact: true }).click()
+  await friend.getByLabel('我是谁 · 申请说明').fill('我是已有账号测试')
+  await friend.getByRole('button', { name: '提交入圈申请', exact: true }).click()
+  await expect(friend).toHaveURL(/\/join-requests\?request=\d+$/)
+  await approvePending(page.request, friendContext.request, 1)
+  await friend.reload()
+  await friend.getByRole('link', { name: '进入圈子', exact: true }).click()
   await expect(friend).toHaveURL((url) => url.pathname === '/circles/1')
   await expect(friend.getByRole('heading', { name: '周末出逃计划', exact: true })).toBeVisible()
   await friendContext.close()
@@ -217,7 +243,8 @@ test('已有账号登录后可以通过邀请链接加入圈子', async ({ page,
 
 test('圈主可以编辑资料、归档并恢复圈子', async ({ page }) => {
   await page.goto('/circles/1')
-  await page.getByRole('button', { name: '编辑圈子', exact: true }).click()
+  await page.getByText('圈子管理', { exact: true }).click()
+  await clickCircleManagement(page, '编辑圈子')
   const edit = page.getByRole('dialog', { name: '编辑圈子资料' })
   await edit.getByLabel('圈子名称', { exact: true }).fill('周末出逃计划 · 已编辑')
   await edit.getByLabel('圈子介绍', { exact: true }).fill('圈子资料更新后仍保留原来的成员和记录。')
@@ -225,12 +252,19 @@ test('圈主可以编辑资料、归档并恢复圈子', async ({ page }) => {
   await expect(
     page.getByRole('heading', { name: '周末出逃计划 · 已编辑', exact: true }),
   ).toBeVisible()
-  page.once('dialog', (dialog) => dialog.accept())
-  await page.getByRole('button', { name: '归档', exact: true }).click()
+  if ((await page.locator('.circle-manager-menu').getAttribute('open')) === null)
+    await page.locator('.circle-manager-menu > summary').click()
+  await clickCircleManagement(page, '归档')
+  await page
+    .getByRole('alertdialog', { name: '归档这个圈子？' })
+    .getByRole('button', { name: '归档圈子', exact: true })
+    .click()
   await expect(
     page.getByText('这个圈子已归档，内容仍可查看，发布和邀请暂时关闭。', { exact: true }),
   ).toBeVisible()
-  await page.getByRole('button', { name: '恢复', exact: true }).click()
+  if ((await page.locator('.circle-manager-menu').getAttribute('open')) === null)
+    await page.locator('.circle-manager-menu > summary').click()
+  await clickCircleManagement(page, '恢复')
   await expect(
     page.getByText('这个圈子已归档，内容仍可查看，发布和邀请暂时关闭。', { exact: true }),
   ).not.toBeVisible()
@@ -244,10 +278,13 @@ test('管理员公告与邀请历史在圈内正常维护', async ({ page }) => 
   await page.getByRole('button', { name: '保存公告', exact: true }).click()
   await expect(page.getByText('本周六一起散步，地点稍后确认。', { exact: true })).toBeVisible()
 
-  await page.getByRole('button', { name: '邀请朋友', exact: true }).click()
+  await page.getByText('圈子管理', { exact: true }).click()
+  await clickCircleManagement(page, '邀请朋友')
   await expect(page.getByRole('dialog', { name: '好朋友，就差你了' })).toBeVisible()
   await page.getByRole('button', { name: '关闭', exact: true }).click()
-  await page.getByRole('button', { name: '管理邀请', exact: true }).click()
+  if ((await page.locator('.circle-manager-menu').getAttribute('open')) === null)
+    await page.locator('.circle-manager-menu > summary').click()
+  await clickCircleManagement(page, '管理邀请')
   const records = page.getByRole('dialog', { name: '圈子邀请记录' })
   const newest = records.locator('.border-b').first()
   await expect(newest).toBeVisible()
@@ -289,7 +326,7 @@ test('首页可访问性与照片筛选', async ({ page }) => {
 test('个人资料修改后刷新仍存在，登出后不暴露原来的页面', async ({ page }) => {
   await page.goto('/profile')
   await page.getByRole('button', { name: '编辑资料', exact: true }).click()
-  const dialog = page.getByRole('dialog', { name: '让朋友认出你' })
+  const dialog = page.getByRole('dialog', { name: '编辑个人资料' })
   await dialog.getByLabel('一句话介绍自己').fill('测试更新：和朋友一起，把小事记下来。')
   await dialog.getByRole('button', { name: '保存资料', exact: true }).click()
   await expect(dialog).not.toBeVisible()
@@ -297,7 +334,11 @@ test('个人资料修改后刷新仍存在，登出后不暴露原来的页面',
   await expect(
     page.getByText('测试更新：和朋友一起，把小事记下来。', { exact: true }),
   ).toBeVisible()
-  await page.locator('main').getByRole('button', { name: '退出登录', exact: true }).click()
+  await page.getByRole('button', { name: '设置', exact: true }).click()
+  await page
+    .getByRole('dialog', { name: '空间设置' })
+    .getByRole('button', { name: '退出登录', exact: true })
+    .click()
   await expect(page).toHaveURL(new RegExp('/login$'))
   await expect(page.locator('[data-post-id]')).toHaveCount(0)
   await page.getByLabel('账号', { exact: true }).fill('demo')

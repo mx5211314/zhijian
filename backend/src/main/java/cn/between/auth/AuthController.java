@@ -11,9 +11,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 import org.springframework.security.authentication.*;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.web.authentication.session.ChangeSessionIdAuthenticationStrategy;
-import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.csrf.*;
 import org.springframework.web.bind.annotation.*;
 
@@ -23,31 +20,31 @@ public class AuthController {
 
   private final AppUserMapper users;
   private final AuthenticationManager authentication;
-  private final SecurityContextRepository contexts;
-  private final CsrfTokenRepository csrf;
   private final RegistrationService registration;
   private final AppProperties properties;
   private final LoginAttemptLimiter attempts;
   private final RegistrationProperties registrationProperties;
+  private final AdvancedSecurityService advanced;
+  private final LoginSessionService loginSessions;
 
   public AuthController(
     AppUserMapper users,
     AuthenticationManager authentication,
-    SecurityContextRepository contexts,
-    CsrfTokenRepository csrf,
     RegistrationService registration,
     AppProperties properties,
     LoginAttemptLimiter attempts,
-    RegistrationProperties registrationProperties
+    RegistrationProperties registrationProperties,
+    AdvancedSecurityService advanced,
+    LoginSessionService loginSessions
   ) {
     this.users = users;
     this.authentication = authentication;
-    this.contexts = contexts;
-    this.csrf = csrf;
     this.registration = registration;
     this.properties = properties;
     this.attempts = attempts;
     this.registrationProperties = registrationProperties;
+    this.advanced = advanced;
+    this.loginSessions = loginSessions;
   }
 
   public record Login(
@@ -71,8 +68,13 @@ public class AuthController {
     @NotBlank
     @Size(max = 30, message = "昵称最多 30 个字符")
     String displayName,
-    @Size(max = 100) String invitation
-  ) {}
+    @Size(max = 100) String invitation,
+    @Size(max = 200) String joinMessage
+  ) {
+    public Register(String username, String password, String confirmPassword, String displayName, String invitation) {
+      this(username, password, confirmPassword, displayName, invitation, null);
+    }
+  }
 
   @GetMapping("/csrf")
   public Map<String, String> csrf(CsrfToken token) {
@@ -121,21 +123,17 @@ public class AuthController {
     ) throw ApiException.bad("密码的字节长度不能超过 72");
     String normalized = input.username().strip().toLowerCase(Locale.ROOT);
     String address = request.getRemoteAddr();
-    attempts.check("login", normalized, address);
-    org.springframework.security.core.Authentication auth;
-    try {
-      auth = authentication.authenticate(
+    var auth = attempts.verify("login", normalized, address, () ->
+      authentication.authenticate(
         UsernamePasswordAuthenticationToken.unauthenticated(
           normalized,
           input.password()
         )
-      );
-    } catch (org.springframework.security.core.AuthenticationException e) {
-      attempts.failure("login", normalized, address);
-      throw e;
-    }
-    attempts.success("login", normalized, address);
+      )
+    );
     var principal = (MemberPrincipal) auth.getPrincipal();
+    if (advanced.beginSecondStep(principal, request))
+      throw new ApiException(org.springframework.http.HttpStatus.UNAUTHORIZED, "TWO_FACTOR_REQUIRED", "请输入验证器的 6 位验证码完成登录");
     saveSession(principal, request, response);
     return Views.user(users.selectById(principal.id()), true);
   }
@@ -145,30 +143,10 @@ public class AuthController {
     HttpServletRequest request,
     HttpServletResponse response
   ) {
-    // Session 只保存用户身份和认证版本，不保留认证时使用的密码散列。
-    var auth = UsernamePasswordAuthenticationToken.authenticated(
-      new MemberPrincipal(
-        principal.id(),
-        principal.username(),
-        "",
-        principal.authVersion()
-      ),
-      null,
-      principal.getAuthorities()
-    );
-    new ChangeSessionIdAuthenticationStrategy().onAuthentication(
-      auth,
-      request,
-      response
-    );
-    var context = SecurityContextHolder.createEmptyContext();
-    context.setAuthentication(auth);
-    SecurityContextHolder.setContext(context);
-    contexts.saveContext(context, request, response);
-    csrf.saveToken(null, request, response);
+    loginSessions.save(principal, request, response);
   }
 
-  public record RegistrationView(UserView user, Long circleId) {}
+  public record RegistrationView(UserView user, Long circleId, Long joinRequestId) {}
 
   @PostMapping("/register")
   public RegistrationView register(
@@ -190,6 +168,6 @@ public class AuthController {
       request,
       response
     );
-    return new RegistrationView(Views.user(account), result.circleId());
+    return new RegistrationView(Views.user(account), result.circleId(), result.joinRequestId());
   }
 }

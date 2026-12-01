@@ -6,6 +6,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -15,9 +16,11 @@ import org.springframework.web.bind.annotation.*;
 public class DraftController {
 
   private final DraftService service;
+  private final ContentWriteService writes;
 
-  public DraftController(DraftService service) {
+  public DraftController(DraftService service, ContentWriteService writes) {
     this.service = service;
+    this.writes = writes;
   }
 
   public record Input(
@@ -31,8 +34,19 @@ public class DraftController {
     @NotNull @Size(max = 50) String timeLabel,
     @NotNull @Size(max = 80) String location,
     @NotNull @Size(max = 2000) String linkUrl,
-    @NotNull @Size(max = 6) List<@NotBlank @Size(max = 36) String> mediaIds
-  ) {}
+    @NotNull @Size(max = 6) List<@NotBlank @Size(max = 36) String> mediaIds,
+    @Size(max = 20) List<@NotNull @Positive Long> mentionUserIds,
+    @Size(max = 6) Map<@NotBlank @Size(max = 36) String, @NotNull @Size(max = 300) String> mediaCaptions
+  ) {
+    public Input(Long revision, String kind, String visibility, Long circleId, String title, String body,
+        LocalDate occurredOn, String timeLabel, String location, String linkUrl, List<String> mediaIds, List<Long> mentionUserIds) {
+      this(revision, kind, visibility, circleId, title, body, occurredOn, timeLabel, location, linkUrl, mediaIds, mentionUserIds, null);
+    }
+    public Input(Long revision, String kind, String visibility, Long circleId, String title, String body,
+        LocalDate occurredOn, String timeLabel, String location, String linkUrl, List<String> mediaIds) {
+      this(revision, kind, visibility, circleId, title, body, occurredOn, timeLabel, location, linkUrl, mediaIds, null);
+    }
+  }
 
   public record Revision(@NotNull @Min(0) Long revision) {}
 
@@ -54,9 +68,10 @@ public class DraftController {
   @PostMapping
   public DraftService.DraftView create(
     @AuthenticationPrincipal MemberPrincipal p,
+    @RequestHeader(value = "Idempotency-Key", required = false) String requestKey,
     @Valid @RequestBody Input input
   ) {
-    return service.create(p.id(), input);
+    return writes.createDraft(p.id(), input, requestKey);
   }
 
   @PutMapping("/{id}")
@@ -81,8 +96,9 @@ public class DraftController {
   public PostView publish(
     @PathVariable Long id,
     @AuthenticationPrincipal MemberPrincipal p,
+    @RequestHeader(value = "Idempotency-Key", required = false) String requestKey,
     @Valid @RequestBody Revision input
   ) {
-    return service.publish(id, p.id(), input.revision());
+    return writes.publishDraft(id, p.id(), input.revision(), requestKey);
   }
 }

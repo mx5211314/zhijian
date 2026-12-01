@@ -212,7 +212,7 @@ class AvatarIntegrationTest {
       access.userView(users.selectById(friend.id), owner.id).avatarUrl()
     ).isNull();
     blocks.remove(owner.id, friend.id);
-    circles.removeMember(circleId, friend.id, owner.id);
+    circles.removeMember(circleId, friend.id, owner.id, "测试操作原因");
     mvc
       .perform(get("/api/media/" + id).with(user(principal(owner))))
       .andExpect(status().isNotFound());

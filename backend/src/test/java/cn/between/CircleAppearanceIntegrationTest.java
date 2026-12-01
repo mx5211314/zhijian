@@ -187,7 +187,7 @@ class CircleAppearanceIntegrationTest {
   void coverUploaderLosesDirectAccessAfterLeavingCircle() throws Exception {
     var id = upload(admin);
     circles.update(circleId, admin.id, input(), look(id));
-    circles.removeMember(circleId, admin.id, owner.id);
+    circles.removeMember(circleId, admin.id, owner.id, "测试操作原因");
     mvc
       .perform(get("/api/media/" + id).with(user(principal(admin))))
       .andExpect(status().isNotFound());

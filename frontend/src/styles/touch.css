@@ -1,0 +1,87 @@
+:root {
+  --mobile-nav-height: 0px;
+}
+.pull-to-refresh {
+  position: relative;
+  min-width: 0;
+}
+.pull-refresh-status {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 9px 15px;
+  border-radius: 22px;
+  background: #f0f5e9;
+  color: #345940;
+  box-shadow: 0 2px 12px #24332318;
+  font-size: 13px;
+  pointer-events: none;
+  visibility: hidden;
+  transform: translateY(var(--pull-distance, 0px));
+}
+.pull-refresh-status.is-visible {
+  visibility: visible;
+}
+.pull-refresh-ready {
+  transform: rotate(180deg);
+}
+.photo-viewer-stage {
+  touch-action: pan-y pinch-zoom;
+}
+.modal-header {
+  touch-action: pan-x pinch-zoom;
+}
+
+@media (max-width: 680px), (pointer: coarse) {
+  /* 只扩大点击区；图标、照片标记与范围输入保留原来的视觉尺寸。 */
+  button:not([role='gridcell']):not(.mood-day),
+  a.button,
+  a.icon-button,
+  .text-link,
+  summary {
+    min-width: 44px !important;
+    min-height: 44px !important;
+  }
+  .topbar > .flex > a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .search-box:has(button) {
+    padding-block: 0;
+    padding-right: 0;
+  }
+  .search-box input {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 540px) {
+  :root {
+    --mobile-nav-height: calc(62px + env(safe-area-inset-bottom));
+  }
+  html {
+    scroll-padding-bottom: calc(var(--mobile-nav-height) + 20px);
+  }
+  .app-shell .content-layout {
+    padding-bottom: calc(var(--mobile-nav-height) + 24px);
+  }
+  .toast,
+  .app-shell .announcement-back-top,
+  #app .writing-status,
+  #app .undo-notices {
+    bottom: calc(var(--mobile-nav-height) + 16px);
+  }
+  .mobile-nav {
+    padding-bottom: calc(9px + env(safe-area-inset-bottom));
+  }
+}

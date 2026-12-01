@@ -2,8 +2,34 @@ import { test, expect } from '@playwright/test'
 
 async function openComposer(page: import('@playwright/test').Page) {
   await page.goto('/')
-  await page.getByRole('button', { name: '记一件小事', exact: true }).last().click()
+  const openButton = page.getByRole('button', { name: /^(记一件小事|写下今天的故事)$/ }).last()
+  await openButton.click()
   return page.getByRole('dialog', { name: '记一件小事', exact: true })
+}
+
+function withCaptureDate(jpeg: Buffer, value = '2020:05:06 10:11:12') {
+  const text = Buffer.from(value + '\0')
+  const tiff = Buffer.alloc(44 + text.length)
+  tiff.write('II', 0)
+  tiff.writeUInt16LE(42, 2)
+  tiff.writeUInt32LE(8, 4)
+  tiff.writeUInt16LE(1, 8)
+  tiff.writeUInt16LE(0x8769, 10)
+  tiff.writeUInt16LE(4, 12)
+  tiff.writeUInt32LE(1, 14)
+  tiff.writeUInt32LE(26, 18)
+  tiff.writeUInt16LE(1, 26)
+  tiff.writeUInt16LE(0x9003, 28)
+  tiff.writeUInt16LE(2, 30)
+  tiff.writeUInt32LE(text.length, 32)
+  tiff.writeUInt32LE(44, 36)
+  text.copy(tiff, 44)
+  const payload = Buffer.concat([Buffer.from('Exif\0\0'), tiff])
+  const segment = Buffer.alloc(payload.length + 4)
+  segment.set([0xff, 0xe1], 0)
+  segment.writeUInt16BE(payload.length + 2, 2)
+  payload.copy(segment, 4)
+  return Buffer.concat([jpeg.subarray(0, 2), segment, jpeg.subarray(2)])
 }
 
 test('真实浏览器处理空 MIME、大文件、透明 PNG、GIF、WebP 和 EXIF 方向', async ({ page }) => {
@@ -60,14 +86,14 @@ test('真实浏览器处理空 MIME、大文件、透明 PNG、GIF、WebP 和 EX
 test('手机上传部分失败保留成功照片，弹窗输入与关闭触摸目标可用', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 })
   const dialog = await openComposer(page)
-  await expect(dialog.locator('input[type=file]')).toHaveAttribute('accept', /image\/webp/)
+  await expect(dialog.getByLabel('从相册选择照片', { exact: true })).toHaveAttribute('accept', /image\/webp/)
   const valid = await page.evaluate(() => {
     const canvas = document.createElement('canvas')
     canvas.width = canvas.height = 20
     canvas.getContext('2d')!.fillRect(0, 0, 20, 20)
     return canvas.toDataURL('image/png').split(',')[1]!
   })
-  await dialog.locator('input[type=file]').setInputFiles([
+  await dialog.getByLabel('从相册选择照片', { exact: true }).setInputFiles([
     {
       name: '不允许.svg',
       mimeType: 'image/svg+xml',
@@ -89,4 +115,36 @@ test('手机上传部分失败保留成功照片，弹窗输入与关闭触摸�
   await dialog.locator('textarea').fill('保留照片，稍后继续。')
   await dialog.getByRole('button', { name: /保存草稿/ }).scrollIntoViewIfNeeded()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+})
+
+test('重复照片只暂存一次，导入预览可核对并采用 EXIF 日期', async ({ page }) => {
+  const dialog = await openComposer(page)
+  const jpeg = await page.evaluate(async () => {
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = 24
+    canvas.getContext('2d')!.fillRect(0, 0, 24, 24)
+    const blob = await new Promise<Blob>((resolve) =>
+      canvas.toBlob((value) => resolve(value!), 'image/jpeg'),
+    )
+    return Array.from(new Uint8Array(await blob.arrayBuffer()))
+  })
+  const duplicate = withCaptureDate(Buffer.from(jpeg))
+  const input = dialog.getByLabel('从相册选择照片', { exact: true })
+  await input.setInputFiles([
+    { name: '旅行.jpg', mimeType: 'image/jpeg', buffer: duplicate },
+    { name: '旅行副本.jpg', mimeType: 'image/jpeg', buffer: duplicate },
+  ])
+
+  await expect(dialog.getByRole('img', { name: '待发布照片' })).toHaveCount(1)
+  await expect(dialog.getByRole('alert')).toContainText('已跳过完全相同的照片：旅行副本.jpg')
+  await dialog.getByRole('button', { name: '检查照片导入预览' }).click()
+  const preview = dialog.getByRole('region', { name: '照片导入预览' })
+  await expect(preview).toContainText('发现拍摄日期：2020-05-06（仅供参考）')
+  await preview.getByRole('button', { name: '采用为记录日期' }).click()
+  await expect(preview).toContainText('记录日期：2020-05-06')
+  await preview.getByRole('checkbox').nth(0).check()
+  await preview.getByRole('checkbox').nth(1).check()
+  await preview.getByRole('checkbox').nth(2).check()
+  await preview.getByRole('button', { name: '确认照片预览' }).click()
+  await expect(preview.getByRole('status')).toContainText('照片预览已确认')
 })
