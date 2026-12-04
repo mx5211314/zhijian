@@ -1,3 +1,4 @@
+import { selectOption } from './helpers/select-option'
 import { expect, test, type APIRequestContext } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { readFileSync } from 'node:fs'
@@ -95,8 +96,8 @@ test('站内日历支持年月、闰日、键盘和今天边界，窄屏选择�
   await trigger.click()
   await expect(calendar).toBeVisible()
   await expect(calendar.getByRole('button', { name: '下个月', exact: true })).toBeDisabled()
-  await calendar.getByLabel('选择年份', { exact: true }).selectOption('2024')
-  await calendar.getByLabel('选择月份', { exact: true }).selectOption('1')
+  await selectOption(calendar.getByLabel('选择年份', { exact: true }), '2024')
+  await selectOption(calendar.getByLabel('选择月份', { exact: true }), '1')
   const leap = calendar.getByRole('gridcell', { name: '2024年2月29日', exact: true })
   await leap.focus()
   await page.keyboard.press('ArrowRight')
@@ -168,15 +169,15 @@ test('邮件引导区分发信和收件邮箱，预填不覆盖已存设置，�
   await expect(panel.locator('.admin-state')).toHaveText('已配置，未开启')
   await expect(panel.getByLabel('发信账号', { exact: true })).toHaveValue(original.username)
   await expect(panel.getByLabel('端口', { exact: true })).toHaveValue('587')
-  await expect(panel.getByLabel('加密方式', { exact: true })).toHaveValue('STARTTLS')
+  await expect(panel.getByLabel('加密方式', { exact: true })).toContainText('STARTTLS（通常 587）')
   await panel.getByLabel('网站发信邮箱', { exact: true }).fill('changed@example.test')
   await expect(panel.getByLabel('发信账号', { exact: true })).toHaveValue(original.username)
-  await panel.getByLabel('发信邮箱服务商', { exact: true }).selectOption('custom')
-  await panel.getByLabel('发信邮箱服务商', { exact: true }).selectOption('qq')
+  await selectOption(panel.getByLabel('发信邮箱服务商', { exact: true }), 'custom')
+  await selectOption(panel.getByLabel('发信邮箱服务商', { exact: true }), 'qq')
   await panel.locator('.mail-advanced summary').click()
   await expect(panel.getByLabel('SMTP 主机', { exact: true })).toHaveValue('smtp.qq.com')
   await expect(panel.getByLabel('端口', { exact: true })).toHaveValue('465')
-  await expect(panel.getByLabel('加密方式', { exact: true })).toHaveValue('TLS')
+  await expect(panel.getByLabel('加密方式', { exact: true })).toContainText('隐式 TLS（通常 465）')
   await expect(panel.getByLabel('发信账号', { exact: true })).toHaveValue('changed@example.test')
   await panel.locator('.mail-authorization-help summary').click()
   await expect(panel.getByRole('link', { name: /QQ 邮箱官方帮助/ })).toBeVisible()

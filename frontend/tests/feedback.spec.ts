@@ -1,3 +1,4 @@
+import { selectOption } from './helpers/select-option'
 import { expect, test, type APIRequestContext } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
@@ -36,7 +37,7 @@ test('反馈提交、图片、状态、站长回复与用户补充闭环', async
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   }
   const description = '反馈闭环验收 ' + Date.now()
-  await page.getByLabel('反馈类别').selectOption('UPLOAD_FAILURE')
+  await selectOption(page.getByLabel('反馈类别'), 'UPLOAD_FAILURE')
   await page.getByLabel('问题描述').fill(description)
   const png = await page.evaluate(() => {
     const canvas = document.createElement('canvas')
@@ -85,7 +86,7 @@ test('反馈提交、图片、状态、站长回复与用户补充闭环', async
     const screenshot = detail.getByAltText('用户反馈截图')
     await expect(screenshot).toBeVisible()
     await expect(screenshot).toHaveJSProperty('naturalWidth', 8)
-    await card.getByLabel('处理状态').selectOption('RESOLVED')
+    await selectOption(card.getByLabel('处理状态'), 'RESOLVED')
     await expect(detail.getByText('已解决')).toBeVisible()
     const reply = '站长回复：问题已定位并处理。'
     await detail.getByLabel('站长回复').fill(reply)

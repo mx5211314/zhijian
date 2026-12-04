@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { Mic, Pause, RotateCcw, Trash2, Upload } from '@lucide/vue'
+import { Mic, Square, Trash2, Upload } from '@lucide/vue'
 import { api, errorMessage } from '../lib/api'
 import { useConfirmationStore } from '../stores/confirmation'
 import type { VoiceMemo } from '../types'
@@ -181,6 +181,11 @@ function cancelPreview() {
   disposeRecording()
   error.value = ''
 }
+async function redoRecording() {
+  if (saving.value || acquiring.value || stopping.value || recording.value) return
+  cancelPreview()
+  await startRecording()
+}
 function formatTime(seconds: number) {
   return (
     Math.floor(seconds / 60)
@@ -311,7 +316,7 @@ async function removeMemo() {
           >正在录制 {{ formatTime(elapsed) }} / 03:00</span
         >
         <button class="button button-small button-primary" type="button" @click="stopRecording">
-          <Pause :size="13" />停止并试听
+          <Square :size="13" />停止并试听
         </button>
         <button class="button button-small" type="button" @click="cancelPreview">取消</button>
       </div>
@@ -332,8 +337,11 @@ async function removeMemo() {
         >
           <Upload :size="13" />{{ saving ? '正在保存…' : '保存语音' }}
         </button>
+        <button class="button button-small" type="button" :disabled="saving || acquiring || stopping" @click="redoRecording">
+          <Mic :size="13" />重新录制
+        </button>
         <button class="button button-small" type="button" :disabled="saving" @click="cancelPreview">
-          <RotateCcw :size="13" />重录 / 取消
+          <Trash2 :size="13" />放弃这段
         </button>
       </div>
       <div v-else class="flex flex-wrap items-center gap-3">

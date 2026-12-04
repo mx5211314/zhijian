@@ -55,8 +55,7 @@ async function recover() {
 </script>
 <template>
   <AuthLayout
-    ><span class="section-kicker">FIND YOUR WAY BACK</span>
-    <h1 class="mt-3">把账号，找回来。</h1>
+    ><h1>把账号，找回来。</h1>
     <p class="text-[12px] text-[#697f5a] mt-3 mb-6">
       可以通过已验证邮箱或之前保存的恢复码设置新密码。
     </p>

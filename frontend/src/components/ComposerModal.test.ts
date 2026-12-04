@@ -191,55 +191,64 @@ afterEach(() => {
 })
 
 describe('写作请求跨草稿会话隔离', () => {
-  it('未明确圈子的新记录默认仅自己可见，第一次点击只检查不发布', async () => {
+  it('无圈子上下文的普通记录默认私密，无标题一次点击发布', async () => {
     const { state, space } = setup()
+    vi.spyOn(space, 'changed').mockResolvedValue(undefined)
+    mocks.createDraft.mockImplementation(async (input) => ({ ...draft(9), ...input }))
+    mocks.publishDraft.mockResolvedValue({ id: 91 })
     space.circles = [{ id: 1, name: '朋友', status: 'ACTIVE' }] as typeof space.circles
     space.openComposer()
     await settle()
     expect(state.scope.value).toBe('self')
     state.body.value = '私密记录'
     await state.publish()
-    expect(state.preflight.open.value).toBe(true)
-    expect(state.preflight.needsTitle.value).toBe(true)
-    expect(state.preflight.approved.value).toBe(false)
-    expect(mocks.publishDraft).not.toHaveBeenCalled()
-    state.preflight.acceptedTitle.value = true
-    expect(state.preflight.approved.value).toBe(true)
+    expect(mocks.publishDraft).toHaveBeenCalledOnce()
+    expect(mocks.createDraft).toHaveBeenCalledWith(
+      expect.objectContaining({ title: '', visibility: 'SELF' }),
+      expect.any(String),
+    )
+    expect(mocks.drafts).not.toHaveBeenCalled()
+    expect(space.composer).toBe(false)
   })
 
-  it('私密发布检查不被冷启动迟到的圈子列表取消', async () => {
+  it('迟到的圈子列表不取消私密检查，检查中重复点击只发布一次', async () => {
     const { state, space } = setup()
+    vi.spyOn(space, 'changed').mockResolvedValue(undefined)
+    mocks.createDraft.mockImplementation(async (input) => ({ ...draft(9), ...input }))
+    mocks.publishDraft.mockResolvedValue({ id: 91 })
     space.openComposer()
     await settle()
     state.body.value = '刚打开首页就写的私密内容'
-    const cloud = deferred<Draft[]>()
-    mocks.drafts.mockReturnValueOnce(cloud.promise)
+    const identity = deferred<{ id: number }>()
+    mocks.me.mockReturnValueOnce(identity.promise)
     const checking = state.publish()
     await settle()
+    await state.publish()
     space.circles = [{ id: 1, name: '迟到的圈子', status: 'ACTIVE' }] as typeof space.circles
-    cloud.resolve([])
+    identity.resolve({ id: 1 })
     await checking
-    expect(state.preflight.current.value).toBe(true)
-    expect(state.preflight.needsTitle.value).toBe(true)
-    state.preflight.acceptedTitle.value = true
-    expect(state.preflight.approved.value).toBe(true)
-    space.circles = []
-    expect(state.preflight.approved.value).toBe(true)
-    expect(mocks.publishDraft).not.toHaveBeenCalled()
+    expect(mocks.publishDraft).toHaveBeenCalledOnce()
+    expect(space.composer).toBe(false)
   })
 
-  it('圈内发布需确认具体圈子，切换范围后旧确认作废', async () => {
+  it('原范围圈内草稿一次发布，私密草稿扩大范围需明确确认且切换后作废', async () => {
     const { state, space, open } = setup()
     space.circles = [{ id: 1, name: '周末朋友', status: 'ACTIVE' }] as typeof space.circles
     await open({ ...draft(1), visibility: 'CIRCLE', circleId: 1 })
+    await state.preflight.review()
+    expect(state.preflight.needsAudience.value).toBe(false)
+    expect(state.preflight.approved.value).toBe(true)
+    await open(draft(2))
+    state.scope.value = '1'
     await state.publish()
     expect(state.preflight.audience.value).toContain('周末朋友')
+    expect(state.preflight.needsAudience.value).toBe(true)
     expect(state.preflight.approved.value).toBe(false)
     state.preflight.acceptedAudience.value = true
     expect(state.preflight.approved.value).toBe(true)
     state.scope.value = 'self'
     expect(state.preflight.approved.value).toBe(false)
-    await state.publish()
+    await state.preflight.review()
     expect(state.preflight.approved.value).toBe(true)
     expect(mocks.publishDraft).not.toHaveBeenCalled()
   })
@@ -252,7 +261,10 @@ describe('写作请求跨草稿会话隔离', () => {
     await state.preflight.review()
     state.preflight.acceptedAudience.value = true
     expect(state.preflight.approved.value).toBe(true)
-    space.circles = [selected, { id: 2, name: '另一个圈子', status: 'ACTIVE' }] as typeof space.circles
+    space.circles = [
+      selected,
+      { id: 2, name: '另一个圈子', status: 'ACTIVE' },
+    ] as typeof space.circles
     expect(state.preflight.approved.value).toBe(true)
     space.circles = [{ ...selected, name: '已改名' }] as typeof space.circles
     expect(state.preflight.approved.value).toBe(false)
@@ -269,34 +281,30 @@ describe('写作请求跨草稿会话隔离', () => {
     expect(state.preflight.blockers.value.length).toBeGreaterThan(0)
   })
 
-  it('其他未完成草稿需确认，读取失败可重试且不会误报为零', async () => {
+  it('普通发布不依赖其他草稿列表，身份检查失败可重试', async () => {
     const { state, open } = setup()
     await open(draft(1))
-    mocks.drafts.mockRejectedValueOnce(new Error('网络中断'))
+    mocks.drafts.mockRejectedValue(new Error('与当前发布无关的草稿列表失败'))
+    mocks.me.mockRejectedValueOnce(new Error('网络中断'))
     await state.publish()
     expect(state.preflight.error.value).toContain('网络中断')
-    expect(state.preflight.count.value).toBeUndefined()
     expect(state.preflight.approved.value).toBe(false)
-    mocks.drafts.mockResolvedValue([draft(1), draft(2)])
     await state.preflight.review()
-    expect(state.preflight.count.value).toBe(1)
-    expect(state.preflight.approved.value).toBe(false)
-    state.preflight.acceptedDrafts.value = true
     expect(state.preflight.approved.value).toBe(true)
+    expect(mocks.drafts).not.toHaveBeenCalled()
   })
 
   it('旧草稿检查返回不能影响新编辑会话或触发发布', async () => {
     const { state, open } = setup()
     await open(draft(1))
-    const old = deferred<Draft[]>()
-    mocks.drafts.mockReturnValueOnce(old.promise)
+    const old = deferred<{ id: number }>()
+    mocks.me.mockReturnValueOnce(old.promise)
     const publishing = state.publish()
     await settle()
     await open(draft(2))
-    old.resolve([draft(3)])
+    old.resolve({ id: 1 })
     await publishing
     expect(state.preflight.open.value).toBe(false)
-    expect(state.preflight.count.value).toBeUndefined()
     expect(mocks.publishDraft).not.toHaveBeenCalled()
   })
 
@@ -323,26 +331,33 @@ describe('写作请求跨草稿会话隔离', () => {
     expect(mocks.publishDraft).not.toHaveBeenCalled()
   })
 
-  it.each(['title', 'body'] as const)('慢上传期间清空 %s 时，在最终提交前再次拦截', async (field) => {
-    const { state, open } = setup()
-    await open(draft(1))
-    await state.writing.addPhoto(new File(['photo'], '慢照片.png', { type: 'image/png' }))
-    await nextTick()
-    state.reviewPrivacy.value = state.reviewDate.value = state.reviewOrder.value = true
-    state.confirmPhotoReview()
-    await settle()
-    await state.preflight.review()
-    const photo = deferred<Media>(), started = deferred<void>()
-    mocks.upload.mockImplementationOnce(() => { started.resolve(); return photo.promise })
-    const publishing = state.publish()
-    await started.promise
-    state[field].value = '   '
-    photo.resolve({ id: 'photo', url: '/api/media/photo', width: 40, height: 28 })
-    await publishing
-    expect(mocks.publishDraft).not.toHaveBeenCalled()
-    expect(state.error.value).toContain(field === 'title' ? '标题已清空' : '正文还没有填写')
-    expect(state.writing.local.value).toBeDefined()
-  })
+  it.each(['title', 'body'] as const)(
+    '慢上传期间清空 %s 时，在最终提交前再次拦截',
+    async (field) => {
+      const { state, open } = setup()
+      await open({ ...draft(1), kind: 'MEMORY' })
+      await state.writing.addPhoto(new File(['photo'], '慢照片.png', { type: 'image/png' }))
+      await nextTick()
+      state.reviewPrivacy.value = state.reviewDate.value = state.reviewOrder.value = true
+      state.confirmPhotoReview()
+      await settle()
+      await state.preflight.review()
+      const photo = deferred<Media>(),
+        started = deferred<void>()
+      mocks.upload.mockImplementationOnce(() => {
+        started.resolve()
+        return photo.promise
+      })
+      const publishing = state.publish()
+      await started.promise
+      state[field].value = '   '
+      photo.resolve({ id: 'photo', url: '/api/media/photo', width: 40, height: 28 })
+      await publishing
+      expect(mocks.publishDraft).not.toHaveBeenCalled()
+      expect(state.error.value).toContain(field === 'title' ? '需要标题' : '正文还没有填写')
+      expect(state.writing.local.value).toBeDefined()
+    },
+  )
 
   it('输入停止 1.2 秒才保存，继续输入会重新防抖，未修改打开不保存', async () => {
     const { state, open } = setup()
@@ -358,7 +373,10 @@ describe('写作请求跨草稿会话隔离', () => {
     expect(mocks.saveDraft).not.toHaveBeenCalled()
     await vi.advanceTimersByTimeAsync(1)
     await settle()
-    expect(mocks.saveDraft).toHaveBeenCalledExactlyOnceWith(1, expect.objectContaining({ body: '最后一句' }))
+    expect(mocks.saveDraft).toHaveBeenCalledExactlyOnceWith(
+      1,
+      expect.objectContaining({ body: '最后一句' }),
+    )
     await vi.advanceTimersByTimeAsync(3000)
     expect(mocks.saveDraft).toHaveBeenCalledOnce()
   })
@@ -366,8 +384,12 @@ describe('写作请求跨草稿会话隔离', () => {
   it('自动保存慢响应不吞掉新输入，使用新 revision 再保存且不重复创建', async () => {
     const { state, open } = setup()
     await open(draft(1))
-    const pending = deferred<Draft>(), started = deferred<void>()
-    mocks.saveDraft.mockImplementationOnce(() => { started.resolve(); return pending.promise })
+    const pending = deferred<Draft>(),
+      started = deferred<void>()
+    mocks.saveDraft.mockImplementationOnce(() => {
+      started.resolve()
+      return pending.promise
+    })
     state.body.value = '已提交内容'
     const saving = state.autosaveSilently()
     await started.promise
@@ -381,7 +403,11 @@ describe('写作请求跨草稿会话隔离', () => {
     expect(state.body.value).toBe('请求期间继续输入')
     await vi.advanceTimersByTimeAsync(1200)
     await settle()
-    expect(mocks.saveDraft).toHaveBeenNthCalledWith(2, 1, expect.objectContaining({ body: '请求期间继续输入', revision: 1 }))
+    expect(mocks.saveDraft).toHaveBeenNthCalledWith(
+      2,
+      1,
+      expect.objectContaining({ body: '请求期间继续输入', revision: 1 }),
+    )
     expect(state.saveState.dirty.value).toBe(false)
     expect(mocks.createDraft).not.toHaveBeenCalled()
   })
@@ -390,8 +416,12 @@ describe('写作请求跨草稿会话隔离', () => {
     const { state, space } = setup()
     space.openComposer()
     await settle()
-    const pending = deferred<Draft>(), started = deferred<void>()
-    mocks.createDraft.mockImplementationOnce(() => { started.resolve(); return pending.promise })
+    const pending = deferred<Draft>(),
+      started = deferred<void>()
+    mocks.createDraft.mockImplementationOnce(() => {
+      started.resolve()
+      return pending.promise
+    })
     state.body.value = '创建正文'
     const saving = state.autosaveSilently()
     await started.promise
@@ -402,7 +432,10 @@ describe('写作请求跨草稿会话隔离', () => {
     await vi.advanceTimersByTimeAsync(1200)
     await settle()
     expect(mocks.createDraft).toHaveBeenCalledOnce()
-    expect(mocks.saveDraft).toHaveBeenCalledWith(9, expect.objectContaining({ body: '创建期间补写', revision: 0 }))
+    expect(mocks.saveDraft).toHaveBeenCalledWith(
+      9,
+      expect.objectContaining({ body: '创建期间补写', revision: 0 }),
+    )
   })
 
   it('保存失败保留最后本机输入，不伪造云端保存时间或循环重试', async () => {
@@ -428,7 +461,10 @@ describe('写作请求跨草稿会话隔离', () => {
     window.dispatchEvent(new Event('offline'))
     state.body.value = '断网后最后的文字'
     await settle()
-    expect(mocks.journalDraft).toHaveBeenCalledWith(expect.objectContaining({ content: expect.objectContaining({ body: '断网后最后的文字' }) }), expect.anything())
+    expect(mocks.journalDraft).toHaveBeenCalledWith(
+      expect.objectContaining({ content: expect.objectContaining({ body: '断网后最后的文字' }) }),
+      expect.anything(),
+    )
     await vi.advanceTimersByTimeAsync(2000)
     expect(mocks.saveDraft).not.toHaveBeenCalled()
     vi.stubGlobal('navigator', { onLine: true })
@@ -444,7 +480,10 @@ describe('写作请求跨草稿会话隔离', () => {
     state.body.value = '本标签页内容'
     mocks.draft.mockResolvedValue({ ...draft(1, '另一标签页内容'), revision: 1 })
     const event = new Event('storage')
-    Object.assign(event, { key: DRAFT_REVISION_EVENT, newValue: JSON.stringify({ ownerId: 1, kind: 'draft', remoteId: 1, revision: 1 }) })
+    Object.assign(event, {
+      key: DRAFT_REVISION_EVENT,
+      newValue: JSON.stringify({ ownerId: 1, kind: 'draft', remoteId: 1, revision: 1 }),
+    })
     window.dispatchEvent(event)
     await settle()
     expect(state.writing.conflict.value).toBe(true)
@@ -455,7 +494,10 @@ describe('写作请求跨草稿会话隔离', () => {
     await vi.advanceTimersByTimeAsync(1500)
     expect(mocks.saveDraft).not.toHaveBeenCalled()
     await state.autosaveSilently()
-    expect(mocks.saveDraft).toHaveBeenCalledWith(1, expect.objectContaining({ revision: 1, body: '本标签页内容' }))
+    expect(mocks.saveDraft).toHaveBeenCalledWith(
+      1,
+      expect.objectContaining({ revision: 1, body: '本标签页内容' }),
+    )
   })
 
   it('无修改落盘不改变实际编辑时间，输入才更新排序时间', async () => {
@@ -476,8 +518,12 @@ describe('写作请求跨草稿会话隔离', () => {
   it('保存响应未返回时聚焦检查延后，不把自己的新修订误判为冲突', async () => {
     const { state, open } = setup()
     await open(draft(1))
-    const pending = deferred<Draft>(), started = deferred<void>()
-    mocks.saveDraft.mockImplementationOnce(() => { started.resolve(); return pending.promise })
+    const pending = deferred<Draft>(),
+      started = deferred<void>()
+    mocks.saveDraft.mockImplementationOnce(() => {
+      started.resolve()
+      return pending.promise
+    })
     state.body.value = '本次保存的正文'
     const saving = state.autosaveSilently()
     await started.promise
@@ -507,8 +553,13 @@ describe('写作请求跨草稿会话隔离', () => {
     await settle()
     expect(state.body.value).toBe('待恢复的正文')
     expect(state.writing.local.value!.id).not.toBe(recovered.id)
-    expect(mocks.saveLocalDraft).toHaveBeenCalledWith(expect.objectContaining({ id: state.writing.local.value!.id }), expect.anything())
-    expect(mocks.saveLocalDraft.mock.invocationCallOrder[0]).toBeLessThan(mocks.removeLocalDraft.mock.invocationCallOrder[0]!)
+    expect(mocks.saveLocalDraft).toHaveBeenCalledWith(
+      expect.objectContaining({ id: state.writing.local.value!.id }),
+      expect.anything(),
+    )
+    expect(mocks.saveLocalDraft.mock.invocationCallOrder[0]).toBeLessThan(
+      mocks.removeLocalDraft.mock.invocationCallOrder[0]!,
+    )
     mocks.listLocalDrafts.mockResolvedValueOnce([recovered])
     mocks.saveLocalDraft.mockRejectedValueOnce(new Error('本机空间不足'))
     mocks.removeLocalDraft.mockClear()
@@ -522,7 +573,10 @@ describe('写作请求跨草稿会话隔离', () => {
     const { state, open } = setup()
     await open(draft(1))
     const event = new Event('storage')
-    Object.assign(event, { key: DRAFT_REVISION_EVENT, newValue: JSON.stringify({ ownerId: 2, kind: 'draft', remoteId: 1, revision: 1 }) })
+    Object.assign(event, {
+      key: DRAFT_REVISION_EVENT,
+      newValue: JSON.stringify({ ownerId: 2, kind: 'draft', remoteId: 1, revision: 1 }),
+    })
     window.dispatchEvent(event)
     await settle()
     expect(mocks.draft).not.toHaveBeenCalled()
@@ -619,8 +673,12 @@ describe('写作请求跨草稿会话隔离', () => {
         mediaIds: ['uploaded-photo'],
       }),
     )
-    saved.resolve({ ...draft(1, state.body.value), title: state.title.value, revision: 1,
-      images: [{ id: 'uploaded-photo', url: '/api/media/uploaded-photo', width: 40, height: 28 }] })
+    saved.resolve({
+      ...draft(1, state.body.value),
+      title: state.title.value,
+      revision: 1,
+      images: [{ id: 'uploaded-photo', url: '/api/media/uploaded-photo', width: 40, height: 28 }],
+    })
     await saving
     expect(state.body.value).toBe('上传期间继续补写的正文')
     expect(state.writing.local.value?.content.title).toBe('上传中改过的标题')

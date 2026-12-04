@@ -8,8 +8,8 @@ const feedback = useFeedbackStore()
 const feedbackSurface = 'dialog:' + useId()
 defineExpose({ feedbackSurface })
 const props = withDefaults(
-  defineProps<{ open: boolean; title: string; wide?: boolean; busy?: boolean }>(),
-  { wide: false, busy: false },
+  defineProps<{ open: boolean; title: string; wide?: boolean; busy?: boolean; mobileFullScreen?: boolean }>(),
+  { wide: false, busy: false, mobileFullScreen: false },
 )
 const emit = defineEmits<{ close: [] }>()
 const dialog = ref<HTMLDialogElement>()
@@ -137,7 +137,7 @@ onBeforeUnmount(() => {
     class="modal"
     tabindex="-1"
     :data-feedback-surface="feedbackSurface"
-    :class="{ 'modal-wide': wide }"
+    :class="{ 'modal-wide': wide, 'modal-mobile-fullscreen': mobileFullScreen }"
     :style="{ '--visible-height': visibleHeight + 'px' }"
     :aria-busy="busy"
     :aria-label="title"
@@ -161,3 +161,45 @@ onBeforeUnmount(() => {
     </div>
   </dialog>
 </template>
+
+<style>
+@media (max-width: 767px) {
+  dialog.modal.modal-mobile-fullscreen {
+    top: 0;
+    bottom: auto;
+    left: 0;
+    right: auto;
+    margin: 0;
+    width: 100%;
+    max-width: 100%;
+    height: var(--visible-height, 100dvh);
+    max-height: var(--visible-height, 100dvh);
+    border: 0;
+    border-radius: 0;
+  }
+  dialog.modal-mobile-fullscreen > .modal-inner {
+    padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  }
+  dialog.modal-mobile-fullscreen .modal-header {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background: var(--visual-paper, #fffefa);
+  }
+  dialog.modal-mobile-fullscreen .modal-header .icon-button { min-width: 44px; min-height: 44px; }
+  dialog.composer-modal.modal-mobile-fullscreen {
+    top: var(--composer-viewport-top, 0px);
+    height: var(--composer-viewport-height, var(--visible-height, 100dvh));
+    max-height: var(--composer-viewport-height, var(--visible-height, 100dvh));
+  }
+  dialog:is(.composer-modal, .post-detail-modal).modal-mobile-fullscreen > .modal-inner {
+    height: 100%;
+    min-height: 0;
+    padding: 0;
+  }
+  dialog:is(.composer-modal, .post-detail-modal).modal-mobile-fullscreen .modal-header {
+    padding-top: max(10px, env(safe-area-inset-top));
+    padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
+  }
+}
+</style>

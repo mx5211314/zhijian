@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { useSpaceStore } from './space'
+import { useFeedbackStore } from './feedback'
 
 const mocks = vi.hoisted(() => ({
   circles: vi.fn(),
@@ -54,8 +55,55 @@ describe('列表加载与已提交操作反馈', () => {
     await expect(space.changed()).resolves.toBeUndefined()
     expect(space.refreshKey).toBe(1)
     expect(space.loadError).toBe('网络中断')
-    expect(space.toast?.text).toContain('操作已完成')
+    expect(space.toast?.text).toContain('已保存成功')
+    expect(space.toast?.error).toBe(false)
+    expect(space.refreshNotice).toBe(true)
+    expect(useFeedbackStore().failures).toEqual([])
     space.reset()
+  })
+  it('旧列表错误不污染新的成功提示，真正的提交错误仍保持错误状态', () => {
+    const space = useSpaceStore()
+    space.loadError = '旧列表读取失败'
+    space.message('修改已保存。')
+    expect(space.toast).toMatchObject({ text: '修改已保存。', error: false })
+    space.message('提交被拒绝。', true)
+    expect(space.toast).toMatchObject({ text: '提交被拒绝。', error: true })
+    space.reset()
+  })
+  it('刷新重试只读取，重复点击合并，失败保留入口，成功清除', async () => {
+    const space = useSpaceStore()
+    space.message('原修改已保存。')
+    mocks.circles.mockRejectedValueOnce(new Error('首次断网'))
+    await space.changed()
+    expect(space.toast).toMatchObject({ text: '原修改已保存。', error: false })
+    mocks.circles.mockRejectedValueOnce(new Error('仍然断网'))
+    await space.retryChangedLists()
+    expect(space.refreshNotice).toBe(true)
+    expect(space.refreshingLists).toBe(false)
+    const wait = deferred<never[]>()
+    mocks.circles.mockReturnValueOnce(wait.promise)
+    const retry = space.retryChangedLists()
+    expect(space.refreshingLists).toBe(true)
+    await space.retryChangedLists()
+    expect(mocks.circles).toHaveBeenCalledTimes(3)
+    wait.resolve([])
+    await retry
+    expect(space.refreshingLists).toBe(false)
+    expect(space.refreshNotice).toBe(false)
+    expect(space.loadError).toBe('')
+    space.reset()
+  })
+  it('退出清除刷新提示，迟到的刷新失败不能恢复旧提示', async () => {
+    const space = useSpaceStore()
+    const wait = deferred<never[]>()
+    mocks.circles.mockReturnValueOnce(wait.promise)
+    space.refreshNotice = true
+    const retry = space.retryChangedLists()
+    space.reset()
+    wait.resolve([])
+    await retry
+    expect(space.refreshNotice).toBe(false)
+    expect(space.refreshingLists).toBe(false)
   })
   it('退出期间未完成读取不能恢复旧账号的数据', async () => {
     const wait = deferred<never[]>()

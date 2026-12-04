@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { accountRestricted } from './account-access'
 import { errorMessage } from './error-feedback'
 import { captureSupportError } from './support-context'
 import { prepareImageUpload } from './image-upload'
@@ -109,6 +110,12 @@ http.interceptors.request.use(async (config) => {
 http.interceptors.response.use(
   (response) => response,
   async (error) => {
+    if (axios.isAxiosError(error) && error.response?.status === 423 &&
+        error.response.data?.code === 'ACCOUNT_PAUSED') {
+      const alreadyRestricted = accountRestricted.value
+      accountRestricted.value = true
+      if (!alreadyRestricted) window.dispatchEvent(new Event('between:account-restricted'))
+    }
     if (canRetryRead(error) && axios.isAxiosError(error) && error.config) {
       const config = error.config as typeof error.config & { betweenReadRetries?: number }
       const attempts = config.betweenReadRetries ?? 0
@@ -215,7 +222,7 @@ export const api = {
       currentPassword: string
     },
   ) => http.put<AdminMailSettings>('/admin/mail', data, { timeout: 30000 }).then((r) => r.data),
-  profileSummary: () => http.get<ProfileSummary>('/profile/summary').then((r) => r.data),
+  profileSummary: (signal?: AbortSignal) => http.get<ProfileSummary>('/profile/summary', { signal }).then((r) => r.data),
   importAnnouncementHistory: (items: { sourceKey: string; content: AnnouncementContent }[]) =>
     http
       .post<{ imported: number; skipped: number; ids: number[] }>(

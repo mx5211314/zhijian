@@ -1,3 +1,4 @@
+import { selectOption } from './helpers/select-option'
 import { expect, test, type APIRequestContext, type Locator, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { randomUUID } from 'node:crypto'
@@ -107,9 +108,9 @@ test('纪念日最近日期、倒计时、分栏、手机提醒与键盘返回',
     else expect(history!.y).toBeGreaterThan(reminder!.y + reminder!.height)
   }
   await detail.getByRole('checkbox', { name: '接收这项提醒', exact: true }).check()
-  await detail.getByLabel('提前多久提醒', { exact: true }).selectOption('10080')
-  await detail.getByRole('button', { name: '保存提醒', exact: true }).click()
-  await expect(detail.getByRole('button', { name: '保存提醒', exact: true })).toBeDisabled()
+  await expect(detail.getByRole('region', { name: '我的提醒设置' })).toHaveAttribute('aria-busy', 'false')
+  await selectOption(detail.getByLabel('提前多久提醒', { exact: true }), '10080')
+  await expect(detail.getByRole('region', { name: '我的提醒设置' })).toHaveAttribute('aria-busy', 'false')
   await expect(detail.locator('.occasion-feedback')).toHaveText('个人提醒已保存')
   expect(
     (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()).violations,

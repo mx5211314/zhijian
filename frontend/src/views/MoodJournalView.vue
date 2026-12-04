@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppSelect from '../components/AppSelect.vue'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { onBeforeRouteLeave, onBeforeRouteUpdate, useRoute } from 'vue-router'
 import {
@@ -493,7 +494,7 @@ onBeforeUnmount(() => {
             ><input v-model="book" maxlength="200" placeholder="读到哪一页了？" /></label
           ><label class="mood-field mood-story-field"
             ><span>关联一件自己的小事（可选）</span
-            ><select v-model="storyPostId">
+            ><AppSelect v-model="storyPostId">
               <option :value="null">暂不关联</option>
               <option
                 v-if="storyPostId && !stories.some((story) => story.id === storyPostId)"
@@ -504,7 +505,7 @@ onBeforeUnmount(() => {
               <option v-for="story in stories" :key="story.id" :value="story.id">
                 {{ story.title || story.body?.slice(0, 60) || '未命名记录' }}
               </option>
-            </select></label
+            </AppSelect></label
           >
         </div>
         <p v-if="storiesError" class="mood-share-empty">{{ storiesError }}</p>

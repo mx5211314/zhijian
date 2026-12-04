@@ -151,6 +151,7 @@ const saveState = useSaveState({ snapshot: () => snapshot.value, active: () => p
 </script>
 <template>
   <BaseModal
+    mobile-full-screen
     :open="open"
     :title="item ? '编辑纪念日' : '记住一个日子'"
     :busy="busy"

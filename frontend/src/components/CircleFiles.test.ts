@@ -37,6 +37,7 @@ const renderer = createRenderer<object, object>({
 })
 interface State {
   items: Ref<LibraryFile[]>
+  emptyCollapsed: Ref<boolean>
   cursor: Ref<number | undefined>
   detail: Ref<LibraryDetail | undefined>
   error: Ref<string>
@@ -110,6 +111,22 @@ beforeEach(() => {
 afterEach(() => {
   unmounts.splice(0).forEach((unmount) => unmount())
   vi.useRealTimers()
+})
+it('紧凑资料区只在确认空列表时收起，错误或有文件时保持展开', async () => {
+  mocks.list.mockResolvedValueOnce({ items: [], nextCursor: undefined })
+  const { state } = mount({ compact: true, collapseEmpty: true })
+  await flush()
+  expect(state.emptyCollapsed.value).toBe(true)
+
+  mocks.list.mockRejectedValueOnce(new Error('暂时无法读取资料'))
+  await state.load()
+  expect(state.error.value).toBe('暂时无法读取资料')
+  expect(state.emptyCollapsed.value).toBe(false)
+
+  mocks.list.mockResolvedValueOnce({ items: [row(2)], nextCursor: undefined })
+  await state.load()
+  expect(state.items.value.map((item) => item.id)).toEqual([2])
+  expect(state.emptyCollapsed.value).toBe(false)
 })
 it('切圈后丢弃旧圈子的迟到列表和详情', async () => {
   const old = deferred<FilePage>(),

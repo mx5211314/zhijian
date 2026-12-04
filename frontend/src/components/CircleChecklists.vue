@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppSelect from './AppSelect.vue'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import {
   ArrowLeft,
@@ -314,12 +315,18 @@ function savedMemory(result: ChecklistMemoryResult) {
   memoryItem.value = undefined
   items.value = items.value.map((item) => (item.id === result.item.id ? result.item : item))
   space.refreshKey++
-  space.message('这件事已成为共同回忆')
+  space.message('已为这件完成的事写下共同回忆；事项仍保留在清单中')
   void load()
 }
 function memoryUnavailable() {
   clearPrivate()
   error.value = '这份清单已不可用，请刷新圈子。'
+}
+function toggleCompletion(item: ChecklistItem) {
+  void action(
+    () => checklists.complete(props.circleId, item.listId, item, item.status !== 'DONE'),
+    item.status === 'DONE' ? '事项已恢复待办' : '事项已标记完成',
+  )
 }
 function memoryConflict() {
   stale.value = true
@@ -340,7 +347,7 @@ function closeMemory() {
       <div class="checklist-intro-icon"><ClipboardList :size="25" /></div>
       <div>
         <p class="checklist-eyebrow">把「下次一起」留在这里</p>
-        <h2>我们想做的事</h2>
+        <h2 class="feature-title">我们想做的事</h2>
         <p>想去的地方、要带的行李，慢慢一起完成。</p>
       </div>
       <button
@@ -360,7 +367,7 @@ function closeMemory() {
         ><div class="checklist-title-row">
           <div>
             <span class="memory-tag">{{ list.category === 'WISH' ? '心愿清单' : '准备清单' }}</span>
-            <h2>{{ list.title }}</h2>
+            <h2 class="feature-title">{{ list.title }}</h2>
           </div>
           <div v-if="list.canManage && !archived" class="flex gap-1">
             <button
@@ -383,7 +390,7 @@ function closeMemory() {
           </div>
         </div>
         <p v-if="list.description" class="checklist-description">{{ list.description }}</p>
-        <div class="checklist-progress-row">
+        <div v-if="list.totalCount > 0" class="checklist-progress-row">
           <progress
             :value="list.completedCount"
             :max="list.totalCount || 1"
@@ -409,7 +416,7 @@ function closeMemory() {
         {{ option.label }}
       </button>
     </div>
-    <div v-else-if="list" class="checklist-toolbar">
+    <div v-else-if="list && list.totalCount > 0" class="checklist-toolbar">
       <div class="checklist-filter" aria-label="事项状态">
         <button
           v-for="option in [
@@ -472,7 +479,7 @@ function closeMemory() {
           }}
         </p>
         <span class="checklist-card-footer"
-          ><span>{{ entry.completedCount }} / {{ entry.totalCount }} 件已完成</span
+          ><span>{{ entry.totalCount ? entry.completedCount + ' / ' + entry.totalCount + ' 件已完成' : '还没有事项' }}</span
           ><span aria-hidden="true">去看看 →</span></span
         >
       </button>
@@ -486,7 +493,20 @@ function closeMemory() {
         :data-checklist-item="item.id"
       >
         <div class="checklist-item-main">
-          <span class="checklist-state-icon" aria-hidden="true"
+          <button
+            v-if="item.canComplete || item.canReopen"
+            type="button"
+            class="checklist-state-control"
+            :class="{ 'checklist-item-done': item.status === 'DONE' }"
+            :aria-label="item.status === 'DONE' ? '恢复待办' : '标记完成'"
+            :aria-pressed="item.status === 'DONE'"
+            :disabled="!canWrite"
+            @click="toggleCompletion(item)"
+          >
+            <span class="checklist-state-icon" aria-hidden="true"
+              ><Check v-if="item.status === 'DONE'" :size="18" /><span v-else
+            /></span>
+          </button><span v-else class="checklist-state-icon" aria-hidden="true"
             ><Check v-if="item.status === 'DONE'" :size="18" /><span v-else
           /></span>
           <div class="checklist-item-content">
@@ -557,39 +577,13 @@ function closeMemory() {
             >
               释放认领</button
             ><button
-              v-if="item.canComplete"
-              type="button"
-              class="button button-primary button-small"
-              :disabled="!canWrite"
-              @click="
-                action(
-                  () => checklists.complete(circleId, item.listId, item, true),
-                  '又一起完成了一件事',
-                )
-              "
-            >
-              <Check :size="14" />标记完成</button
-            ><button
-              v-if="item.canReopen"
-              type="button"
-              class="button button-small"
-              :disabled="!canWrite"
-              @click="
-                action(
-                  () => checklists.complete(circleId, item.listId, item, false),
-                  '事项已恢复待办',
-                )
-              "
-            >
-              恢复待办</button
-            ><button
               v-if="item.canWriteMemory"
               type="button"
               class="button button-primary button-small"
               :disabled="!canWrite"
               @click="memoryItem = item"
             >
-              <Heart :size="14" />留念并转为共同回忆
+              <Heart :size="14" />为已完成事项写下共同回忆
             </button></template
           ><button
             v-if="item.memoryPostId"
@@ -610,7 +604,9 @@ function closeMemory() {
       <h3>
         {{
           selected
-            ? filter === 'done'
+            ? !list?.totalCount
+              ? '还没有事项'
+              : filter === 'done'
               ? '完成的事，会慢慢多起来'
               : filter === 'open'
                 ? '暂时没有待办事项'
@@ -627,6 +623,9 @@ function closeMemory() {
             : '想去的地方、想吃的店、想一起完成的事，都值得留下。'
         }}
       </p>
+      <button v-if="canWrite && (!selected || !list?.totalCount || filter === 'all')" type="button" class="button button-primary mt-3" @click="selected ? editItem() : editList()">
+        <Plus :size="15" />{{ selected ? list?.totalCount ? '添加事项' : '添加第一项' : '创建清单' }}
+      </button>
     </div>
     <button
       v-if="selected ? nextItem : nextList"
@@ -656,10 +655,10 @@ function closeMemory() {
         <template v-if="editor === 'list'"
           ><label class="field"
             ><span class="field-label">清单类型</span
-            ><select v-model="listCategory" class="input">
+            ><AppSelect v-model="listCategory" class="input">
               <option value="WISH">心愿清单 · 想一起做的事</option>
               <option value="PREPARATION">准备清单 · 出发前一起准备</option>
-            </select></label
+            </AppSelect></label
           ></template
         ><label class="field"
           ><span class="field-label">{{ editor === 'list' ? '清单名称' : '事项名称' }}</span

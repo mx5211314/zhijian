@@ -122,12 +122,12 @@ test('手机导航有明确选中态，回忆与账号子页也高亮，铃铛�
 test('管理员个人页按钮在封面下分行，不覆盖封面或彼此相交', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/profile')
-  await expect(page.locator('.profile-header-actions .button')).toHaveCount(3)
+  await expect(page.locator('.profile-header-actions .text-link')).toHaveCount(3)
   for (const width of [320, 390, 430]) {
     await page.setViewportSize({ width, height: 844 })
     await noOverflow(page)
     const cover = (await page.locator('.personal-profile-cover').boundingBox())!
-    const buttons = await page.locator('.profile-header-actions .button').all()
+    const buttons = await page.locator('.profile-header-actions .text-link').all()
     const bounds = await Promise.all(buttons.map((button) => button.boundingBox()))
     for (const box of bounds) {
       expect(box!.height).toBeGreaterThanOrEqual(44)

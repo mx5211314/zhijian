@@ -95,7 +95,7 @@ onBeforeUnmount(() => { generation++; controller?.abort() })
     <LedgerDetailPanel v-if="detail" :key="circleId + ':' + detail.id" :ledger="detail" :archived="archived" @update="detail = $event" @back="back" @unavailable="unavailable" />
     <template v-else>
       <div class="ledger-section-heading">
-        <div><p class="ledger-eyebrow">一起出发，账也算清楚</p><h2><BookOpen :size="20" />聚会与旅行账本</h2><p class="field-hint">谁先垫了钱、哪些人一起分，记在同一本里。</p></div>
+        <div><p class="ledger-eyebrow">一起出发，账也算清楚</p><h2 class="feature-title"><BookOpen :size="20" />聚会与旅行账本</h2><p class="field-hint">谁先垫了钱、哪些人一起分，记在同一本里。</p></div>
         <button v-if="!archived" type="button" class="button button-primary" @click="createOpen"><Plus :size="16" />新建账本</button>
       </div>
       <p class="ledger-private-note">仅账本参与人可见 · 人民币记账 · 线下结算后手动确认</p>

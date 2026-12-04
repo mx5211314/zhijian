@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { calendarDate, calendarWeeks, monthDate, shiftDate } from './calendar-date'
+import { calendarDate, calendarToday, calendarWeeks, monthDate, shiftDate } from './calendar-date'
 
 describe('日历日期按字符串计算', () => {
   it('拒绝无效日期并保留闰年日期', () => {
@@ -26,5 +26,10 @@ describe('日历日期按字符串计算', () => {
       '2027-01-02',
       '2027-01-03',
     ])
+  })
+  it('使用北京时间识别真实当天', () => {
+    expect(calendarToday(new Date('2026-11-25T16:00:00Z'))).toBe('2026-11-26')
+    expect(calendarToday(new Date('2026-11-26T15:59:00Z'))).toBe('2026-11-26')
+    expect(calendarToday(new Date('2026-11-26T16:00:00Z'))).toBe('2026-11-27')
   })
 })

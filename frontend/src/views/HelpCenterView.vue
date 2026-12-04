@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppSelect from '../components/AppSelect.vue'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import {
   ArrowLeft,
@@ -73,9 +74,8 @@ function search() {
         ><MessageSquareText :size="16" />我的反馈</RouterLink
       >
     </div>
-    <header class="help-hero">
+    <header class="help-hero" :class="{ 'feature-page-heading': !slug }">
       <div class="help-hero-icon"><BookOpen :size="26" /></div>
-      <p class="section-kicker">A LITTLE HELP, ALWAYS HERE</p>
       <h1>{{ article ? article.title : '有问题，来这里找答案' }}</h1>
       <p>{{ article ? article.summary : '从一份操作说明开始，也可以直接把问题告诉我们。' }}</p>
     </header>
@@ -109,12 +109,12 @@ function search() {
         </nav>
         <label class="help-category"
           ><span class="sr-only">帮助分类</span
-          ><select v-model="category" class="input">
+          ><AppSelect v-model="category" class="input">
             <option value="all">所有分类</option>
             <option v-for="(label, key) in helpCategories" :key="key" :value="key">
               {{ label }}
             </option>
-          </select></label
+          </AppSelect></label
         >
       </div>
       <p v-if="!loading && !error" class="help-result-count" role="status">
@@ -155,6 +155,11 @@ function search() {
       <div class="help-article-body">
         <p v-for="(paragraph, index) in paragraphs" :key="index">{{ paragraph }}</p>
       </div>
+      <details v-if="article.slug === 'upload-failed'" class="help-upload-specs">
+        <summary>查看照片格式与大小限制</summary>
+        <p>发布照片时会自动处理常见图片，无需提前压缩；每条记录最多 6 张。支持 JPG、PNG、WebP、GIF、BMP，动画只保留首帧；HEIC 请先转成 JPG 或 PNG，SVG 不支持。</p>
+        <p>原图最多 32 MB、4000 万像素、单边 16384px；自动处理后单边最多 2560px、文件最多 8 MB、2500 万像素。确实超限时，上传处会指出具体照片和原因。</p>
+      </details>
       <RouterLink to="/help" class="text-link"><ArrowLeft :size="16" />查看其他帮助</RouterLink>
     </article>
     <p v-if="loading" role="status" class="help-loading">
@@ -180,6 +185,9 @@ function search() {
   </main>
 </template>
 <style scoped>
+.help-upload-specs { margin-block: 20px; font-size: 13px; line-height: 1.9; }
+.help-upload-specs summary { min-height: 44px; padding-block: 10px; cursor: pointer; }
+.help-upload-specs p { margin-top: 12px; }
 .help-page {
   min-height: 100dvh;
   background: #f4f6ed;

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppSelect from '../components/AppSelect.vue'
 import ResponsiveImage from '../components/ResponsiveImage.vue'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { onBeforeRouteLeave, useRoute } from 'vue-router'
@@ -461,19 +462,19 @@ onMounted(async () => {
             />
           </label>
           <label class="memory-field"
-            >封面照片<select v-model="editor.coverMediaId" :disabled="busy" @change="markDirty">
+            >封面照片<AppSelect v-model="editor.coverMediaId" :disabled="busy" @change="markDirty">
               <option :value="null">纯色书封</option>
               <option v-for="(photo, index) in editedPhotos" :key="photo.id" :value="photo.id">
                 册内照片 {{ index + 1 }}
               </option>
-            </select></label
+            </AppSelect></label
           >
           <label class="memory-field"
-            >封面配色<select v-model="editor.coverTheme" :disabled="busy" @change="markDirty">
+            >封面配色<AppSelect v-model="editor.coverTheme" :disabled="busy" @change="markDirty">
               <option value="FOREST">森林绿</option>
               <option value="PAPER">暖纸色</option>
               <option value="OCEAN">海蓝色</option>
-            </select></label
+            </AppSelect></label
           >
           <fieldset class="memory-participants">
             <legend>参与人署名</legend>
@@ -481,7 +482,7 @@ onMounted(async () => {
               选择或填写这本册的参与人，最多 30 位。署名用于封面内页，不会向他们发送消息。
             </p>
             <label v-if="members.length" class="memory-field"
-              >从圈友选择<select
+              >从圈友选择<AppSelect
                 v-model="participantChoice"
                 :disabled="busy"
                 @change="addParticipant(participantChoice)"
@@ -494,7 +495,7 @@ onMounted(async () => {
                 >
                   {{ member.user.displayName }}
                 </option>
-              </select></label
+              </AppSelect></label
             >
             <div class="memory-actions">
               <label class="memory-field"
@@ -713,7 +714,7 @@ onMounted(async () => {
         <p>圈友提交自己的记录，你确认后才收录。邀请不会发送站外消息。</p>
         <div class="memory-actions">
           <label class="memory-field"
-            >选择圈友<select v-model="invitee" :disabled="busy">
+            >选择圈友<AppSelect v-model="invitee" :disabled="busy">
               <option value="">请选择</option>
               <option
                 v-for="member in eligibleMembers"
@@ -722,7 +723,7 @@ onMounted(async () => {
               >
                 {{ member.user.displayName }}
               </option>
-            </select></label
+            </AppSelect></label
           ><button class="button" :disabled="busy || !invitee" @click="invite">邀请补充</button>
         </div>
         <p v-if="detail.invitations.length" class="memory-hint">
@@ -795,19 +796,19 @@ onMounted(async () => {
       ><form :aria-busy="busy" class="memory-form" @submit.prevent="create">
         <label class="memory-field"
           >回忆册类型
-          <select v-model="kind" :disabled="busy">
+          <AppSelect v-model="kind" :disabled="busy">
             <option v-for="option in kindOptions" :key="option.value" :value="option.value">
               {{ option.label }}
             </option>
-          </select>
+          </AppSelect>
         </label>
         <label class="memory-field"
           >来源圈子
-          <select v-model="circle" :disabled="busy">
+          <AppSelect v-model="circle" :disabled="busy">
             <option v-for="option in circleOptions" :key="option.value" :value="option.value">
               {{ option.label }}
             </option>
-          </select>
+          </AppSelect>
         </label>
         <label class="memory-field"
           >标题（可选）<input

@@ -223,6 +223,7 @@ export interface ContentFilters {
   toDate?: string
   kind?: PostKind
   photosOnly?: boolean
+  participated?: boolean
 }
 export type CircleTheme = 'forest' | 'sea' | 'sunset' | 'dusk'
 export interface CircleAppearance {
@@ -384,6 +385,7 @@ export interface AnnouncementContent {
   historical: boolean
 }
 export interface Announcement extends AnnouncementContent {
+  requiresAttention?: boolean
   helpArticle?: { id: number; slug: string; title: string } | null
   id: number
   publishedAt: string

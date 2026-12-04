@@ -1,3 +1,4 @@
+import { selectOption } from './helpers/select-option'
 import { test, expect, type APIRequestContext } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { randomUUID } from 'node:crypto'
@@ -50,7 +51,7 @@ test('心愿清单、认领完成、附照留念与回忆链接完整流程', as
   await editor.getByRole('button', { name: '创建清单', exact: true }).click()
   await expect(editor).not.toBeVisible()
   await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible()
-  await page.getByRole('button', { name: '添加事项', exact: true }).click()
+  await page.getByRole('button', { name: '添加第一项', exact: true }).click()
   const itemEditor = page.getByRole('dialog', { name: '添加清单事项' })
   await itemEditor.getByLabel('事项名称').fill('海边看一次日出')
   await itemEditor.getByLabel('事项备注').fill('记得带相机和热茶')
@@ -64,7 +65,7 @@ test('心愿清单、认领完成、附照留念与回忆链接完整流程', as
   await row.getByRole('button', { name: '恢复待办', exact: true }).click()
   await expect(row.getByText('待办', { exact: true })).toBeVisible()
   await row.getByRole('button', { name: '标记完成', exact: true }).click()
-  await row.getByRole('button', { name: '留念并转为共同回忆', exact: true }).click()
+  await row.getByRole('button', { name: '为已完成事项写下共同回忆', exact: true }).click()
   const memory = page.getByRole('dialog', { name: '把完成的事，留下来' })
   await memory.getByLabel('完成后的感想').fill('我们真的起了个大早，等到了海平面上的第一束光。')
   await memory.getByLabel('地点（选填）').fill('海边')
@@ -77,6 +78,8 @@ test('心愿清单、认领完成、附照留念与回忆链接完整流程', as
   await memory.getByRole('checkbox').check()
   await memory.getByRole('button', { name: '发布共同回忆', exact: true }).click()
   await expect(memory).not.toBeVisible()
+  await expect(row.getByText('已完成', { exact: true })).toBeVisible()
+  await expect(page.getByText('已为这件完成的事写下共同回忆；事项仍保留在清单中')).toBeVisible()
   await expect(row.getByRole('button', { name: '查看共同回忆 →' })).toBeVisible()
   const result = await (await page.request.get(path)).json()
   const list = result.items.find((item: Checklist) => item.title === title) as Checklist
@@ -98,17 +101,17 @@ test('准备清单编辑、截止日期、释放认领和移除确认', async ({
   await page.goto('/circles/' + circleId + '?tab=checklists')
   await page.getByRole('button', { name: '新建清单', exact: true }).click()
   const editor = page.getByRole('dialog', { name: '新建共同清单' })
-  await editor.getByLabel('清单类型').selectOption('PREPARATION')
+  await selectOption(editor.getByLabel('清单类型'), 'PREPARATION')
   await editor.getByLabel('清单名称').fill(title)
   await editor.getByRole('button', { name: '创建清单', exact: true }).click()
   await expect(editor).not.toBeVisible()
-  await page.getByRole('button', { name: '添加事项', exact: true }).click()
+  await page.getByRole('button', { name: '添加第一项', exact: true }).click()
   const itemEditor = page.getByRole('dialog', { name: '添加清单事项' })
   await itemEditor.getByLabel('事项名称').fill('带帐篷')
   await itemEditor.getByRole('button', { name: '设置截止日期（选填）', exact: true }).click()
   await itemEditor.getByRole('button', { name: /^截止日期（选填）/ }).click()
-  await itemEditor.getByLabel('选择年份').selectOption('2100')
-  await itemEditor.getByLabel('选择月份').selectOption('11')
+  await selectOption(itemEditor.getByLabel('选择年份'), '2100')
+  await selectOption(itemEditor.getByLabel('选择月份'), '11')
   await itemEditor.locator('[data-date="2100-12-31"]').click()
   await itemEditor.getByRole('button', { name: '添加事项', exact: true }).click()
   await expect(itemEditor).not.toBeVisible()

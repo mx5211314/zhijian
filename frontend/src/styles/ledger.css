@@ -1,7 +1,6 @@
 .circle-ledgers { color: #343d30; min-width: 0; padding-top: 8px; }
 .ledger-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
 .ledger-section-heading h2, .ledger-section-heading h3 { display: flex; align-items: center; gap: 8px; }
-.ledger-section-heading h2 { font-size: 20px; font-weight: 600; margin: 4px 0 8px; }
 .ledger-section-heading h3, .ledger-block h3 { font-size: 15px; font-weight: 600; }
 .ledger-eyebrow { color: #61764e; font-size: 11px; letter-spacing: 1px; margin: 0 0 8px; }
 .ledger-private-note { color: #697260; font-size: 11px; line-height: 1.8; margin-top: 14px; }
@@ -24,7 +23,6 @@
 .ledger-empty p { font-size: 13px; line-height: 1.9; margin: 12px 0 24px; }
 .ledger-detail-nav { margin-bottom: 20px; }
 .ledger-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; padding: 28px; background: linear-gradient(120deg, #f9faf4, #f2f4e9); }
-.ledger-hero h2 { font-size: 27px; font-weight: 600; overflow-wrap: anywhere; }
 .ledger-description { font-size: 13px; color: #68715f; line-height: 1.9; margin-top: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .ledger-hero-total { display: flex; flex-direction: column; justify-content: center; gap: 9px; padding-left: 25px; border-left: 1px solid #dfe4d4; }
 .ledger-hero-total span, .ledger-hero-total small { color: #6c775d; font-size: 11px; }
@@ -92,12 +90,10 @@
 .circle-ledgers :focus-visible, .ledger-form :focus-visible { outline: 2px solid #67804b; outline-offset: 3px; }
 @media (max-width: 640px) {
   .ledger-section-heading { align-items: flex-start; flex-wrap: wrap; gap: 12px; }
-  .ledger-section-heading h2 { font-size: 18px; }
   .ledger-section-heading > .button { min-height: 44px; }
   .ledger-list { grid-template-columns: minmax(0, 1fr); }
   .ledger-card { padding: 20px; }
   .ledger-hero { grid-template-columns: minmax(0, 1fr); padding: 22px; gap: 20px; }
-  .ledger-hero h2 { font-size: 24px; }
   .ledger-hero-total { border-left: 0; border-top: 1px solid #dfe4d4; padding: 18px 0 0; }
   .ledger-hero-total strong { font-size: 30px; }
   .ledger-balances { grid-template-columns: repeat(2, minmax(0, 1fr)); }

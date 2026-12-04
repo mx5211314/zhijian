@@ -1,3 +1,4 @@
+import { openAccessibility } from './helpers/accessibility'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
@@ -10,12 +11,13 @@ async function login(page: Page) {
 }
 async function ready(page: Page, url = '/') {
   await page.goto(url)
-  await expect(page.getByLabel('打开易用设置', { exact: true })).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('data-between-ready', 'true')
 }
 async function noOverflow(page: Page) {
-  const overflow = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, width: document.documentElement.scrollWidth, offenders: [...document.querySelectorAll<HTMLElement>('main *, .topbar *, dialog *')].filter(e => {
-    const r = e.getBoundingClientRect(); return r.width && r.right > document.documentElement.clientWidth + 2 && getComputedStyle(e).position !== 'fixed'
-  }).slice(0, 8).map(e => ({ tag: e.tagName, cls: e.className, text: e.textContent?.slice(0, 55) })) }))
+  await page.evaluate(() => window.scrollTo({ left: 0, top: scrollY, behavior: 'instant' }))
+  const overflow = await page.evaluate(() => ({ url: location.pathname, viewport: document.documentElement.clientWidth, width: document.documentElement.scrollWidth, internal: [...document.querySelectorAll<HTMLElement>('body, body *')].filter(e => e.scrollWidth > e.clientWidth + 8 && e.getBoundingClientRect().width > 0).slice(-20).map(e => ({ tag: e.tagName, cls: e.className, width: e.clientWidth, scroll: e.scrollWidth, overflow: getComputedStyle(e).overflowX, visibility: getComputedStyle(e).visibility, text: e.textContent?.slice(0, 70) })), offenders: [...document.querySelectorAll<HTMLElement>('body *')].filter(e => {
+    const r = e.getBoundingClientRect(); return r.width && r.right > document.documentElement.clientWidth + 2 && getComputedStyle(e).visibility !== 'hidden'
+  }).slice(-12).map(e => ({ tag: e.tagName, cls: e.className, text: e.textContent?.slice(0, 55), right: e.getBoundingClientRect().right, width: e.getBoundingClientRect().width, scrollWidth: e.scrollWidth, position: getComputedStyle(e).position })) }))
   expect(overflow.width, JSON.stringify(overflow)).toBeLessThanOrEqual(overflow.viewport + 1)
 }
 
@@ -25,7 +27,7 @@ test('匿名页面在 320px 保留纵向滚动条时不横向溢出', async ({ p
     await ready(page, url)
     await page.addStyleTag({ content: 'html { overflow-y: scroll; scrollbar-gutter: stable; } body { min-height: 120vh; }' })
     await noOverflow(page)
-    await page.getByLabel('打开易用设置', { exact: true }).click()
+    await openAccessibility(page)
     await page.getByRole('checkbox', { name: /大字和大按钮/ }).check()
     await page.getByRole('checkbox', { name: /高对比度/ }).check()
     await noOverflow(page)
@@ -98,7 +100,7 @@ test('加载与错误提示提供明确的读屏状态', async ({ page }) => {
 
 test('高对比度模式保持主按钮文字、边框和焦点可见', async ({ page }) => {
   await login(page); await ready(page)
-  await page.getByLabel('打开易用设置', { exact: true }).click()
+  await openAccessibility(page)
   await page.getByRole('checkbox', { name: /高对比度/ }).check()
   await page.keyboard.press('Escape')
   await page.getByRole('button', { name: '创建圈子', exact: true }).click()
@@ -126,7 +128,7 @@ test('320px 极窄屏、系统 200% 字号与组合显示模式不横向溢出',
     await ready(page, url); await noOverflow(page)
   }
   await page.addStyleTag({ content: 'html { font-size: 200% !important; }' })
-  await page.getByLabel('打开易用设置', { exact: true }).click()
+  await openAccessibility(page)
   await page.getByRole('checkbox', { name: /大字和大按钮/ }).check()
   await page.getByRole('checkbox', { name: /高对比度/ }).check()
   await noOverflow(page)
@@ -154,7 +156,7 @@ test('主要页面、登录及设置面板通过 axe 检查并保留图片替代
     expect(result.violations.map(v => ({ route: url, id: v.id, nodes: v.nodes.map(n => ({ target: n.target, summary: n.failureSummary })) }))).toEqual([])
     await expect(page.locator('img:not([alt])')).toHaveCount(0)
   }
-  await page.getByLabel('打开易用设置', { exact: true }).click()
+  await openAccessibility(page)
   await page.getByRole('checkbox', { name: /高对比度/ }).check()
   const settings = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
   expect(settings.violations.map(v => ({ id: v.id, nodes: v.nodes.map(n => n.target) }))).toEqual([])

@@ -65,8 +65,7 @@ async function login(demo = false) {
 </script>
 <template>
   <AuthLayout
-    ><span class="section-kicker">GOOD TO SEE YOU AGAIN</span>
-    <h1 class="mt-3">好久不见，欢迎回来。</h1>
+    ><h1>好久不见，欢迎回来。</h1>
     <p class="text-[12px] text-[#56684a] mt-3 mb-8">朋友们留下的小事，在这里等你。</p>
     <p
       v-if="route.query.changed === '1'"
@@ -100,6 +99,7 @@ async function login(demo = false) {
           >忘记密码？</RouterLink
         >
       </div>
+      <p v-if="error" class="error-text" role="alert">{{ error }}</p>
       <button type="submit" class="button button-primary w-full" :disabled="busy">
         <LoaderCircle v-if="busy" :size="15" class="spinner" />{{
           busy ? '正在登录…' : '走进我们的空间'
@@ -167,7 +167,6 @@ async function login(demo = false) {
     >
       使用 Passkey / 生物识别登录
     </button>
-    <p v-if="error && !secondStep" class="error-text mt-3" role="alert">{{ error }}</p>
     <p v-if="!supported" class="field-hint mt-2">
       当前浏览器或地址不支持 Passkey，可继续使用账号密码。
     </p>

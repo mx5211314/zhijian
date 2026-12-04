@@ -76,6 +76,60 @@ class SocialExtensionsIntegrationTest {
     messages.read(id,bob.id,thread.messages().getFirst().id());assertThat(messages.thread(id,bob.id,null).conversation().unreadCount()).isZero();
     unavailable(()->messages.read(id,stranger.id,thread.messages().getFirst().id()));
   }
+  @Test void conversationsSortByRecentActivityAndPageThroughTies(){
+    var sameTime=LocalDateTime.of(2026,12,4,10,0);
+    var ids=new ArrayList<Long>();
+    for(int i=0;i<45;i++){
+      var other=account("page"+i);
+      long lower=Math.min(alice.id,other.id),upper=Math.max(alice.id,other.id);
+      ids.add(db.insert("INSERT INTO direct_conversation(lower_user_id,upper_user_id,requester_id,status,created_at,updated_at) VALUES(?,?,?,?,?,?)",lower,upper,alice.id,"ACCEPTED",sameTime,sameTime));
+    }
+    db.update("UPDATE direct_conversation SET updated_at=? WHERE id=?",sameTime.plusHours(1),ids.getFirst());
+    var expected=new ArrayList<Long>(ids.reversed());expected.remove(ids.getFirst());expected.addFirst(ids.getFirst());
+    var first=messages.conversations(alice.id,null);
+    assertThat(first.items().stream().map(Conversation::id).toList()).isEqualTo(expected.subList(0,20));
+    var second=messages.conversations(alice.id,null,first.nextPageToken());
+    var third=messages.conversations(alice.id,null,second.nextPageToken());
+    assertThat(second.items().stream().map(Conversation::id).toList()).isEqualTo(expected.subList(20,40));
+    assertThat(third.items().stream().map(Conversation::id).toList()).isEqualTo(expected.subList(40,45));
+    assertThat(third.nextPageToken()).isNull();
+    assertThat(messages.conversations(alice.id,first.nextCursor()).items()).isEqualTo(second.items());
+  }
+  @Test void pageTokenKeepsItsBoundaryWhenTheAnchorConversationBecomesActive(){
+    var time=LocalDateTime.of(2026,12,4,9,0);
+    for(int i=0;i<24;i++){
+      var other=account("moving"+i);
+      db.insert("INSERT INTO direct_conversation(lower_user_id,upper_user_id,requester_id,status,created_at,updated_at) VALUES(?,?,?,?,?,?)",Math.min(alice.id,other.id),Math.max(alice.id,other.id),alice.id,"ACCEPTED",time,time);
+    }
+    var first=messages.conversations(alice.id,null);
+    var before=messages.conversations(alice.id,null,first.nextPageToken());
+    db.update("UPDATE direct_conversation SET updated_at=? WHERE id=?",time.plusDays(1),first.nextCursor());
+    assertThat(messages.conversations(alice.id,null,first.nextPageToken()).items()).isEqualTo(before.items());
+    assertThat(messages.conversations(alice.id,null).items().getFirst().id()).isEqualTo(first.nextCursor());
+  }
+  @Test void conversationCursorsRejectMalformedAndForeignBoundaries() throws Exception {
+    long id=messages.start(alice.id,startInput(bob.id,null,"分页权限")).conversation().id();
+    assertThat(messages.conversations(stranger.id,null).items()).isEmpty();
+    unavailable(()->messages.conversations(stranger.id,id));
+    String foreign=Base64.getUrlEncoder().withoutPadding().encodeToString(("1|2026-12-04T09:00|"+id).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    unavailable(()->messages.conversations(stranger.id,null,foreign));
+    for(String token:List.of("", "invalid!", "x".repeat(201),Base64.getUrlEncoder().encodeToString("1|bad|0".getBytes()))){
+      assertThatThrownBy(()->messages.conversations(alice.id,null,token)).isInstanceOfSatisfying(ApiException.class,e->assertThat(e.status).isEqualTo(HttpStatus.BAD_REQUEST));
+    }
+    mvc.perform(get("/api/messages/conversations").param("pageToken","invalid!").with(user(principal(alice)))).andExpect(status().isBadRequest());
+    mvc.perform(get("/api/messages/conversations").param("cursor",String.valueOf(id)).with(user(principal(stranger)))).andExpect(status().isNotFound());
+  }
+  @Test void readingHistoricalMessagesDoesNotClearLaterUnreadMessages(){
+    var thread=messages.start(bob.id,startInput(alice.id,null,"第一条"));
+    var first=thread.messages().getFirst();
+    long id=thread.conversation().id();
+    messages.send(id,bob.id,new SendInput("第二条",UUID.randomUUID().toString()));
+    messages.read(id,alice.id,first.id());
+    assertThat(messages.thread(id,alice.id,null).conversation().unreadCount()).isEqualTo(1);
+    var last=messages.thread(id,alice.id,null).messages().getLast();
+    messages.read(id,alice.id,last.id());messages.read(id,alice.id,first.id());
+    assertThat(messages.thread(id,alice.id,null).conversation().unreadCount()).isZero();
+  }
   @Test void strangersNeedActivePublicIdentityAndRecipientAcceptance(){
     unavailable(()->messages.start(stranger.id,startInput(alice.id,null,"猜用户编号")));
     String key=author();var input=startInput(null,key,"你好，我也喜欢摄影");var request=messages.start(stranger.id,input);long id=request.conversation().id();

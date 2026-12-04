@@ -9,11 +9,12 @@ export function initializeRoutePreloading(router: Router) {
   const auth = useAuthStore()
   const signedIn = () => !!auth.user && !auth.contentHidden
   const tasks: PreloadTask[] = [
-    { load: loadHomePage },
-    { load: prepareOfflineWriting, allowed: signedIn },
-    { load: loadCirclesPage, allowed: signedIn },
-    { load: loadNotificationsPage, allowed: signedIn },
     { load: loadProfilePage, allowed: signedIn },
+    { load: loadCirclesPage, allowed: signedIn },
+    { load: loadHomePage },
+    { load: loadNotificationsPage, allowed: signedIn },
+    // 离线准备可能等待 worker，不能排在常用导航前面。
+    { load: prepareOfflineWriting, allowed: signedIn },
   ]
   const completed = new Set<PreloadTask['load']>()
   let cancel = () => {}

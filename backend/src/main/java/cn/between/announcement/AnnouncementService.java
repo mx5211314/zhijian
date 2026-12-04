@@ -87,7 +87,7 @@ public class AnnouncementService {
   public Summary summary(Long userId) {
     requireUser(userId);
     long unread = announcements.selectCount(
-      published("all").notInSql(
+      actionable(userId).notInSql(
         "id",
         "SELECT r.announcement_id FROM announcement_read r JOIN site_announcement a ON a.id=r.announcement_id WHERE r.user_id=" +
           userId.longValue() +
@@ -108,7 +108,7 @@ public class AnnouncementService {
 
   public List<ReadItem> unreadItems(Long userId) {
     requireUser(userId);
-    return announcements.selectList(published("all").notInSql("id",
+    return announcements.selectList(actionable(userId).notInSql("id",
       "SELECT r.announcement_id FROM announcement_read r JOIN site_announcement a ON a.id=r.announcement_id WHERE r.user_id="
       + userId.longValue() + " AND r.read_revision>=a.revision").orderByAsc("id"))
       .stream().map(a -> new ReadItem(a.id,a.revision)).toList();
@@ -395,6 +395,15 @@ public class AnnouncementService {
     return q;
   }
 
+  /** 历史功能更新只供回看；正式通知继续提醒，不伪造用户已读。 */
+  private QueryWrapper<SiteAnnouncement> actionable(Long userId) {
+    var user = users.selectById(userId);
+    if (user == null) throw ApiException.notFound();
+    return published("all").and(q -> q.eq("kind", "NOTICE").or(update ->
+      update.eq("kind", "UPDATE").eq("historical", false).ge("published_at", user.createdAt)
+    ));
+  }
+
   private PublicView view(SiteAnnouncement row, Long userId) {
     var read = reads.selectOne(
       new QueryWrapper<AnnouncementRead>()
@@ -413,6 +422,8 @@ public class AnnouncementService {
       row.revision,
       Boolean.TRUE.equals(row.historical),
       read != null && read.readRevision >= row.revision,
+      row.kind.equals("NOTICE") || (!Boolean.TRUE.equals(row.historical) &&
+        row.publishedAt != null && !row.publishedAt.isBefore(users.selectById(userId).createdAt)),
       help.publicLink(row.helpArticleId)
     );
   }

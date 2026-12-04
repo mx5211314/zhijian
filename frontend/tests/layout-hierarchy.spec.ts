@@ -60,12 +60,7 @@ test('桌面右栏显示可打开的最近浏览记录与圈内朋友，简洁�
   await fresh(page)
   await page.reload()
   await expect(rightRail.locator('.rail-friend')).toHaveCount(0)
-  await expect(rightRail.getByRole('heading', { name: '最近浏览' })).toBeVisible()
-  await expect(rightRail.getByRole('heading', { name: '圈内朋友' })).toBeVisible()
-  await expect(rightRail.getByRole('link', { name: /管理我的圈子/ })).toHaveAttribute(
-    'href',
-    '/circles',
-  )
+  await expect(rightRail).toHaveCount(0)
 
   const post = page.locator('[data-post-id]').filter({ hasText: '今天的一件小事' }).first()
   await post.getByRole('button', { name: '聊聊，查看评论，0 条' }).click()
@@ -414,7 +409,7 @@ test('圈主和管理员菜单、待审数量、归档阅读与普通成员退�
     await expect(memberPage.locator('.circle-manager-menu')).toHaveCount(0)
     await expect(memberPage.getByRole('link', { name: /^入圈申请/ })).toHaveCount(0)
     await expect(memberPage.getByRole('button', { name: '编辑公告', exact: true })).toHaveCount(0)
-    await memberPage.getByRole('button', { name: /3 位朋友/ }).click()
+    await memberPage.getByRole('button', { name: /3 位成员/ }).click()
     const members = memberPage.getByRole('dialog', { name: '圈子里的我们', exact: true })
     await expect(members.getByRole('button', { name: '退出圈子', exact: true })).toBeVisible()
     await expect(members.getByRole('button', { name: '再邀请一位朋友', exact: true })).toHaveCount(
@@ -443,7 +438,7 @@ test('圈主和管理员菜单、待审数量、归档阅读与普通成员退�
     await manager.getByRole('button', { name: '恢复', exact: true }).press('Enter')
     await expect(page.getByRole('button', { name: '记一下', exact: true })).toBeEnabled()
     await memberPage.reload()
-    await memberPage.getByRole('button', { name: /3 位朋友/ }).click()
+    await memberPage.getByRole('button', { name: /3 位成员/ }).click()
     await members.getByRole('button', { name: '退出圈子', exact: true }).focus()
     await members.getByRole('button', { name: '退出圈子', exact: true }).press('Enter')
     const confirmation = memberPage.getByRole('alertdialog', {
@@ -469,15 +464,14 @@ test('站点导航保持唯一搜索与发布器，记录举报屏蔽可键盘�
   await expect(
     page.locator('.right-rail').getByRole('button', { name: /记一下|发布|记一件/ }),
   ).toHaveCount(0)
-  for (const [label, path] of [
-    ['打开私信', '/messages'],
-    ['打开发现', '/discover'],
-  ])
+  for (const [label, path] of [['打开私信', '/messages']])
     await expect(
       page
         .getByRole('navigation', { name: '社交入口', exact: true })
         .getByRole('link', { name: label, exact: true }),
     ).toHaveAttribute('href', path!)
+  const discovery = page.locator('.sidebar-nav-group').filter({ has: page.getByText('发现与帮助', { exact: true }) })
+  await expect(discovery.getByRole('link', { name: '去发现', exact: true })).toBeAttached()
   await page.getByRole('button', { name: '写下今天的故事', exact: true }).focus()
   await page.getByRole('button', { name: '写下今天的故事', exact: true }).press('Enter')
   const composer = page.getByRole('dialog', { name: '记一件小事', exact: true })

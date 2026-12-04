@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppSelect from './AppSelect.vue'
 import { nextTick, ref, watch } from 'vue'
 import BaseModal from './BaseModal.vue'
 import SaveFeedback from './SaveFeedback.vue'
@@ -62,11 +63,11 @@ async function save() {
         <label>想记住的细节<textarea v-model="body" rows="4" maxlength="3000" placeholder="留下一点只有你知道的细节" /></label>
         <template v-if="kind === 'EXPERIENCE'">
           <div class="relationship-form-row"><label>经历日期<input v-model="date" type="date" min="0001-01-01" :max="today" /></label><label>经历地点<input v-model="location" maxlength="200" /></label></div>
-          <label>关联已有记录（可选）<select v-model="postId"><option :value="null">不关联记录</option><option v-for="record in found" :key="record.id" :value="record.id">{{ record.title }}</option></select></label>
+          <label>关联已有记录（可选）<AppSelect v-model="postId"><option :value="null">不关联记录</option><option v-for="record in found" :key="record.id" :value="record.id">{{ record.title }}</option></AppSelect></label>
           <div class="relationship-search-row"><label>查找有权查看的记录<input v-model="search" maxlength="100" placeholder="标题或正文关键词" @keydown.enter.prevent="findRecords" /></label><button type="button" class="button button-secondary" :disabled="searching" @click="findRecords">{{ searching ? '查找中…' : '查找记录' }}</button></div>
           <p v-if="searchError" role="alert">{{ searchError }}</p>
         </template>
-        <label>这条内容可见范围<select v-model="visibility"><option value="PRIVATE">只自己可见</option><option value="FRIEND" :disabled="!canShare">也给这位朋友看</option></select></label>
+        <label>这条内容可见范围<AppSelect v-model="visibility"><option value="PRIVATE">只自己可见</option><option value="FRIEND" :disabled="!canShare">也给这位朋友看</option></AppSelect></label>
         <p class="relationship-hint">{{ canShare ? '只分享这一条；其他私密内容仍只在你的档案里。' : '关联当前有共同圈子的朋友后，可以逐条选择分享。' }}</p>
       </fieldset>
       <p v-if="error" class="relationship-error" role="alert">{{ error }}</p>

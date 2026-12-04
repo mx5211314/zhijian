@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppSelect from './AppSelect.vue'
 import { computed, nextTick, onMounted, reactive, ref, useId, watch } from 'vue'
 import { Bell, BellOff, Clock3, LoaderCircle, Mail, Settings2 } from '@lucide/vue'
 import { errorMessage } from '../lib/api'
@@ -144,8 +145,8 @@ async function close() { if (await saveState.confirmClose()) emit('close') }
             <label class="field"><span>开始时间</span><input v-model="form.quietStart" class="input" type="time" required /></label>
             <label class="field"><span>结束时间</span><input v-model="form.quietEnd" class="input" type="time" required /></label>
           </div>
-          <label class="field settings-field"><span>时间所在地区</span><select v-model="form.timeZone" class="input" aria-label="时间所在地区"><option value="Asia/Shanghai">北京时间 · 中国</option><option value="Asia/Hong_Kong">香港</option><option value="Asia/Tokyo">东京</option><option value="America/New_York">纽约</option><option value="America/Los_Angeles">洛杉矶</option><option value="Europe/London">伦敦</option><option value="UTC">协调世界时 · UTC</option></select></label>
-          <label class="field settings-field"><span>减少重复提醒</span><select v-model.number="form.repeatMinutes" class="input" aria-label="减少重复提醒"><option :value="0">不合并提醒</option><option :value="15">15 分钟内合并</option><option :value="30">30 分钟内合并</option><option :value="60">1 小时内合并</option><option :value="180">3 小时内合并</option></select></label>
+          <label class="field settings-field"><span>时间所在地区</span><AppSelect v-model="form.timeZone" class="input" aria-label="时间所在地区"><option value="Asia/Shanghai">北京时间 · 中国</option><option value="Asia/Hong_Kong">香港</option><option value="Asia/Tokyo">东京</option><option value="America/New_York">纽约</option><option value="America/Los_Angeles">洛杉矶</option><option value="Europe/London">伦敦</option><option value="UTC">协调世界时 · UTC</option></AppSelect></label>
+          <label class="field settings-field"><span>减少重复提醒</span><AppSelect v-model.number="form.repeatMinutes" class="input" aria-label="减少重复提醒"><option :value="0">不合并提醒</option><option :value="15">15 分钟内合并</option><option :value="30">30 分钟内合并</option><option :value="60">1 小时内合并</option><option :value="180">3 小时内合并</option></AppSelect></label>
           <p class="settings-hint">同一件事的重复角标合并显示，消息逐条保留；邮件按此间隔汇总。</p>
         </fieldset>
       <section v-show="section === 'circles'" class="settings-circles" aria-label="圈子免打扰">
@@ -153,7 +154,7 @@ async function close() { if (await saveState.confirmClose()) emit('close') }
         <p class="settings-description">仅暂停这个圈子的提醒，其他圈子照常。选择后立即生效。</p>
         <div v-for="circle in data.circles" :key="circle.circleId" class="settings-circle">
           <div><strong>{{ circle.circleName }}</strong><small>{{ circle.muted ? until(circle) : '正常接收提醒' }}</small></div>
-          <div class="settings-circle-actions"><label v-if="!circle.muted"><span class="sr-only">{{ circle.circleName }}免打扰时长</span><select :value="duration[circle.circleId] ?? 480" class="input" :disabled="busy" @change="duration[circle.circleId] = Number(($event.target as HTMLSelectElement).value)"><option :value="60">1 小时</option><option :value="480">8 小时</option><option :value="1440">1 天</option><option :value="10080">7 天</option><option :value="0">直到手动恢复</option></select></label><button class="button button-small" type="button" :disabled="busy" :aria-label="(circle.muted ? '恢复' : '暂停') + circle.circleName + '提醒'" @click="mute(circle)">{{ circle.muted ? '恢复提醒' : '暂停提醒' }}</button></div>
+          <div class="settings-circle-actions"><label v-if="!circle.muted"><span class="sr-only">{{ circle.circleName }}免打扰时长</span><AppSelect :value="duration[circle.circleId] ?? 480" class="input" :disabled="busy" @change="duration[circle.circleId] = Number(($event.target as HTMLSelectElement).value)"><option :value="60">1 小时</option><option :value="480">8 小时</option><option :value="1440">1 天</option><option :value="10080">7 天</option><option :value="0">直到手动恢复</option></AppSelect></label><button class="button button-small" type="button" :disabled="busy" :aria-label="(circle.muted ? '恢复' : '暂停') + circle.circleName + '提醒'" @click="mute(circle)">{{ circle.muted ? '恢复提醒' : '暂停提醒' }}</button></div>
         </div>
         <p v-if="!data.circles.length" class="settings-hint">加入圈子后，可以在这里单独暂停提醒。</p>
       </section>

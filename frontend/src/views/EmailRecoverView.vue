@@ -100,8 +100,7 @@ function changeAccount() {
 
 <template>
   <AuthLayout>
-    <span class="section-kicker">A WAY BACK TO YOUR SPACE</span>
-    <h1 class="mt-3">用邮箱，找回密码。</h1>
+    <h1>用邮箱，找回密码。</h1>
     <p class="page-description mt-3 mb-6">填写账号和之前验证过的邮箱，接收一次性验证码。</p>
     <p :aria-busy="loading" v-if="loading" class="field-hint" role="status">正在检查邮件服务…</p>
     <div v-else-if="!enabled" class="email-service-note mb-5">

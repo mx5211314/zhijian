@@ -50,11 +50,35 @@ const notice = useNoticeStore()
 const settingsOpen = ref(false),
   personalTab = ref<'all' | 'memories' | 'photos'>('all')
 const summary = ref<ProfileSummary>()
+const personalEmpty = computed(() => {
+  if (personalTab.value === 'memories') return {
+    title: '还没有共同回忆',
+    text: '和圈友一起记录的共同回忆，会出现在这里。',
+    action: space.circles.length ? '发起共同回忆' : '去圈子看看',
+  }
+  if (personalTab.value === 'photos') return {
+    title: '还没有带照片的记录',
+    text: '给一件小事添上照片，就能在这里回看。',
+    action: '写一条图文记录',
+  }
+  return { title: '你还没留下第一件小事', text: '一句话，或一张照片，就可以开始。', action: '写第一条记录' }
+})
+function startPersonalRecord() {
+  if (personalTab.value === 'memories') {
+    const circle = space.circles[0]
+    if (!circle) return router.push('/circles')
+    space.openComposer('MEMORY', circle.id)
+  } else space.openComposer('NOTE', 'self')
+}
 let summarySerial = 0
+let summaryController: AbortController | undefined
 async function loadSummary() {
   const request = ++summarySerial
+  summaryController?.abort()
+  const active = new AbortController()
+  summaryController = active
   try {
-    const result = await api.profileSummary()
+    const result = await api.profileSummary(active.signal)
     if (request === summarySerial) summary.value = result
   } catch {
     /* 不把统计失败变成主页加载失败。 */
@@ -171,6 +195,7 @@ const colorLabels: Record<AvatarColor, string> = {
   sand: '沙米色',
 }
 let serial = 0
+let postsController: AbortController | undefined
 const retryMore = ref(false)
 watch(edit, (open) => {
   photoSerial++
@@ -186,7 +211,11 @@ watch(edit, (open) => {
   }
 })
 async function load(more = false) {
+  if (more && loading.value) return
   const request = ++serial
+  postsController?.abort()
+  const active = new AbortController()
+  postsController = active
   loading.value = true
   loadError.value = ''
   try {
@@ -195,7 +224,7 @@ async function load(more = false) {
       cursor: more ? cursor.value : undefined,
       ...(personalTab.value === 'memories' ? { kind: 'MEMORY' } : {}),
       ...(personalTab.value === 'photos' ? { photosOnly: true } : {}),
-    })
+    }, active.signal)
     if (request === serial) {
       posts.value = more ? [...posts.value, ...result.items] : result.items
       cursor.value = result.nextCursor
@@ -225,6 +254,8 @@ watch(personalTab, () => {
 onBeforeUnmount(() => {
   serial++
   summarySerial++
+  postsController?.abort()
+  summaryController?.abort()
   photoSerial++
   clearPhoto()
   photo.value = undefined
@@ -296,14 +327,14 @@ const saveState = useSaveState({
   <PullToRefresh :refresh="() => load()" :disabled="loading">
   <section
     v-if="route.query.welcome === '1'"
-    class="paper-panel p-5 mb-6"
+    class="profile-welcome"
     aria-labelledby="welcome-title"
   >
     <h2 id="welcome-title" class="text-lg font-medium text-[#3d5634]">
       账号创建成功，欢迎来到之间。
     </h2>
     <p class="page-description mt-2">
-      这是你的个人空间。可以先写一条仅自己可见的记录，或建个圈子，再邀请朋友加入。
+      从今天的一句话开始，仅自己可见。
     </p>
     <div class="flex flex-wrap gap-3 mt-4">
       <button
@@ -313,13 +344,13 @@ const saveState = useSaveState({
       >
         写第一条私密记录
       </button>
-      <button type="button" class="button" @click="space.createCircleOpen = true">
+      <button type="button" class="text-link" @click="space.createCircleOpen = true">
         创建第一个圈子
       </button>
-      <RouterLink to="/security" class="button">生成账号恢复码</RouterLink>
+      <RouterLink to="/security" class="text-link">生成账号恢复码</RouterLink>
     </div>
   </section>
-  <section v-if="auth.user" class="paper-panel profile-home-card">
+  <section v-if="auth.user" class="profile-home-card" :class="{ 'profile-custom-cover': auth.user.profileCoverUrl && !coverFailed }">
     <div class="personal-profile-cover">
       <ResponsiveImage
         sizes="(max-width: 767px) 100vw, 900px"
@@ -333,7 +364,7 @@ const saveState = useSaveState({
         class="size-full"
         :style="{ objectPosition: '50% ' + (auth.user.profileCoverPosition ?? 50) + '%' }"
         @error="coverFailed = true"
-      /><span class="personal-cover-kicker">A LITTLE SPACE OF MY OWN</span>
+      />
       <button type="button" class="personal-cover-edit" @click="editCover = true">
         <Camera :size="14" />更换封面
       </button>
@@ -346,25 +377,18 @@ const saveState = useSaveState({
           aria-label="编辑头像和个人资料"
           @click="edit = true"
         >
-          <Avatar :user="auth.user" :size="88" />
+          <Avatar :user="auth.user" :size="64" />
         </button>
-        <div class="profile-header-actions">
-          <RouterLink v-if="notice.canManage" to="/admin" class="button button-primary">
-            <ShieldCheck :size="15" />站点管理
-          </RouterLink>
-          <button class="button" @click="edit = true"><Pencil :size="15" />编辑资料</button
-          ><button type="button" class="button" @click="settingsOpen = true">
-            <Settings2 :size="16" />设置
-          </button>
+        <div class="profile-introduction">
+          <h1>{{ auth.user.displayName }}</h1>
+          <p class="profile-handle">@{{ auth.user.username }}</p>
         </div>
       </div>
-      <div class="profile-introduction">
-        <span class="profile-overline">我的空间</span>
-        <h1>{{ auth.user.displayName }}</h1>
-        <p class="profile-handle">@{{ auth.user.username }}</p>
-        <p class="profile-bio">
-          {{ auth.user.bio || '在这里，慢慢收集生活里值得记住的片刻。' }}
-        </p>
+      <p v-if="auth.user.bio" class="profile-bio">{{ auth.user.bio }}</p>
+      <div class="profile-header-actions">
+        <button type="button" class="text-link" @click="edit = true"><Pencil :size="15" aria-hidden="true" />编辑资料</button>
+        <button type="button" class="text-link" @click="settingsOpen = true"><Settings2 :size="16" aria-hidden="true" />设置</button>
+        <RouterLink v-if="notice.canManage" to="/admin" class="text-link"><ShieldCheck :size="15" aria-hidden="true" />站点管理</RouterLink>
       </div>
       <div class="profile-stats" aria-label="我的空间统计">
         <span
@@ -381,14 +405,8 @@ const saveState = useSaveState({
     </div>
   </section>
   <nav class="profile-shortcuts profile-library profile-management profile-primary-shortcuts" aria-label="个人常用入口">
-    <RouterLink to="/relationships"
-      ><BookHeart :size="20" /><span><strong>关系档案</strong><small>把重要的朋友和共同经历记在心里</small></span
-      ><ChevronRight :size="16"
-    /></RouterLink>
-    <RouterLink to="/mood-journals"
-      ><BookHeart :size="20" /><span><strong>心情与生活手记</strong><small>给每天的心情留一个位置</small></span
-      ><ChevronRight :size="16"
-    /></RouterLink>
+
+
     <RouterLink to="/saved"
       ><Bookmark :size="20" /><span><strong>我的收藏</strong><small>把喜欢的故事留好</small></span
       ><ChevronRight :size="16"
@@ -398,21 +416,24 @@ const saveState = useSaveState({
         ><strong>我的草稿</strong><small>还没写完的那一页</small></span
       ><ChevronRight :size="16"
     /></RouterLink>
-    <RouterLink to="/security" class="profile-security-entry"
+
+  </nav>
+  <details class="profile-tools-compact"><summary>个人工具与账号</summary><nav class="profile-shortcuts profile-library profile-management" aria-label="个人工具与账号">    <RouterLink to="/relationships"
+      ><BookHeart :size="20" /><span><strong>关系档案</strong><small>把重要的朋友和共同经历记在心里</small></span
+      ><ChevronRight :size="16"
+    /></RouterLink>    <RouterLink to="/mood-journals"
+      ><BookHeart :size="20" /><span><strong>心情与生活手记</strong><small>给每天的心情留一个位置</small></span
+      ><ChevronRight :size="16"
+    /></RouterLink>    <RouterLink to="/security" class="profile-security-entry"
       ><ShieldCheck :size="20" /><span
         ><strong>账号安全</strong><small>邮箱找回 · 密码与恢复码</small></span
       ><ChevronRight :size="16"
-    /></RouterLink>
-  </nav>
-  <button type="button" class="profile-logout-entry" @click="logout">
-    <LogOut :size="17" /><span>退出登录</span>
-  </button>
+    /></RouterLink></nav><button type="button" class="profile-logout-entry" @click="logout"><LogOut :size="17" /><span>退出登录</span></button></details>
   <div class="profile-posts-heading">
     <div>
       <h2>我留下的小事</h2>
-      <p>日常、回忆与照片，拼出你的生活。</p>
     </div>
-    <button type="button" class="button button-primary" @click="space.openComposer('NOTE', 'self')">
+    <button v-if="posts.length" type="button" class="button button-primary" @click="space.openComposer('NOTE', 'self')">
       <Plus :size="16" />写一件小事
     </button>
   </div>
@@ -488,10 +509,10 @@ const saveState = useSaveState({
     </div>
     <EmptyState
       v-if="!loading && !loadError && !posts.length"
-      title="你还没留下第一件小事"
-      text="不必想好完整的自我介绍，从今天的一句话开始。"
-      ><button class="button button-primary mt-3" @click="space.openComposer()">
-        写点什么
+      :title="personalEmpty.title"
+      :text="personalEmpty.text"
+      ><button v-if="personalTab !== 'all' || route.query.welcome !== '1'" type="button" class="button button-primary profile-empty-action mt-3" @click="startPersonalRecord">
+        {{ personalEmpty.action }}
       </button></EmptyState
     ><button
       v-if="cursor && !loadError"
@@ -656,3 +677,7 @@ const saveState = useSaveState({
   >
   <ProfileCoverEditor :open="editCover" @close="editCover = false" />
 </template>
+
+<style scoped>
+.profile-empty-action { min-height: 44px; }
+</style>

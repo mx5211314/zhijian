@@ -40,7 +40,7 @@ export const useNoticeStore = defineStore('notice', () => {
     const row = items.value.find((item) => item.id === id && item.revision === revision)
     if (row && !row.read) {
       row.read = true
-      unread.value = Math.max(0, unread.value - 1)
+      if (row.requiresAttention !== false) unread.value = Math.max(0, unread.value - 1)
     }
   }
   function reset() {

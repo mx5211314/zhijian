@@ -5,7 +5,7 @@ const reportFailure = useOperationFeedback()
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import {
   ArrowLeft,
-  CalendarDays,
+  ArrowUpRight,
   Check,
   Copy,
   LoaderCircle,
@@ -28,6 +28,7 @@ import { circleCoverUrl, circleThemeStyle } from '../lib/circle-appearance'
 import { copyText } from '../lib/clipboard'
 import { useInviteStatus } from '../composables/use-invite-status'
 import { useBrowsingMemory } from '../composables/use-browsing-memory'
+import { useDetailsMenu } from '../composables/use-details-menu'
 import type { Circle, Invite, InviteSummary, Member, Post } from '../types'
 import PostCard from '../components/PostCard.vue'
 import RecordSort from '../components/RecordSort.vue'
@@ -49,6 +50,7 @@ const MoodJournalView = lazyFeature(() => import('./MoodJournalView.vue'))
 import EmptyState from '../components/EmptyState.vue'
 import Avatar from '../components/Avatar.vue'
 import BaseModal from '../components/BaseModal.vue'
+import CopyGuidance from '../components/CopyGuidance.vue'
 import MemberActionReasonModal from '../components/MemberActionReasonModal.vue'
 import EditCircleModal from '../components/EditCircleModal.vue'
 import { circleOrganization, archiveImpactMessage } from '../lib/circle-organization'
@@ -57,6 +59,8 @@ const route = useRoute(),
   auth = useAuthStore(),
   space = useSpaceStore()
 const confirmation = useConfirmationStore()
+const managerMenu = useDetailsMenu()
+const toolsMenu = useDetailsMenu()
 const circle = ref<Circle>(),
   posts = ref<Post[]>([]),
   members = ref<Member[]>([]),
@@ -64,6 +68,7 @@ const circle = ref<Circle>(),
   error = ref(''),
   cursor = ref<number>()
 const recordSort = ref<RecordSortMode>('newest')
+const participatedOnly = ref(false)
 const sortCursor = ref<string>()
 const circleTabs = ['all', 'memories', 'photos', 'activities', 'anniversaries', 'polls', 'checklists', 'ledgers', 'footprints', 'files', 'items', 'mood-journals'] as const
 watch(() => space.postChange, change => {
@@ -88,6 +93,7 @@ const inviteOpen = ref(false),
   busy = ref(false),
   invite = ref<Invite>(),
   inviteError = ref(''),
+  manualCopy = ref(false),
   copied = ref(false)
 const membersModal = ref<InstanceType<typeof BaseModal>>()
 const memberActionReasonOpen = ref(false), memberActionReason = ref('')
@@ -123,9 +129,17 @@ const inviteUrl = computed(() =>
   invite.value ? window.location.origin + '/invite/' + invite.value.token : '',
 )
 const isManager = computed(() => owner.value || circle.value?.myRole === 'ADMIN')
-const circleToolTabs = ['checklists', 'ledgers', 'polls', 'activities', 'anniversaries', 'footprints', 'files', 'items', 'mood-journals'] as const
+watch([inviteUrl, inviteOpen], () => { manualCopy.value = false })
+const descriptionExpanded = ref(false)
+const descriptionCharacters = computed(() => Array.from(circle.value?.description.trim() ?? ''))
+const hasLongDescription = computed(() => descriptionCharacters.value.length > 80)
+const visibleDescription = computed(() => hasLongDescription.value && !descriptionExpanded.value
+  ? descriptionCharacters.value.slice(0, 80).join('') + '…'
+  : circle.value?.description ?? '')
+watch(id, () => { descriptionExpanded.value = false })
+const circleToolTabs = ['memories', 'checklists', 'ledgers', 'polls', 'anniversaries', 'footprints', 'files', 'items', 'mood-journals'] as const
 const circleToolLabel = computed(() => ({
-  checklists: '共同清单', ledgers: '账本', polls: '圈内投票', activities: '小活动',
+  memories: '共同回忆', checklists: '共同清单', ledgers: '账本', polls: '圈内投票',
   anniversaries: '纪念日', footprints: '足迹地图', files: '文件资料', items: '共享物品', 'mood-journals': '心情手记',
 }[tab.value as (typeof circleToolTabs)[number]] ?? '') )
 const copying = ref(false)
@@ -238,8 +252,12 @@ function homeAccessLost() {
 let pendingChanges: Map<number, Post | null> | undefined
 useBrowsingMemory({
   key: () => 'circle:' + id.value + ':' + tab.value,
-  state: () => ({ recordSort: recordSort.value }),
-  apply: state => { recordSort.value = restoredRecordSort(state.recordSort) },
+  state: () => ({ recordSort: recordSort.value, participated: participatedOnly.value }),
+  apply: state => {
+    const legacyParticipated = state.recordSort === 'participated'
+    recordSort.value = legacyParticipated ? 'newest' : restoredRecordSort(state.recordSort)
+    participatedOnly.value = legacyParticipated || state.participated === true
+  },
   count: () => tab.value === 'all' || tab.value === 'memories' ? posts.value.length : 0,
   hasMore: () => (tab.value === 'all' || tab.value === 'memories') && (!!cursor.value || !!sortCursor.value),
   loading: () => loading.value || tab.value === 'photos', error: () => error.value, loadMore: () => load(true),
@@ -273,7 +291,7 @@ async function load(more = false) {
             circleId,
             kind: currentTab === 'memories' ? 'MEMORY' : undefined,
             cursor: more ? cursor.value : undefined,
-            sort: recordSort.value,
+            sort: participatedOnly.value ? 'participated' : recordSort.value,
             sortCursor: more ? sortCursor.value : undefined,
           }, active.signal).then((result) => {
       if (request === serial && !active.signal.aborted) {
@@ -306,7 +324,7 @@ async function load(more = false) {
   }
 }
 watch(
-  [id, () => space.refreshKey, tab, recordSort],
+  [id, () => space.refreshKey, tab, recordSort, participatedOnly],
   () => {
     void load()
   },
@@ -364,6 +382,7 @@ async function copy() {
   copying.value = true
   copied.value = false
   inviteError.value = ''
+  manualCopy.value = false
   try {
     await checkInvite()
     if (inviteState.value !== 'available' || !invite.value) return
@@ -374,11 +393,11 @@ async function copy() {
     }
     inviteInput.value?.focus()
     inviteInput.value?.select()
-    inviteError.value = '链接已选中，请按 Ctrl+C 复制；也可以长按选择。'
+    manualCopy.value = true
   } catch {
     inviteInput.value?.focus()
     inviteInput.value?.select()
-    inviteError.value = '链接已选中，请按 Ctrl+C 复制；也可以长按选择。'
+    manualCopy.value = true
   } finally {
     copying.value = false
   }
@@ -618,7 +637,7 @@ async function leave() {
 function update(post: Post) {
   pendingChanges?.set(post.id, post)
   posts.value = posts.value.map((p) => (p.id === post.id ? post : p))
-  if (recordSort.value !== 'newest') void load()
+  if (participatedOnly.value || recordSort.value !== 'newest') void load()
 }
 function deleted(postId: number) {
   pendingChanges?.set(postId, null)
@@ -627,14 +646,14 @@ function deleted(postId: number) {
 </script>
 <template>
   <PullToRefresh :refresh="refreshHome" :disabled="loading || !['all', 'memories'].includes(tab)">
-  <RouterLink to="/circles" class="text-link mb-5"><ArrowLeft :size="13" />回到我的圈子</RouterLink>
+  <RouterLink to="/circles" class="text-link circle-back-link"><ArrowLeft :size="13" aria-hidden="true" />回到我的圈子</RouterLink>
   <p v-if="error" class="error-text" role="alert">{{ error }}</p>
   <button v-if="error" type="button" class="button mt-3 mb-4" :disabled="loading" @click="load()">重试加载圈子</button>
   <div :aria-busy="loading" role="status" v-if="loading && !circle" class="loading">
     <LoaderCircle :size="18" class="spinner" />正在走进圈子…
   </div>
   <template v-if="circle"
-    ><section class="circle-personality" aria-label="圈子封面和简介" data-circle-home-section="about" :style="circleThemeStyle(circle.theme)">
+    ><section class="circle-personality circle-reading-header" :class="{ 'circle-custom-cover': !!circle.coverMediaId }" aria-label="圈子封面和简介" data-circle-home-section="about" :style="circleThemeStyle(circle.theme)">
       <div class="circle-cover">
         <ResponsiveImage
           :src="circleCoverUrl(circle)"
@@ -643,35 +662,42 @@ function deleted(postId: number) {
           :alt="circle.name + '封面'"
           :style="{ objectPosition: '50% ' + (circle.coverPosition ?? 50) + '%' }"
         />
-        <h1>{{ circle.name }}</h1>
-        <span
-          class="absolute z-1 top-4 right-4 text-[11px] text-white/90 bg-black/20 backdrop-blur-sm px-2 py-1 rounded-full flex items-center gap-1.5"
-          ><LockKeyhole :size="10" />{{
-            circle.status === 'ARCHIVED' ? '已归档' : '私密圈子'
-          }}</span
-        >
       </div>
       <div class="circle-about">
-        <p>{{ circle.description || '一些只属于我们的故事，从这里开始。' }}</p>
-        <p role="alert" v-if="circle.status === 'ARCHIVED'" class="error-text mt-3">
-          这个圈子已归档，内容仍可查看，发布和邀请暂时关闭。
-        </p>
-        <div class="flex justify-end gap-3 flex-wrap mt-3">
+        <div class="circle-title-row">
+          <div class="circle-title-copy">
+            <h1>{{ circle.name }}</h1>
+            <span class="circle-visibility"><LockKeyhole :size="12" aria-hidden="true" />{{ circle.status === 'ARCHIVED' ? '已归档' : '私密圈子' }}</span>
+          </div>
+        <div v-if="isManager" class="circle-heading-actions">
           <RouterLink v-if="isManager && tab !== 'all'" :to="'/circles/' + circle.id + '/requests'" class="button button-small">入圈申请<span v-if="circle.pendingJoinCount" class="join-count">{{ circle.pendingJoinCount }}</span></RouterLink>
-            <details v-if="isManager" class="circle-manager-menu">
+            <details
+              v-if="isManager"
+              :ref="managerMenu.bind"
+              class="circle-manager-menu"
+              @keydown="managerMenu.onKeydown"
+              @click="managerMenu.onClick"
+            >
               <summary>圈子管理</summary>
               <div class="circle-manager-panel" aria-label="圈子管理操作">
                 <button v-if="circle.status === 'ACTIVE'" type="button" class="button button-small" @click="editOpen = true">编辑圈子</button>
                 <button v-if="circle.status === 'ACTIVE'" type="button" class="button button-small" @click="openInvite"><UserPlus :size="13" />邀请朋友</button>
                 <button v-if="circle.status === 'ACTIVE'" type="button" class="button button-small" @click="loadInvites">管理邀请</button>
+                <button v-if="circle.status === 'ACTIVE' && !circle.announcement && !editingAnnouncement" type="button" class="button button-small" @click="editingAnnouncement = true">添加公告</button>
                 <button v-if="owner && circle.status === 'ACTIVE'" type="button" class="button button-small button-danger" @click="archive">归档</button>
                 <button v-if="owner && circle.status === 'ARCHIVED'" type="button" class="button button-small" @click="restore">恢复</button>
               </div>
             </details>
         </div>
+        </div>
+        <p v-if="circle.description" :id="'circle-description-' + circle.id" class="circle-description">{{ visibleDescription }}</p>
+        <button v-if="hasLongDescription" type="button" class="text-link circle-description-toggle" :aria-expanded="descriptionExpanded" :aria-controls="'circle-description-' + circle.id" @click="descriptionExpanded = !descriptionExpanded">{{ descriptionExpanded ? '收起圈子简介' : '展开圈子简介' }}</button>
+        <p role="alert" v-if="circle.status === 'ARCHIVED'" class="error-text mt-3">
+          这个圈子已归档，内容仍可查看，发布和邀请暂时关闭。
+        </p>
       </div>
     </section>
-        <section class="paper-panel p-4 mt-5 circle-home-announcement" aria-label="圈内公告" data-circle-home-section="announcement">
+        <section v-if="circle.announcement || editingAnnouncement" class="paper-panel p-4 mt-5 circle-home-announcement" aria-label="圈内公告" data-circle-home-section="announcement">
           <div class="flex items-center justify-between gap-3">
             <h2 class="text-[12px] text-[#587247]">圈内公告</h2>
             <button
@@ -713,10 +739,6 @@ function deleted(postId: number) {
 
     <CircleHomeAttention v-if="tab === 'all'" :key="circle.id" :circle="circle" :refresh-key="space.refreshKey + homeRefreshKey" @access-lost="homeAccessLost" />
     <section :aria-label="['all', 'memories'].includes(tab) ? '最新记录' : '圈子内容'" class="circle-home-records" data-circle-home-section="records">
-      <div v-if="tab === 'all' || tab === 'memories'" class="circle-home-heading">
-        <h2>最新记录</h2>
-        <button type="button" class="button button-primary button-small" :disabled="circle.status === 'ARCHIVED'" @click="space.openComposer('NOTE', circle.id)"><Plus :size="13" />记一下</button>
-      </div>
     <div class="feed-tabs circle-tabs">
       <div class="tabs circle-primary-tabs" role="group" aria-label="圈子主要内容">
         <button
@@ -726,15 +748,15 @@ function deleted(postId: number) {
           :aria-pressed="tab === 'all'"
           @click="tab = 'all'"
         >
-          所有小事</button
+          记录</button
         ><button
           class="tab"
           type="button"
-          :class="{ selected: tab === 'memories' }"
-          :aria-pressed="tab === 'memories'"
-          @click="tab = 'memories'"
+          :class="{ selected: tab === 'activities' }"
+          :aria-pressed="tab === 'activities'"
+          @click="tab = 'activities'"
         >
-          共同回忆</button
+          活动</button
         ><button
           class="tab"
           :class="{ selected: tab === 'photos' }"
@@ -743,26 +765,45 @@ function deleted(postId: number) {
         >
           相册</button>
       </div>
-      <details class="circle-tools-menu">
+      <details
+        :ref="toolsMenu.bind"
+        class="circle-tools-menu"
+        @keydown="toolsMenu.onKeydown"
+        @click="toolsMenu.onClick"
+      >
         <summary>圈子工具<span v-if="circleToolLabel" class="circle-tool-current">{{ circleToolLabel }}</span></summary>
-        <div class="tabs circle-tool-tabs" role="group" aria-label="其他圈子工具">
-          <RouterLink :to="'/circles/' + circle.id + '/habits'" class="tab">共同习惯</RouterLink>
-          <RouterLink :to="{ path: '/capsules', query: { circle: String(circle.id) } }" class="tab">时间胶囊</RouterLink>
-          <RouterLink :to="'/circles/' + circle.id + '/memory-calls'" class="tab">回忆征集</RouterLink>
-          <RouterLink :to="'/circles/' + circle.id + '/memory-games'" class="tab">回忆小游戏</RouterLink>
-          <button type="button" class="tab" :class="{ selected: tab === 'mood-journals' }" :aria-pressed="tab === 'mood-journals'" @click="tab = 'mood-journals'">心情手记</button>
-          <button type="button" class="tab" :class="{ selected: tab === 'checklists' }" :aria-pressed="tab === 'checklists'" @click="tab = 'checklists'">共同清单</button>
-          <button type="button" class="tab" :class="{ selected: tab === 'ledgers' }" :aria-pressed="tab === 'ledgers'" @click="tab = 'ledgers'">账本</button>
-          <button type="button" class="tab" :class="{ selected: tab === 'polls' }" :aria-pressed="tab === 'polls'" @click="tab = 'polls'">圈内投票</button>
-          <button type="button" class="tab" :class="{ selected: tab === 'activities' }" :aria-pressed="tab === 'activities'" @click="tab = 'activities'"><CalendarDays :size="14" aria-hidden="true" />小活动</button>
-          <button type="button" class="tab" :class="{ selected: tab === 'anniversaries' }" :aria-pressed="tab === 'anniversaries'" @click="tab = 'anniversaries'">纪念日</button>
-          <button type="button" class="tab" :class="{ selected: tab === 'footprints' }" :aria-pressed="tab === 'footprints'" @click="tab = 'footprints'">足迹地图</button>
-          <button type="button" class="tab" :class="{ selected: tab === 'files' }" :aria-pressed="tab === 'files'" @click="tab = 'files'">文件资料</button>
-          <button type="button" class="tab" :class="{ selected: tab === 'items' }" :aria-pressed="tab === 'items'" @click="tab = 'items'">共享物品</button>
+        <div class="circle-tool-groups">
+          <section aria-label="回忆与陪伴"><h3>回忆与陪伴</h3><div class="tabs circle-tool-tabs">
+            <button type="button" class="tab" :class="{ selected: tab === 'memories' }" :aria-pressed="tab === 'memories'" @click="tab = 'memories'">共同回忆</button>
+            <RouterLink :to="'/circles/' + circle.id + '/habits'" class="tab circle-tool-link">共同习惯<ArrowUpRight :size="13" aria-hidden="true" /></RouterLink>
+            <RouterLink :to="{ path: '/capsules', query: { circle: String(circle.id) } }" class="tab circle-tool-link">时间胶囊<ArrowUpRight :size="13" aria-hidden="true" /></RouterLink>
+            <RouterLink :to="'/circles/' + circle.id + '/memory-calls'" class="tab circle-tool-link">回忆征集<ArrowUpRight :size="13" aria-hidden="true" /></RouterLink>
+            <RouterLink :to="'/circles/' + circle.id + '/memory-games'" class="tab circle-tool-link">回忆小游戏<ArrowUpRight :size="13" aria-hidden="true" /></RouterLink>
+            <button type="button" class="tab" :class="{ selected: tab === 'mood-journals' }" :aria-pressed="tab === 'mood-journals'" @click="tab = 'mood-journals'">心情手记</button>
+          </div></section>
+          <section aria-label="一起办事"><h3>一起办事</h3><div class="tabs circle-tool-tabs">
+            <button type="button" class="tab" :class="{ selected: tab === 'checklists' }" :aria-pressed="tab === 'checklists'" @click="tab = 'checklists'">共同清单</button>
+            <button type="button" class="tab" :class="{ selected: tab === 'ledgers' }" :aria-pressed="tab === 'ledgers'" @click="tab = 'ledgers'">账本</button>
+            <button type="button" class="tab" :class="{ selected: tab === 'polls' }" :aria-pressed="tab === 'polls'" @click="tab = 'polls'">圈内投票</button>
+            <button type="button" class="tab" :class="{ selected: tab === 'anniversaries' }" :aria-pressed="tab === 'anniversaries'" @click="tab = 'anniversaries'">纪念日</button>
+          </div></section>
+          <section aria-label="资料与足迹"><h3>资料与足迹</h3><div class="tabs circle-tool-tabs">
+            <button type="button" class="tab" :class="{ selected: tab === 'footprints' }" :aria-pressed="tab === 'footprints'" @click="tab = 'footprints'">足迹地图</button>
+            <button type="button" class="tab" :class="{ selected: tab === 'files' }" :aria-pressed="tab === 'files'" @click="tab = 'files'">文件资料</button>
+            <button type="button" class="tab" :class="{ selected: tab === 'items' }" :aria-pressed="tab === 'items'" @click="tab = 'items'">共享物品</button>
+          </div></section>
         </div>
       </details>
       <span v-if="tab === 'all' || tab === 'memories'" class="text-[11px] text-[#656e5c] circle-post-count">{{ circle.postCount }} 件小事</span>
     </div>
+      <div v-if="tab === 'all' || tab === 'memories'" class="circle-home-heading">
+        <h2>最新记录</h2>
+        <RecordSort v-if="!participatedOnly" v-model="recordSort" />
+        <button type="button" class="button button-primary button-small" :disabled="circle.status === 'ARCHIVED'" @click="space.openComposer('NOTE', circle.id)"><Plus :size="13" />记一下</button>
+      </div>
+      <label v-if="tab === 'all' || tab === 'memories'" class="content-photo-filter circle-participation-filter">
+        <input type="checkbox" v-model="participatedOnly" />我参与过的共同回忆
+      </label>
     <CircleSharedItems v-if="tab === 'items'" :key="circle.id" :circle-id="circle.id" :archived="circle.status === 'ARCHIVED'" :initial-id="Number(route.query.item) || undefined" />
     <MoodJournalView v-else-if="tab === 'mood-journals'" :key="circle.id" :circle-id="circle.id" />
     <CircleFiles v-else-if="tab === 'files'" :key="circle.id" :circle-id="circle.id" :archived="circle.status === 'ARCHIVED'" />
@@ -781,7 +822,6 @@ function deleted(postId: number) {
     <CircleFootprints v-else-if="tab === 'footprints'" :key="circle.id" :circle-id="circle.id" :archived="circle.status === 'ARCHIVED'" />
     <template v-else>
       <CirclePins v-if="pinsReady" :circle-id="circle.id" :kind="tab === 'memories' ? 'MEMORY' : undefined" />
-      <RecordSort v-model="recordSort" class="mb-4" />
       <PostCard
         v-for="(post, index) in posts"
         :key="post.id"
@@ -795,13 +835,13 @@ function deleted(postId: number) {
       </div>
       <EmptyState
         v-if="!loading && !error && !posts.length"
-        :title="recordSort === 'participated' ? '还没有你参与过的共同回忆' : '这本故事，还没开始写'"
-        :text="recordSort === 'participated' ? '自己发起或补充过的共同回忆会出现在这里。' : '记下一次见面、一张照片，或者一句只有你们懂的话。'"
+        :title="participatedOnly ? '还没有你参与过的共同回忆' : '这本故事，还没开始写'"
+        :text="participatedOnly ? '自己发起或补充过的共同回忆会出现在这里。' : '记下一次见面、一张照片，或者一句只有你们懂的话。'"
       >
         <button
-          v-if="recordSort === 'participated'"
+          v-if="participatedOnly"
           class="button mt-3"
-          @click="recordSort = 'newest'"
+          @click="participatedOnly = false"
         >查看全部记录</button>
         <button
           v-else
@@ -833,11 +873,11 @@ function deleted(postId: number) {
                 :size="29"
               />
             </div>
-            <span class="text-[11px] text-[#646e57]">{{ circle.memberCount }} 位朋友</span>
+            <span class="text-[11px] text-[#646e57]">{{ circle.memberCount }} 位成员</span>
           </button>
 
       </div>
-        <RouterLink :to="'/circles/' + circle.id + '/welcome'" class="paper-panel flex items-center justify-between gap-3 p-4 mt-3">
+        <RouterLink :to="'/circles/' + circle.id + '/welcome'" class="paper-panel flex items-center justify-between gap-3 p-4 mt-3 circle-welcome-entry">
           <span><strong class="block text-[13px] text-[#526d40]">新人欢迎页</strong><span class="block text-[11px] text-[#6d775f] mt-1">认识这个圈子，看看精选故事，也介绍一下自己。</span></span>
           <span class="text-[12px] text-[#617a4c] shrink-0">从这里开始 →</span>
         </RouterLink>
@@ -904,6 +944,7 @@ function deleted(postId: number) {
         </button>
       </div>
       <p v-if="inviteState === 'checking'" class="field-hint" role="status">正在核对邀请状态…</p>
+      <CopyGuidance v-if="manualCopy && inviteState === 'available'" />
       <p class="field-hint">请单独发给朋友，审批前核对账号和申请说明。转发链接也不能绕过审批。</p>
       <button class="text-link !text-[#876452]" :disabled="busy" @click="revoke">
         撤销这条邀请
@@ -964,7 +1005,8 @@ function deleted(postId: number) {
       <div class="flex-1">
         <div class="text-[12px] text-[#5b704d]">
           {{ member.user.displayName
-          }}<span v-if="member.role === 'OWNER'" class="memory-tag ml-2">圈主</span>
+          }}<span v-if="member.user.id === auth.user?.id" class="memory-tag ml-2">我</span
+          ><span v-if="member.role === 'OWNER'" class="memory-tag ml-2">圈主</span>
         </div>
         <p class="text-[11px] text-[#676f5d] mt-1">{{ member.user.bio || '一起留下更多故事。' }}</p>
         <p class="text-[11px] text-[#858a7c] mt-1">加入于 {{ fullDate(member.joinedAt) }}</p>
@@ -1040,10 +1082,51 @@ function deleted(postId: number) {
 .circle-home-entry { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; min-height: 64px; padding: 12px; text-align: left; border: 1px solid #e1e5d9; border-radius: 10px; color: #526849; font-size: 14px; overflow-wrap: anywhere; }
 .circle-home-entry small { display: block; margin-top: 4px; color: #656e5c; font-size: 12px; }
 .circle-home-entrances > a { min-height: 44px; overflow-wrap: anywhere; }
+.circle-home-entrances .circle-welcome-entry { flex-wrap: wrap; }
+.circle-welcome-entry > span { min-width: 0; max-width: 100%; }
+.circle-welcome-entry > span:last-child { flex-shrink: 1; }
 .circle-about > p, .circle-cover h1 { overflow-wrap: anywhere; }
 .circle-home-announcement .text-link { min-height: 44px; }
 @media (max-width: 480px) {
   .circle-home-entry-grid { grid-template-columns: minmax(0, 1fr); }
-  .circle-cover h1 { right: 20px; }
+}
+.circle-back-link { min-height: 44px; margin-bottom: 4px; }
+.circle-reading-header { position: relative; }
+.circle-back-link svg { flex-shrink: 0; }
+.circle-reading-header .circle-cover { height: 72px; border-radius: 12px 12px 0 0; box-shadow: none; }
+.circle-reading-header.circle-custom-cover .circle-cover { height: 144px; }
+.circle-reading-header .circle-about { margin-top: 0; padding: 12px 14px; border-radius: 0 0 12px 12px; }
+.circle-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.circle-title-copy { min-width: 0; flex: 1; }
+.circle-title-copy h1 { margin: 0; color: var(--circle-color); font: 600 22px/1.4 'Songti SC', SimSun, serif; overflow-wrap: anywhere; }
+.circle-visibility { display: inline-flex; align-items: center; gap: 5px; color: #596653; font-size: 12px; }
+.circle-visibility svg { flex-shrink: 0; }
+.circle-heading-actions { display: flex; flex: 0 1 auto; justify-content: flex-end; gap: 8px; flex-wrap: wrap; min-width: 0; max-width: 100%; margin-left: auto; }
+.circle-description { margin-top: 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.circle-description-toggle { min-height: 44px; white-space: normal; text-align: left; }
+.circle-home-records { margin-top: 8px; }
+.circle-home-records > .circle-home-heading { flex-wrap: nowrap; gap: 8px; margin-top: 2px; }
+.circle-home-records > .circle-home-heading h2 { flex-shrink: 0; }
+.circle-home-records > .circle-home-heading > .button { flex-shrink: 0; min-height: 44px; }
+.circle-heading-actions .circle-manager-panel { left: auto; right: 0; max-width: calc(100vw - 32px); }
+.circle-home-heading > .record-sort { width: min(38%, 180px); min-width: 0; gap: 0; }
+.circle-home-heading > .record-sort :deep(.filter-select-trigger) { min-height: 44px; padding-inline: 8px; gap: 5px; }
+.circle-home-records .circle-tabs { margin-block: 0 10px; gap: 8px; }
+.circle-home-records .circle-primary-tabs { flex: 0 1 auto; width: auto; gap: clamp(8px, 2vw, 24px) !important; }
+.circle-home-records .circle-primary-tabs > .tab { justify-content: center; min-width: 44px; }
+.circle-home-records .circle-tools-menu { margin-left: auto; }
+.circle-home-records .circle-tools-menu > summary { padding-inline: 8px; }
+.circle-home-records .circle-tools-menu[open] { flex-basis: 100%; }
+:root[data-accessibility-large-text] .circle-home-records > .circle-home-heading { flex-wrap: wrap; }
+:root[data-accessibility-large-text] .circle-home-heading > .record-sort { width: min(100%, 240px); }
+:root[data-accessibility-large-text] .circle-title-row { flex-wrap: wrap; }
+:root[data-accessibility-large-text] .circle-title-copy { flex-basis: 100%; }
+:root[data-accessibility-large-text] .circle-reading-header .circle-cover { min-height: 8rem; }
+@media (max-width: 767px) {
+  .circle-reading-header .circle-cover { height: 48px; }
+  .circle-reading-header.circle-custom-cover .circle-cover { height: 128px; }
+  .circle-reading-header .circle-about { padding: 8px 12px; }
+  .circle-title-copy h1 { font-size: 20px; }
+  .circle-home-records .circle-primary-tabs { gap: 4px !important; }
 }
 </style>

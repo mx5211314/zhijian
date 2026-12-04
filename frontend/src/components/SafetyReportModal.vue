@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppSelect from './AppSelect.vue'
 import { ref, watch } from 'vue'
 import { LoaderCircle, Send } from '@lucide/vue'
 import BaseModal from './BaseModal.vue'
@@ -50,12 +51,12 @@ async function submit() {
       <p class="field-hint">举报只会进入授权审核流程，对方看不到你的身份或说明。</p>
       <label class="field">
         <span class="field-label">举报原因</span>
-        <select v-model="reason" class="input">
+        <AppSelect v-model="reason" class="input">
           <option value="SPAM">垃圾或误导内容</option>
           <option value="HARASSMENT">骚扰或攻击</option>
           <option value="PRIVACY">侵犯隐私或未经同意分享</option>
           <option value="OTHER">其他需要留意的情况</option>
-        </select>
+        </AppSelect>
       </label>
       <label class="field">
         <span class="field-label">补充说明（可选）</span>

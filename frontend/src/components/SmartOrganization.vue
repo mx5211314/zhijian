@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppSelect from './AppSelect.vue'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { ScanText, Sparkles } from '@lucide/vue'
 import type { Media } from '../types'
@@ -152,11 +153,11 @@ onBeforeUnmount(() => { clearTimeout(summaryTimer); cancelOcr() })
       <section class="smart-section" aria-label="票据菜单车票文字识别">
         <h3><ScanText :size="16" aria-hidden="true" />识别票据、菜单、车票</h3>
         <p class="field-hint">选择清晰照片，本机识别中英文。首次会从本站加载识别组件。</p>
-        <label class="field"><span class="field-label">识别语言</span><select v-model="language" class="input" :disabled="ocrBusy || disabled"><option value="chi_sim+eng">简体中文与英文</option><option value="eng">英文</option></select></label>
+        <label class="field"><span class="field-label">识别语言</span><AppSelect v-model="language" class="input" :disabled="ocrBusy || disabled"><option value="chi_sim+eng">简体中文与英文</option><option value="eng">英文</option></AppSelect></label>
         <label class="field"><span class="field-label">选择文字照片</span><input type="file" :accept="IMAGE_ACCEPT" :disabled="ocrBusy || disabled" @change="fileOcr" /></label>
         <p class="field-hint">此处选择的照片只用于识别，不会自动加入记录附件。</p>
         <div v-if="photos.length" class="smart-existing">
-          <label class="field"><span class="field-label">从当前记录选择照片</span><select v-model="selectedPhoto" class="input" :disabled="ocrBusy || disabled"><option value="">请选择照片</option><option v-for="(photo, index) in photos" :key="photo.id" :value="photo.id">第 {{ index + 1 }} 张照片</option></select></label>
+          <label class="field"><span class="field-label">从当前记录选择照片</span><AppSelect v-model="selectedPhoto" class="input" :disabled="ocrBusy || disabled"><option value="">请选择照片</option><option v-for="(photo, index) in photos" :key="photo.id" :value="photo.id">第 {{ index + 1 }} 张照片</option></AppSelect></label>
           <button type="button" class="button" :disabled="ocrBusy || disabled || !selectedPhoto" @click="existingOcr">开始本机文字识别</button>
         </div>
         <p v-if="sourceName" class="field-hint">识别来源：{{ sourceName }}</p>

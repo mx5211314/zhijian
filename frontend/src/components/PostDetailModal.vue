@@ -2,7 +2,6 @@
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import {
   CalendarDays,
-  Expand,
   Flag,
   Heart,
   History,
@@ -22,6 +21,8 @@ import {
 } from '@lucide/vue'
 import BaseModal from './BaseModal.vue'
 import DetailText from './DetailText.vue'
+import StoryMoreMenu from './StoryMoreMenu.vue'
+import StoryPhoto from './StoryPhoto.vue'
 import { lockDetailBackground, revealDetailElement } from '../lib/post-detail'
 import { useStoryReadingMemory } from '../composables/use-story-reading-memory'
 import { waitForNotificationTarget } from '../lib/notification-navigation'
@@ -416,6 +417,7 @@ async function saveEdit() {
 <template>
   <BaseModal
     class="post-detail-modal"
+    mobile-full-screen
     :open="!!space.postId"
     :title="detail?.post.kind === 'MEMORY' ? '把回忆，一起写完整' : '小小日常'"
     wide
@@ -461,30 +463,34 @@ async function saveEdit() {
           </div>
         </div>
         <div class="post-detail-controls">
+        <span v-if="detail.post.kind === 'MEMORY'" class="memory-tag"><Users :size="11" />共同记录</span>
+        <StoryMoreMenu label="记录详情更多操作">
+        <p v-if="detail.post.updatedAt && detail.post.updatedAt !== detail.post.createdAt" class="field-hint px-2 py-1">最近修改：{{ recordTime(detail.post.updatedAt) }}</p>
+        <button type="button" class="post-more-action" :disabled="busy || uploading || !!editing" @click="historyOpen = true"><History :size="14" />修改历史</button>
+        <PinButton :post="detail.post" show-label @update="detail.post = $event" />
         <button
           v-if="detail.post.kind === 'NOTE' && detail.post.author.id === auth.user?.id"
-          class="text-link"
+          type="button" class="post-more-action"
           @click="space.openPublication(detail.post.id)"
         >
-          <Share2 :size="14" />分享链接
+          <Share2 :size="14" />创建公开链接
         </button>
-        <span v-if="detail.post.kind === 'MEMORY'" class="memory-tag"
-          ><Users :size="11" />共同记录</span
-        ><button
+        <button
           v-if="detail.post.author.id !== auth.user?.id"
-          class="icon-button"
+          type="button" class="post-more-action"
           :aria-label="'举报来自' + detail.post.author.displayName + '的记录'"
           @click="space.openSafetyReport('POST', detail.post.id)"
         >
-          <Flag :size="12" /></button
+          <Flag :size="14" />举报记录</button
         ><button
           v-if="detail.post.author.id !== auth.user?.id"
-          class="icon-button"
+          type="button" class="post-more-action"
           :aria-label="'屏蔽' + detail.post.author.displayName"
           @click="blockAuthor(detail.post.author.id, detail.post.author.displayName)"
         >
-          <UserRoundX :size="12" />
+          <UserRoundX :size="14" />屏蔽作者
         </button>
+        </StoryMoreMenu>
         </div>
       </div>
       <input
@@ -495,21 +501,8 @@ async function saveEdit() {
         multiple
         @change="uploadEdit"
       />
-      <div class="flex justify-between items-center gap-3 flex-wrap mt-4">
-        <span class="field-hint"
-          >最近修改：{{ recordTime(detail.post.updatedAt || detail.post.createdAt) }}</span
-        >
-        <button
-          class="text-link"
-          :disabled="busy || uploading || !!editing"
-          @click="historyOpen = true"
-        >
-          <History :size="14" />修改历史
-        </button>
-      </div>
-      <section id="story-post" tabindex="-1" class="story-intro story-section mt-5" aria-labelledby="story-body-heading" :class="{ 'interaction-highlight': focused === 'story-post' }">
-        <h3 id="story-body-heading" class="detail-section-title">正文</h3>
-        <div class="flex gap-2 items-center mb-2"><span v-if="detail.post.pinPosition != null" class="pin-badge">置顶</span><PinButton :post="detail.post" @update="detail.post = $event" /></div>
+      <section id="story-post" tabindex="-1" class="story-intro mt-4" aria-label="正文" :class="{ 'interaction-highlight': focused === 'story-post' }">
+        <span v-if="detail.post.pinPosition != null" class="pin-badge mb-2">置顶</span>
         <h3 v-if="detail.post.title" class="text-[22px] text-[#435837] font-medium wrap-anywhere">
           {{ detail.post.title }}
         </h3>
@@ -523,6 +516,7 @@ async function saveEdit() {
           >
             <CalendarDays :size="12" class="shrink-0 mt-0.5" />
             <span class="wrap-anywhere">
+              发生于
               <time v-if="detail.post.occurredOn" :datetime="detail.post.occurredOn">{{
                 fullDate(detail.post.occurredOn)
               }}</time>
@@ -535,7 +529,7 @@ async function saveEdit() {
             <MapPin :size="12" class="shrink-0 mt-0.5" />{{ detail.post.location }}
           </span>
         </div>
-        <DetailText id="story-post-text" class="mt-3" :text="detail.post.body" label="正文" :force-expanded="focused === 'story-post'" :expanded="expandedTexts.has('story-post-text')" @update:expanded="rememberExpandedText('story-post-text', $event)" />
+        <div class="detail-copy mt-3"><p id="story-post-text" class="post-text">{{ detail.post.body }}</p></div>
         <MentionTags :mentions="detail.post.mentions" />
       </section>
       <template v-if="detail.post.kind === 'MEMORY' && detail.post.visibility === 'CIRCLE' && detail.post.circleId">
@@ -555,21 +549,17 @@ async function saveEdit() {
         <h3 id="story-photos-heading" class="detail-section-title">照片 <span class="field-hint">{{ detail.post.images.length }} 张</span></h3>
         <p class="field-hint mb-2 wrap-anywhere">{{ detail.post.author.displayName }} 上传的照片</p>
         <div class="detail-photos" :class="{ single: detail.post.images.length === 1 }">
-          <button
+          <StoryPhoto
             v-for="(image, i) in detail.post.images"
             :key="image.id"
-            type="button"
-            class="story-photo-thumb"
-            :data-story-photo-id="image.id"
+            :image="image"
+            :priority="i === 0"
             :disabled="busy || uploading"
-            :aria-label="
+            :label="
               '查看主记录照片 ' + (i + 1) + '，' + detail.post.author.displayName + '上传'
             "
-            @click="space.openPhotos(photos, image.id)"
-          >
-            <img :src="image.url" :width="image.width" :height="image.height" alt="" :loading="i === 0 ? 'eager' : 'lazy'" :fetchpriority="i === 0 ? 'high' : 'auto'" decoding="async" />
-            <span class="album-expand" aria-hidden="true"><Expand :size="13" /></span>
-          </button>
+            @open="space.openPhotos(photos, image.id)"
+          />
         </div>
       </section>
       <a
@@ -613,39 +603,42 @@ async function saveEdit() {
             ><span class="text-[11px] text-[#666e5a]"
               >{{ relativeDate(contribution.createdAt)
               }}<span v-if="contribution.updatedAt"> · 已编辑</span></span
-            ><button
+            >
+            <StoryMoreMenu v-if="contribution.author.id !== auth.user?.id || contribution.canEdit || contribution.canDelete" :label="contribution.author.displayName + '的补充更多操作'">
+            <button
               v-if="contribution.author.id !== auth.user?.id"
-              class="icon-button !size-6"
+              type="button" class="post-more-action"
               :aria-label="'举报来自' + contribution.author.displayName + '的补充'"
               @click="space.openSafetyReport('CONTRIBUTION', contribution.id)"
             >
-              <Flag :size="12" />
+              <Flag :size="14" />举报补充
             </button>
             <button
               v-if="contribution.author.id !== auth.user?.id"
-              class="icon-button !size-6"
+              type="button" class="post-more-action"
               :aria-label="'屏蔽' + contribution.author.displayName"
               @click="blockAuthor(contribution.author.id, contribution.author.displayName)"
             >
-              <UserRoundX :size="12" />
+              <UserRoundX :size="14" />屏蔽作者
             </button>
             <button
               v-if="contribution.canEdit && !isEditing('contribution', contribution.id)"
-              class="icon-button !size-6 ml-auto"
+              type="button" class="post-more-action"
               aria-label="编辑补充"
               :disabled="busy || uploading"
               @click="startEdit(contribution, 'contribution')"
             >
-              <Pencil :size="12" /></button
+              <Pencil :size="14" />编辑补充</button
             ><button
               v-if="contribution.canDelete"
-              class="icon-button !size-6"
+              type="button" class="post-more-action post-more-danger"
               aria-label="删除补充"
               :disabled="busy"
               @click="remove('contribution', contribution.id)"
             >
-              <Trash2 :size="12" />
+              <Trash2 :size="14" />删除补充
             </button>
+            </StoryMoreMenu>
           </div>
           <form :aria-busy="busy || uploading || loading"
             v-if="isEditing('contribution', contribution.id)"
@@ -702,21 +695,16 @@ async function saveEdit() {
             :class="{ single: contribution.images.length === 1 }"
             v-if="contribution.images.length && !isEditing('contribution', contribution.id)"
           >
-            <button
+            <StoryPhoto
               v-for="(image, i) in contribution.images"
               :key="image.id"
-              type="button"
-              class="story-photo-thumb"
-              :data-story-photo-id="image.id"
+              :image="image"
               :disabled="busy || uploading"
-              :aria-label="
+              :label="
                 '查看补充照片 ' + (i + 1) + '，' + contribution.author.displayName + '上传'
               "
-              @click="space.openPhotos(photos, image.id)"
-            >
-              <img :src="image.url" :width="image.width" :height="image.height" alt="" loading="lazy" decoding="async" />
-              <span class="album-expand" aria-hidden="true"><Expand :size="13" /></span>
-            </button>
+              @open="space.openPhotos(photos, image.id)"
+            />
           </div>
         </div>
       </section>
@@ -767,40 +755,42 @@ async function saveEdit() {
             </form>
             <template v-else><p v-if="comment.replyToCommentId" class="reply-target">回复 {{ comment.replyToAuthor?.displayName ?? '原评论已删除或不可见' }}</p><DetailText :id="'story-comment-' + comment.id + '-text'" :text="comment.body" :label="'评论 ' + comment.id" :force-expanded="focused === 'story-comment-' + comment.id" :expanded="expandedTexts.has('story-comment-' + comment.id + '-text')" @update:expanded="rememberExpandedText('story-comment-' + comment.id + '-text', $event)" /><MentionTags :mentions="comment.mentions" /><button v-if="detail.post.canInteract" class="text-link mt-2" type="button" :disabled="busy || uploading" :aria-label="'回复' + comment.author.displayName + '的评论'" @click="startReply(comment)">回复</button></template>
           </div>
+          <StoryMoreMenu v-if="comment.author.id !== auth.user?.id || comment.canEdit || comment.canDelete" :label="comment.author.displayName + '的评论更多操作'">
           <button
             v-if="comment.author.id !== auth.user?.id"
-            class="icon-button !size-6"
+            type="button" class="post-more-action"
             :aria-label="'举报来自' + comment.author.displayName + '的评论'"
             @click="space.openSafetyReport('COMMENT', comment.id)"
           >
-            <Flag :size="12" />
+            <Flag :size="14" />举报评论
           </button>
           <button
             v-if="comment.author.id !== auth.user?.id"
-            class="icon-button !size-6"
+            type="button" class="post-more-action"
             :aria-label="'屏蔽' + comment.author.displayName"
             @click="blockAuthor(comment.author.id, comment.author.displayName)"
           >
-            <UserRoundX :size="12" />
+            <UserRoundX :size="14" />屏蔽作者
           </button>
           <button
             v-if="comment.canEdit && !isEditing('comment', comment.id)"
-            class="icon-button !size-6"
+            type="button" class="post-more-action"
             aria-label="编辑评论"
             :disabled="busy || uploading"
             @click="startEdit(comment, 'comment')"
           >
-            <Pencil :size="12" />
+            <Pencil :size="14" />编辑评论
           </button>
           <button
             v-if="comment.canDelete"
-            class="icon-button !size-6"
+            type="button" class="post-more-action post-more-danger"
             aria-label="删除评论"
             :disabled="busy"
             @click="remove('comment', comment.id)"
           >
-            <Trash2 :size="12" />
+            <Trash2 :size="14" />删除评论
           </button>
+          </StoryMoreMenu>
         </div>
         <button v-if="thread.replies.length" type="button" class="text-link thread-toggle" :aria-expanded="expandedThreads.has(thread.id)" @click="toggleThread(thread.id)">{{ expandedThreads.has(thread.id) ? '收起讨论' : '查看讨论（' + thread.replies.length + ' 条回复）' }}</button>
         </div>
@@ -810,11 +800,12 @@ async function saveEdit() {
         圈子已归档，暂时不能评论或补充。
       </p>
       <form :aria-busy="busy || uploading || loading" v-else class="post-detail-composer mt-6 space-y-3" @submit.prevent="submit">
-        <div v-if="replyTo && mode === 'comment'" class="reply-context"><span>回复 {{ replyTo.author.displayName }}：{{ replyTo.body }}</span><button type="button" class="icon-button" aria-label="取消回复" @click="replyTo = undefined"><X :size="14" /></button></div>
+        <div v-if="replyTo && mode === 'comment'" class="reply-context"><div class="reply-context-copy"><strong class="reply-context-name">回复 {{ replyTo.author.displayName }}</strong><p class="reply-context-excerpt">{{ replyTo.body }}</p></div><button type="button" class="icon-button" aria-label="取消回复" @click="replyTo = undefined"><X :size="14" /></button></div>
         <div class="type-picker" v-if="detail.post.kind === 'MEMORY'">
           <button
             type="button"
             :class="{ selected: mode === 'contribution' }"
+            :aria-pressed="mode === 'contribution'"
             :disabled="busy || uploading"
             @click="mode = 'contribution'"
           >
@@ -822,17 +813,23 @@ async function saveEdit() {
           ><button
             type="button"
             :class="{ selected: mode === 'comment' }"
+            :aria-pressed="mode === 'comment'"
             :disabled="busy || uploading"
             @click="mode = 'comment'"
           >
             <MessageCircle :size="14" />只是聊聊
           </button>
         </div>
+        <div id="story-writing-mode" class="story-writing-mode" role="status" aria-live="polite">
+          <strong>正在写：{{ mode === 'contribution' ? '回忆补充' : '评论' }}</strong>
+          <span>{{ mode === 'contribution' ? '这段话会成为共同回忆的一部分。' : '这段话会留在评论区。' }}</span>
+        </div>
         <label class="field"
           ><span class="sr-only">{{ mode === 'contribution' ? '你的补充' : '你的评论' }}</span
           ><textarea
             v-model="text"
             ref="replyInput"
+            aria-describedby="story-writing-mode"
             class="input !min-h-24"
             :maxlength="mode === 'contribution' ? 5000 : 2000"
             required

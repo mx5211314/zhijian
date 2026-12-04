@@ -1,13 +1,9 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
-import { ArrowRight, Bell, LoaderCircle, Megaphone } from '@lucide/vue'
+import { ArrowRight, Bell, LoaderCircle, Megaphone, SlidersHorizontal } from '@lucide/vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useSpaceStore } from '../stores/space'
-import { useNotificationGroupStore } from '../stores/notification-groups'
-import NotificationGroupItem from './NotificationGroupItem.vue'
 import { useNoticeStore } from '../stores/notice'
-import { errorMessage } from '../lib/api'
-import { notificationLocation } from '../lib/notification-navigation'
 import { fullDate } from '../lib/format'
 import JoinRequestNotices from './JoinRequestNotices.vue'
 import OccasionNotices from './OccasionNotices.vue'
@@ -34,7 +30,8 @@ const space = useSpaceStore(),
   route = useRoute(),
   router = useRouter()
 const open = ref(false),
-  tab = ref<NotificationCategory>('announcements'),
+  tab = ref<NotificationCategory>('responses'),
+  filtering = ref(false),
   panel = ref<HTMLElement>(),
   trigger = ref<HTMLButtonElement>()
 const panelHeight = ref('calc(100dvh - 110px)')
@@ -65,17 +62,6 @@ const joins = useJoinRequestStore()
 const occasions = useOccasionStore()
 const capsuleNotices = useCapsuleNoticeStore()
 const notificationAlerts = useNotificationPreferenceStore()
-const groups = useNotificationGroupStore()
-watch(
-  () => space.notifications,
-  (items, previous) => {
-    if (
-      open.value &&
-      items.map((item) => item.id).join(',') !== previous.map((item) => item.id).join(',')
-    )
-      void groups.load().catch(() => {})
-  },
-)
 const unread = useNotificationUnreadStore()
 const totalUnread = computed(() => unread.total)
 const interactionCategories: InteractionCategory[] = [
@@ -89,6 +75,9 @@ const selectedInteraction = computed(() =>
     ? (tab.value as InteractionCategory)
     : undefined,
 )
+const selectedResponseCategory = computed(() =>
+  selectedInteraction.value === 'activities' ? undefined : selectedInteraction.value,
+)
 const labels: Record<NotificationCategory, string> = {
   ...categoryLabels,
   items: '共享物品与借还',
@@ -99,50 +88,27 @@ const labels: Record<NotificationCategory, string> = {
   security: '账号安全',
   responses: '朋友互动',
 }
-const previewGroups: { id: string; label: string; categories: NotificationCategory[] }[] = [
-  {
-    id: 'friends',
-    label: '朋友互动',
-    categories: ['responses', 'comments', 'mentions', 'contributions'],
-  },
-  {
-    id: 'circles',
-    label: '圈子动态',
-    categories: ['activities', 'items', 'capsules', 'occasions', 'requests'],
-  },
-  { id: 'system', label: '系统消息', categories: ['security', 'announcements'] },
+const previewCategories: NotificationCategory[] = [
+  'responses', 'comments', 'mentions', 'contributions', 'activities', 'items',
+  'capsules', 'occasions', 'requests', 'security', 'announcements',
 ]
-const selectedGroup = computed(
-  () => previewGroups.find((group) => group.categories.includes(tab.value)) ?? previewGroups[2]!,
-)
 const categoryOptions = computed(() =>
-  selectedGroup.value.categories.map((category) => ({
+  previewCategories.map((category) => ({
     value: category,
     label: category === 'responses' ? '全部互动' : labels[category],
     description: unread.counts[category] ? unread.counts[category] + ' 条未读' : undefined,
   })),
 )
 function selectCategory(value: string) {
-  const category = selectedGroup.value.categories.find((item) => item === value)
+  const category = previewCategories.find((item) => item === value)
   if (category) tab.value = category
 }
-function groupCount(categories: NotificationCategory[]) {
-  return categories.reduce(
-    (total, category) => total + (category === 'responses' ? 0 : unread.counts[category]),
-    0,
-  )
-}
-function selectGroup(categories: NotificationCategory[]) {
-  tab.value = categories.find((category) => unread.counts[category]) ?? categories[0]!
-}
-const busy = ref(false),
-  actionError = ref('')
-const failedResponse = ref<{ id: number; postId: number }>()
 async function toggle(event?: MouseEvent) {
   const preferred: NotificationCategory =
     (
       [
         'security',
+        'responses',
         'items',
         'capsules',
         'activities',
@@ -153,15 +119,15 @@ async function toggle(event?: MouseEvent) {
         'mentions',
         'contributions',
       ] as const
-    ).find((category) => unread.counts[category]) ?? 'announcements'
-  if (window.matchMedia('(max-width: 700px)').matches) {
+    ).find((category) => unread.counts[category]) ?? 'responses'
+  if (window.matchMedia('(max-width: 767px)').matches) {
     open.value = false
     await router.push({ path: '/notifications', query: { tab: preferred } })
     return
   }
   open.value = !open.value
   if (open.value) {
-    actionError.value = ''
+    filtering.value = false
     tab.value = preferred
     void notice.load()
     void joins.load()
@@ -169,7 +135,6 @@ async function toggle(event?: MouseEvent) {
     void capsuleNotices.load()
     void notificationAlerts.refresh()
     void unread.refresh()
-    void groups.load().catch(() => {})
     try {
       await space.load()
     } catch {
@@ -178,7 +143,7 @@ async function toggle(event?: MouseEvent) {
     await nextTick()
     if (event?.detail === 0 && open.value && document.activeElement === trigger.value)
       panel.value
-        ?.querySelector<HTMLButtonElement>('.notification-preview-groups button')
+        ?.querySelector<HTMLButtonElement>('.notification-preview-shortcuts button')
         ?.focus({ preventScroll: true })
   }
 }
@@ -213,21 +178,6 @@ async function showAnnouncement(id: number) {
     query: { tab: 'announcements', announcement: String(id) },
   })
 }
-async function showResponse(id: number, postId: number) {
-  if (busy.value) return
-  busy.value = true
-  actionError.value = ''
-  failedResponse.value = undefined
-  try {
-    await router.push(notificationLocation(route, id))
-    open.value = false
-  } catch (cause) {
-    actionError.value = errorMessage(cause)
-    failedResponse.value = { id, postId }
-  } finally {
-    busy.value = false
-  }
-}
 async function all() {
   open.value = false
   await router.push({ path: '/notifications', query: { tab: tab.value } })
@@ -245,7 +195,7 @@ async function all() {
       :aria-controls="open ? 'notification-preview-panel' : undefined"
       @click="toggle"
     >
-      <Bell :size="19" aria-hidden="true" /><span
+      <Bell :size="19" aria-hidden="true" /><span class="notification-label">通知</span><span
         v-if="totalUnread"
         class="notification-count"
         role="img"
@@ -266,26 +216,28 @@ async function all() {
         <span>{{ totalUnread ? totalUnread + ' 条未读' : '暂时没有未读' }}</span>
       </header>
       <div class="notification-preview-body" tabindex="0" aria-label="最近通知预览">
-        <div class="notification-preview-groups" role="group" aria-label="通知分组">
+        <div class="notification-preview-shortcuts" role="group" aria-label="常用通知">
           <button
-            v-for="group in previewGroups"
-            :key="group.id"
+            v-for="category in (['responses', 'announcements'] as const)"
+            :key="category"
             type="button"
-            :class="{ selected: selectedGroup.id === group.id }"
-            :aria-label="group.label"
-            :aria-pressed="selectedGroup.id === group.id"
-            @click="selectGroup(group.categories)"
+            :class="{ selected: tab === category }"
+            :aria-pressed="tab === category"
+            @click="tab = category"
           >
-            <span>{{ group.label }}</span
-            ><small
-              v-if="groupCount(group.categories)"
-              role="img"
-              :aria-label="groupCount(group.categories) + ' 条未读'"
-              >{{ groupCount(group.categories) > 99 ? '99+' : groupCount(group.categories) }}</small
-            >
+            {{ labels[category] }}
           </button>
+          <button
+            type="button"
+            class="notification-preview-filter"
+            :aria-expanded="filtering"
+            aria-controls="notification-preview-filter"
+            @click="filtering = !filtering"
+          ><SlidersHorizontal :size="15" aria-hidden="true" />筛选</button>
         </div>
         <FilterSelect
+          v-if="filtering"
+          id="notification-preview-filter"
           class="notification-preview-category"
           :model-value="tab"
           label="通知分类"
@@ -294,21 +246,14 @@ async function all() {
           @update:model-value="selectCategory"
         />
         <div class="notification-preview-content">
-          <NotificationCategoryRead :category="tab" />
-          <p v-if="actionError" class="error-text" role="alert">{{ actionError }}</p>
-          <button
-            v-if="actionError && failedResponse"
-            type="button"
-            class="button button-small"
-            :disabled="busy"
-            @click="showResponse(failedResponse.id, failedResponse.postId)"
-          >
-            重试打开回应
-          </button>
+          <div class="notification-preview-heading">
+            <h3>{{ labels[tab] }}</h3>
+            <NotificationCategoryRead :category="tab" compact />
+          </div>
           <NotificationGroupList
-            v-if="selectedInteraction && selectedInteraction !== 'activities'"
-            :key="selectedInteraction"
-            :category="selectedInteraction"
+            v-if="tab === 'responses' || selectedResponseCategory"
+            :key="tab"
+            :category="selectedResponseCategory"
             preview
             @read="unread.refresh"
             @navigate="open = false"
@@ -347,7 +292,7 @@ async function all() {
               :key="item.id"
               type="button"
               class="notice-preview-item"
-              :class="{ unread: !item.read }"
+              :class="{ unread: !item.read && item.requiresAttention !== false }"
               @click="showAnnouncement(item.id)"
             >
               <span class="notice-preview-icon"><Megaphone :size="18" aria-hidden="true" /></span
@@ -357,7 +302,7 @@ async function all() {
                   >{{ fullDate(item.occurredOn) }} ·
                   {{ item.kind === 'UPDATE' ? '功能更新' : '站点通知' }}</small
                 ><span>{{ item.summary }}</span></span
-              ><i v-if="!item.read" aria-label="未读" />
+              ><i v-if="!item.read && item.requiresAttention !== false" aria-label="未读" />
             </button>
             <p
               v-if="!notice.loading && !notice.error && !notice.items.length"
@@ -367,42 +312,6 @@ async function all() {
             </p>
           </template>
           <JoinRequestNotices v-else-if="tab === 'requests'" preview @navigate="open = false" />
-          <template v-else>
-            <p v-if="groups.error" class="error-text" role="alert">
-              {{ groups.error }}
-            </p>
-            <button
-              v-if="groups.error"
-              type="button"
-              class="button button-small"
-              :disabled="groups.loading"
-              @click="groups.load().catch(() => {})"
-            >
-              重试加载回应
-            </button>
-            <p
-              :aria-busy="groups.loading"
-              v-if="groups.loading && !groups.items.length"
-              class="loading"
-              role="status"
-            >
-              <LoaderCircle :size="16" class="spinner" />正在取回回应…
-            </p>
-            <NotificationGroupItem
-              v-for="group in groups.items.slice(0, 3)"
-              :key="group.id"
-              :group="group"
-              :busy="busy"
-              preview
-              @open="(item) => showResponse(item.id, item.postId)"
-            />
-            <p
-              v-if="groups.loaded && !groups.loading && !groups.error && !groups.items.length"
-              class="notice-preview-empty"
-            >
-              朋友的评论和回忆补充会出现在这里。
-            </p>
-          </template>
         </div>
       </div>
       <button type="button" class="notification-preview-all" @click="all">

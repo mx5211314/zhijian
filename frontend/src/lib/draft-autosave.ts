@@ -20,6 +20,20 @@ export function savedTime(value: string | number): string {
   return time ? new Date(time).toLocaleString('zh-CN', { hour12: false }) : ''
 }
 
+export function shortSavedTime(value: string | number, now = Date.now()): string {
+  const time = typeof value === 'number' ? value : draftTime(value)
+  if (!time) return ''
+  const date = new Date(time)
+  const current = new Date(now)
+  const pad = (part: number) => String(part).padStart(2, '0')
+  const hm = pad(date.getHours()) + ':' + pad(date.getMinutes())
+  const sameDay =
+    date.getFullYear() === current.getFullYear() &&
+    date.getMonth() === current.getMonth() &&
+    date.getDate() === current.getDate()
+  return sameDay ? hm : pad(date.getMonth() + 1) + '-' + pad(date.getDate()) + ' ' + hm
+}
+
 export function recentDrafts(drafts: Draft[]): Draft[] {
   return [...drafts].sort((a, b) => draftTime(b.updatedAt) - draftTime(a.updatedAt) || b.id - a.id)
 }

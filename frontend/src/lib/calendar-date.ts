@@ -7,6 +7,14 @@ export function calendarDate(value: string): Date | undefined {
 export function dateKey(date: Date): string {
   return date.toISOString().slice(0, 10)
 }
+export function calendarToday(now = new Date()): string {
+  return new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'Asia/Shanghai',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(now)
+}
 export function shiftDate(value: string, days: number): string {
   const date = calendarDate(value)!
   date.setUTCDate(date.getUTCDate() + days)

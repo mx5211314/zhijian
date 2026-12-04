@@ -1,4 +1,3 @@
-import { clickCircleTool } from './helpers/circle-navigation'
 import { approvePending } from './helpers/join-approval'
 import { test, expect, type APIRequestContext, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
@@ -42,18 +41,18 @@ function input(title: string, start = '2027-01-10T18:00:00+08:00') {
 }
 async function openActivities(page: Page, circleId: number) {
   await page.goto('/circles/' + circleId)
-  await clickCircleTool(page, '小活动')
+  await page.getByRole('group', { name: '圈子主要内容', exact: true }).getByRole('button', { name: '活动', exact: true }).click()
   await expect(page.getByRole('heading', { name: '总要再见一面', exact: true })).toBeVisible()
 }
 test.beforeEach(async ({ page, baseURL }) => {
   createdCircleIds.length = 0
-  expect(baseURL).toBe('http://127.0.0.1:5174')
+  expect(baseURL).toBe(process.env.BETWEEN_ACTIVITY_CLARITY_DIST ? 'http://127.0.0.1:5207' : 'http://127.0.0.1:5174')
   expect((await (await page.request.get('/api/auth/config')).json()).demo).toBe(true)
   await create(page.request, '/api/auth/login', { username: 'demo', password: 'Between2026!' })
 })
 test.afterEach(async ({ page, baseURL }) => {
   // 整套浏览器测试共用内存库；只清除本用例新圈子中的记录，不改变既有五条示例。
-  expect(baseURL).toBe('http://127.0.0.1:5174')
+  expect(baseURL).toBe(process.env.BETWEEN_ACTIVITY_CLARITY_DIST ? 'http://127.0.0.1:5207' : 'http://127.0.0.1:5174')
   for (const circleId of createdCircleIds) {
     const result = await page.request.get('/api/posts?circleId=' + circleId)
     if (!result.ok()) continue
@@ -95,6 +94,7 @@ test('圈内活动完整创建编辑、三态报名和撤回，入口、详情�
       .getByRole('button', { name: '参加 1', exact: true }),
   ).toBeVisible()
   await expect(detail.getByRole('region', { name: '朋友的报名' }).locator('li')).toHaveCount(1)
+  await detail.locator('.activity-management-menu > summary').click()
   await detail.getByRole('button', { name: '编辑活动', exact: true }).click()
   const edit = page.getByRole('dialog', { name: '编辑这次约定', exact: true })
   await expect(edit.getByRole('textbox', { name: '活动名称', exact: true })).toHaveValue(
@@ -178,13 +178,15 @@ test('取消使用站内确认，归档只读，不会出现原生 confirm', asy
   await openActivities(page, group.id)
   await page.getByRole('button', { name: '原本约好吃顿饭', exact: true }).click()
   const detail = page.getByRole('dialog', { name: '这次见面', exact: true })
-  await detail.getByLabel(/取消说明/).fill('临时有事，改天再约。')
+  await detail.locator('.activity-management-menu > summary').click()
   await detail.getByRole('button', { name: '取消活动', exact: true }).click()
+  await detail.getByLabel(/取消说明/).fill('临时有事，改天再约。')
+  await detail.getByRole('button', { name: '继续取消活动', exact: true }).click()
   const confirmation = page.getByRole('alertdialog', { name: '取消这次约定？' })
   await expect(confirmation).toBeVisible()
   await confirmation.getByRole('button', { name: '保留约定', exact: true }).click()
   await expect(detail.getByText('还没开始', { exact: true })).toBeVisible()
-  await detail.getByRole('button', { name: '取消活动', exact: true }).click()
+  await detail.getByRole('button', { name: '继续取消活动', exact: true }).click()
   await confirmation.getByRole('button', { name: '取消活动', exact: true }).click()
   await expect(detail.getByText('这次约定已取消，报名已关闭。', { exact: true })).toBeVisible()
   await expect(
@@ -202,7 +204,7 @@ test('取消使用站内确认，归档只读，不会出现原生 confirm', asy
   expect(nativeDialogs).toBe(0)
   await create(page.request, '/api/circles/' + group.id + '/archive', {})
   await page.reload()
-  await clickCircleTool(page, '小活动')
+  await page.getByRole('group', { name: '圈子主要内容', exact: true }).getByRole('button', { name: '活动', exact: true }).click()
   await expect(page.getByText('圈子已归档。约定还在这里，报名和新活动暂时暂停。')).toBeVisible()
   await expect(page.getByRole('button', { name: '发起活动', exact: true })).toHaveCount(0)
 })
@@ -239,16 +241,12 @@ test('过去活动与提前结束能真正打开预填共同回忆并发布，�
   await detail.getByRole('button', { name: '写共同回忆', exact: true }).click()
   const composer = page.getByRole('dialog', { name: '记一件小事', exact: true })
   await expect(composer).toBeVisible()
-  await expect(composer.getByLabel('给这件事起个名字', { exact: true })).toHaveValue(
-    '那个夜晚的散步',
-  )
+  await expect(composer.getByLabel('给这件事起个名字', { exact: true })).toHaveValue('那个夜晚的散步')
   await expect(composer.getByLabel('事情发生的日期', { exact: true })).toHaveValue('2024-05-01')
   await expect(composer.getByLabel('地点（自愿填写）', { exact: true })).toHaveValue(
     '老地方 · 河边小馆',
   )
-  await expect(composer.getByRole('combobox', { name: '留在哪里', exact: true })).toHaveValue(
-    String(group.id),
-  )
+  await expect(composer.getByRole('combobox', { name: '发到哪里', exact: true })).toContainText(group.name)
   await composer
     .getByLabel('从你的视角开始，朋友可以接着补充', { exact: true })
     .fill('我们聊到深夜，路灯把影子拉得很长。')
@@ -276,13 +274,14 @@ test('过去活动与提前结束能真正打开预填共同回忆并发布，�
     '/api/circles/' + group.id + '/activities',
     input('正在一起喝咖啡', new Date(Math.floor(now / 60000) * 60000).toISOString()),
   )
-  await page.getByRole('button', { name: '小活动', exact: true }).click()
+  await page.getByRole('group', { name: '圈子主要内容', exact: true }).getByRole('button', { name: '活动', exact: true }).click()
   await page
     .getByRole('group', { name: '活动视图' })
     .getByRole('button', { name: '接下来', exact: true })
     .click()
   await page.getByRole('button', { name: '正在一起喝咖啡', exact: true }).click()
   await expect(detail.getByText('正在进行', { exact: true })).toBeVisible()
+  await detail.locator('.activity-management-menu > summary').click()
   await detail.getByRole('button', { name: '标记结束', exact: true }).click()
   await page
     .getByRole('alertdialog', { name: '这次见面已经结束？' })
@@ -342,7 +341,7 @@ test('分页与参与者失败保留旧页，原游标重试不重复', async ({
   const detail = page.getByRole('dialog', { name: '这次见面', exact: true })
   await expect(detail.getByRole('alert')).toContainText('朋友名单暂时没打开')
   await detail.getByRole('button', { name: '重试查看报名名单', exact: true }).click()
-  await expect(detail.getByText('暂时没有朋友选择“参加”。', { exact: true })).toBeVisible()
+  await expect(detail.getByText('还没有人回复，选一个参加状态吧。', { exact: true })).toBeVisible()
 })
 
 test('两个账号参加、退圈级联清报名且所有活动接口失效', async ({ page, browser, baseURL }) => {
@@ -388,6 +387,7 @@ test('两个账号参加、退圈级联清报名且所有活动接口失效', as
       page.request,
       'delete',
       '/api/circles/' + group.id + '/members/' + memberId,
+      { reason: '测试成员移除后的活动权限' },
     )
     await expect(removal).toBeOK()
     const latest = await (

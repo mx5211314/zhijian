@@ -4,6 +4,62 @@
   gap: 4px;
   flex-shrink: 0;
 }
+.sidebar-compose {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  justify-content: flex-start;
+  gap: 10px;
+  margin: 0 0 12px;
+  padding-inline: 14px;
+  font-size: 13px;
+}
+.sidebar nav[aria-label='主导航'] {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 2px;
+  scrollbar-width: thin;
+}
+.sidebar-label {
+  margin-top: 16px;
+}
+.sidebar-nav-group {
+  margin-top: 8px;
+}
+.sidebar-nav-group > summary {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 13px;
+  border-radius: 9px;
+  color: #596452;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.sidebar-nav-group > summary::-webkit-details-marker { display: none; }
+.sidebar-nav-group > summary::after { content: '⌄'; color: #72796b; font-size: 15px; transition: transform 150ms ease; }
+.sidebar-nav-group[open] > summary::after { transform: rotate(180deg); }
+.sidebar-nav-group > summary:hover,
+.sidebar-nav-group > summary:focus-visible { background: #f1f4ec; outline: 2px solid #6e926c70; outline-offset: 1px; }
+.sidebar-nav-group > .nav-link { margin-block: 2px; }
+.sidebar-create-circle {
+  display: inline-grid;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+  place-items: center;
+}
+.content-layout.content-layout-single {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 1080px;
+}
 .right-rail .rail-panel {
   padding: 18px 16px;
 }
@@ -103,5 +159,32 @@
   .social-header-links .icon-button {
     width: 36px;
     height: 36px;
+  }
+  .sidebar-compose { display: none; }
+}
+@media (min-width: 541px) and (max-width: 760px) {
+  .sidebar-compose {
+    width: 44px;
+    min-width: 44px;
+    justify-content: center;
+    margin-inline: auto;
+    padding: 0;
+  }
+  .sidebar-compose-label { display: none; }
+  .sidebar-nav-group > summary {
+    flex-direction: column;
+    justify-content: center;
+    gap: 1px;
+    min-height: 48px;
+    padding: 2px 0;
+    font-size: 9px;
+    line-height: 1.15;
+    text-align: center;
+  }
+  .sidebar-nav-group > summary::after { font-size: 12px; line-height: 1; }
+  .sidebar > nav > .sidebar-circle[aria-label] {
+    justify-content: center;
+    padding-inline: 0;
+    font-size: 0;
   }
 }

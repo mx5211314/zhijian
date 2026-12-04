@@ -1,3 +1,4 @@
+import { selectOption } from './helpers/select-option'
 import { test, expect, type APIRequestContext, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { mkdir, writeFile } from 'node:fs/promises'
@@ -27,14 +28,14 @@ async function noOverflow(page: Page) {
 test('个人入口、新建初识、共同经历和朋友偏好、回忆列表、编辑及删除', async ({ page }) => {
   await login(page.request)
   await page.goto('/profile')
-  await page.getByRole('link', { name: /关系档案/ }).click()
+  await page.locator('main').getByRole('link', { name: /关系档案/ }).click()
   await expect(page.getByRole('heading', { name: '关系档案', exact: true })).toBeVisible()
   await page.getByRole('button', { name: '新建朋友档案' }).click()
   const dialog = page.getByRole('dialog', { name: '为朋友建一份档案' })
   await dialog.getByLabel('朋友的称呼', { exact: true }).fill('流程验收 · 老朋友')
   await dialog.getByLabel('第一次认识的日期').fill('2016-09-01')
   await dialog.getByLabel('第一次认识的地点').fill('那间老教室')
-  await expect(dialog.getByLabel('初识信息可见范围')).toHaveValue('PRIVATE')
+  await expect(dialog.getByLabel('初识信息可见范围')).toContainText('只自己可见')
   await dialog.getByRole('button', { name: '保存档案', exact: true }).click()
   await expect(dialog).not.toBeVisible()
   await expect(page.getByRole('heading', { name: '流程验收 · 老朋友' })).toBeVisible()
@@ -84,7 +85,7 @@ test('朋友分享只显示授权条目，撤回后立即消失，第三人不�
     const editor = page.getByRole('dialog', { name: '添加朋友偏好' })
     await editor.getByLabel('偏好名称').fill('分享给你的那杯拿铁')
     await editor.getByLabel('想记住的细节').fill('少糖，加一份桂花')
-    await editor.getByLabel('这条内容可见范围').selectOption('FRIEND')
+    await selectOption(editor.getByLabel('这条内容可见范围'), 'FRIEND')
     await editor.getByRole('button', { name: '保存这条内容' }).click()
     await expect(editor).not.toBeVisible()
     const other = await friend.newPage()
@@ -99,7 +100,7 @@ test('朋友分享只显示授权条目，撤回后立即消失，第三人不�
     expect((await (await page.request.get('/api/relationship-archives/' + archive.id)).json()).friendUserId).toBe(lin.id)
     await page.getByRole('button', { name: '编辑：分享给你的那杯拿铁', exact: true }).click()
     const edit = page.getByRole('dialog', { name: '编辑朋友偏好' })
-    await edit.getByLabel('这条内容可见范围').selectOption('PRIVATE')
+    await selectOption(edit.getByLabel('这条内容可见范围'), 'PRIVATE')
     await edit.getByRole('button', { name: '保存这条内容' }).click()
     await expect(edit).not.toBeVisible()
     expect((await friend.request.get('/api/relationship-archives/received/' + archive.id)).status()).toBe(404)
@@ -156,7 +157,7 @@ test('未保存保护、写入失败保留输入、列表失败与详情重试',
     await expect(page.getByRole('heading', { name: '还没有保存的称呼' })).toBeVisible()
     await page.route('**/api/relationship-archives?*', route => route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ message: '列表暂时无法加载' }) }))
     await page.getByRole('link', { name: '返回朋友列表' }).click()
-    await page.getByLabel('搜索朋友', { exact: true }).fill('不存在的查询')
+    await page.getByRole('textbox', { name: '搜索朋友', exact: true }).fill('不存在的查询')
     await page.getByRole('button', { name: '搜索朋友', exact: true }).click()
     await expect(page.locator('.relationship-index').getByRole('alert')).toContainText('列表暂时无法加载')
     await page.unroute('**/api/relationship-archives?*'); await page.getByRole('button', { name: '重试列表' }).click()

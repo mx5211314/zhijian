@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import AppSelect from './AppSelect.vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 import { CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight } from '@lucide/vue'
-import { calendarDate, calendarWeeks, monthDate, shiftDate } from '../lib/calendar-date'
+import { calendarDate, calendarToday, calendarWeeks, monthDate, shiftDate } from '../lib/calendar-date'
 import { fullDate } from '../lib/format'
 
 const props = defineProps<{
@@ -28,6 +29,8 @@ const years = computed(() =>
   ),
 )
 const monthLabel = computed(() => `${year.value}年${monthIndex.value + 1}月`)
+const today = computed(() => calendarToday())
+const todayAllowed = computed(() => allowed(today.value))
 const clamp = (value: string) =>
   value < props.min ? props.min : value > props.max ? props.max : value
 const allowed = (value: string) => value >= props.min && value <= props.max
@@ -44,7 +47,7 @@ async function focusDay(value: string) {
 async function toggle() {
   if (open.value) return close()
   open.value = true
-  await focusDay(calendarDate(props.modelValue) ? props.modelValue : props.max)
+  await focusDay(calendarDate(props.modelValue) ? props.modelValue : todayAllowed.value ? today.value : props.max)
 }
 function close(returnFocus = true) {
   open.value = false
@@ -107,11 +110,15 @@ function escape(event: KeyboardEvent) {
   }
 }
 function outside(event: PointerEvent) {
-  if (open.value && event.target instanceof Node && !root.value?.contains(event.target))
+  if (open.value && event.target instanceof Node && !root.value?.contains(event.target) && !ownedMenu(event.target))
     close(false)
 }
+function ownedMenu(target: Node) {
+  const owner = target instanceof Element ? target.closest<HTMLElement>('[data-select-owner]')?.dataset.selectOwner : undefined
+  return !!owner && !!root.value?.contains(document.getElementById(owner))
+}
 function leave(event: FocusEvent) {
-  if (event.relatedTarget instanceof Node && !root.value?.contains(event.relatedTarget))
+  if (event.relatedTarget instanceof Node && !root.value?.contains(event.relatedTarget) && !ownedMenu(event.relatedTarget))
     close(false)
 }
 onMounted(() => document.addEventListener('pointerdown', outside))
@@ -161,10 +168,10 @@ watch(
           <ChevronLeft :size="17" />
         </button>
         <div class="date-picker-month">
-          <select :value="year" class="date-picker-select" aria-label="选择年份" @change="setYear">
+          <AppSelect :value="year" class="date-picker-select" aria-label="选择年份" @change="setYear">
             <option v-for="option in years" :key="option" :value="option">{{ option }}年</option>
-          </select>
-          <select :value="monthIndex" class="date-picker-select" aria-label="选择月份" @change="setMonth">
+          </AppSelect>
+          <AppSelect :value="monthIndex" class="date-picker-select" aria-label="选择月份" @change="setMonth">
             <option
               v-for="option in 12"
               :key="option"
@@ -173,7 +180,7 @@ watch(
             >
               {{ option }}月
             </option>
-          </select>
+          </AppSelect>
         </div>
         <button
           type="button"
@@ -203,13 +210,13 @@ watch(
             :data-date="day"
             :aria-label="fullDate(day)"
             :aria-selected="day === modelValue"
-            :aria-current="day === max ? 'date' : undefined"
+            :aria-current="day === today ? 'date' : undefined"
             :tabindex="day === focused ? 0 : -1"
             :disabled="!allowed(day)"
             :class="{
               selected: day === modelValue,
               adjacent: day.slice(0, 7) !== month.slice(0, 7),
-              today: day === max,
+              today: day === today,
             }"
             @keydown="keyboard($event, day)"
             @click="choose(day)"
@@ -220,7 +227,7 @@ watch(
       </div>
       <div class="date-picker-footer">
         <span><Check :size="12" />{{ modelValue ? fullDate(modelValue) : '尚未选择' }}</span
-        ><button type="button" class="text-link" @click="choose(max)">今天</button>
+        ><button type="button" class="text-link" :disabled="!todayAllowed" @click="choose(today)">今天</button>
       </div>
     </div>
   </div>

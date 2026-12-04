@@ -299,7 +299,8 @@ class NotificationPreferencesIntegrationTest {
 
   @Test void announcementChannelIsIndependentAndUsesItsOwnConsentTime() {
     verifyEmail(owner); save(owner, Map.of("emailEnabled", true, "inAppEnabled", false));
-    var past = announcement(now().minusMinutes(1), false);
+    // 当前用户注册后、订阅公告邮件之前的更新仍可站内提醒。
+    var past = announcement(now(), false);
     assertThat(attention.attention(owner.id).announcementCount()).isPositive();
     save(owner, Map.of("announcementEmail", true, "announcementInApp", false));
     assertThat(attention.attention(owner.id).announcementCount()).isZero();

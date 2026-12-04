@@ -161,7 +161,7 @@ test('桌面铃铛从首页定位，窄屏通知保留分类且没有横向溢�
   await page.setViewportSize({ width: 1440, height: 960 }); await page.goto('/')
   await page.getByRole('button', { name: '查看通知', exact: true }).click()
   const preview = page.getByRole('region', { name: '通知预览', exact: true })
-  await preview.getByRole('group', { name: '通知分组', exact: true }).getByRole('button', { name: '朋友互动', exact: true }).click()
+  await preview.getByRole('button', { name: '筛选', exact: true }).click()
   await preview.getByRole('combobox', { name: '通知分类', exact: true }).click()
   await page.getByRole('listbox', { name: '通知分类', exact: true }).getByRole('option', { name: /^评论与回复/ }).click()
   await preview.locator('button[data-notification-id="' + item.notification.id + '"]').click()

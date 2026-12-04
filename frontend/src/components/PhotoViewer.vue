@@ -29,49 +29,60 @@ onBeforeUnmount(() => preloader.clear())
 watch(imageReady, (ready) => {
   const viewer = space.photoViewer
   if (!ready || !viewer || !photo.value || unavailable.value) return
-  const neighbors = [viewer.items[viewer.index - 1], viewer.items[viewer.index + 1]]
-    .filter((item): item is NonNullable<typeof item> => !!item)
+  const neighbors = [viewer.items[viewer.index - 1], viewer.items[viewer.index + 1]].filter(
+    (item): item is NonNullable<typeof item> => !!item,
+  )
   const currentPost = photo.value.postId
   const currentPhotos = verifiedPhotos.value
   void preloader.preload(neighbors, async (item, signal) => {
-    const photos = item.postId === currentPost ? currentPhotos : storyPhotos(await api.post(item.postId, signal))
+    const photos =
+      item.postId === currentPost ? currentPhotos : storyPhotos(await api.post(item.postId, signal))
     return photos.find((candidate) => candidate.id === item.id)
   })
 })
 
-watch([target, retryKey], async ([selection], _, onCleanup) => {
-  const viewer = space.photoViewer
-  preloader.retain(viewer ? viewer.items.slice(Math.max(0, viewer.index - 1), viewer.index + 2).map((item) => item.id) : [])
-  displayUrl.value = ''
-  verifiedPhotos.value = []
-  photo.value = undefined
-  loading.value = !!selection
-  imageReady.value = false
-  unavailable.value = false
-  circlePhoto.value = false
-  peopleBusy.value = false
-  if (!selection) return
-  const controller = new AbortController()
-  onCleanup(() => controller.abort())
-  try {
-    // 不直接复用相册缓存。退圈、删图或切换太快时不得显示上次的照片与说明。
-    const detail = await api.post(selection.postId, controller.signal)
-    if (controller.signal.aborted || target.value !== selection) return
-    verifiedPhotos.value = storyPhotos(detail)
-    photo.value = verifiedPhotos.value.find((item) => item.id === selection.id)
-    if (photo.value) displayUrl.value = preloader.get(photo.value.id, photo.value.url) || photo.value.url
-    circlePhoto.value = detail.post.visibility === 'CIRCLE' && !!detail.post.circleId
-    unavailable.value = !photo.value
-    if (unavailable.value) preloader.clear()
-  } catch {
-    if (!controller.signal.aborted) {
-      unavailable.value = true
-      preloader.clear()
+watch(
+  [target, retryKey],
+  async ([selection], _, onCleanup) => {
+    const viewer = space.photoViewer
+    preloader.retain(
+      viewer
+        ? viewer.items.slice(Math.max(0, viewer.index - 1), viewer.index + 2).map((item) => item.id)
+        : [],
+    )
+    displayUrl.value = ''
+    verifiedPhotos.value = []
+    photo.value = undefined
+    loading.value = !!selection
+    imageReady.value = false
+    unavailable.value = false
+    circlePhoto.value = false
+    peopleBusy.value = false
+    if (!selection) return
+    const controller = new AbortController()
+    onCleanup(() => controller.abort())
+    try {
+      // 不直接复用相册缓存。退圈、删图或切换太快时不得显示上次的照片与说明。
+      const detail = await api.post(selection.postId, controller.signal)
+      if (controller.signal.aborted || target.value !== selection) return
+      verifiedPhotos.value = storyPhotos(detail)
+      photo.value = verifiedPhotos.value.find((item) => item.id === selection.id)
+      if (photo.value)
+        displayUrl.value = preloader.get(photo.value.id, photo.value.url) || photo.value.url
+      circlePhoto.value = detail.post.visibility === 'CIRCLE' && !!detail.post.circleId
+      unavailable.value = !photo.value
+      if (unavailable.value) preloader.clear()
+    } catch {
+      if (!controller.signal.aborted) {
+        unavailable.value = true
+        preloader.clear()
+      }
+    } finally {
+      if (!controller.signal.aborted) loading.value = false
     }
-  } finally {
-    if (!controller.signal.aborted) loading.value = false
-  }
-}, { immediate: true, flush: 'sync' })
+  },
+  { immediate: true, flush: 'sync' },
+)
 
 function move(step: number) {
   if (peopleBusy.value) return
@@ -82,7 +93,13 @@ function move(step: number) {
 }
 function arrow(event: KeyboardEvent, step: number) {
   if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
-  if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return
+  if (
+    event.target instanceof Element &&
+    event.target.closest(
+      'input, textarea, select, [contenteditable]:not([contenteditable="false"])',
+    )
+  )
+    return
   event.preventDefault()
   move(step)
 }
@@ -91,11 +108,17 @@ function close() {
   space.photoViewer = undefined
 }
 const photoGesture = createTouchGesture({
-  axis: 'x', threshold: 56,
+  axis: 'x',
+  threshold: 56,
   canStart: (event) => {
     const element = touchElement(event)
-    return !!space.photoViewer && !peopleBusy.value && !!element?.closest('.photo-viewer-stage') &&
-      !element.closest('.is-placing') && !isTouchControl(element)
+    return (
+      !!space.photoViewer &&
+      !peopleBusy.value &&
+      !!element?.closest('.photo-viewer-stage') &&
+      !element.closest('.is-placing') &&
+      !isTouchControl(element)
+    )
   },
   canMove: () => !!space.photoViewer && !peopleBusy.value,
   onSwipe: (direction) => move(direction === 1 ? -1 : 1),
@@ -127,14 +150,20 @@ async function backToStory() {
     :open="!!space.photoViewer"
     title="照片大图"
     wide
+    mobile-full-screen
     class="photo-viewer"
     :busy="peopleBusy"
     @close="close"
     @keydown.left="arrow($event, -1)"
     @keydown.right="arrow($event, 1)"
   >
-    <figure class="m-0 min-w-0" @touchstart.passive="photoGesture.touchstart"
-      @touchmove="photoGesture.touchmove" @touchend="photoGesture.touchend" @touchcancel="photoGesture.touchcancel">
+    <figure
+      class="m-0 min-w-0"
+      @touchstart.passive="photoGesture.touchstart"
+      @touchmove="photoGesture.touchmove"
+      @touchend="photoGesture.touchend"
+      @touchcancel="photoGesture.touchcancel"
+    >
       <PhotoPeople
         v-if="photo && circlePhoto && !unavailable"
         :key="photo.id"
@@ -149,7 +178,12 @@ async function backToStory() {
           <ImageOff :size="22" />照片已不可用，或你没有访问权限。
           <button type="button" class="button" @click="retryKey++">重试加载照片</button>
         </div>
-        <div :aria-busy="loading" v-else-if="loading || !imageReady" class="photo-viewer-feedback" role="status">
+        <div
+          :aria-busy="loading"
+          v-else-if="loading || !imageReady"
+          class="photo-viewer-feedback"
+          role="status"
+        >
           <LoaderCircle :size="20" class="spinner" />正在打开照片…
         </div>
         <img
@@ -159,7 +193,10 @@ async function backToStory() {
           loading="eager"
           fetchpriority="high"
           decoding="async"
-          :alt="photo.caption?.trim() || photo.uploader.displayName + '上传的照片，第' + (index + 1) + '张'"
+          :alt="
+            photo.caption?.trim() ||
+            photo.uploader.displayName + '上传的照片，第' + (index + 1) + '张'
+          "
           :class="{ 'opacity-0': !imageReady }"
           @load="imageReady = true"
           @error="imageFailed"
@@ -187,7 +224,7 @@ async function backToStory() {
       >
         <ArrowLeft :size="15" />回到故事
       </button>
-      <div class="flex items-center gap-2 ml-auto">
+      <div v-if="count > 1" class="flex items-center gap-2 ml-auto">
         <button
           class="button min-h-11 min-w-11 !px-2"
           type="button"

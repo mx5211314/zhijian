@@ -16,6 +16,7 @@ const emit = defineEmits<{
 }>()
 type RemovedPhoto = { image: Media; index: number; before?: string; after?: string; expiresAt: number }
 const removed = ref<RemovedPhoto[]>([])
+const reordering = ref(false)
 const recoveryError = ref('')
 const recoveryTimers = new Map<string, ReturnType<typeof setTimeout>>()
 function forget(id: string) {
@@ -57,13 +58,15 @@ function restorePhoto(id: string) {
   forget(id)
   recoveryError.value = ''
 }
-watch(() => props.contextKey, clearRemoved, { flush: 'sync' })
+watch(() => props.contextKey, () => { clearRemoved(); reordering.value = false; cancelDrag() }, { flush: 'sync' })
+watch(() => props.modelValue.length, length => { if (length < 2) { reordering.value = false; cancelDrag() } })
+watch(() => props.disabled, disabled => { if (disabled) cancelDrag() })
 onBeforeUnmount(clearRemoved)
 const dragged = ref<string>(),
   dragging = ref(false)
 let capturedPointer: number | undefined
 function reorder(from: number, to: number) {
-  if (!props.disabled && from !== to) emit('update:modelValue', movePhoto(props.modelValue, from, to))
+  if (reordering.value && !props.disabled && from >= 0 && to >= 0 && from !== to) emit('update:modelValue', movePhoto(props.modelValue, from, to))
 }
 function drop(id: string) {
   if (dragged.value)
@@ -75,7 +78,7 @@ function drop(id: string) {
   dragging.value = false
 }
 function pointerDown(event: PointerEvent, id: string) {
-  if (props.disabled || event.pointerType === 'mouse') return
+  if (!reordering.value || props.disabled || event.pointerType === 'mouse') return
   event.preventDefault()
   capturedPointer = event.pointerId
   dragged.value = id
@@ -111,7 +114,7 @@ function pointerCancel(event: PointerEvent) {
   if (capturedPointer === event.pointerId) cancelDrag()
 }
 function beginDrag(event: DragEvent, id: string) {
-  if (props.disabled) {
+  if (!reordering.value || props.disabled) {
     event.preventDefault()
     return
   }
@@ -133,7 +136,10 @@ function caption(id: string, event: Event) {
 </script>
 <template>
   <section v-if="modelValue.length || removed.length" class="photo-organizer" aria-label="照片顺序与说明">
-    <p class="field-hint">拖动照片调整顺序，也可以使用前移、后移按钮。说明会和照片一起保存。</p>
+    <div v-if="modelValue.length > 1" class="photo-organizer-toolbar">
+      <button type="button" class="text-link" :aria-expanded="reordering" :disabled="disabled" @click="reordering = !reordering; cancelDrag()">{{ reordering ? '完成排序' : '调整顺序' }}</button>
+      <p v-if="reordering" class="field-hint">拖动照片，或使用前移、后移按钮。</p>
+    </div>
     <ol class="photo-organizer-grid">
       <li
         v-for="(image, index) in modelValue"
@@ -145,13 +151,14 @@ function caption(id: string, event: Event) {
       >
         <div
           class="photo-organizer-image"
-          :draggable="!disabled"
+          :draggable="reordering && !disabled"
           @dragstart="beginDrag($event, image.id)"
           @dragend="cancelDrag"
         >
           <ResponsiveImage :src="image.url" :width="image.width" :height="image.height" :alt="alt" sizes="160px" draggable="false" />
           <span class="photo-order-number">{{ index + 1 }}</span>
           <button
+            v-if="reordering"
             type="button"
             class="photo-drag-handle"
             :aria-label="'拖动第' + (index + 1) + '张照片'"
@@ -173,6 +180,8 @@ function caption(id: string, event: Event) {
             <X :size="13" />
           </button>
         </div>
+        <details class="photo-caption-editor">
+          <summary :aria-label="(image.caption?.trim() ? '编辑' : '填写') + '第' + (index + 1) + '张照片说明'">{{ image.caption?.trim() ? '编辑说明' : '写说明' }}</summary>
         <label class="field"
           ><span class="sr-only">第{{ index + 1 }}张照片说明</span
           ><input
@@ -183,7 +192,9 @@ function caption(id: string, event: Event) {
             :disabled="disabled"
             @input="caption(image.id, $event)"
         /></label>
-        <div class="photo-order-controls">
+        </details>
+        <p v-if="image.caption?.trim()" class="photo-caption-preview">{{ image.caption }}</p>
+        <div v-if="reordering" class="photo-order-controls">
           <button
             class="text-link"
             type="button"
@@ -214,6 +225,18 @@ function caption(id: string, event: Event) {
 </template>
 
 <style scoped>
+.photo-organizer-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; }
+.photo-organizer-toolbar > button { min-height: 44px; }
+.photo-organizer-image { cursor: default; }
+.photo-organizer-image[draggable="true"] { cursor: grab; }
+.photo-caption-editor > summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font-size: 13px; color: #53674b; list-style: none; }
+.photo-caption-editor > summary::-webkit-details-marker { display: none; }
+.photo-caption-preview { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; white-space: pre-wrap; font-size: 13px; color: #65715a; margin-top: 0; }
+.photo-caption-editor[open] + .photo-caption-preview { display: none; }
+.photo-drag-handle { width: 44px; height: 44px; }
+.photo-order-controls { flex-wrap: wrap; }
+.photo-order-controls > button { min-width: 44px; min-height: 44px; }
+.photo-organizer-image .image-remove { min-width: 44px; min-height: 44px; }
 .photo-undo-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 0; font-size: 12px; color: #686f5b; }
 .photo-undo-row button { min-height: 44px; }
 </style>

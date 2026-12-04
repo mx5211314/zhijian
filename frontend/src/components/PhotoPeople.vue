@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppSelect from './AppSelect.vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Check, Eye, EyeOff, LoaderCircle, Pencil, Trash2, UserPlus, Users, X } from '@lucide/vue'
 import { errorMessage } from '../lib/api'
@@ -22,6 +23,8 @@ const ready = ref(false),
   error = ref('')
 const detail = ref<PhotoPeopleDetail>()
 const visible = ref(true),
+  detailsOpen = ref(false),
+  selectedTagId = ref<number>(),
   placing = ref(false),
   point = ref<{ x: number; y: number }>()
 const mode = ref<'member' | 'name'>('member'),
@@ -40,6 +43,10 @@ const placement = computed(() => ({
   width: frame.value.width + 'px',
   height: frame.value.height + 'px',
 }))
+const hasDetails = computed(
+  () => !!detail.value && (detail.value.tags.length > 0 || !!detail.value.story.trim()),
+)
+const showDetails = computed(() => hasDetails.value || detailsOpen.value)
 try {
   visible.value = localStorage.getItem('between:photo-people-visible') !== 'false'
 } catch {
@@ -86,10 +93,14 @@ async function load() {
   loading.value = true
   error.value = ''
   detail.value = undefined
+  detailsOpen.value = false
+  selectedTagId.value = undefined
   try {
     const result = await photoPeople.get(props.photo.id, controller.signal)
     if (mounted) {
       detail.value = result
+      detailsOpen.value = result.tags.length > 0 || !!result.story.trim()
+      selectedTagId.value = undefined
       if (editingStory.value) storyRevision.value = result.revision
     }
   } catch (cause) {
@@ -129,6 +140,7 @@ function cancelTag() {
   name.value = ''
 }
 function beginTag() {
+  detailsOpen.value = true
   visible.value = true
   placing.value = true
   point.value = undefined
@@ -166,6 +178,7 @@ async function add() {
     cancelTag()
 }
 function editStory() {
+  detailsOpen.value = true
   storyDraft.value = detail.value?.story ?? ''
   storyRevision.value = detail.value?.revision ?? 0
   editingStory.value = true
@@ -231,16 +244,21 @@ onBeforeUnmount(() => {
           @keydown.space.prevent="point = { x: 5000, y: 5000 }"
         ></button>
         <template v-if="visible">
-          <span
+          <button
             v-for="(tag, index) in detail?.tags"
             :key="tag.id"
             class="people-marker"
-            :class="{ pending: tag.state === 'PENDING' }"
+            :class="{ pending: tag.state === 'PENDING', selected: selectedTagId === tag.id }"
+            type="button"
             :style="{ left: tag.x / 100 + '%', top: tag.y / 100 + '%' }"
             :aria-label="tag.name + (tag.state === 'PENDING' ? '，待本人确认' : '')"
+            :aria-pressed="selectedTagId === tag.id"
             :title="tag.name"
-            >{{ index + 1 }}<span class="people-marker-name">{{ tag.name }}</span></span
+            @click.stop="selectedTagId = selectedTagId === tag.id ? undefined : tag.id"
           >
+            {{ index + 1
+            }}<span v-if="selectedTagId === tag.id" class="people-marker-name">{{ tag.name }}</span>
+          </button>
           <span
             v-if="point"
             class="people-marker people-marker-new"
@@ -251,7 +269,15 @@ onBeforeUnmount(() => {
         </template>
       </div>
     </div>
-    <div v-if="ready" class="people-toolbar">
+    <button
+      v-if="ready && detail && !showDetails && (detail.canAdd || detail.canEditStory)"
+      type="button"
+      class="photo-people-reveal"
+      @click="detailsOpen = true"
+    >
+      <Users :size="16" />标记人物或添加说明
+    </button>
+    <div v-if="ready && showDetails" class="people-toolbar">
       <button
         class="button"
         type="button"
@@ -272,7 +298,9 @@ onBeforeUnmount(() => {
       >
         <UserPlus :size="16" />标记人物
       </button>
-      <span :aria-busy="loading" v-if="loading" role="status" class="field-hint">正在读取人物…</span>
+      <span :aria-busy="loading" v-if="loading" role="status" class="field-hint"
+        >正在读取人物…</span
+      >
     </div>
     <div v-if="placing" class="people-editor">
       <p class="field-hint">
@@ -312,14 +340,14 @@ onBeforeUnmount(() => {
         <div class="people-editor-fields">
           <label class="field"
             ><span class="field-label">标记方式</span
-            ><select v-model="mode" class="input" aria-label="人物标记方式" :disabled="busy">
+            ><AppSelect v-model="mode" class="input" aria-label="人物标记方式" :disabled="busy">
               <option value="member">关联圈友</option>
               <option value="name">填写称呼</option>
-            </select></label
+            </AppSelect></label
           >
           <label v-if="mode === 'member'" class="field"
             ><span class="field-label">这位圈友是</span
-            ><select
+            ><AppSelect
               ref="nameInput"
               v-model="memberId"
               class="input"
@@ -335,7 +363,7 @@ onBeforeUnmount(() => {
               >
                 {{ person.name }}
               </option>
-            </select></label
+            </AppSelect></label
           >
           <label v-else class="field"
             ><span class="field-label">当时的称呼</span
@@ -363,7 +391,7 @@ onBeforeUnmount(() => {
         <X :size="14" />取消标记
       </button>
     </div>
-    <div v-if="visible && detail && ready" class="people-list-section">
+    <div v-if="showDetails && visible && detail && ready" class="people-list-section">
       <h3 class="people-section-title">
         <Users :size="16" />照片里有谁<span class="field-hint">{{ detail.tags.length }} 位</span>
       </h3>
@@ -405,7 +433,7 @@ onBeforeUnmount(() => {
       </ul>
       <p v-else class="field-hint">还没有人物标记，给多年后的自己留个提示吧。</p>
     </div>
-    <div v-if="detail && ready" class="people-group-story">
+    <div v-if="showDetails && detail && ready" class="people-group-story">
       <div class="people-section-heading">
         <h3 class="people-section-title">合照说明</h3>
         <button
@@ -487,6 +515,18 @@ onBeforeUnmount(() => {
   font-size: 12px;
   font-weight: 600;
   box-shadow: 0 2px 6px #0006;
+  min-height: 0 !important;
+  padding: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  z-index: 1;
+}
+.people-marker:focus-visible {
+  outline: 3px solid #e3c976;
+  outline-offset: 3px;
+}
+.people-marker.selected {
+  z-index: 2;
 }
 .people-marker.pending {
   background: #785719;
@@ -497,7 +537,9 @@ onBeforeUnmount(() => {
 }
 .people-marker-name {
   position: absolute;
+  left: 50%;
   bottom: 31px;
+  transform: translateX(-50%);
   max-width: 110px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -506,6 +548,23 @@ onBeforeUnmount(() => {
   padding: 3px 7px;
   border-radius: 5px;
   font-weight: 400;
+  pointer-events: none;
+}
+.photo-people-reveal {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  margin-top: 12px;
+  padding: 7px 11px;
+  border: 1px solid #dbe3d0;
+  border-radius: 8px;
+  color: #526847;
+  background: #f7f8f1;
+  font-size: 12px;
+}
+.photo-people-reveal:hover {
+  background: #eef2e7;
 }
 .people-toolbar,
 .people-actions,

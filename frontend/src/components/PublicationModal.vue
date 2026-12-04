@@ -4,6 +4,7 @@ import { Copy, ExternalLink, LoaderCircle, Share2 } from '@lucide/vue'
 import BaseModal from './BaseModal.vue'
 import PublicPostBody from './PublicPostBody.vue'
 import DiscoveryConsent from './DiscoveryConsent.vue'
+import CopyGuidance from './CopyGuidance.vue'
 import { api, errorMessage } from '../lib/api'
 import { useSpaceStore } from '../stores/space'
 import type { PublicationOptions, PublicationStatus } from '../types'
@@ -19,6 +20,7 @@ const confirmed = ref(false)
 const busy = ref(false)
 const loading = ref(false)
 const error = ref('')
+const manualCopy = ref(false)
 const shareInput = ref<HTMLInputElement>()
 let request = 0
 const retryKey = ref(0)
@@ -39,6 +41,9 @@ const preview = computed(() => {
 const changed = computed(
   () => !!status.value && JSON.stringify(options.value) !== JSON.stringify(status.value.options),
 )
+watch(url, () => {
+  manualCopy.value = false
+})
 watch(
   options,
   () => {
@@ -53,6 +58,7 @@ watch(
     status.value = undefined
     confirmed.value = false
     error.value = ''
+    manualCopy.value = false
     loading.value = !!id
     if (!id) return
     try {
@@ -77,7 +83,7 @@ async function publish() {
   try {
     status.value = await api.publishPublic(id, status.value.revision, options.value)
     confirmed.value = false
-    space.message('分享链接已生成；原记录的私密范围保持不变。')
+    space.message('公开链接已生成，持链接的人无需账号即可查看；原记录范围保持不变。')
   } catch (cause) {
     error.value = errorMessage(cause)
     // 冲突后关闭确认入口，必须重新打开实际预览。
@@ -107,18 +113,19 @@ async function revoke() {
 }
 async function copy() {
   error.value = ''
+  manualCopy.value = false
   try {
     if (await copyText(url.value)) {
-      space.message('已复制分享链接')
+      space.message('已复制公开链接')
       return
     }
     shareInput.value?.focus()
     shareInput.value?.select()
-    error.value = '链接已选中，请按 Ctrl+C 复制；也可以长按选择，也可再次点击复制链接。'
+    manualCopy.value = true
   } catch {
     shareInput.value?.focus()
     shareInput.value?.select()
-    error.value = '链接已选中，请按 Ctrl+C 复制；也可以长按选择，也可再次点击复制链接。'
+    manualCopy.value = true
   }
 }
 </script>
@@ -126,7 +133,7 @@ async function copy() {
 <template>
   <BaseModal
     :open="!!space.publicationPostId"
-    title="分享这篇日常"
+    title="创建公开链接 · 持链接的人可查看"
     wide
     :busy="busy"
     @close="space.publicationPostId = undefined"
@@ -135,12 +142,20 @@ async function copy() {
       <LoaderCircle :size="18" class="spinner" />正在检查分享范围…
     </p>
     <p v-if="error" role="alert" class="error-text mb-4">{{ error }}</p>
-    <button v-if="error && !status" type="button" class="button mb-4" :disabled="loading || busy" @click="retryKey++">重新加载分享预览</button>
+    <button
+      v-if="error && !status"
+      type="button"
+      class="button mb-4"
+      :disabled="loading || busy"
+      @click="retryKey++"
+    >
+      重新加载分享预览
+    </button>
     <template v-if="status">
       <p v-if="!status.eligible" class="field-hint">{{ status.reason }}</p>
       <template v-else>
         <p class="text-sm leading-7 text-[#526447]">
-          持有链接的人无需账号即可阅读下面的内容和照片。圈子、成员和评论不会展示。
+          包括圈外的人：持链接者无需账号即可阅读下面的内容和照片。原记录仍按原范围可见；公开链接提供独立的公开版本，不展示圈子、成员和评论。
         </p>
         <fieldset class="grid gap-3 my-5 text-sm text-[#526447]" :disabled="busy">
           <legend class="field-label mb-2">这次还要分享哪些信息？</legend>
@@ -167,7 +182,7 @@ async function copy() {
         </p>
         <div v-if="url" class="rounded-xl bg-[#f0f3e8] p-4 my-4">
           <label class="field"
-            ><span class="field-label">分享链接</span
+            ><span class="field-label">公开链接</span
             ><input
               ref="shareInput"
               :value="url"
@@ -190,8 +205,14 @@ async function copy() {
               撤回分享
             </button>
           </div>
+          <CopyGuidance v-if="manualCopy" />
         </div>
-        <DiscoveryConsent v-if="space.publicationPostId" :post-id="space.publicationPostId" :revision="status.revision" :active="status.active && !changed" />
+        <DiscoveryConsent
+          v-if="space.publicationPostId"
+          :post-id="space.publicationPostId"
+          :revision="status.revision"
+          :active="status.active && !changed"
+        />
         <template v-if="!status.active || changed">
           <label class="flex items-start gap-3 text-sm leading-6 text-[#526447] py-3"
             ><input
@@ -207,7 +228,7 @@ async function copy() {
           <div class="modal-footer !justify-end">
             <button class="button button-primary" :disabled="!confirmed || busy" @click="publish">
               <LoaderCircle v-if="busy" :size="14" class="spinner" /><Share2 v-else :size="14" />{{
-                status.active ? '确认更新分享' : '确认并生成链接'
+                status.active ? '确认更新公开链接' : '确认并创建公开链接'
               }}
             </button>
           </div>

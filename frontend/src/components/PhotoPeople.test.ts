@@ -20,6 +20,9 @@ import PhotoPeople from './PhotoPeople.vue'
 type State = {
   detail: Ref<PhotoPeopleDetail | undefined>
   visible: Ref<boolean>
+  detailsOpen: Ref<boolean>
+  showDetails: Ref<boolean>
+  selectedTagId: Ref<number | undefined>
   busy: Ref<boolean>
   error: Ref<string>
   point: Ref<{ x: number; y: number } | undefined>
@@ -111,6 +114,41 @@ afterEach(() => {
 })
 
 describe('照片人物编辑状态', () => {
+  it('空照片默认收起说明区，已有标记或说明时自动展开', async () => {
+    const empty = { ...initial(), story: '' }
+    mocks.get.mockResolvedValueOnce(empty)
+    const { state } = setup()
+    await flush()
+    expect(state.showDetails.value).toBe(false)
+    state.detailsOpen.value = true
+    expect(state.showDetails.value).toBe(true)
+    state.detailsOpen.value = false
+
+    mocks.get.mockResolvedValueOnce({
+      ...empty,
+      tags: [
+        {
+          id: 9,
+          x: 5000,
+          y: 5000,
+          name: '小林',
+          state: 'CONFIRMED',
+          canConfirm: false,
+          canRemove: true,
+        },
+      ],
+    })
+    await state.load()
+    expect(state.showDetails.value).toBe(true)
+
+    mocks.get.mockResolvedValueOnce(empty)
+    await state.load()
+    expect(state.showDetails.value).toBe(false)
+    mocks.get.mockResolvedValueOnce({ ...empty, story: '左边是小林' })
+    await state.load()
+    expect(state.showDetails.value).toBe(true)
+  })
+
   it('切图卸载后中止请求，迟到的旧人物不再写入或触发事件', async () => {
     let finish!: (value: PhotoPeopleDetail) => void
     mocks.get.mockReturnValueOnce(

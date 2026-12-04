@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs'
 const localChrome = 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 export default defineConfig({
   testDir: './tests',
-  testMatch: /photo-people[.]spec[.]ts/,
+  testMatch: /(photo-people|photos)[.]spec[.]ts/,
   timeout: 90000,
   expect: { timeout: 12000 },
   workers: 1,

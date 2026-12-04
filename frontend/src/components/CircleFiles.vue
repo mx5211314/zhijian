@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import AppSelect from './AppSelect.vue'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import {
   ArrowDownToLine,
+  ArrowRight,
   FileText,
   FolderOpen,
   History,
@@ -43,6 +45,7 @@ const props = defineProps<{
   postId?: number
   activityId?: number
   compact?: boolean
+  collapseEmpty?: boolean
 }>()
 const confirmation = useConfirmationStore(),
   space = useSpaceStore()
@@ -51,6 +54,10 @@ const items = ref<LibraryFile[]>([]),
   loading = ref(false),
   error = ref(''),
   retryMore = ref(false)
+const emptyCollapsed = computed(
+  () =>
+    props.compact && props.collapseEmpty && !loading.value && !error.value && !items.value.length,
+)
 const category = ref('all'),
   search = ref(''),
   selected = ref<number>(),
@@ -375,7 +382,7 @@ onBeforeUnmount(reset)
 <template>
   <section
     class="circle-files"
-    :class="{ 'library-compact': compact }"
+    :class="{ 'library-compact': compact, 'library-empty-collapsed': emptyCollapsed }"
     :aria-label="compact ? '关联文件资料' : '圈内文件资料库'"
   >
     <div class="library-heading">
@@ -384,6 +391,7 @@ onBeforeUnmount(reset)
         <h2>
           <FolderOpen :size="compact ? 17 : 23" />{{ compact ? '相关文件' : '圈内文件资料库' }}
         </h2>
+        <span v-if="emptyCollapsed" class="library-empty-label">暂无文件</span>
         <p v-if="!compact" class="field-hint">行程、攻略、票据与资料，和圈友一起收好。</p>
       </div>
       <button
@@ -437,6 +445,7 @@ onBeforeUnmount(reset)
         :key="file.id"
         type="button"
         class="library-card paper-panel"
+        :aria-label="'查看文件：' + file.title"
         @click="open(file.id)"
       >
         <span class="library-file-icon"
@@ -447,7 +456,9 @@ onBeforeUnmount(reset)
         <span class="library-card-body"
           ><span class="library-card-top"
             ><strong>{{ file.title }}</strong
-            ><span class="library-version">v{{ file.currentVersion }} · 最新</span></span
+            ><span v-if="file.currentVersion > 1" class="library-version"
+              >已更新 · 第 {{ file.currentVersion }} 版</span
+            ></span
           >
           <span v-if="file.description && !compact" class="library-description">{{
             file.description
@@ -465,10 +476,10 @@ onBeforeUnmount(reset)
               .filter(Boolean)
               .join(' / ')
           }}</span> </span
-        ><History v-if="!compact" :size="17" class="library-card-arrow" />
+        ><ArrowRight v-if="!compact" :size="17" class="library-card-arrow" aria-hidden="true" />
       </button>
     </div>
-    <div v-if="!loading && !error && !items.length" class="library-empty">
+    <div v-if="!loading && !error && !items.length && !emptyCollapsed" class="library-empty">
       <FolderOpen v-if="!compact" :size="35" />
       <h3>
         {{
@@ -622,11 +633,11 @@ onBeforeUnmount(reset)
           /></label>
           <label class="field"
             ><span class="field-label">文件分类</span
-            ><select v-model="formCategory" class="input">
+            ><AppSelect v-model="formCategory" class="input">
               <option v-for="(label, key) in fileCategories" :key="key" :value="key">
                 {{ label }}
               </option>
-            </select></label
+            </AppSelect></label
           >
           <label class="field"
             ><span class="field-label">资料说明（可选）</span

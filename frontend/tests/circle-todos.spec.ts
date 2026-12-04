@@ -1,3 +1,4 @@
+import { selectOption } from './helpers/select-option'
 import { test, expect, type APIRequestContext } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { randomUUID } from 'node:crypto'
@@ -47,7 +48,7 @@ test('真实待办在四种宽度无溢出、可触摸，并完成活动报名�
     }
     if (width < 700) {
       const nav = page.getByRole('navigation', { name: '移动导航' })
-      await expect(nav.getByRole('link', { name: '待办', exact: true })).toHaveAttribute('aria-current', 'page')
+      await expect(page.locator('.topbar-title')).toContainText('圈子待办中心')
       const buttons = await nav.locator('a,button').evaluateAll(elements => elements.map(element => {
         const rect = element.getBoundingClientRect(); return { x: rect.x, right: rect.right, w: rect.width, h: rect.height }
       }))
@@ -60,7 +61,7 @@ test('真实待办在四种宽度无溢出、可触摸，并完成活动报名�
       await page.screenshot({ path: '../runtime/circle-todos-validation/todos-' + width + '.png', fullPage: true })
     }
   }
-  await main.getByLabel('查看范围').selectOption(String(circle.id))
+  await selectOption(main.getByLabel('查看范围'), String(circle.id))
   await main.getByRole('link').filter({ hasText: title }).click()
   const dialog = page.getByRole('dialog', { name: '这次见面', exact: true })
   await expect(dialog.getByRole('heading', { name: title })).toBeVisible()
@@ -88,7 +89,7 @@ test('错误可重试，真实空圈子显示空状态，旧筛选响应不能�
   fail = false
   await main.getByRole('button', { name: '重试', exact: true }).click()
   await expect(main.getByRole('link').filter({ hasText: title })).toBeVisible()
-  await main.getByLabel('查看范围').selectOption(String(empty.id))
+  await selectOption(main.getByLabel('查看范围'), String(empty.id))
   await expect(main.getByRole('heading', { name: '暂时没有待办' })).toBeVisible()
   let release!: () => void
   let signal!: () => void
@@ -98,19 +99,19 @@ test('错误可重试，真实空圈子显示空状态，旧筛选响应不能�
     signal(); await held
     await route.fulfill({ json: [{ key: 'stale', type: 'ACTIVITY_RESPONSE', circleId: circle.id, circleName: '旧圈子', title: '不该出现的旧响应', description: '', href: '/circles/' + circle.id, dueAt: null }] }).catch(() => {})
   })
-  await main.getByLabel('查看范围').selectOption(String(circle.id))
+  await selectOption(main.getByLabel('查看范围'), String(circle.id))
   await started
-  await main.getByLabel('查看范围').selectOption(String(empty.id))
+  await selectOption(main.getByLabel('查看范围'), String(empty.id))
   await expect(main.getByRole('heading', { name: '暂时没有待办' })).toBeVisible()
   release()
   await expect(main.getByText('不该出现的旧响应')).toHaveCount(0)
 })
 
-test('匿名访问跳转登录，普通成员看不到站点反馈事务', async ({ page, browser }) => {
+test('匿名访问跳转登录，普通成员看不到站点反馈事务', async ({ page, browser, baseURL }) => {
   await write(page.request, 'post', '/api/feedback', { category: 'DISPLAY_ISSUE', description: '仅站点管理员可处理', pagePath: '/circle-todos', screenshotDataUrl: null })
   await page.goto('/circle-todos')
   await expect(page.locator('.todo-tag').filter({ hasText: '意见反馈' })).not.toHaveCount(0)
-  const context = await browser.newContext({ baseURL: 'http://127.0.0.1:5215' })
+  const context = await browser.newContext({ baseURL })
   try {
     expect((await context.request.get('/api/circle-todos')).status()).toBe(401)
     const peer = await context.newPage()

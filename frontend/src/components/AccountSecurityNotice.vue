@@ -1,10 +1,23 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
-import { ShieldAlert } from '@lucide/vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { useRoute } from 'vue-router'
+import { ShieldAlert, X } from '@lucide/vue'
 import { accountDevices, type SecuritySummary } from '../lib/account-devices'
 
+const route = useRoute()
+const onSecurityPage = computed(() => route.path === '/security')
 const summary = ref<SecuritySummary>(),
   checking = ref(false)
+// 暂时收起不等于已读；新提醒或未读状态变化后重新提示。
+const dismissed = ref('')
+const batch = computed(() =>
+  JSON.stringify([
+    summary.value?.latestId,
+    summary.value?.unreadCount,
+    summary.value?.alerts.map((item) => item.id),
+  ]),
+)
+const visible = computed(() => !!summary.value?.unreadCount && dismissed.value !== batch.value)
 let timer: ReturnType<typeof setInterval> | undefined
 let disposed = false
 let refreshPending = false
@@ -44,18 +57,27 @@ onBeforeUnmount(() => {
 
 <template>
   <aside
-    v-if="summary?.unreadCount"
-    class="account-security-notice paper-panel p-4 mb-5 flex gap-3 items-start border-l-4 border-l-[#b27a47]"
+    v-if="visible && summary"
+    class="account-security-notice paper-panel flex gap-2 items-center"
     aria-label="账号安全提醒"
-    role="status"
   >
-    <ShieldAlert :size="19" class="shrink-0 mt-0.5 text-[#906038]" aria-hidden="true" />
-    <div class="min-w-0">
-      <p class="text-[13px] font-medium">你有 {{ summary.unreadCount }} 条账号安全提醒</p>
-      <p class="field-hint mt-1 break-words">
-        {{ summary.alerts[0]?.title }} · 请确认是否为本人操作。
+    <ShieldAlert :size="19" class="shrink-0 text-[#906038]" aria-hidden="true" />
+    <div class="account-security-copy min-w-0 flex-1">
+      <p class="text-[13px] font-medium" role="status" aria-atomic="true">
+        你有 {{ summary.unreadCount }} 条账号安全提醒
       </p>
-      <RouterLink class="text-link mt-2" to="/security#security-events">查看安全记录</RouterLink>
+      <a v-if="onSecurityPage" class="text-link" href="#security-events">定位到下方记录 ↓</a>
+      <RouterLink v-else class="text-link" to="/security#security-events"
+        >查看并确认是否为本人操作</RouterLink
+      >
     </div>
+    <button
+      type="button"
+      class="icon-button"
+      aria-label="暂时收起安全提醒"
+      @click="dismissed = batch"
+    >
+      <X :size="16" aria-hidden="true" />
+    </button>
   </aside>
 </template>

@@ -1,3 +1,4 @@
+import { selectOption } from './helpers/select-option'
 import { test, expect, type APIRequestContext, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { randomUUID } from 'node:crypto'
@@ -56,7 +57,7 @@ test('登记照片和保管人、编辑、筛选、刷新与移除', async ({ pa
   const editor = page.getByRole('dialog', { name: '登记共享物品' })
   await editor.getByLabel('物品名称', { exact: true }).fill('朋友间的相机')
   await editor.getByLabel('物品说明', { exact: true }).fill('含镜头盖、充电器，请轻拿轻放。')
-  await editor.getByLabel('保管人', { exact: false }).selectOption(String(owner.id))
+  await selectOption(editor.getByLabel('保管人', { exact: false }), String(owner.id))
   await editor.getByLabel('物品照片（可选）', { exact: false }).setInputFiles(png)
   await editor.getByRole('button', { name: '保存物品', exact: true }).click()
   await expect(editor).not.toBeVisible()

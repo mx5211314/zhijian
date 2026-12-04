@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppSelect from './AppSelect.vue'
 import { ref } from 'vue'
 import type { BookmarkFolder, Post } from '../types'
 import { api, errorMessage } from '../lib/api'
@@ -26,7 +27,7 @@ async function move(event: Event) {
   <div class="bookmark-mover">
     <label
       ><span>移动到</span
-      ><select
+      ><AppSelect
         class="input"
         :value="String(post.bookmarkFolderId ?? '')"
         :disabled="busy"
@@ -37,7 +38,7 @@ async function move(event: Event) {
         <option v-for="folder in folders" :key="folder.id" :value="String(folder.id)">
           {{ folder.name }}
         </option>
-      </select></label
+      </AppSelect></label
     >
     <p v-if="error" class="error-text" role="alert">{{ error }}</p>
   </div>

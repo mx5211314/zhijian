@@ -1,3 +1,4 @@
+import { openAccessibility } from './helpers/accessibility'
 import { test, expect, type Route } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import type { Announcement } from '../src/types'
@@ -99,7 +100,7 @@ test('通知选中位置稳定，圆角焦点与排序支持键盘，桌面和�
     (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()).violations,
   ).toEqual([])
   await page.screenshot({ path: testInfo.outputPath('notification-mobile.png'), fullPage: true })
-  await page.getByLabel('打开易用设置', { exact: true }).click()
+  await openAccessibility(page)
   await page.getByRole('checkbox', { name: /高对比度/ }).check()
   await page.keyboard.press('Escape')
   await search.click()

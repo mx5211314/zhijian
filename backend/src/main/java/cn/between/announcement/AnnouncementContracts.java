@@ -74,6 +74,7 @@ public final class AnnouncementContracts {
     Long revision,
     boolean historical,
     boolean read,
+    boolean requiresAttention,
     cn.between.help.HelpContracts.Link helpArticle
   ) {}
 

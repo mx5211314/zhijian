@@ -18,6 +18,7 @@ public final class SocialContracts {
   public record ReadInput(@NotNull @Min(1) Long messageId) {}
   public record Message(Long id, boolean mine, String body, boolean removed, LocalDateTime createdAt) {}
   public record Conversation(Long id, Person peer, String status, boolean incoming, boolean blocked, boolean canSend, long unreadCount, String preview, LocalDateTime updatedAt) {}
+  public record ConversationPage(List<Conversation> items, Long nextCursor, String nextPageToken) {}
   public record Thread(Conversation conversation, List<Message> messages, Long nextCursor) {}
   public record ReportInput(@NotNull @Min(1) Long messageId, @NotNull @Pattern(regexp="SPAM|HARASSMENT|PRIVACY|OTHER") String reason, @Size(max=1000) String details) {}
   public record ReportView(Long id, Long messageId, String reason, String details, String status, String reviewNote, LocalDateTime createdAt) {}

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { Search, SlidersHorizontal } from '@lucide/vue'
+import { Search, SlidersHorizontal, X } from '@lucide/vue'
 import { api, errorMessage } from '../lib/api'
 import type { ContentFilters } from '../types'
 import { useSpaceStore } from '../stores/space'
@@ -39,29 +39,29 @@ const authorOptions = computed(() => [
   { value: '', label: '全部作者' },
   ...authors.value.map((author) => ({ value: String(author.id), label: author.displayName })),
 ])
+const selectedRecent = computed(() => props.keyword.trim())
 const searchScope = computed(() => {
   const circle = props.modelValue.circleId
     ? circleOptions.value.find(item => item.value === String(props.modelValue.circleId))?.label ?? '指定圈子'
     : '有权查看的全部圈子与本人私密记录'
   return [props.scope === 'saved' ? '本人收藏' : '', circle,
     props.memoryOnly || props.modelValue.kind === 'MEMORY' ? '共同回忆' : props.modelValue.kind === 'NOTE' ? '日常' : '',
-    props.modelValue.photosOnly ? '有照片' : '', '标题和正文、日期、地点'].filter(Boolean).join(' · ')
+    props.modelValue.photosOnly ? '有照片' : '', props.modelValue.participated ? '我参与过的共同回忆' : '', '标题和正文、日期、地点'].filter(Boolean).join(' · ')
 })
-const activeCount = computed(() =>
-  Object.values(props.modelValue).filter(Boolean).length + Number(!!props.keyword.trim()),
-)
-const activeLabels = computed(() => {
+const activeConditions = computed(() => {
   const filters = props.modelValue
-  const labels: string[] = []
-  if (props.keyword.trim()) labels.push('关键词：' + props.keyword.trim())
-  if (filters.circleId) labels.push(circleOptions.value.find((item) => item.value === String(filters.circleId))?.label ?? '指定圈子')
-  if (filters.authorId) labels.push(authorOptions.value.find((item) => item.value === String(filters.authorId))?.label ?? '指定作者')
-  if (filters.fromDate) labels.push('从 ' + filters.fromDate)
-  if (filters.toDate) labels.push('至 ' + filters.toDate)
-  if (filters.kind) labels.push(filters.kind === 'MEMORY' ? '共同回忆' : '日常')
-  if (filters.photosOnly) labels.push('有照片')
-  return labels
+  const conditions: { key: string; label: string }[] = []
+  if (props.keyword.trim()) conditions.push({ key: 'keyword', label: '关键词：' + props.keyword.trim() })
+  if (filters.circleId) conditions.push({ key: 'circleId', label: circleOptions.value.find((item) => item.value === String(filters.circleId))?.label ?? '指定圈子' })
+  if (filters.authorId) conditions.push({ key: 'authorId', label: authorOptions.value.find((item) => item.value === String(filters.authorId))?.label ?? '指定作者' })
+  if (filters.fromDate) conditions.push({ key: 'fromDate', label: '开始：' + filters.fromDate })
+  if (filters.toDate) conditions.push({ key: 'toDate', label: '结束：' + filters.toDate })
+  if (filters.kind && !props.memoryOnly) conditions.push({ key: 'kind', label: filters.kind === 'MEMORY' ? '共同回忆' : '日常' })
+  if (filters.photosOnly) conditions.push({ key: 'photosOnly', label: '有照片' })
+  if (filters.participated) conditions.push({ key: 'participated', label: '我参与过的共同回忆' })
+  return conditions
 })
+const activeCount = computed(() => activeConditions.value.length)
 watch([opened, () => props.modelValue.circleId, () => space.refreshKey, retryKey], async () => {
   const request = ++serial
   if (!opened.value) return
@@ -87,6 +87,14 @@ function set(key: keyof ContentFilters, value: string | boolean) {
   else Object.assign(next, { [key]: value })
   if (key === 'circleId') delete next.authorId
   emit('update:modelValue', next)
+}
+function clearCondition(key: string) {
+  if (key === 'keyword') { choose(''); return }
+  if (key === 'circleId' || key === 'authorId' || key === 'fromDate' || key === 'toDate' || key === 'kind' || key === 'photosOnly' || key === 'participated') {
+    const next = { ...props.modelValue }
+    delete next[key]
+    emit('update:modelValue', next)
+  }
 }
 </script>
 <template>
@@ -129,17 +137,21 @@ function set(key: keyof ContentFilters, value: string | boolean) {
       </div>
       <ul class="content-search-recent-list">
         <li v-for="word in history.keywords" :key="word">
-          <button type="button" :aria-label="'搜索：' + word" @click="choose(word)">{{ word }}</button>
+          <button type="button" :class="{ selected: selectedRecent === word }" :aria-label="'搜索：' + word" :aria-pressed="selectedRecent === word" @click="choose(word)">{{ word }}</button>
           <button type="button" :aria-label="'删除最近搜索：' + word" :disabled="history.busy" @click="history.forget(word)">×</button>
         </li>
       </ul>
     </div>
     <p v-if="history.error" class="field-hint" role="status">最近搜索未更新：{{ history.error }} <button type="button" class="text-link" :disabled="history.busy" @click="history.retryFailed()">重试最近搜索</button></p>
-    <div v-if="activeCount" class="content-search-active" aria-live="polite">
-      <span class="content-search-active-label">当前生效：{{ activeLabels.join(' · ') }}</span>
-      <button type="button" class="text-link" @click="choose(''); emit('update:modelValue', {})">
-        全部清除
-      </button>
+    <div v-if="activeConditions.length" class="content-search-active" aria-live="polite">
+      <span class="content-search-active-heading">当前条件</span>
+      <div class="content-search-active-list">
+        <span v-for="condition in activeConditions" :key="condition.key" class="content-search-chip">
+          {{ condition.label }}
+          <button type="button" :aria-label="'清除条件：' + condition.label" @click="clearCondition(condition.key)"><X :size="13" aria-hidden="true" /></button>
+        </span>
+      </div>
+      <button type="button" class="text-link content-search-clear-all" @click="choose(''); emit('update:modelValue', {})">全部清除</button>
     </div>
     <div v-if="opened" class="content-filter-fields">
       <FilterSelect
@@ -154,20 +166,14 @@ function set(key: keyof ContentFilters, value: string | boolean) {
         :options="authorOptions"
         @update:model-value="set('authorId', $event)"
       />
-      <DatePicker
-        :model-value="modelValue.fromDate ?? ''"
-        label="发布开始日期"
-        min="1900-01-01"
-        :max="today"
-        @update:model-value="set('fromDate', $event)"
-      />
-      <DatePicker
-        :model-value="modelValue.toDate ?? ''"
-        label="发布结束日期"
-        min="1900-01-01"
-        :max="today"
-        @update:model-value="set('toDate', $event)"
-      />
+      <div class="date-filter-control">
+        <DatePicker :model-value="modelValue.fromDate ?? ''" label="发布开始日期" min="1900-01-01" :max="today" @update:model-value="set('fromDate', $event)" />
+        <button v-if="modelValue.fromDate" type="button" class="date-filter-clear" aria-label="清除发布开始日期" @click="set('fromDate', '')"><X :size="15" aria-hidden="true" /></button>
+      </div>
+      <div class="date-filter-control">
+        <DatePicker :model-value="modelValue.toDate ?? ''" label="发布结束日期" min="1900-01-01" :max="today" @update:model-value="set('toDate', $event)" />
+        <button v-if="modelValue.toDate" type="button" class="date-filter-clear" aria-label="清除发布结束日期" @click="set('toDate', '')"><X :size="15" aria-hidden="true" /></button>
+      </div>
       <FilterSelect
         v-if="!memoryOnly"
         :model-value="modelValue.kind ?? ''"
@@ -179,16 +185,12 @@ function set(key: keyof ContentFilters, value: string | boolean) {
         ]"
         @update:model-value="set('kind', $event)"
       />
-      <label class="content-photo-filter"
-        ><input
-          type="checkbox"
-          :checked="modelValue.photosOnly"
-          @change="set('photosOnly', ($event.target as HTMLInputElement).checked)"
-        />只看有照片的内容</label
-      >
-      <label v-if="!memoryOnly" class="content-photo-filter"><input type="checkbox"
-        :checked="modelValue.kind === 'MEMORY'" @change="set('kind', ($event.target as HTMLInputElement).checked ? 'MEMORY' : '')"
-      />只看共同回忆</label>
+      <fieldset class="content-quick-filters">
+        <legend>快捷筛选</legend>
+        <label class="content-photo-filter"><input type="checkbox" :checked="modelValue.photosOnly" @change="set('photosOnly', ($event.target as HTMLInputElement).checked)" />只看有照片的内容</label>
+        <label v-if="!memoryOnly" class="content-photo-filter"><input type="checkbox" :checked="modelValue.kind === 'MEMORY'" @change="set('kind', ($event.target as HTMLInputElement).checked ? 'MEMORY' : '')" />只看共同回忆</label>
+        <label v-if="scope !== 'saved'" class="content-photo-filter"><input type="checkbox" :checked="modelValue.participated" @change="set('participated', ($event.target as HTMLInputElement).checked)" />我参与过的共同回忆</label>
+      </fieldset>
       <p class="field-hint content-filter-note">多个条件同时生效；日期按北京时间的发布时间筛选。</p>
       <p v-if="error" class="error-text content-filter-note" role="alert">{{ error }} <button type="button" class="text-link" @click="retryKey++">重试加载作者</button></p>
     </div>

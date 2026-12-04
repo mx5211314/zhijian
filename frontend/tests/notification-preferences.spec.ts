@@ -1,3 +1,4 @@
+import { selectOption } from './helpers/select-option'
 import { test, expect, type APIRequestContext } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { randomUUID } from 'node:crypto'
@@ -109,14 +110,14 @@ test('圈子免打扰立即生效，保留未保存分类，手机端可操作�
   await expect(panel.getByRole('switch', { name: '订阅公告邮件', exact: true })).toBeDisabled()
   await panel.getByRole('switch', { name: '评论提醒', exact: true }).uncheck()
   const circle = panel.locator('.settings-circle').filter({ hasText: '周末出逃计划' })
-  await circle.getByRole('combobox').selectOption('0')
+  await selectOption(circle.getByRole('combobox'), '0')
   await circle.getByRole('button', { name: '暂停周末出逃计划提醒', exact: true }).click()
   await expect(circle).toContainText('手动恢复前暂停')
   await expect(panel.getByRole('switch', { name: '评论提醒', exact: true })).not.toBeChecked()
   expect((await settings(page.request)).settings.commentEnabled).toBe(true)
   await circle.getByRole('button', { name: '恢复周末出逃计划提醒', exact: true }).click()
   await expect(circle).toContainText('正常接收提醒')
-  await circle.getByRole('combobox').selectOption('60')
+  await selectOption(circle.getByRole('combobox'), '60')
   await circle.getByRole('button', { name: '暂停周末出逃计划提醒', exact: true }).click()
   await expect(circle).toContainText('暂停至 ')
   const muted = (await settings(page.request)).circles.find((item: { circleId: number; circleName: string }) => item.circleName === '周末出逃计划')
@@ -131,8 +132,8 @@ test('圈子免打扰立即生效，保留未保存分类，手机端可操作�
   await panel.getByRole('button', { name: '保存提醒设置', exact: true }).click()
   await expect(panel.getByRole('alert')).toContainText('开始和结束时间不能相同')
   await panel.getByLabel('开始时间', { exact: true }).fill('22:00')
-  await panel.getByLabel('时间所在地区', { exact: true }).selectOption('America/New_York')
-  await panel.getByLabel('减少重复提醒', { exact: true }).selectOption('60')
+  await selectOption(panel.getByLabel('时间所在地区', { exact: true }), 'America/New_York')
+  await selectOption(panel.getByLabel('减少重复提醒', { exact: true }), '60')
   await panel.getByRole('button', { name: '保存提醒设置', exact: true }).click()
   await expect(panel.getByRole('button', { name: '保存提醒设置', exact: true })).toBeDisabled()
   const saved = (await settings(page.request)).settings

@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({
   space: { search: '', refreshKey: 0, openComposer: vi.fn() },
   homepage: { preferences: { favoriteCircleIds: [], circleId: null, kind: 'ALL', density: 'COMPACT' } as HomepagePreferences, setFilter: vi.fn() },
   rememberSearch: vi.fn(),
+  browsingState: {} as Record<string, unknown>,
   accessibility: { preferences: { largeText: false, simpleHome: false, highContrast: false } },
 }))
 vi.mock('vue-router', () => ({ useRoute: () => mocks.route }))
@@ -22,7 +23,7 @@ vi.mock('../stores/accessibility', () => ({ useAccessibilityStore: () => mocks.a
 vi.mock('../composables/use-browsing-memory', async () => {
   const { watch } = await import('vue')
   return { useBrowsingMemory: (options: { key: () => string; apply: (state: Record<string, unknown>) => void }) => {
-    watch(options.key, () => options.apply({}), { immediate: true, flush: 'sync' })
+    watch(options.key, () => options.apply(mocks.browsingState), { immediate: true, flush: 'sync' })
   } }
 })
 vi.mock('../stores/recent-search', () => ({ useRecentSearchStore: () => ({
@@ -68,7 +69,7 @@ type State = {
   filters: Ref<ContentFilters>
   folder: Ref<string>
   savedSort: Ref<string>
-  recordSort: Ref<'newest' | 'occurred' | 'recentInteraction' | 'photosFirst' | 'participated'>
+  recordSort: Ref<'newest' | 'occurred' | 'recentInteraction' | 'photosFirst'>
   sortCursor: Ref<string | undefined>
   emptyTitle: Ref<string>
   emptyText: Ref<string>
@@ -77,6 +78,7 @@ type State = {
   deleted: (id: number) => void
   homepageFilters: Ref<ContentFilters>
   setSearchFilters: (value: ContentFilters) => void
+  clearParticipation: () => void
 }
 type Node = {
   tag: string
@@ -179,6 +181,7 @@ function click(el: Node) {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  mocks.browsingState = {}
   mocks.route = reactive({ path: '/' })
   mocks.space = reactive({ search: '', refreshKey: 0, openComposer: vi.fn() })
   mocks.homepage = reactive({ preferences: { favoriteCircleIds: [], circleId: null, kind: 'ALL', density: 'COMPACT' } as HomepagePreferences, setFilter: vi.fn() })
@@ -194,7 +197,7 @@ afterEach(() => {
 })
 
 describe('动态列表回归', () => {
-  it.each(['newest', 'occurred', 'recentInteraction', 'photosFirst', 'participated'] as const)('记录排序 %s 交由服务端执行并重置分页', async (sort) => {
+  it.each(['newest', 'occurred', 'recentInteraction', 'photosFirst'] as const)('记录排序 %s 交由服务端执行并重置分页', async (sort) => {
     mocks.feed.mockResolvedValueOnce({ items: [post(1)], nextCursor: 7, nextSortCursor: 'previous-page' })
     const { state } = setup()
     await settle()
@@ -222,9 +225,33 @@ describe('动态列表回归', () => {
     state.recordSort.value = 'photosFirst'; await settle()
     expect(mocks.feed).toHaveBeenLastCalledWith(expect.objectContaining({ sort: 'photosFirst', photosOnly: false }), expect.any(AbortSignal))
     expect(state.posts.value).toHaveLength(2)
-    state.recordSort.value = 'participated'; await settle()
+    state.setSearchFilters({ participated: true }); await settle()
     expect(state.emptyTitle.value).toBe('还没有你参与过的共同回忆')
     expect(state.emptyText.value).toContain('发起或补充')
+  })
+  it('参与条件映射兼容接口，关闭时保留其他条件和普通排序', async () => {
+    const { state } = setup(); await settle()
+    state.recordSort.value = 'occurred'
+    state.setSearchFilters({ circleId: 12, kind: 'MEMORY', authorId: 5, photosOnly: true, participated: true })
+    await settle()
+    expect(mocks.feed).toHaveBeenLastCalledWith(expect.objectContaining({ circleId: 12, kind: 'MEMORY', authorId: 5, photosOnly: true, sort: 'participated', cursor: undefined, sortCursor: undefined }), expect.any(AbortSignal))
+    expect(mocks.feed.mock.lastCall?.[0]).not.toHaveProperty('participated')
+    expect(state.recordSort.value).toBe('occurred')
+    state.clearParticipation(); await settle()
+    expect(mocks.feed).toHaveBeenLastCalledWith(expect.objectContaining({ circleId: 12, kind: 'MEMORY', authorId: 5, photosOnly: true, sort: 'occurred' }), expect.any(AbortSignal))
+    expect(state.filters.value.participated).toBeUndefined()
+  })
+  it.each([
+    { recordSort: 'participated', filters: {}, sort: 'newest' },
+    { recordSort: 'photosFirst', filters: { participated: true }, sort: 'photosFirst' },
+  ])('参与筛选恢复并迁移旧浏览状态 $recordSort', async ({ recordSort, filters, sort }) => {
+    mocks.browsingState = { recordSort, filters }
+    const { state } = setup(); await settle()
+    expect(state.filters.value.participated).toBe(true)
+    expect(state.recordSort.value).toBe(sort)
+    expect(mocks.feed).toHaveBeenLastCalledWith(expect.objectContaining({ sort: 'participated' }), expect.any(AbortSignal))
+    state.clearParticipation(); await settle()
+    expect(mocks.feed).toHaveBeenLastCalledWith(expect.objectContaining({ sort }), expect.any(AbortSignal))
   })
   it('仅保存当前成功的搜索第一页，失败、空词、旧响应和分页不写历史', async () => {
     const { state } = setup(); await settle()
@@ -470,8 +497,8 @@ describe('动态列表回归', () => {
 
   it('搜索空态优先于收藏分类，清除搜索而非发布', async () => {
     mocks.route.path = '/saved'
-    mocks.space.search = '很长的搜索词'.repeat(50)
     const { root } = setup(true)
+    mocks.space.search = '很长的搜索词'.repeat(50)
     await settle()
     expect(text(root)).toContain('没有找到匹配的记录')
     expect(text(root)).not.toContain('写下第一件')
@@ -481,6 +508,19 @@ describe('动态列表回归', () => {
     expect(mocks.space.search).toBe('')
     expect(text(root)).toContain('还没有收藏的小事')
     expect(mocks.space.openComposer).not.toHaveBeenCalled()
+  })
+
+  it('收藏关键词不带入首次进入的共同回忆栏目', async () => {
+    mocks.route.path = '/saved'
+    setup()
+    await settle()
+    mocks.space.search = '月亮'
+    await settle()
+    expect(mocks.feed).toHaveBeenLastCalledWith(expect.objectContaining({ search: '月亮', scope: 'saved' }), expect.any(AbortSignal))
+    mocks.route.path = '/memories'
+    await settle()
+    expect(mocks.space.search).toBe('')
+    expect(mocks.feed).toHaveBeenLastCalledWith(expect.objectContaining({ search: undefined, kind: 'MEMORY' }), expect.any(AbortSignal))
   })
 
   it.each([

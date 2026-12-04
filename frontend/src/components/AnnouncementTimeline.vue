@@ -352,12 +352,13 @@ onBeforeUnmount(() => {
           <li v-for="item in group.entries" :key="item.id">
             <article
               class="announcement-entry"
-              :class="{ unread: !item.read }"
+              :class="{ unread: !item.read && item.requiresAttention !== false }"
               :data-announcement-id="item.id"
             >
               <div class="announcement-entry-meta">
                 <span>{{ item.kind === 'UPDATE' ? '功能更新' : '站点通知' }}</span>
-                <span v-if="!item.read" class="announcement-unread">未读</span>
+                <span v-if="!item.read && item.requiresAttention !== false" class="announcement-unread">未读</span>
+                <span v-else-if="!item.read" class="announcement-read">更新记录</span>
                 <span v-else class="announcement-read"><Check :size="12" />已读</span>
               </div>
               <h3>

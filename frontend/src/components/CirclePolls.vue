@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppSelect from './AppSelect.vue'
 import { onBeforeUnmount, ref, watch } from 'vue'
 import { BarChart3, LoaderCircle, Plus, Trash2 } from '@lucide/vue'
 import type { CirclePoll, CreatePoll } from '../types'
@@ -70,8 +71,8 @@ async function create() {
     <form :aria-busy="busy" class="space-y-4" @submit.prevent="create"><fieldset :disabled="busy" class="space-y-4">
       <label class="field"><span class="field-label">投票题目</span><input v-model="question" class="input" maxlength="100" placeholder="比如：周末去哪里？" required /></label>
       <div class="space-y-2"><div v-for="(_, index) in options" :key="index" class="flex gap-2"><label class="field flex-1"><span class="sr-only">选项 {{ index + 1 }}</span><input v-model="options[index]" class="input" maxlength="100" :placeholder="'选项 ' + (index + 1)" required /></label><button v-if="options.length > 2" type="button" class="icon-button" :aria-label="'删除选项 ' + (index + 1)" @click="options.splice(index, 1)"><Trash2 :size="14" /></button></div><button v-if="options.length < 10" class="text-link" type="button" @click="options.push('')"><Plus :size="14" />添加选项（{{ options.length }}/10）</button></div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><label class="field"><span class="field-label">选择方式</span><select v-model="multiple" class="input"><option :value="false">单选</option><option :value="true">多选</option></select></label><label class="field"><span class="field-label">截止时间（北京时间）</span><input v-model="closesAt" class="input" type="datetime-local" required /></label></div>
-      <label class="field"><span class="field-label">结果何时可见</span><select v-model="visibility" class="input"><option value="ALWAYS">始终可见</option><option value="AFTER_VOTE">投票后可见</option><option value="AFTER_CLOSE">截止后可见</option></select></label>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><label class="field"><span class="field-label">选择方式</span><AppSelect v-model="multiple" class="input"><option :value="false">单选</option><option :value="true">多选</option></AppSelect></label><label class="field"><span class="field-label">截止时间（北京时间）</span><input v-model="closesAt" class="input" type="datetime-local" required /></label></div>
+      <label class="field"><span class="field-label">结果何时可见</span><AppSelect v-model="visibility" class="input"><option value="ALWAYS">始终可见</option><option value="AFTER_VOTE">投票后可见</option><option value="AFTER_CLOSE">截止后可见</option></AppSelect></label>
       <label class="flex items-center gap-2 text-sm"><input v-model="allowChange" type="checkbox" />允许圈友在截止前修改投票</label>
       <p class="field-hint">发布后题目、选项和规则固定，请确认后发起。</p>
       <p v-if="formError" class="error-text" role="alert">{{ formError }}</p><div class="flex justify-end gap-2"><button type="button" class="button" @click="editor = false">取消</button><button class="button button-primary" type="submit"><LoaderCircle v-if="busy" :size="14" class="spinner" />发起投票</button></div>

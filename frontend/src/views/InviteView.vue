@@ -76,7 +76,7 @@ async function join() {
         </div>
         <template v-if="invitation"
           ><div class="section-kicker flex items-center gap-2">
-            <Users :size="13" />A FRIEND'S INVITATION
+            <Users :size="13" />朋友的邀请
           </div>
           <h1 class="page-title mt-3">申请加入<br />「{{ invitation.circleName }}」</h1>
           <p class="page-description mb-6">{{ invitation.description }}</p>

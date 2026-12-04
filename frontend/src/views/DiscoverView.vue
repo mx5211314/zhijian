@@ -480,7 +480,7 @@ onBeforeUnmount(() => {
             <h2 class="text-lg font-medium wrap-anywhere">{{ item.title }}</h2>
           </button>
           <p class="text-xs mt-2 leading-6">
-            {{ activityTime(item.startsAt) }} — {{ activityTime(item.endsAt) }}（北京时间）
+            {{ activityTime(item.startsAt) }} — {{ activityTime(item.endsAt) }}
           </p>
           <p v-if="item.location" class="text-xs flex gap-1.5 mt-1">
             <MapPin :size="13" />{{ item.location }}

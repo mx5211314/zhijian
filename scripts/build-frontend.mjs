@@ -102,6 +102,10 @@ await publish(resolve(staged, 'build-version.json'));
 // worker 最后发布，安装时不会读到尚未切换的新入口。
 await publish(resolve(staged, 'sw.js'));
 });
+await writeFile(
+  resolve(root, "runtime/frontend-build-latest.json"),
+  JSON.stringify({ staged, builtAt: new Date().toISOString() }) + "\n",
+);
 console.log(
   "前端已安全发布：入口最后替换，旧哈希资源保留，不清空正在使用的网站。",
 );

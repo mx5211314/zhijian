@@ -9,6 +9,9 @@ target/
 .DS_Store
 runtime/
 data/
+uploads/
+__pycache__/
+*.py[cod]
 *.log
 playwright-report/
 test-results/

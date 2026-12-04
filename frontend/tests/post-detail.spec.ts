@@ -56,11 +56,8 @@ test('正文照片补充评论分段，长文往返展开，底部入口固定�
     await expect(dialog.getByRole('region', { name: '朋友的另一段记忆' })).toBeAttached()
     await expect(dialog.getByRole('region', { name: /聊聊这件小事/ })).toBeAttached()
     const body = dialog.locator('#story-post-text')
-    await expect(body).not.toContainText('第 22 段')
-    await dialog.getByRole('button', { name: '展开正文', exact: true }).click()
     await expect(body).toContainText('第 22 段')
-    await dialog.getByRole('button', { name: '收起正文', exact: true }).click()
-    await expect(body).not.toContainText('第 22 段')
+    await expect(dialog.getByRole('button', { name: /^(展开|收起)正文$/ })).toHaveCount(0)
     for (const selector of ['.contribution-item', '.reply-item']) {
       const item = dialog.locator(selector).first()
       await expect(item.locator('.detail-copy')).not.toContainText('第 22 段')

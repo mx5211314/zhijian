@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppSelect from './AppSelect.vue'
 import { computed, onMounted, ref, useId, watch } from 'vue'
 import {
   ArrowRight,
@@ -182,7 +183,7 @@ async function save(enabled: boolean) {
         </div>
         <label class="field"
           ><span :id="id + '-provider-label'" class="field-label">发信邮箱服务商</span
-          ><select
+          ><AppSelect
             v-model="provider"
             class="input"
             :aria-labelledby="id + '-provider-label'"
@@ -190,7 +191,7 @@ async function save(enabled: boolean) {
           >
             <option value="qq">QQ 邮箱</option>
             <option value="custom">其他邮箱 / 企业邮箱</option>
-          </select></label
+          </AppSelect></label
         >
         <label class="field"
           ><span :id="id + '-from-label'" class="field-label">网站发信邮箱</span
@@ -278,10 +279,10 @@ async function save(enabled: boolean) {
                   max="65535" /></label
               ><label class="field"
                 ><span :id="id + '-security-label'" class="field-label">加密方式</span
-                ><select v-model="security" class="input" :aria-labelledby="id + '-security-label'">
+                ><AppSelect v-model="security" class="input" :aria-labelledby="id + '-security-label'">
                   <option value="TLS">隐式 TLS（通常 465）</option>
                   <option value="STARTTLS">STARTTLS（通常 587）</option>
-                </select></label
+                </AppSelect></label
               >
             </div>
             <label class="field"

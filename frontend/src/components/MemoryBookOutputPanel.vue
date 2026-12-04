@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppSelect from './AppSelect.vue'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { Download, FileText, Images, Printer, QrCode } from '@lucide/vue'
 import type { BookDetail } from '../lib/memory-books'
@@ -153,10 +154,10 @@ async function makeQr() {
     </div>
     <label v-if="format === 'PHOTOS'" class="memory-field"
       >每页照片数
-      <select v-model="photosPerPage" :disabled="disabled">
+      <AppSelect v-model="photosPerPage" :disabled="disabled">
         <option :value="1">1 张 · 大幅照片</option>
         <option :value="4">4 张 · 四宫格</option>
-      </select>
+      </AppSelect>
     </label>
     <label v-if="shared && format !== 'PHOTOS'" class="memory-check"
       ><input

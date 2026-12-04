@@ -1,3 +1,4 @@
+import { selectOption } from './helpers/select-option'
 import { test, expect, type APIRequestContext, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { randomUUID } from 'node:crypto'
@@ -67,18 +68,24 @@ test('上传分类、新版说明、旧版下载与刷新保持最新版本', as
   await page.goto(`/circles/${id}`)
   await page.locator('.circle-tools-menu > summary').click()
   await page.getByRole('button', { name: '文件资料', exact: true }).click()
-  await expect(page).toHaveURL((url) => url.pathname === `/circles/${id}` && url.searchParams.get('tab') === 'files')
+  await expect(page).toHaveURL(
+    (url) => url.pathname === `/circles/${id}` && url.searchParams.get('tab') === 'files',
+  )
   await expect(page.getByRole('heading', { name: '圈内文件资料库' })).toBeVisible()
   await page.getByRole('button', { name: '上传文件', exact: true }).click()
   const editor = page.getByRole('dialog', { name: '保存一份文件' })
   await editor.getByLabel('选择文件', { exact: true }).setInputFiles(file())
   await editor.getByLabel('文件标题').fill('周末去海边的安排')
-  await editor.getByLabel('文件分类').selectOption('ITINERARY')
+  await selectOption(editor.getByLabel('文件分类'), 'ITINERARY')
   await editor.getByLabel('资料说明（可选）').fill('大家出发前一起看')
   await editor.getByLabel('首版说明（可选）').fill('第一份行程')
   await editor.getByRole('button', { name: '保存文件', exact: true }).click()
   const detail = page.getByRole('dialog', { name: '文件详情与版本' })
   await expect(detail).toContainText('v1 最新版')
+  await detail.getByRole('button', { name: '关闭', exact: true }).click()
+  await expect(page.locator('.library-card')).not.toContainText('v1')
+  await expect(page.locator('.library-card')).not.toContainText('最新')
+  await page.locator('.library-card').click()
   await detail.getByRole('button', { name: '上传新版', exact: true }).click()
   const version = page.getByRole('dialog', { name: '上传新版文件' })
   await version
@@ -98,7 +105,8 @@ test('上传分类、新版说明、旧版下载与刷新保持最新版本', as
   expect((await readFile((await download.path())!)).toString('utf8')).toContain('09:00')
   await detail.getByRole('button', { name: '关闭', exact: true }).click()
   await page.reload()
-  await expect(page.locator('.library-card')).toContainText('v2 · 最新')
+  await expect(page.locator('.library-card')).toContainText('已更新 · 第 2 版')
+  await expect(page.locator('.library-card')).not.toContainText('v2 · 最新')
   await page.getByRole('button', { name: '攻略', exact: true }).click()
   await expect(page.locator('.library-card')).toHaveCount(0)
   await page.getByRole('button', { name: '行程', exact: true }).click()
@@ -135,7 +143,7 @@ test('可关联圈内记录和活动，并从两处详情读取附件', async ({
   const editor = page.getByRole('dialog', { name: '保存一份文件' })
   await editor.getByLabel('选择文件', { exact: true }).setInputFiles(file('海边攻略.txt'))
   await editor.getByLabel('文件标题').fill('海边攻略')
-  await editor.getByLabel('文件分类').selectOption('GUIDE')
+  await selectOption(editor.getByLabel('文件分类'), 'GUIDE')
   await editor.getByRole('button', { name: '选择圈内记录', exact: true }).click()
   await editor.getByRole('button', { name: '我们的海边回忆', exact: true }).click()
   await editor.getByRole('button', { name: '选择圈内活动', exact: true }).click()
@@ -174,7 +182,7 @@ test('已有文件可整理分类、取消关联和移除，删除后全部版�
   await detail.getByRole('button', { name: '整理资料' }).click()
   const editor = page.getByRole('dialog', { name: '整理文件资料' })
   await editor.getByLabel('文件标题').fill('收好的票据')
-  await editor.getByLabel('文件分类').selectOption('RECEIPT')
+  await selectOption(editor.getByLabel('文件分类'), 'RECEIPT')
   await editor.getByRole('button', { name: '取消关联记录', exact: true }).click()
   await editor.getByRole('button', { name: '保存整理' }).click()
   await expect(detail).toContainText('收好的票据')
@@ -204,7 +212,7 @@ test('已有文件可整理分类、取消关联和移除，删除后全部版�
 test('320 和 390 像素布局无横向溢出，基础无障碍检查通过', async ({ page }) => {
   const id = await circle(page.request)
   await upload(page.request, id, '很长的资料标题'.repeat(12))
-  for (const width of [320, 390]) {
+  for (const width of [320, 390, 430, 1440]) {
     await page.setViewportSize({ width, height: 844 })
     await open(page, id)
     await expect(page.locator('.library-card')).toHaveCount(1)

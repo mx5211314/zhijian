@@ -39,6 +39,9 @@ export interface Conversation {
   preview: string
   updatedAt: string
 }
+export interface ConversationPage extends Page<Conversation> {
+  nextPageToken?: string | null
+}
 export interface MessageThread {
   conversation: Conversation
   messages: Message[]
@@ -107,9 +110,9 @@ export const socialApi = {
   setReceive: (receiveMode: Preference['receiveMode']) =>
     http.put<Preference>('/messages/settings', { receiveMode }).then((r) => r.data),
   contacts: () => http.get<Person[]>('/messages/contacts').then((r) => r.data),
-  conversations: (cursor?: number) =>
+  conversations: (cursor?: number, pageToken?: string) =>
     http
-      .get<Page<Conversation>>('/messages/conversations', { params: { cursor } })
+      .get<ConversationPage>('/messages/conversations', { params: pageToken ? { pageToken } : { cursor } })
       .then((r) => r.data),
   thread: (id: number, before?: number) =>
     http

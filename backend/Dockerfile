@@ -2,10 +2,12 @@ ARG MAVEN_IMAGE=maven:3.9-eclipse-temurin-21
 ARG JAVA_IMAGE=eclipse-temurin:21-jre-jammy
 FROM ${MAVEN_IMAGE} AS build
 WORKDIR /source
-COPY pom.xml .
-RUN mvn -B dependency:go-offline
+COPY pom.xml maven-settings.xml ./
+RUN --mount=type=cache,id=between-maven-repository,target=/root/.m2/repository,sharing=locked \
+    mvn -B -s /source/maven-settings.xml dependency:go-offline
 COPY src ./src
-RUN mvn -B -DskipTests package
+RUN --mount=type=cache,id=between-maven-repository,target=/root/.m2/repository,sharing=locked \
+    mvn -B -s /source/maven-settings.xml -DskipTests package
 
 FROM ${JAVA_IMAGE}
 RUN groupadd --system between && useradd --system --gid between --create-home between

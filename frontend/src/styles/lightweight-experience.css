@@ -1,0 +1,80 @@
+/* 日常记录减负，仅覆盖本轮涉及的局部层级。 */
+.account-security-notice {
+  padding: 8px 12px;
+  margin-bottom: 12px;
+  border-left: 3px solid #b27a47;
+}
+.account-security-notice .text-link {
+  min-height: 28px;
+  font-size: 12px;
+}
+.account-security-notice .icon-button {
+  flex-shrink: 0;
+  min-width: 44px;
+  min-height: 44px;
+}
+.composer-options {
+  min-width: 0;
+  border-top: 1px solid #e3e8dc;
+}
+.composer-options > summary {
+  min-height: 44px;
+  padding-block: 12px;
+  font-size: 13px;
+  color: #465b3c;
+  cursor: pointer;
+}
+.composer-options[open] > :not(summary) {
+  margin-top: 12px;
+}
+.composer-modal .composer-entry-points .button {
+  min-height: 44px;
+  flex-direction: row;
+  padding: 8px 4px;
+  font-size: 13px;
+}
+.composer-collaboration-hint {
+  margin-top: -6px;
+}
+.composer-draft-status {
+  margin: 0;
+}
+.circle-tool-groups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding-block: 12px;
+}
+.circle-tool-groups section {
+  min-width: 0;
+}
+.circle-tool-groups h3 {
+  margin-bottom: 8px;
+  color: #65705b;
+  font-size: 12px;
+  font-weight: 600;
+}
+.circle-tool-groups .circle-tool-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.circle-tool-groups .tab {
+  min-height: 44px;
+  white-space: normal;
+}
+@media (max-width: 767px) {
+  .circle-tool-groups {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .profile-home-card .personal-profile-cover {
+    height: 80px;
+  }
+  .profile-home-card .personal-cover-kicker {
+    display: none;
+  }
+  .profile-tools-compact {
+    margin-bottom: 10px;
+  }
+}

@@ -3,6 +3,11 @@
   padding: 8px 0;
   color: #4c5745;
 }
+.circle-files.library-empty-collapsed { padding-block: 8px; }
+.library-empty-collapsed .library-heading { margin: 0; gap: 8px; flex-wrap: wrap; }
+.library-empty-collapsed .library-heading > div { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.library-empty-label { color: #626962; font-size: 12px; }
+.circle-files.library-compact .library-heading .button { min-height: 44px; }
 .library-heading {
   display: flex;
   justify-content: space-between;
@@ -471,9 +476,6 @@
   .library-card-top strong {
     font-size: 14px;
     width: 100%;
-  }
-  .library-card-arrow {
-    display: none;
   }
   .library-categories button {
     padding: 6px 11px;

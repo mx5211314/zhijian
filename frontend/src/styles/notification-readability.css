@@ -1,0 +1,160 @@
+/* 通知先呈现内容，完整分类按需展开；必要辅助信息不以缩字换空间。 */
+.notification-preview-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--visual-line);
+}
+.notification-preview-shortcuts > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 4px;
+  color: #596458;
+  border-bottom: 2px solid transparent;
+}
+.notification-preview-shortcuts > button.selected {
+  color: #284d34;
+  border-bottom-color: currentColor;
+  font-weight: 600;
+}
+.notification-preview-shortcuts > .notification-preview-filter { margin-left: auto; }
+.notification-preview-category { padding-block: 10px; }
+.notification-preview-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding-block: 8px;
+}
+.notification-preview-heading > h3 { color: #3c5638; font-weight: 600; }
+.notification-preview-heading > .notification-category-actions { margin: 0; }
+.notification-category-actions-compact > button { min-height: 44px; }
+.notification-popover > header { flex-wrap: wrap; }
+
+#app :is(.notification-popover > header > span, .notification-preview-shortcuts > button,
+  .notification-preview-category .field-label, .notification-preview-heading .text-link,
+  .notification-category-actions, .notification-category-actions > span,
+  .notification-category-actions .text-link, .notification-preview-all,
+  .response-group-body, .response-group-meta, .response-group-meta > span,
+  .response-group-toggle, .response-detail-content > span, .response-detail-content > small,
+  .notice-preview-item small, .notice-preview-item > span > span,
+  .notification-item-body, .notification-item-meta, .notification-item-meta > span,
+  .occasion-notice-item small, .capsule-notice-item small,
+  .occasion-notice-item > span > span, .capsule-notice-item > span > span,
+  .shared-notice-list small, [id='security-events'] time, [id='security-events'] li > p,
+  .announcement-day-date time, .announcement-day-date > span, .announcement-entry-meta,
+  .announcement-entry-meta > span, .announcement-reader-date, .announcement-reader-date > time,
+  .announcement-reader-footer, .announcement-reader-footer > span) {
+  font-size: max(13px, 0.8125rem);
+  line-height: 1.65;
+}
+#app :is(.notification-preview-heading > h3, .notice-preview-item strong,
+  .response-group-title, .response-detail-content > strong, .notification-item-title) {
+  font-size: max(14px, 0.875rem);
+  line-height: 1.6;
+}
+#app :is(.response-group-body, .response-group-meta, .notice-preview-item small,
+  .notice-preview-item > span > span, .notification-item-body, .notification-item-meta) {
+  color: #53604f;
+}
+#app .notice-preview-item .response-group-meta { display: flex; margin-top: 10px; }
+.notification-preview-content .notice-preview-item { padding-inline: 10px; }
+.response-group-meta > svg, .notification-item-meta > svg { flex-shrink: 0; }
+.response-group-meta { flex-wrap: wrap; }
+.response-group-post { flex: 1 1 80px; }
+
+#app .topbar .notification-trigger .notification-count,
+#app .nav-link[href='/notifications'] .badge,
+#app .notification-center-tabs > button > span {
+  min-width: 24px;
+  min-height: 24px;
+  height: auto;
+  padding: 2px 6px;
+  border: 1px solid #fffefa;
+  border-radius: 999px;
+  background: #315e41;
+  color: #fff;
+  font-size: max(12px, 0.75rem);
+  line-height: 1.3;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+#app :is(.notice-preview-item, .notification-item, .occasion-notice-item, .capsule-notice-item) { border-inline-start: 3px solid transparent; }
+#app :is(.notice-preview-item, .notification-item, .occasion-notice-item, .capsule-notice-item).unread {
+  border-inline-start-color: #315e41;
+  background: #f1f5ed;
+}
+#app :is(.notice-preview-item > i, .response-group-dot, .notification-unread-dot,
+  .occasion-notice-item > i, .capsule-notice-item > i) {
+  display: block;
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #315e41;
+}
+#app .announcement-unread {
+  background: #315e41;
+  color: #fff;
+  border-radius: 5px;
+  font-weight: 600;
+}
+#app .announcement-entry { border-inline-start: 3px solid transparent; padding-inline-start: 10px; }
+#app .announcement-entry.unread { border-inline-start-color: #315e41; }
+
+/* 错误与成功保留既有播报和图标，用明暗与实线进一步区分。 */
+#app .error-text {
+  border-inline-start: 3px solid #a12c25;
+  background: #fff0ed;
+  color: #86271f;
+  font-size: max(13px, 0.8125rem);
+  line-height: 1.7;
+}
+#app .toast { font-size: max(14px, 0.875rem); }
+#app .toast.error { background: #8f2d26; border-color: #8f2d26; color: #fff; }
+.toast > svg { flex-shrink: 0; }
+
+@media (max-width: 440px) {
+  .response-group-meta { gap: 4px 8px; }
+  .response-group-meta > :last-child { flex-basis: 100%; margin-left: 0; }
+  .notification-item-meta { flex-wrap: wrap; }
+  .notification-item-meta > :last-child { flex-basis: 100%; margin-left: 0; }
+}
+:root[data-accessibility-large-text] #app :is(.notification-preview-shortcuts > button,
+  .notification-preview-heading > h3, .notice-preview-item strong, .response-group-title,
+  .notification-item-title, .response-group-body, .response-group-meta > span,
+  .notification-item-body, .notification-item-meta > span, .notice-preview-item small,
+  .notification-category-actions .text-link) { font-size: max(18px, 1.125rem); }
+:root[data-accessibility-high-contrast] #app :is(.notice-preview-item, .notification-item).unread {
+  border-inline-start-color: #173e24;
+}
+@media (max-width: 1000px) {
+  #app .topbar .notification-trigger:has(.notification-count) > svg {
+    transform: translateX(-11px);
+  }
+  #app .topbar .notification-trigger .notification-count {
+    top: -3px;
+    right: -3px;
+    min-width: 19px;
+    min-height: 19px;
+    padding: 1px 5px;
+    border-width: 1.5px;
+    font-size: max(12px, 0.75rem);
+    line-height: 1.2;
+  }
+}
+@media (forced-colors: active) {
+  #app :is(.notice-preview-item, .notification-item).unread,
+  #app .announcement-entry.unread { border-inline-start-color: Highlight; }
+  #app :is(.notice-preview-item > i, .response-group-dot, .notification-unread-dot) {
+    background: CanvasText;
+    border: 1px solid CanvasText;
+  }
+  #app .error-text { border-inline-start-color: CanvasText; }
+}

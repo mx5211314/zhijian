@@ -1,3 +1,4 @@
+import { selectOption } from './helpers/select-option'
 import { test, expect, type APIRequestContext, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { readFileSync } from 'node:fs'
@@ -46,7 +47,7 @@ async function addNamed(page: Page, name: string, fraction = 0.45) {
   const bounds = await target.boundingBox()
   if (!bounds) throw new Error('照片标记区域不可见')
   await target.click({ position: { x: bounds.width * fraction, y: bounds.height * 0.55 } })
-  await modal.getByLabel('人物标记方式', { exact: true }).selectOption('name')
+  await selectOption(modal.getByLabel('人物标记方式', { exact: true }), 'name')
   await modal.getByLabel('人物称呼', { exact: true }).fill(name)
   await modal.getByRole('button', { name: '保存人物标记', exact: true }).click()
   await expect(modal.getByRole('list', { name: '照片人物清单', exact: true })).toContainText(name)
@@ -107,16 +108,28 @@ test('大图选点、圈友确认移除、称呼与人物筛选、合照说明�
     const gallery = await openAlbum(page, circle.id)
     await gallery.getByRole('button').first().click()
     const modal = viewer(page)
+    await expect(modal.getByRole('button', { name: '标记人物', exact: true })).toHaveCount(0)
+    await expect(
+      modal.getByRole('button', { name: '标记人物或添加说明', exact: true }),
+    ).toBeVisible()
+    await expect(modal.getByRole('button', { name: '上一张', exact: true })).toHaveCount(0)
+    await expect(modal.getByRole('button', { name: '下一张', exact: true })).toHaveCount(0)
+    await modal.getByRole('button', { name: '标记人物或添加说明', exact: true }).click()
     await expect(modal.getByRole('button', { name: '标记人物', exact: true })).toBeVisible()
     await modal.getByRole('button', { name: '标记人物', exact: true }).click()
     const target = modal.getByRole('button', { name: '在照片上选择人物位置', exact: true })
     await target.focus()
     await target.press('Enter')
-    await modal.getByLabel('选择被标记的圈友', { exact: true }).selectOption(String(member.id))
+    await selectOption(modal.getByLabel('选择被标记的圈友', { exact: true }), String(member.id))
     await modal.getByRole('button', { name: '保存人物标记', exact: true }).click()
     await expect(modal.getByRole('list', { name: '照片人物清单', exact: true })).toContainText(
       '待本人确认',
     )
+    await expect(modal.locator('.people-marker-name')).toHaveCount(0)
+    await modal.locator('.people-marker').first().click()
+    await expect(modal.locator('.people-marker-name')).toHaveText('合照里的小林')
+    await modal.locator('.people-marker').first().click()
+    await expect(modal.locator('.people-marker-name')).toHaveCount(0)
     await addNamed(page, '小姨')
     await modal.getByRole('button', { name: '写合照说明', exact: true }).click()
     await modal
@@ -126,7 +139,7 @@ test('大图选点、圈友确认移除、称呼与人物筛选、合照说明�
     await expect(modal).toContainText('刚喊完茄子')
     await expect(modal).toContainText('最喜欢的一张合影')
     await page.screenshot({ path: info.outputPath('photo-people-desktop.png') })
-    for (const width of [390, 320]) {
+    for (const width of [320, 390, 430, 1440]) {
       await page.setViewportSize({ width, height: 844 })
       expect(
         await modal.evaluate((element) => element.scrollWidth <= element.clientWidth + 1),
@@ -149,9 +162,9 @@ test('大图选点、圈友确认移除、称呼与人物筛选、合照说明�
     expect(report.violations).toEqual([])
     await page.screenshot({ path: info.outputPath('photo-people-mobile.png') })
     await modal.getByRole('button', { name: '关闭', exact: true }).click()
-    await page.getByLabel('按照片人物筛选', { exact: true }).selectOption('name:小姨')
+    await selectOption(page.getByLabel('按照片人物筛选', { exact: true }), 'name:小姨')
     await expect(gallery.getByRole('listitem')).toHaveCount(1)
-    await page.getByLabel('按照片人物筛选', { exact: true }).selectOption('user:' + member.id)
+    await selectOption(page.getByLabel('按照片人物筛选', { exact: true }), 'user:' + member.id)
     await expect(gallery.getByRole('listitem')).toHaveCount(1)
     await page.getByRole('button', { name: '清除筛选', exact: true }).click()
     const friendGallery = await openAlbum(friend, circle.id)
@@ -206,11 +219,12 @@ test('保存失败保留输入，说明冲突可重载重试，撤销权限后�
   const gallery = await openAlbum(page, circle.id)
   await gallery.getByRole('button').first().click()
   const modal = viewer(page)
+  await modal.getByRole('button', { name: '标记人物或添加说明', exact: true }).click()
   await modal.getByRole('button', { name: '标记人物', exact: true }).click()
   const target = modal.getByRole('button', { name: '在照片上选择人物位置', exact: true })
   await target.focus()
   await target.press('Enter')
-  await modal.getByLabel('人物标记方式', { exact: true }).selectOption('name')
+  await selectOption(modal.getByLabel('人物标记方式', { exact: true }), 'name')
   await modal.getByLabel('人物称呼', { exact: true }).fill('老朋友')
   await page.route('**/api/photos/' + imageId + '/people', async (route) => {
     if (route.request().method() === 'POST') {
@@ -257,7 +271,7 @@ test('保存失败保留输入，说明冲突可重载重试，撤销权限后�
   ).toBeOK()
   await modal.getByRole('button', { name: '标记人物', exact: true }).click()
   await modal.getByRole('button', { name: '在照片上选择人物位置', exact: true }).press('Enter')
-  await modal.getByLabel('人物标记方式', { exact: true }).selectOption('name')
+  await selectOption(modal.getByLabel('人物标记方式', { exact: true }), 'name')
   await modal.getByLabel('人物称呼', { exact: true }).fill('无权再保存')
   await modal.getByRole('button', { name: '保存人物标记', exact: true }).click()
   await expect(modal.getByRole('alert')).toContainText('照片已不可用')

@@ -57,7 +57,9 @@ for (const mode of ['missing', 'denied', 'modern'] as const) {
       })
       await dialog.getByRole('button', { name: '已复制', exact: true }).click()
       await expect(dialog.getByRole('button', { name: '复制链接', exact: true })).toBeVisible()
-      await expect(dialog.getByRole('alert')).toContainText('链接已选中')
+      await expect(dialog.getByRole('alert')).toHaveCount(0)
+      await expect(dialog.locator('.copy-guidance').getByRole('status')).toHaveText('浏览器未允许自动复制')
+      await expect(dialog.locator('.copy-guidance')).toContainText('链接已选中')
       await expect(link).toBeFocused()
       expect(
         await link.evaluate((element) => {
@@ -70,6 +72,7 @@ for (const mode of ['missing', 'denied', 'modern'] as const) {
       })
       await dialog.getByRole('button', { name: '复制链接', exact: true }).click()
       await expect(dialog.getByRole('alert')).toHaveCount(0)
+      await expect(dialog.locator('.copy-guidance')).toHaveCount(0)
       await expect(dialog.getByRole('button', { name: '已复制', exact: true })).toBeVisible()
     }
   })
@@ -125,12 +128,12 @@ test('公开分享链接复用 HTTP 兼容复制', async ({ page }) => {
   await page.goto('/profile')
   await page
     .locator('[data-post-id="' + post.id + '"]')
-    .getByRole('button', { name: '分享链接', exact: true })
+    .getByRole('button', { name: '创建公开链接', exact: true })
     .click()
-  const dialog = page.getByRole('dialog', { name: '分享这篇日常' })
+  const dialog = page.getByRole('dialog', { name: '创建公开链接 · 持链接的人可查看' })
   await dialog.getByLabel('我已检查正文和照片，确认可向持链接的人公开').check()
-  await dialog.getByRole('button', { name: '确认并生成链接' }).click()
-  const value = await dialog.getByLabel('分享链接', { exact: true }).inputValue()
+  await dialog.getByRole('button', { name: '确认并创建公开链接' }).click()
+  const value = await dialog.getByLabel('公开链接', { exact: true }).inputValue()
   await dialog.getByRole('button', { name: '复制链接', exact: true }).click()
   expect(await page.evaluate(() => (window as ClipboardWindow).copiedValue)).toBe(value)
   const cleanup = await page.request.get('/api/auth/csrf')

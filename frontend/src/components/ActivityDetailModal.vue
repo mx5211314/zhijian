@@ -4,7 +4,6 @@ import axios from 'axios'
 import {
   CalendarDays,
   Check,
-  CircleHelp,
   Clock3,
   LoaderCircle,
   LockKeyhole,
@@ -12,7 +11,6 @@ import {
   Pencil,
   PenLine,
   Users,
-  X,
 } from '@lucide/vue'
 import BaseModal from './BaseModal.vue'
 import Avatar from './Avatar.vue'
@@ -50,6 +48,37 @@ const participantCursor = ref<number>(),
   participantError = ref(''),
   participantRetryMore = ref(false)
 const cancelReason = ref('')
+const showCancellation = ref(false)
+const managementOpen = ref(false)
+const cancelInput = ref<HTMLInputElement>()
+const cancelTrigger = ref<HTMLButtonElement>()
+function closeCancellation() {
+  showCancellation.value = false
+  cancelReason.value = ''
+}
+async function startCancellation() {
+  showCancellation.value = true
+  await nextTick()
+  cancelInput.value?.focus()
+}
+async function keepActivity() {
+  closeCancellation()
+  await nextTick()
+  cancelTrigger.value?.focus()
+}
+function toggleManagement(event: Event) {
+  managementOpen.value = (event.target as HTMLDetailsElement).open
+  if (!managementOpen.value) closeCancellation()
+}
+watch(
+  () => item.value?.canCancel,
+  (canCancel) => {
+    if (!canCancel) closeCancellation()
+  },
+)
+watch(stale, (value) => {
+  if (value) closeCancellation()
+})
 let serial = 0,
   participantSerial = 0
 let controller: AbortController | undefined, participantController: AbortController | undefined
@@ -104,6 +133,8 @@ watch(
     error.value = ''
     participantError.value = ''
     cancelReason.value = ''
+    showCancellation.value = false
+    managementOpen.value = false
     stale.value = false
     responseTab.value = 'GOING'
     busy.value = false
@@ -168,6 +199,7 @@ async function action(run: (current: CircleActivity) => Promise<CircleActivity>)
     const updated = await run(current)
     if (request !== serial) return
     item.value = updated
+    if (!updated.canCancel) closeCancellation()
     emit('changed', updated)
     void loadParticipants()
   } catch (cause) {
@@ -260,6 +292,7 @@ async function writeMemory() {
     title="这次见面"
     :busy="busy"
     class="activity-detail-modal occasion-detail-modal"
+    mobile-full-screen
     @close="emit('close')"
   >
     <div :aria-busy="loading" v-if="loading && !item" class="loading" role="status">
@@ -296,7 +329,6 @@ async function writeMemory() {
       <p v-if="item.registrationDeadline" class="activity-closed-note">
         报名截止（北京时间）：{{ beijingInput(item.registrationDeadline).replace('T', ' ') }}
       </p>
-      <CircleFiles v-if="!stale" :key="'activity-files-' + item.id" :circle-id="circleId" :activity-id="item.id" :archived="archived" compact />
       <div class="occasion-detail-columns activity-detail-columns">
         <section class="activity-my-response" aria-label="我的报名">
           <div class="activity-response-heading">
@@ -313,11 +345,7 @@ async function writeMemory() {
               :disabled="!item.canRespond || busy || loading || stale"
               @click="respond(response.value)"
             >
-              <Check v-if="response.value === 'GOING'" :size="18" aria-hidden="true" /><CircleHelp
-                v-else-if="response.value === 'TENTATIVE'"
-                :size="18"
-                aria-hidden="true"
-              /><X v-else :size="18" aria-hidden="true" />{{ response.label }}
+              <Check v-if="item.myResponse === response.value" :size="18" aria-hidden="true" />{{ response.label }}
             </button>
           </div>
           <button
@@ -349,7 +377,7 @@ async function writeMemory() {
           :disabled="busy || loading || stale || (!item.canRespond && !item.canWithdraw)"
           @saved="item.reminder = $event"
         />
-        <section class="activity-participants" aria-label="朋友的报名">
+        <section v-if="item.goingCount + item.tentativeCount + item.declinedCount > 0 || participantError" class="activity-participants" aria-label="朋友的报名">
           <h4><Users :size="17" aria-hidden="true" />看看谁会来</h4>
           <div class="activity-participant-tabs" role="group" aria-label="报名名单分类">
             <button
@@ -370,7 +398,8 @@ async function writeMemory() {
               }}</strong>
             </button>
           </div>
-          <p :aria-busy="participantLoading"
+          <p
+            :aria-busy="participantLoading"
             v-if="participantLoading && !participants.length"
             class="activity-participant-empty"
             role="status"
@@ -413,6 +442,7 @@ async function writeMemory() {
             查看更多报名
           </button>
         </section>
+        <p v-else class="activity-participant-empty">还没有人回复，选一个参加状态吧。</p>
         <section v-if="item.canWriteMemory" class="activity-memory-invitation">
           <span><PenLine :size="23" aria-hidden="true" /></span>
           <div>
@@ -429,44 +459,114 @@ async function writeMemory() {
           </button>
         </section>
       </div>
-      <div v-if="item.canEdit || item.canCancel || item.canComplete" class="activity-management">
-        <button
-          v-if="item.canEdit"
-          type="button"
-          class="button"
-          :disabled="busy || loading || stale"
-          @click="emit('edit', item)"
-        >
-          <Pencil :size="15" aria-hidden="true" />编辑活动
-        </button>
-        <button
-          v-if="item.canComplete"
-          type="button"
-          class="button"
-          :disabled="busy || loading || stale"
-          @click="complete"
-        >
-          <Clock3 :size="15" aria-hidden="true" />标记结束
-        </button>
-        <div v-if="item.canCancel" class="activity-cancel-controls">
-          <label class="field"
-            ><span class="field-label">取消说明 <span class="activity-optional">选填</span></span
-            ><input
-              v-model="cancelReason"
-              class="input"
-              maxlength="300"
-              placeholder="如果计划有变，告诉朋友原因"
-              :disabled="busy || stale" /></label
-          ><button
+      <CircleFiles
+        v-if="!stale"
+        :key="'activity-files-' + item.id"
+        :circle-id="circleId"
+        :activity-id="item.id"
+        :archived="archived"
+        compact
+        collapse-empty
+      />
+      <details
+        v-if="item.canEdit || item.canCancel || item.canComplete"
+        class="activity-management-menu"
+        :open="managementOpen"
+        @toggle="toggleManagement"
+      >
+        <summary>管理活动</summary>
+        <div class="activity-management">
+          <button
+            v-if="item.canEdit"
+            type="button"
+            class="button"
+            :disabled="busy || loading || stale"
+            @click="emit('edit', item)"
+          >
+            <Pencil :size="15" aria-hidden="true" />编辑活动
+          </button>
+          <button
+            v-if="item.canComplete"
+            type="button"
+            class="button"
+            :disabled="busy || loading || stale"
+            @click="complete"
+          >
+            <Clock3 :size="15" aria-hidden="true" />标记结束
+          </button>
+          <button
+            v-if="item.canCancel && !showCancellation"
+            ref="cancelTrigger"
             type="button"
             class="text-link activity-cancel-button"
             :disabled="busy || loading || stale"
-            @click="cancel"
+            @click="startCancellation"
           >
             取消活动
           </button>
+          <div
+            v-if="item.canCancel && showCancellation"
+            class="activity-cancel-controls"
+            role="group"
+            aria-label="取消活动说明与确认"
+          >
+            <label class="field"
+              ><span class="field-label">取消说明 <span class="activity-optional">选填</span></span
+              ><input
+                v-model="cancelReason"
+                ref="cancelInput"
+                class="input"
+                maxlength="300"
+                placeholder="如果计划有变，告诉朋友原因"
+                :disabled="busy || stale" /></label
+            ><button
+              type="button"
+              class="text-link activity-cancel-button"
+              :disabled="busy || loading || stale"
+              @click="cancel"
+            >
+              继续取消活动
+            </button>
+            <button type="button" class="text-link" :disabled="busy" @click="keepActivity">
+              保留活动
+            </button>
+          </div>
         </div>
-      </div>
+      </details>
     </template>
   </BaseModal>
 </template>
+
+<style scoped>
+.activity-management-menu {
+  margin-top: 20px;
+  border-top: 1px solid #e3e8d7;
+}
+.activity-management-menu > summary {
+  width: fit-content;
+  min-height: 44px;
+  padding: 12px 4px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.activity-management-menu .activity-management {
+  margin-top: 0;
+  padding-top: 4px;
+  border-top: 0;
+}
+.activity-management-menu .button,
+.activity-management-menu .text-link {
+  min-height: 44px;
+}
+.activity-management-menu .activity-cancel-controls {
+  flex-wrap: wrap;
+  align-items: center;
+}
+.activity-cancel-controls .field {
+  flex-basis: 100%;
+  min-width: 0;
+}
+.activity-cancel-controls input {
+  min-width: 0;
+}
+</style>

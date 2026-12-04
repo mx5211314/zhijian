@@ -21,6 +21,7 @@ export const useSpaceStore = defineStore('space', () => {
   const notifications = ref<Notification[]>([])
   const loading = ref(false)
   const loadError = ref('')
+  const refreshNotice = ref(false), refreshingLists = ref(false)
   const circlesError = ref(''),
     responsesError = ref(''),
     archivedError = ref('')
@@ -151,9 +152,7 @@ export const useSpaceStore = defineStore('space', () => {
     if (recentMessages.has(key)) return
     recentMessages.set(key, now)
     clearTimeout(timer)
-    const feedback =
-      !error && loadError.value ? text + '（列表暂时未能刷新，请使用重新加载。）' : text
-    toast.value = { id: ++toastSequence, text: feedback, error: error || Boolean(loadError.value) }
+    toast.value = { id: ++toastSequence, text, error }
     timer = setTimeout(() => {
       toast.value = undefined
     }, 4200)
@@ -224,6 +223,7 @@ export const useSpaceStore = defineStore('space', () => {
         .join('\n')
       const failed = [cs, ns, archived].find((result) => result.status === 'rejected')
       if (failed?.status === 'rejected') throw failed.reason
+      refreshNotice.value = false
       feedback.clearOwner('space')
     } catch (error) {
       if (version === requestVersion) loadError.value = errorMessage(error)
@@ -240,10 +240,23 @@ export const useSpaceStore = defineStore('space', () => {
     // 写操作已完成：刷新失败只说明页面更新失败，不能让用户误以为发布失败而重复提交。
     try {
       await load()
-    } catch (cause) {
+    } catch {
       if (!current()) return
-      feedback.report(cause, load, '重新加载列表', 'space')
-      message('操作已完成，但列表暂时未能刷新，请稍后重新加载。', true)
+      refreshNotice.value = true
+      if (!toast.value || toast.value.error) message('已保存成功。')
+    }
+  }
+  async function retryChangedLists() {
+    if (refreshingLists.value) return
+    const current = feedback.capture()
+    refreshingLists.value = true
+    refreshKey.value++
+    try {
+      await load()
+    } catch {
+      if (current()) refreshNotice.value = true
+    } finally {
+      if (current()) refreshingLists.value = false
     }
   }
   function reset() {
@@ -260,6 +273,7 @@ export const useSpaceStore = defineStore('space', () => {
     notifications.value = []
     loading.value = false
     loadError.value = ''
+    refreshNotice.value = refreshingLists.value = false
     circlesError.value = responsesError.value = archivedError.value = ''
     loaded.value = false
     clearTimeout(timer)
@@ -287,6 +301,9 @@ export const useSpaceStore = defineStore('space', () => {
     notifications,
     loading,
     loadError,
+    refreshNotice,
+    refreshingLists,
+    retryChangedLists,
     circlesError,
     responsesError,
     archivedError,

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppSelect from './AppSelect.vue'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { ImagePlus, LoaderCircle, LockKeyhole, X } from '@lucide/vue'
 import { useSpaceStore } from '../stores/space'
@@ -83,7 +84,7 @@ async function submit() {
         <p class="field-hint">{{ mode === 'SELF' ? '留一封只有未来的自己能读到的信。' : mode === 'FRIENDS' ? '你来写，约定那一天与你选中的圈友一起阅读。' : '每个人各自放入一份，到期再一起发现彼此的心意。' }}</p>
         <label class="capsule-field"><span>胶囊标题 <small>参与者现在就能看到</small></span><input v-model="title" class="input" maxlength="80" placeholder="比如：一年后，看看我们走到了哪里" required /></label>
         <template v-if="mode !== 'SELF'">
-          <label class="capsule-field"><span>选择圈子</span><select v-model="circle" class="input" required><option :value="undefined" disabled>选择一个圈子</option><option v-for="c in activeCircles" :key="c.id" :value="c.id">{{ c.name }}</option></select></label>
+          <label class="capsule-field"><span>选择圈子</span><AppSelect v-model="circle" class="input" required><option :value="undefined" disabled>选择一个圈子</option><option v-for="c in activeCircles" :key="c.id" :value="c.id">{{ c.name }}</option></AppSelect></label>
           <fieldset class="capsule-recipient-fieldset"><legend>选择{{ mode === 'GROUP' ? '共同封存的圈友' : '收件人' }} <small>最多 20 人</small></legend><p :aria-busy="peopleLoading" v-if="peopleLoading" class="field-hint" role="status">正在查看当前圈友…</p><p v-if="peopleError" class="error-text" role="alert">{{ peopleError }} <button class="text-link" type="button" @click="loadPeople">重试</button></p><p v-if="circle && !peopleLoading && !peopleError && !people.length" class="field-hint">这个圈子暂时没有可选圈友。</p><div class="capsule-people"><label v-for="person in people" :key="person.id" :class="{ selected: selected.includes(person.id) }"><input v-model="selected" type="checkbox" :value="person.id" :aria-label="person.displayName" :disabled="selected.length >= 20 && !selected.includes(person.id)" /><Avatar :user="person" :size="28" /><span>{{ person.displayName }}</span></label></div></fieldset>
         </template>
         <div class="capsule-field"><span>开启日期</span><DatePicker v-model="opensOn" label="选择胶囊开启日期" :min="minDate" :max="maxDate" :disabled="locked" /><small class="field-hint">北京时间，当天 00:00 起可以打开。</small></div>

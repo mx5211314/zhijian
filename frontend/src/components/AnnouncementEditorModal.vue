@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppSelect from './AppSelect.vue'
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { Eye, FilePenLine, LoaderCircle } from '@lucide/vue'
 import axios from 'axios'
@@ -147,6 +148,7 @@ const saveState = useSaveState({ snapshot: () => snapshot.value, active: () => p
 </script>
 <template>
   <BaseModal
+    mobile-full-screen
     :open="open"
     :title="announcement ? '编辑公告' : '写一条公告'"
     :wide="true"
@@ -199,10 +201,10 @@ const saveState = useSaveState({ snapshot: () => snapshot.value, active: () => p
         <div class="announcement-editor-meta">
           <label class="field"
             ><span class="field-label">类型</span
-            ><select v-model="content.kind" class="input">
+            ><AppSelect v-model="content.kind" class="input">
               <option value="UPDATE">功能更新</option>
               <option value="NOTICE">站点通知</option>
-            </select></label
+            </AppSelect></label
           ><DatePicker
             v-model="content.occurredOn"
             label="功能 / 公告日期"
@@ -211,7 +213,7 @@ const saveState = useSaveState({ snapshot: () => snapshot.value, active: () => p
             :disabled="busy"
           />
         </div>
-        <label class="field"><span class="field-label">关联帮助文档（选填）</span><select v-model="content.helpArticleId" class="input"><option :value="null">不关联帮助文档</option><option v-if="content.helpArticleId && !helpArticles.some(item => item.id === content.helpArticleId)" :value="content.helpArticleId">原文档已下线或暂不可用，请重新选择</option><option v-for="item in helpArticles" :key="item.id" :value="item.id">{{ item.title }}</option></select><small class="field-hint">发布后，读者可从公告直接打开对应操作说明。</small></label>
+        <label class="field"><span class="field-label">关联帮助文档（选填）</span><AppSelect v-model="content.helpArticleId" class="input"><option :value="null">不关联帮助文档</option><option v-if="content.helpArticleId && !helpArticles.some(item => item.id === content.helpArticleId)" :value="content.helpArticleId">原文档已下线或暂不可用，请重新选择</option><option v-for="item in helpArticles" :key="item.id" :value="item.id">{{ item.title }}</option></AppSelect><small class="field-hint">发布后，读者可从公告直接打开对应操作说明。</small></label>
         <p v-if="helpError" class="field-hint">{{ helpError }}<button class="text-link" type="button" @click="loadHelp">重新读取帮助文档</button></p>
         <label class="field"
           ><span class="field-label">公告正文</span

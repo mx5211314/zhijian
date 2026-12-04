@@ -299,6 +299,7 @@ function reminderSaved(value: ReminderSettings) {
       title="这个纪念日"
       :busy="busy"
       class="anniversary-detail-modal occasion-detail-modal"
+      mobile-full-screen
       @close="closeDetail"
     >
       <template v-if="selected">

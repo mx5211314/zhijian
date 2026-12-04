@@ -49,8 +49,8 @@ test('分享预览的发现授权默认关闭，可独立加入和撤回', async
   const post = await publish(page.request, title, false)
   await page.goto('/profile')
   const card = page.locator('[data-post-id="' + post.id + '"]')
-  await card.getByRole('button', { name: '分享链接', exact: true }).click()
-  const modal = page.getByRole('dialog', { name: '分享这篇日常' })
+  await card.getByRole('button', { name: '创建公开链接', exact: true }).click()
+  const modal = page.getByRole('dialog', { name: '创建公开链接 · 持链接的人可查看' })
   await expect(
     modal.getByRole('checkbox', { name: '我已检查公开预览，确认加入公开搜索与推荐' }),
   ).not.toBeChecked()
@@ -61,7 +61,7 @@ test('分享预览的发现授权默认关闭，可独立加入和撤回', async
   await expect(modal.getByText('已加入公开发现', { exact: true })).toBeVisible()
   await modal.getByRole('button', { name: '退出公开发现' }).click()
   await expect(modal.getByText('已加入公开发现', { exact: true })).toHaveCount(0)
-  await expect(modal.getByLabel('分享链接', { exact: true })).toHaveValue(/share[/]/)
+  await expect(modal.getByLabel('公开链接', { exact: true })).toHaveValue(/share[/]/)
 })
 test('公开搜索、关注、兴趣和独立公开活动形成完整流程', async ({
   page,
@@ -235,11 +235,14 @@ test('手机入口可达且私信、发现没有横向溢出', async ({ page }, 
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/messages')
   await expect(page.getByRole('heading', { name: '私信', exact: true })).toBeVisible()
-  await expect(page.getByRole('link', { name: '打开发现', exact: true })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
   )
-  await page.getByRole('link', { name: '打开发现', exact: true }).click()
+  await page.locator('.app-utilities > summary').click()
+  const utilities = page.getByLabel('更多功能入口')
+  const discoverLink = utilities.getByRole('link', { name: '发现公开分享', exact: true })
+  await expect(discoverLink).toBeVisible()
+  await discoverLink.click()
   await expect(page.getByRole('heading', { name: '去发现', exact: true })).toBeVisible()
   await page.screenshot({ path: testInfo.outputPath('discover-mobile.png'), fullPage: true })
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(

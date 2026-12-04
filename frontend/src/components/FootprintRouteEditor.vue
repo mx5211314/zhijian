@@ -93,6 +93,7 @@ async function close() { if (await saveState.confirmClose()) emit('close') }
 </script>
 <template>
   <BaseModal
+    mobile-full-screen
     :open="open"
     :title="item ? '编辑旅行路线' : '整理一次旅行'"
     :busy="busy"

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppSelect from './AppSelect.vue'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { isAxiosError } from 'axios'
 import { Expand, LoaderCircle, LockKeyhole, Search, X } from '@lucide/vue'
@@ -195,11 +196,11 @@ onBeforeUnmount(() => {
       <div class="album-period">
         <label class="field"
           ><span class="field-label">事情发生时间</span>
-          <select v-model="period" class="input" aria-label="相册时间范围">
+          <AppSelect v-model="period" class="input" aria-label="相册时间范围">
             <option value="all">全部时间</option>
             <option value="month">按月份</option>
             <option value="undated">日期待补</option>
-          </select>
+          </AppSelect>
         </label>
         <label v-if="period === 'month'" class="field"
           ><span class="field-label">选择月份</span>
@@ -235,12 +236,12 @@ onBeforeUnmount(() => {
     <div class="album-people-filters">
       <label class="field"
         ><span class="field-label">照片里有谁</span
-        ><select v-model="selectedPerson" class="input" aria-label="按照片人物筛选">
+        ><AppSelect v-model="selectedPerson" class="input" aria-label="按照片人物筛选">
           <option value="">全部人物</option>
           <option v-for="person in people" :key="personValue(person)" :value="personValue(person)">
             {{ person.name }}{{ person.userId ? ' · 圈友' : ' · 自填称呼' }}
           </option>
-        </select></label
+        </AppSelect></label
       >
       <label class="album-pending-toggle"
         ><input v-model="pendingMine" type="checkbox" />待我确认的人物标记</label

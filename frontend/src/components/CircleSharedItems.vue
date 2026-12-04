@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppSelect from './AppSelect.vue'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { ArrowLeft, Camera, Check, Handshake, LoaderCircle, Package, Pencil, Plus, Search, Trash2 } from '@lucide/vue'
 import { api, errorMessage } from '../lib/api'
@@ -171,7 +172,7 @@ onBeforeUnmount(() => { generation++; listController?.abort(); detailController?
 <template>
   <section class="shared-items" aria-label="共享物品与借还">
     <header class="shared-heading">
-      <div><div class="section-kicker">SHARE & CARE</div><h2>共享物品与借还</h2><p>把闲置借给朋友，也把每次交接记清楚。</p></div>
+      <div><h2>共享物品与借还</h2><p>把闲置借给朋友，也把每次交接记清楚。</p></div>
       <button v-if="!archived" type="button" class="button button-primary" :disabled="busy" @click="start('create')"><Plus :size="16" />登记物品</button>
     </header>
     <p v-if="archived" class="shared-readonly">圈子已归档，借还记录仍可查看；恢复圈子后可继续操作。</p>
@@ -228,7 +229,7 @@ onBeforeUnmount(() => { generation++; listController?.abort(); detailController?
         <template v-if="editor === 'create' || editor === 'edit'">
           <label class="field">物品名称<input v-model="name" maxlength="80" required :disabled="busy" placeholder="例如：富士相机、双人帐篷" /></label>
           <label class="field">物品说明<textarea v-model="description" maxlength="2000" rows="3" :disabled="busy" placeholder="使用方式、配件清单、需要留意的地方…"></textarea></label>
-          <label class="field">保管人<select v-model="custodianId" required :disabled="busy || membersLoading"><option :value="undefined" disabled>选择当前圈友</option><option v-for="member in members" :key="member.user.id" :value="member.user.id">{{ member.user.displayName }}</option></select><small>由谁保管，就由谁与朋友交接；物主始终是登记人。</small></label>
+          <label class="field">保管人<AppSelect v-model="custodianId" required :disabled="busy || membersLoading"><option :value="undefined" disabled>选择当前圈友</option><option v-for="member in members" :key="member.user.id" :value="member.user.id">{{ member.user.displayName }}</option></AppSelect><small>由谁保管，就由谁与朋友交接；物主始终是登记人。</small></label>
           <label v-if="editor === 'edit'" class="shared-checkbox"><input v-model="replacePhotos" type="checkbox" :disabled="busy" />替换现有照片（不选新照片则清空）</label>
         </template>
         <template v-if="editor === 'apply'"><p class="shared-form-hint">物主同意后，还需要在见面时登记借出交接。</p><div class="shared-date-pair"><label class="field">借用日期<input v-model="startsOn" type="date" :min="itemToday()" required :disabled="busy" /></label><label class="field">预计归还日期<input v-model="dueOn" type="date" :min="startsOn || itemToday()" required :disabled="busy" /></label></div><label class="field">借用说明（可选）<textarea v-model="note" rows="3" maxlength="1000" :disabled="busy" placeholder="想用来做什么、怎样安排交接…"></textarea></label></template>

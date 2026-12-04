@@ -1,3 +1,4 @@
+import { selectOption } from './helpers/select-option'
 import { approvePending } from './helpers/join-approval'
 import { test, expect, type APIRequestContext } from '@playwright/test'
 import type { Post } from '../src/types'
@@ -60,7 +61,7 @@ test('可以提交举报、屏蔽账号并从社区安全页解除屏蔽', async
     await card.locator('.post-more-menu > summary').click()
     await card.getByRole('button', { name: '举报来自' + displayName + '的记录' }).click()
     const report = page.getByRole('dialog', { name: '告诉我们哪里需要留意' })
-    await report.getByLabel('举报原因').selectOption('PRIVACY')
+    await selectOption(report.getByLabel('举报原因'), 'PRIVACY')
     await report.getByLabel('补充说明（可选）').fill('自动化测试举报，稍后可在个人安全页查看。')
     await report.getByRole('button', { name: '提交举报' }).click()
     await expect(report).not.toBeVisible()

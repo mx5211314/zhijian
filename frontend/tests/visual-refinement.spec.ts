@@ -323,11 +323,12 @@ test('圈子管理菜单在窄屏向内展开，大字下每个入口可触摸�
         await button.scrollIntoViewIfNeeded()
         await expect(button).toBeInViewport()
         expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44)
-        expect(await button.evaluate(element => {
+        const hitResult = await button.evaluate(element => {
           const rect = element.getBoundingClientRect()
           const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2)
-          return hit === element || element.contains(hit)
-        })).toBe(true)
+          return { reachable: hit === element || element.contains(hit), button: element.textContent, rect: { x: rect.x, y: rect.y, width: rect.width, height: rect.height }, hitTag: hit?.tagName, hitClass: hit?.className, hitText: hit?.textContent?.slice(0, 100) }
+        })
+        expect(hitResult.reachable, JSON.stringify({ large, width, ...hitResult })).toBe(true)
       }
       await menu.locator('summary').click()
       await expect(panel).toBeHidden()

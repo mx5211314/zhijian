@@ -128,7 +128,7 @@ onBeforeUnmount(() => { listSerial++; detailSerial++; recordSerial++; memorySeri
 <template>
   <section class="relationship-page">
     <header class="relationship-page-heading">
-      <div><p class="relationship-eyebrow"><Heart :size="14" />把重要的人，好好记住</p><h1>关系档案</h1><p>初次遇见、共同走过的路，还有那些不想忘记的小喜好。</p></div>
+      <div><p class="relationship-eyebrow"><Heart :size="14" />把重要的人，好好记住</p><h1 class="page-title">关系档案</h1><p>初次遇见、共同走过的路，还有那些不想忘记的小喜好。</p></div>
       <button class="button" @click="openEditor()"><Plus :size="17" />新建朋友档案</button>
     </header>
     <nav class="relationship-mode" aria-label="档案范围"><RouterLink to="/relationships" :aria-current="!receivedMode ? 'page' : undefined"><LockKeyhole :size="16" />我的档案</RouterLink><RouterLink to="/relationships?view=received" :aria-current="receivedMode ? 'page' : undefined"><Share2 :size="16" />朋友分享</RouterLink></nav>

@@ -4,6 +4,7 @@ const reportFailure = useOperationFeedback()
 import { computed, ref } from 'vue'
 import {
   ArrowUpRight,
+  BookOpen,
   Bookmark,
   CalendarDays,
   Flag,
@@ -34,15 +35,29 @@ import ResponsiveImage from './ResponsiveImage.vue'
 import HighlightedText from './HighlightedText.vue'
 import MentionTags from './MentionTags.vue'
 import PinButton from './PinButton.vue'
+import { useTextOverflow } from '../composables/use-text-overflow'
+import { useDetailsMenu } from '../composables/use-details-menu'
 const props = defineProps<{ post: Post; keyword?: string; priority?: boolean }>()
 const confirmation = useConfirmationStore()
 const undo = useUndoStore()
+const moreMenu = useDetailsMenu()
 const emit = defineEmits<{ update: [post: Post]; deleted: [id: number] }>()
 const space = useSpaceStore(),
   auth = useAuthStore(),
   busy = ref(false),
   url = computed(() => safeExternalUrl(props.post.linkUrl))
 const photoRefs = computed(() => props.post.images.map(({ id }) => ({ id, postId: props.post.id })))
+const singlePhotoStyle = computed(() => {
+  if (props.post.images.length !== 1) return undefined
+  const first = props.post.images[0]
+  if (!first?.width || !first?.height) return undefined
+  const ratio = Math.min(1.85, Math.max(0.85, first.width / first.height))
+  return { '--single-photo-ratio': String(Number(ratio.toFixed(3))) }
+})
+const excerpt = computed(() => searchExcerpt(props.post.body, props.keyword))
+const bodyElement = ref<HTMLElement>()
+const bodyOverflow = useTextOverflow(bodyElement, () => [excerpt.value, props.keyword])
+const showFullStory = computed(() => bodyOverflow.value || excerpt.value !== props.post.body)
 function openPost() {
   space.postId = props.post.id
 }
@@ -50,7 +65,9 @@ async function toggle(type: 'react' | 'bookmark') {
   const report = reportFailure.capture()
   if (busy.value || (type === 'react' && !props.post.canInteract)) return false
   busy.value = true
-  const postId = props.post.id, ownerId = auth.user?.id, folderId = props.post.bookmarkFolderId
+  const postId = props.post.id,
+    ownerId = auth.user?.id,
+    folderId = props.post.bookmarkFolderId
   try {
     const next = await api[type](
       postId,
@@ -61,15 +78,18 @@ async function toggle(type: 'react' | 'bookmark') {
     reportFailure.clear(type === 'react' ? '重试点赞' : '重试收藏')
     if (type === 'bookmark') {
       undo.invalidate('bookmark:' + postId)
-      if (!next.bookmarked && ownerId) undo.offer({
-        key: 'bookmark:' + postId, ownerId, text: '已取消收藏',
-        undo: async () => {
-          const restored = await api.restoreBookmark(postId, folderId)
-          if (auth.user?.id !== ownerId || auth.contentHidden) return
-          emit('update', restored)
-          await space.changed()
-        },
-      })
+      if (!next.bookmarked && ownerId)
+        undo.offer({
+          key: 'bookmark:' + postId,
+          ownerId,
+          text: '已取消收藏',
+          undo: async () => {
+            const restored = await api.restoreBookmark(postId, folderId)
+            if (auth.user?.id !== ownerId || auth.contentHidden) return
+            emit('update', restored)
+            await space.changed()
+          },
+        })
       else space.message('已放进收藏，慢慢回看。')
     }
   } catch (e) {
@@ -86,9 +106,10 @@ async function remove() {
   if (
     !(await confirmation.ask({
       title: '删除这条记录？',
-      message: props.post.author.id === auth.user?.id
-        ? '记录、照片、共同补充和评论将一起移入回收站，30 天内可在“我的空间 → 删除回收站”恢复。'
-        : '这条记录将作为圈主管理删除，保留 30 天后清理。原作者不能自行恢复。',
+      message:
+        props.post.author.id === auth.user?.id
+          ? '记录、照片、共同补充和评论将一起移入回收站，30 天内可在“我的空间 → 删除回收站”恢复。'
+          : '这条记录将作为圈主管理删除，保留 30 天后清理。原作者不能自行恢复。',
       confirmLabel: '删除记录',
       tone: 'danger',
     }))
@@ -101,14 +122,17 @@ async function remove() {
     if (auth.user?.id !== ownerId || auth.contentHidden) return
     emit('deleted', postId)
     reportFailure.clear('重试删除记录')
-    if (ownerId) undo.offer({
-      key: 'deletion:' + receipt.deletionId, ownerId, text: '记录已移入回收站',
-      expiresAt: Date.parse(receipt.undoUntil),
-      undo: async () => {
-        await recordProtection.undoDeletion(receipt.deletionId)
-        if (auth.user?.id === ownerId && !auth.contentHidden) await space.changed()
-      },
-    })
+    if (ownerId)
+      undo.offer({
+        key: 'deletion:' + receipt.deletionId,
+        ownerId,
+        text: '记录已移入回收站',
+        expiresAt: Date.parse(receipt.undoUntil),
+        undo: async () => {
+          await recordProtection.undoDeletion(receipt.deletionId)
+          if (auth.user?.id === ownerId && !auth.contentHidden) await space.changed()
+        },
+      })
     await space.changed()
     space.message('记录已移入回收站，保留 30 天')
   } catch (e) {
@@ -151,27 +175,46 @@ async function blockAuthor() {
       <div class="post-identity">
         <div class="post-identity-line">
           <span class="post-name">{{ post.author.displayName }}</span
-          ><RouterLink v-if="post.circleId" :to="'/circles/' + post.circleId" class="post-tag">{{
-            post.circleName
-          }}</RouterLink>
+          ><span v-if="post.kind === 'MEMORY'" class="memory-tag"
+            ><Users :size="12" aria-hidden="true" />共同记录</span
+          >
+          <span v-if="post.pinPosition != null" class="pin-badge">置顶</span>
         </div>
         <div class="post-meta">
-          <span>{{ relativeDate(post.createdAt) }}</span
-          ><span>·</span><LockKeyhole :size="9" /><span>{{
-            post.visibility === 'SELF' ? '仅自己可见' : '圈内可见'
-          }}</span
-          ><template v-if="post.updatedAt && post.updatedAt !== post.createdAt"
-            ><span>·</span><span>已编辑</span></template
+          <RouterLink
+            v-if="post.circleId"
+            :to="'/circles/' + post.circleId"
+            class="post-circle-context"
+            :aria-label="post.circleName + '，圈内成员可见'"
+            :title="post.circleName + ' · 圈内成员可见'"
+            >{{ post.circleName }}</RouterLink
+          >
+          <span v-if="post.visibility === 'SELF'" class="post-private-context"
+            ><LockKeyhole :size="11" aria-hidden="true" />仅自己可见</span
+          >
+          <time
+            :datetime="post.createdAt"
+            :title="'发布时间：' + new Date(post.createdAt).toLocaleString('zh-CN')"
+            >发布于 {{ relativeDate(post.createdAt) }}</time
           >
         </div>
       </div>
       <div class="post-card-controls">
-        <span v-if="post.pinPosition != null" class="pin-badge">置顶</span>
-        <PinButton :post="post" @update="emit('update', $event)" />
-        <span v-if="post.kind === 'MEMORY'" class="memory-tag"><Users :size="12" />共同记录</span>
-        <details class="post-more-menu">
-          <summary aria-label="记录更多操作"><MoreHorizontal :size="17" aria-hidden="true" /><span>更多</span></summary>
+        <details
+          :ref="moreMenu.bind"
+          class="post-more-menu"
+          @keydown="moreMenu.onKeydown"
+          @click="moreMenu.onClick"
+        >
+          <summary aria-label="记录更多操作">
+            <MoreHorizontal :size="17" aria-hidden="true" /><span class="sr-only">更多</span>
+          </summary>
           <div class="post-more-panel">
+            <p class="post-more-context">
+              {{ post.visibility === 'SELF' ? '仅自己可见' : '圈内成员可见'
+              }}<span v-if="post.updatedAt && post.updatedAt !== post.createdAt"> · 已编辑</span>
+            </p>
+            <PinButton :post="post" show-label @update="emit('update', $event)" />
             <button
               v-if="post.author.id !== auth.user?.id"
               type="button"
@@ -216,16 +259,24 @@ async function blockAuthor() {
       <button v-if="post.title" class="post-title" @click="openPost">
         <HighlightedText :text="post.title" :keyword="keyword" />
       </button>
-      <p class="post-text clamped"><HighlightedText :text="searchExcerpt(post.body, keyword)" :keyword="keyword" /></p>
+      <p ref="bodyElement" class="post-text clamped">
+        <HighlightedText :text="excerpt" :keyword="keyword" />
+      </p>
       <MentionTags :mentions="post.mentions" />
-      <button v-if="post.body.length > 130" class="text-link mt-2" @click="openPost">
-        展开这段故事<ArrowUpRight :size="12" />
+      <button type="button" class="text-link post-detail-entry mt-2" @click="openPost">
+        {{ showFullStory ? '阅读全文' : '查看详情' }}<BookOpen :size="14" aria-hidden="true" />
       </button>
     </div>
     <div
       v-if="post.images.length"
       class="post-images"
-      :class="{ multiple: post.images.length === 2, many: post.images.length > 2 }"
+      :class="{
+        single: post.images.length === 1,
+        multiple: post.images.length === 2,
+        quad: post.images.length === 4,
+        many: post.images.length === 3 || post.images.length > 4,
+      }"
+      :style="singlePhotoStyle"
     >
       <button
         v-for="(image, index) in post.images.slice(0, 6)"
@@ -237,7 +288,11 @@ async function blockAuthor() {
           :src="image.url"
           :alt="image.caption?.trim() || (post.title || '朋友分享') + ' · 照片 ' + (index + 1)"
           :priority="priority && index === 0"
-          :sizes="post.images.length === 1 ? '(max-width: 639px) 90vw, 640px' : '(max-width: 639px) 44vw, 320px'"
+          :sizes="
+            post.images.length === 1
+              ? '(max-width: 639px) 90vw, 640px'
+              : '(max-width: 639px) 44vw, 320px'
+          "
           :width="image.width"
           :height="image.height"
         />
@@ -252,14 +307,22 @@ async function blockAuthor() {
       ><Link2 :size="13" class="shrink-0" /><span class="truncate">{{ url }}</span
       ><ArrowUpRight :size="12" class="ml-auto shrink-0"
     /></a>
-    <div class="post-location">
+    <div v-if="post.location || post.occurredOn || post.timeLabel" class="post-location">
       <span v-if="post.location" class="flex items-center gap-1"
         ><MapPin :size="11" />{{ post.location }}</span
       ><span
         v-if="post.occurredOn || post.timeLabel"
         class="flex items-center gap-1"
         :class="{ 'ml-3': post.location }"
-        ><CalendarDays :size="11" />{{ post.timeLabel || fullDate(post.occurredOn) }}</span
+        ><CalendarDays :size="11" aria-hidden="true" /><span
+          >发生于
+          <time v-if="post.occurredOn" :datetime="post.occurredOn">{{
+            fullDate(post.occurredOn)
+          }}</time
+          ><template v-if="post.timeLabel"
+            >{{ post.occurredOn ? ' · ' : '' }}{{ post.timeLabel }}</template
+          ></span
+        ></span
       >
     </div>
     <footer class="post-actions">
@@ -273,13 +336,17 @@ async function blockAuthor() {
         :disabled="busy || !post.canInteract"
         @click="toggle('react')"
       >
-        <Heart :size="16" />{{ post.reactionCount || '喜欢' }}</button
+        <Heart :size="16" aria-hidden="true" />喜欢<span v-if="post.reactionCount">{{
+          post.reactionCount
+        }}</span></button
       ><button
         class="post-action"
-        :aria-label="'聊聊，查看评论，' + post.commentCount + ' 条'"
+        :aria-label="'评论，查看评论，' + post.commentCount + ' 条'"
         @click="space.postId = post.id"
       >
-        <MessageCircle :size="16" />{{ post.commentCount || '聊聊' }}</button
+        <MessageCircle :size="16" aria-hidden="true" />评论<span v-if="post.commentCount">{{
+          post.commentCount
+        }}</span></button
       ><button
         class="post-action bookmark-action"
         :class="{ on: post.bookmarked }"
@@ -295,7 +362,7 @@ async function blockAuthor() {
         class="post-action ml-auto"
         @click="space.openPublication(post.id)"
       >
-        <Share2 :size="15" />分享链接</button
+        <Share2 :size="15" />创建公开链接</button
       ><button
         v-if="post.kind === 'MEMORY'"
         class="post-action post-contribute"
@@ -310,3 +377,77 @@ async function blockAuthor() {
     </footer>
   </article>
 </template>
+
+<style scoped>
+.post-card .post-title:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.post-card .post-detail-entry {
+  min-height: 44px;
+}
+.post-card .post-author {
+  grid-template-columns: 36px minmax(0, 1fr) 44px;
+  align-items: start;
+}
+.post-card .post-identity {
+  display: block;
+  width: auto;
+}
+.post-card .post-name {
+  font-size: 14px;
+}
+.post-card .post-meta {
+  margin-top: 3px;
+  gap: 3px 10px;
+  font-size: 11px;
+}
+.post-circle-context {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.post-private-context {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.post-card .post-card-controls {
+  grid-column: auto;
+  margin: 0;
+}
+.post-more-context {
+  padding: 7px 10px;
+  color: #626962;
+  font-size: 12px;
+}
+.post-card .post-body {
+  padding-top: 10px;
+}
+.post-card .post-actions {
+  gap: 4px 14px;
+}
+.post-card .post-action {
+  min-width: 44px;
+  min-height: 44px;
+}
+.post-card .post-location > span {
+  align-items: flex-start;
+}
+.post-card .post-location svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+.post-card .memory-tag {
+  background: transparent;
+  padding: 0;
+}
+@media (max-width: 400px) {
+  .post-card .post-actions {
+    gap: 3px 10px;
+  }
+  .post-card .post-contribute {
+    margin-left: 0;
+  }
+}
+</style>

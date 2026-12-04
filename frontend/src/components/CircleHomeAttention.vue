@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { CalendarDays, UserPlus } from '@lucide/vue'
 import { api, errorMessage } from '../lib/api'
 import { accessLost } from '../lib/list-loading'
@@ -11,6 +11,8 @@ const emit = defineEmits<{ accessLost: [] }>()
 const activities = ref<CircleActivity[]>([])
 const loading = ref(false)
 const error = ref('')
+const manager = computed(() => props.circle.myRole === 'OWNER' || props.circle.myRole === 'ADMIN')
+const compact = computed(() => !loading.value && !error.value && !activities.value.length && !(manager.value && props.circle.pendingJoinCount))
 let serial = 0
 let controller: AbortController | undefined
 
@@ -42,13 +44,18 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section class="paper-panel circle-home-attention" aria-label="待处理申请与活动" data-circle-home-section="attention">
+  <section :class="{ 'circle-home-attention-compact': compact }" class="paper-panel circle-home-attention" aria-label="待处理申请与活动" data-circle-home-section="attention">
+    <div v-if="compact" class="circle-home-quiet-links">
+      <RouterLink v-if="manager" :to="'/circles/' + circle.id + '/requests'" class="text-link">入圈申请 · 0</RouterLink>
+      <RouterLink :to="{ path: '/circles/' + circle.id, query: { tab: 'activities' } }" class="text-link">查看或发起活动 →</RouterLink>
+    </div>
+    <template v-else>
     <div class="circle-home-heading">
       <h2>待处理申请 / 活动</h2>
       <RouterLink :to="{ path: '/circles/' + circle.id, query: { tab: 'activities' } }" class="text-link">全部活动 →</RouterLink>
     </div>
     <RouterLink
-      v-if="circle.myRole === 'OWNER' || circle.myRole === 'ADMIN'"
+      v-if="manager && circle.pendingJoinCount"
       :to="'/circles/' + circle.id + '/requests'"
       class="circle-home-request"
     >
@@ -65,16 +72,19 @@ onBeforeUnmount(() => {
       <li v-for="activity in activities" :key="activity.id">
         <RouterLink :to="{ path: '/circles/' + circle.id, query: { tab: 'activities', activity: String(activity.id) } }">
           <CalendarDays :size="17" aria-hidden="true" />
-          <span class="min-w-0"><strong>{{ activity.title }}</strong><small>{{ activityTimeRange(activity.startsAt, activity.endsAt) }} · 北京时间</small><small>{{ activity.phase === 'ONGOING' ? '正在进行' : '即将开始' }} · {{ responseLabel(activity.myResponse) }}</small></span>
+          <span class="min-w-0"><strong>{{ activity.title }}</strong><small>{{ activityTimeRange(activity.startsAt, activity.endsAt) }}</small><small>{{ activity.phase === 'ONGOING' ? '正在进行' : '即将开始' }} · {{ responseLabel(activity.myResponse) }}</small></span>
         </RouterLink>
       </li>
     </ul>
     <p v-else class="field-hint py-3">近期还没有活动，下一次见面可以从这里约起。</p>
+    </template>
   </section>
 </template>
 
 <style scoped>
 .circle-home-attention { padding: 18px; margin-top: 18px; }
+.circle-home-attention-compact { padding: 0; margin-top: 4px; background: transparent; border-color: transparent; box-shadow: none; }
+.circle-home-quiet-links { display: flex; flex-wrap: wrap; justify-content: flex-end; column-gap: 18px; }
 .circle-home-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
 h2 { color: #526849; font-size: 15px; font-weight: 600; }
 .text-link { min-height: 44px; }

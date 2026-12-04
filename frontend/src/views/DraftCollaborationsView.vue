@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppSelect from '../components/AppSelect.vue'
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useRouter } from 'vue-router'
@@ -106,10 +107,9 @@ function circleName(id: number) {
 <template>
   <RouterLink to="/drafts" class="text-link mb-5"><ArrowLeft :size="13" />回到草稿</RouterLink>
   <header class="mb-6">
-    <div class="section-kicker">A MEMORY MADE TOGETHER</div>
-    <h1 class="page-title mt-3">共同回忆，一起慢慢写。</h1>
+    <h1 class="page-title mt-3">邀请圈友一起写</h1>
     <p class="page-description">
-      邀请同圈成员认领分段、补充故事。只有你能审阅建议并最终发布；未发布的共同回忆仍是私密草稿。
+      发布前，先选一份圈内共同回忆草稿，再选择参与的圈友。受邀者可以认领分段和提交建议，只有作者能采纳并发布；其他圈友看不到未发布内容。
     </p>
   </header>
   <p v-if="error" role="alert" class="error-text mb-4">{{ error }}</p>
@@ -117,11 +117,11 @@ function circleName(id: number) {
   <p v-if="notice" role="status" class="field-hint mb-4">{{ notice }}</p>
   <section class="paper-panel p-5 mb-6">
     <h2 class="text-[16px] text-[#435e36] font-medium flex items-center gap-2">
-      <Plus :size="17" />开启一份协作草稿
+      <Plus :size="17" />选择草稿与圈友
     </h2>
     <p class="field-hint mt-2">仅支持已保存为“圈内可见”的共同回忆草稿。</p>
     <label class="field-label block mt-4" for="collaboration-draft">选择共同回忆草稿</label>
-    <select
+    <AppSelect
       id="collaboration-draft"
       v-model="draftId"
       class="input mt-2 w-full"
@@ -132,7 +132,7 @@ function circleName(id: number) {
       <option v-for="draft in drafts" :key="draft.id" :value="draft.id">
         {{ draft.title || '未命名回忆' }} · {{ circleName(draft.circleId!) }}
       </option>
-    </select>
+    </AppSelect>
     <div v-if="draftId" class="mt-4">
       <p class="field-label">邀请同圈成员（1 至 20 位）</p>
       <p :aria-busy="membersLoading" v-if="membersLoading" role="status" class="field-hint mt-2">正在加载圈友…</p>

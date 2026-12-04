@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppSelect from './AppSelect.vue'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { LoaderCircle } from '@lucide/vue'
 import BaseModal from './BaseModal.vue'
@@ -79,7 +80,7 @@ async function save() {
       <fieldset class="ledger-form" :disabled="busy || refreshing || !!pending || archived || ledger.expensesLocked || !ledger.canWrite">
         <label class="field"><span class="field-label">用途</span><input v-model="purpose" class="input" maxlength="100" placeholder="比如：第一天的晚饭" required /></label>
         <div class="ledger-form-grid"><label class="field"><span class="field-label">金额（元）</span><input v-model="amount" class="input ledger-money-input" inputmode="decimal" placeholder="0.00" maxlength="9" required /></label><label class="field"><span class="field-label">发生日期</span><input v-model="occurredOn" class="input" type="date" min="1000-01-01" max="9999-12-31" required /></label></div>
-        <label class="field"><span class="field-label">付款人</span><select v-model="payerId" class="input" required><option v-for="p in ledger.participants" :key="p.userId" :value="p.userId" :disabled="!p.active">{{ p.displayName }}{{ p.active ? '' : '（已离开圈子）' }}</option></select></label>
+        <label class="field"><span class="field-label">付款人</span><AppSelect v-model="payerId" class="input" required><option v-for="p in ledger.participants" :key="p.userId" :value="p.userId" :disabled="!p.active">{{ p.displayName }}{{ p.active ? '' : '（已离开圈子）' }}</option></AppSelect></label>
         <fieldset><legend class="field-label">分摊方式</legend><div class="ledger-segment"><label><input v-model="splitMode" type="radio" value="EQUAL" name="ledger-split" />平均分</label><label><input v-model="splitMode" type="radio" value="CUSTOM" name="ledger-split" />自定义金额</label></div></fieldset>
         <fieldset class="ledger-people"><legend class="field-label">参与分摊（{{ selected.length }} 人）</legend>
           <div class="ledger-select-actions"><button type="button" class="text-link" @click="selected = active.map(p => p.userId)">选择全部</button><button type="button" class="text-link" @click="selected = []">清空选择</button></div>

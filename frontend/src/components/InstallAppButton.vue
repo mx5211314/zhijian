@@ -31,7 +31,7 @@ async function install() {
 }
 </script>
 <template>
-  <button v-if="!installed" type="button" class="button mt-4" :disabled="busy" @click="install">
+  <button v-if="!installed" type="button" class="button install-app-button mt-4" :disabled="busy" @click="install">
     添加到手机桌面
   </button>
   <p v-else class="field-hint mt-4">已从独立窗口打开之间</p>

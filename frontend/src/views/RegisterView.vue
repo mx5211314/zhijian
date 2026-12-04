@@ -45,9 +45,8 @@ function withoutInvitation() {
 </script>
 <template>
   <AuthLayout class="register-layout"
-    ><span class="section-kicker">A LITTLE SPACE FOR YOU</span>
-    <h1
-      class="register-title mt-3"
+    ><h1
+      class="register-title"
       :aria-label="
         requiresInvitation || useInvitation ? '朋友给你留了个位置。' : '先拥有一个自己的空间。'
       "

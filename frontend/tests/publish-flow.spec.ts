@@ -24,6 +24,7 @@ async function openComposer(page: Page) {
   else await page.getByRole('button', { name: '写下今天的故事', exact: true }).click()
   const editor = page.getByRole('dialog', { name: '记一件小事', exact: true })
   await expect(editor.getByRole('textbox', { name: '今天有什么想留住的？' })).toBeEnabled()
+  await editor.locator('.composer-options summary').click()
   return editor
 }
 async function photos(page: Page, editor: Locator) {
@@ -70,8 +71,9 @@ test('手机底部面板包含独立入口，长表单和键盘视口下发布�
   await page.setViewportSize({ width: 375, height: 667 })
   const editor = await openComposer(page)
   const entries = editor.getByRole('navigation', { name: '选择记录方式' })
-  for (const name of ['拍照', '相册', '文字记录'])
+  for (const name of ['拍照', '相册'])
     await expect(entries.getByRole('button', { name, exact: true })).toBeVisible()
+  await expect(entries.getByRole('button', { name: '文字记录', exact: true })).toHaveCount(0)
   await expect(editor.getByLabel('拍摄照片', { exact: true })).toHaveAttribute(
     'capture',
     'environment',
@@ -86,8 +88,8 @@ test('手机底部面板包含独立入口，长表单和键盘视口下发布�
   await entries.getByRole('button', { name: '相册', exact: true }).click()
   expect((await albumChooser).isMultiple()).toBe(true)
   await visibleFooter(editor)
-  await entries.getByRole('button', { name: '文字记录', exact: true }).click()
   const body = editor.getByRole('textbox', { name: '今天有什么想留住的？' })
+  await body.click()
   await expect(body).toBeFocused()
   await editor.getByRole('button', { name: '日期、地点与链接', exact: true }).click()
   await editor.locator('.composer-scroll').evaluate((element) => {
@@ -126,6 +128,8 @@ test('手机照片拖动即时排序，并将顺序及说明保存在云端草�
       .getByRole('textbox', { name: '今天有什么想留住的？' })
       .fill('先排好照片，再记下今天。')
     await photos(page, editor)
+    for (const summary of await editor.locator('.photo-caption-editor > summary').all()) await summary.click()
+    await editor.getByRole('button', { name: '调整顺序', exact: true }).click()
     await editor.getByLabel('第1张照片说明', { exact: true }).fill('绿叶')
     await editor.getByLabel('第2张照片说明', { exact: true }).fill('秋日')
     const handle = editor.getByRole('button', { name: '拖动第1张照片', exact: true })
@@ -166,6 +170,8 @@ test('桌面照片拖放和前后移动保持说明与云端顺序一致', async
   await editor.getByRole('textbox', { name: '标题（可以不写）' }).fill(title)
   await editor.getByRole('textbox', { name: '今天有什么想留住的？' }).fill('桌面整理照片。')
   await photos(page, editor)
+  for (const summary of await editor.locator('.photo-caption-editor > summary').all()) await summary.click()
+  await editor.getByRole('button', { name: '调整顺序', exact: true }).click()
   await editor.getByLabel('第1张照片说明', { exact: true }).fill('第一张')
   await editor.getByLabel('第2张照片说明', { exact: true }).fill('第二张')
   await editor.getByRole('button', { name: '前移第2张照片', exact: true }).click()
@@ -191,6 +197,7 @@ test('慢上传期间继续编辑标题正文，发布及刷新后保留最新�
   await titleInput.fill(title)
   await bodyInput.fill('上传前的正文')
   await photos(page, editor)
+  for (const summary of await editor.locator('.photo-caption-editor > summary').all()) await summary.click()
   await editor.getByLabel('第1张照片说明', { exact: true }).fill('第一张')
   await editor.getByLabel('第2张照片说明', { exact: true }).fill('第二张')
   await confirmPhotos(editor)
@@ -209,10 +216,6 @@ test('慢上传期间继续编辑标题正文，发布及刷新后保留最新�
     await route.continue()
   })
   await editor.getByRole('button', { name: '发布记录', exact: true }).click()
-  const preflight = editor.getByRole('region', { name: '发布前检查', exact: true })
-  await expect(preflight.getByText('正在检查照片和未完成草稿…')).toHaveCount(0)
-  for (const box of await preflight.getByRole('checkbox').all()) await box.check()
-  await editor.getByRole('button', { name: '确认发布', exact: true }).click()
   await uploadStarted
   try {
     await expect(titleInput).toBeEnabled()

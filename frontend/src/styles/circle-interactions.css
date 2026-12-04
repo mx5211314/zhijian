@@ -6,6 +6,7 @@
 .mention-member:hover { background: #eaf0df; }
 .mention-member small { margin-left: 8px; color: #6d775f; font-size: 11px; }
 .mention-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.mention-tags > span { max-width: 100%; border: 1px solid #9dad88; background: #e5edda; color: #28452e; font-size: 14px; font-weight: 600; line-height: 1.6; }
 .pin-badge { display: inline-flex; align-items: center; padding: 3px 7px; border: 1px solid #dac8a4; border-radius: 5px; color: #876b36; background: #faf4e7; font-size: 10px; white-space: nowrap; }
 .circle-pins { padding: 18px 20px; margin-bottom: 20px; border-color: #ddd0ae; }
 .circle-pins h2 { flex-wrap: wrap; }
@@ -31,6 +32,8 @@
 .poll-option > input { accent-color: #6b8850; flex-shrink: 0; }
 .poll-option-label { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 13px; color: #506343; }
 .poll-option-label svg { display: inline; vertical-align: middle; margin-left: 5px; }
+.poll-vote-state { display: inline-block; margin-left: 7px; padding: 1px 6px; border-radius: 999px; background: #e8eee1; color: #536747; font-size: 10px; vertical-align: middle; white-space: nowrap; }
+.poll-vote-state.pending { background: #f5efdd; color: #795f30; }
 .poll-count { font-size: 11px; color: #566447; white-space: nowrap; }
 .poll-result-bar { position: absolute; inset: 0 auto 0 0; background: #eaf0df; transition: width .3s; }
 .poll-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-top: 16px; }

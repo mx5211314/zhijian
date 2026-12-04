@@ -13,6 +13,19 @@ beforeEach(() => {
   mocks.capability.mockResolvedValue({ canManage: false })
 })
 describe('公告摘要与管理能力隔离', () => {
+  it('阅读更新记录不会扣除另一条真正待处理通知的计数', async () => {
+    mocks.summary.mockResolvedValueOnce({ items: [
+      { id: 1, revision: 1, read: false, requiresAttention: false },
+      { id: 2, revision: 1, read: false, requiresAttention: true },
+    ], unreadCount: 1 })
+    const store = useNoticeStore()
+    await store.load()
+    store.markRead(1, 1)
+    expect(store.items[0]?.read).toBe(true)
+    expect(store.unread).toBe(1)
+    store.markRead(2, 1)
+    expect(store.unread).toBe(0)
+  })
   it('公告失败不改变成功取得的权限，权限失败不丢公告', async () => {
     const store = useNoticeStore()
     mocks.summary.mockRejectedValueOnce(new Error('公告502'))

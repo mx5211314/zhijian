@@ -1,3 +1,4 @@
+import { selectOption } from './helpers/select-option'
 import { expect, test, type APIRequestContext } from '@playwright/test'
 import { unzipSync, strFromU8 } from 'fflate'
 import AxeBuilder from '@axe-core/playwright'
@@ -43,7 +44,7 @@ test('保护标记、设置、归档、完整 ZIP、停用恢复与删除取消�
   await expect(row.getByRole('button', { name: '取消保护标记' })).toHaveAttribute('aria-pressed', 'true')
   const saved = await (await page.request.get('/api/preservation/records?filter=saved')).json() as { items: { id: number }[] }
   expect(saved.items.map(item => item.id)).toContain(ownPost.id)
-  await page.getByLabel('本人记录自动移入回收站').selectOption('365')
+  await selectOption(page.getByLabel('本人记录自动移入回收站'), '365')
   await page.getByRole('button', { name: '保存设置', exact: true }).click()
   await expect(page.getByText('保存设置已更新。')).toBeVisible()
   const settings = await (await page.request.get('/api/preservation/settings')).json() as { retentionDays: number; retentionEnabledAt: string }

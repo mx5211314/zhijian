@@ -1,3 +1,4 @@
+import { selectOption } from './helpers/select-option'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { resolve } from 'node:path'
 import { readFile } from 'node:fs/promises'
@@ -300,7 +301,7 @@ test('圈子目录、圈内记录和相册分别刷新当前列表，相册筛�
   await page.getByRole('button', { name: '相册', exact: true }).click()
   const album = page.locator('.pull-to-refresh').filter({ has: page.locator('.circle-album') }).last()
   await expect(page.getByLabel('相册时间范围')).toBeVisible()
-  await page.getByLabel('相册时间范围').selectOption('undated')
+  await selectOption(page.getByLabel('相册时间范围'), 'undated')
   await expect.poll(() => requests.filter(url => new URL(url).pathname.endsWith('/photos') && new URL(url).searchParams.get('month') === 'undated').length).toBeGreaterThan(0)
   await expect(page.locator('.circle-album [role=status]')).toHaveCount(0)
   await page.evaluate(() => window.scrollTo(0, 0))
@@ -308,7 +309,7 @@ test('圈子目录、圈内记录和相册分别刷新当前列表，相册筛�
   await swipe(album.locator('h2'))
   await expect.poll(() => requests.filter(url => new URL(url).pathname.endsWith('/photos')).length).toBe(photos + 1)
   expect(new URL(requests.at(-1)!).searchParams.get('month')).toBe('undated')
-  await expect(page.getByLabel('相册时间范围')).toHaveValue('undated')
+  await expect(page.getByLabel('相册时间范围')).toContainText('日期待补')
 })
 
 test('320/390/430px 及大字模式主要点击区不少于44px，导航增高不遮住末尾操作', async ({

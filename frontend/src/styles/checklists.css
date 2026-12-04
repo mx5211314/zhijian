@@ -30,10 +30,6 @@
 }
 .checklist-intro h2,
 .checklist-detail-heading h2 {
-  font-family: 'Noto Serif SC', 'Songti SC', SimSun, serif;
-  font-size: 25px;
-  line-height: 1.5;
-  color: #3e5233;
   overflow-wrap: anywhere;
 }
 .checklist-intro > div > p:last-child {
@@ -126,9 +122,6 @@
 .checklist-title-row > div:first-child {
   min-width: 0;
 }
-.checklist-title-row h2 {
-  margin-top: 7px;
-}
 .checklist-description,
 .checklist-note {
   white-space: pre-wrap;
@@ -194,6 +187,26 @@
   place-items: center;
   color: #567842;
   margin-top: 2px;
+}
+.checklist-state-control {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  color: #567842;
+  margin-top: 2px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+.checklist-state-control:focus-visible {
+  outline: 2px solid #6c8755;
+  outline-offset: 2px;
+}
+.checklist-state-control:disabled {
+  cursor: wait;
 }
 .checklist-state-icon > span {
   width: 18px;
@@ -313,10 +326,6 @@
   .checklist-intro > button {
     width: 100%;
     justify-content: center;
-  }
-  .checklist-intro h2,
-  .checklist-detail-heading h2 {
-    font-size: 23px;
   }
   .checklist-grid {
     grid-template-columns: minmax(0, 1fr);

@@ -6,6 +6,7 @@ import {
   readDraftRevision,
   recentDrafts,
   savedTime,
+  shortSavedTime,
 } from './draft-autosave'
 import type { Draft } from '../types'
 
@@ -16,6 +17,10 @@ describe('草稿保存时间和最近编辑排序', () => {
     expect(draftTime('2026-11-27T10:00:00+08:00')).toBe(draftTime('2026-11-27T02:00:00Z'))
     expect(savedTime('invalid')).toBe('')
     expect(savedTime('2026-11-27T02:00:00')).toContain('2026')
+    const sample = Date.parse('2026-12-01T14:05:00+08:00')
+    expect(shortSavedTime('invalid', sample)).toBe('')
+    expect(shortSavedTime(sample, Date.parse('2026-12-01T20:30:00+08:00'))).toBe('14:05')
+    expect(shortSavedTime(Date.parse('2026-11-27T09:08:00+08:00'), sample)).toBe('11-27 09:08')
   })
   it('最近编辑优先，相同时间以 id 倒序，不修改原数组', () => {
     const rows = [

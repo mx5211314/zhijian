@@ -17,7 +17,7 @@ public class MessageController {
   @GetMapping("/settings") public Preference settings(@AuthenticationPrincipal MemberPrincipal p){return service.settings(p.id());}
   @PutMapping("/settings") public Preference settings(@AuthenticationPrincipal MemberPrincipal p,@Valid @RequestBody ReceiveInput input){return service.settings(p.id(),input.receiveMode());}
   @GetMapping("/contacts") public List<Person> contacts(@AuthenticationPrincipal MemberPrincipal p){return service.contacts(p.id());}
-  @GetMapping("/conversations") public Page<Conversation> list(@AuthenticationPrincipal MemberPrincipal p,@RequestParam(required=false) Long cursor){return service.conversations(p.id(),cursor);}
+  @GetMapping("/conversations") public ConversationPage list(@AuthenticationPrincipal MemberPrincipal p,@RequestParam(required=false) Long cursor,@RequestParam(required=false) String pageToken){return service.conversations(p.id(),cursor,pageToken);}
   @PostMapping("/conversations") public Thread start(@AuthenticationPrincipal MemberPrincipal p,@Valid @RequestBody StartInput input){return service.start(p.id(),input);}
   @GetMapping("/conversations/{id}") public Thread thread(@PathVariable Long id,@AuthenticationPrincipal MemberPrincipal p,@RequestParam(required=false) Long before){return service.thread(id,p.id(),before);}
   @PostMapping("/conversations/{id}/messages") public Thread send(@PathVariable Long id,@AuthenticationPrincipal MemberPrincipal p,@Valid @RequestBody SendInput input){return service.send(id,p.id(),input);}

@@ -30,6 +30,9 @@ watch(() => [props.category, auth.user?.id, auth.contentHidden], () => {
   if (auth.user && !auth.contentHidden) load()
 }, { immediate: true, flush: 'sync' })
 watch(() => space.responseRead, item => { if (item) state.markSingle(item) }, { flush: 'sync' })
+watch(() => space.notifications.map(item => item.id).join(','), (value, previous) => {
+  if (props.preview && value !== previous) load()
+})
 watch(() => unreadState.lastRead, () => load())
 onBeforeUnmount(() => { active = false; state.reset() })
 async function open(item: Notification) {
@@ -43,12 +46,12 @@ async function open(item: Notification) {
 
 <template>
   <section aria-label="合并回应通知" :aria-busy="loading">
-    <div class="section-heading flex-wrap gap-3">
+    <div v-if="!preview" class="section-heading flex-wrap gap-3">
       <span class="field-hint">{{ unread ? `${unread} 条还没读的回应` : '所有回应' }}</span>
       <button type="button" class="text-link" :disabled="loading || reading || opening" @click="load()"><RefreshCw :size="14" aria-hidden="true" />刷新通知</button>
       <span class="field-hint">打开具体内容后自动已读</span>
     </div>
-    <p class="field-hint mb-4">同一记录当天的回应合并展示，展开可查看每条回应。</p>
+    <p v-if="!preview" class="field-hint mb-4">同一记录当天的回应合并展示，展开可查看每条回应。</p>
     <p v-if="error" class="error-text mb-4" role="alert">{{ error }} <button type="button" class="text-link" :disabled="loading || reading" @click="load(hasMore)">重试加载回应</button></p>
     <p :aria-busy="loading" v-if="loading && !items.length" class="loading" role="status"><LoaderCircle :size="18" class="spinner" />正在取回回应…</p>
     <div v-if="items.length" class="paper-panel overflow-hidden">

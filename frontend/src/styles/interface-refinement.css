@@ -1,20 +1,36 @@
-/* 展示区保留原有滚动能力，移除平台滚动条装饰。 */
-:where(.modal, .modal *, .sidebar, .notification-popover, .notification-popover *,
-  .filter-select-menu, .accessibility-settings-panel, .conversation-list, .message-scroll) {
+/* 弹窗保持清爽无平台滚动条；侧栏、聊天和浮层滚动区使用低干扰细滚动条，保留可滚动提示。 */
+:where(.modal, .modal *, .notification-popover) {
   scrollbar-width: none;
 }
-:where(.modal, .modal *, .sidebar, .notification-popover, .notification-popover *,
-  .filter-select-menu, .accessibility-settings-panel, .conversation-list, .message-scroll)::-webkit-scrollbar {
+:where(.modal, .modal *, .notification-popover)::-webkit-scrollbar {
   display: none;
   width: 0;
   height: 0;
 }
+:where(.sidebar, .notification-preview-body, .filter-select-menu, .accessibility-settings-panel, .conversation-list, .message-scroll) {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5c3 transparent;
+}
+:where(.sidebar, .notification-preview-body, .filter-select-menu, .accessibility-settings-panel, .conversation-list, .message-scroll)::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+:where(.sidebar, .notification-preview-body, .filter-select-menu, .accessibility-settings-panel, .conversation-list, .message-scroll)::-webkit-scrollbar-track {
+  background: transparent;
+}
+:where(.sidebar, .notification-preview-body, .filter-select-menu, .accessibility-settings-panel, .conversation-list, .message-scroll)::-webkit-scrollbar-thumb {
+  background: #cbd5c3;
+  border-radius: 999px;
+}
+:where(.sidebar, .notification-preview-body, .filter-select-menu, .accessibility-settings-panel, .conversation-list, .message-scroll)::-webkit-scrollbar-thumb:hover {
+  background: #a9baa0;
+}
 @media (forced-colors: active) {
-  :where(.modal, .modal *, .sidebar, .notification-popover, .notification-popover *,
+  :where(.modal, .modal *, .sidebar, .notification-popover, .notification-preview-body,
     .filter-select-menu, .accessibility-settings-panel, .conversation-list, .message-scroll) {
     scrollbar-width: auto;
   }
-  :where(.modal, .modal *, .sidebar, .notification-popover, .notification-popover *,
+  :where(.modal, .modal *, .sidebar, .notification-popover, .notification-preview-body,
     .filter-select-menu, .accessibility-settings-panel, .conversation-list, .message-scroll)::-webkit-scrollbar {
     display: block;
     width: auto;
@@ -477,10 +493,10 @@
   color: #345a3c;
   box-shadow: 0 4px 16px #25432c1a;
 }
-@media (max-width: 700px) {
+@media (max-width: 767px) {
   .page-back-top {
     right: 16px;
-    bottom: calc(88px + env(safe-area-inset-bottom));
+    bottom: calc(var(--mobile-nav-height, 66px) + 16px);
   }
 }
 @media (min-width: 541px) and (max-width: 760px) {

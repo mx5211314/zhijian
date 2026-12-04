@@ -84,6 +84,16 @@ describe('选票和投票截止', () => {
   it('刷新出现权限失效时要求父列表移除内容', async () => {
     const { state, emit } = mount<CardState>(PollCard, reactive({ poll: poll() })); mocks.poll.mockRejectedValueOnce(denied(404)); await state.refresh(); expect(emit).toHaveBeenCalledWith('unavailable', 1)
   })
+  it('刷新投票统计时保留尚未提交的改票草稿', async () => {
+    const props = reactive({ poll: { ...poll(), myOptionIds: [11], resultsVisible: true, participantCount: 2 } })
+    const { state } = mount<CardState>(PollCard, props)
+    state.choose(12)
+    mocks.poll.mockResolvedValueOnce({ ...props.poll, participantCount: 3, options: props.poll.options.map(option => ({ ...option, voteCount: 2 })) })
+    await state.refresh()
+    props.poll = { ...props.poll, participantCount: 3, options: props.poll.options.map(option => ({ ...option, voteCount: 2 })) }
+    await flush()
+    expect(state.selected.value).toEqual([11, 12])
+  })
 })
 describe('讨论归组和本机提及数据', () => {
   const user = { id: 1, username: 'owner', displayName: '圈友', bio: '', avatarColor: 'sage' as const }

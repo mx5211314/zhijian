@@ -89,7 +89,7 @@ async function readAll() {
 
 <template>
   <section :aria-label="categoryLabels[category] + '通知'" :aria-busy="loading">
-    <div class="section-heading flex-wrap gap-3">
+    <div v-if="!preview" class="section-heading flex-wrap gap-3">
       <span class="field-hint">{{
         unread ? `${unread} 条未读通知` : categoryLabels[category]
       }}</span>
@@ -147,24 +147,25 @@ async function readAll() {
         <Avatar v-if="'actor' in item" :user="item.actor" :size="38" />
         <CalendarDays v-else :size="24" class="shrink-0 text-[#5d714e]" aria-hidden="true" />
         <div class="flex-1 min-w-0 text-left">
-          <div class="text-[12px] text-[#5d714e]">
+          <div class="notification-item-title text-[#3c5638]">
             <template v-if="'actor' in item"
               ><span class="font-medium">{{ item.actor.displayName }}</span>
               {{ interactionLabel(item) }}</template
             ><template v-else>活动报名有更新</template>
           </div>
-          <p class="text-[11px] text-[#656f59] mt-2 line-clamp-2">{{ item.body }}</p>
-          <div class="text-[11px] text-[#666e5c] mt-3 flex items-center gap-2">
-            <Users v-if="item.kind === 'CONTRIBUTION'" :size="11" /><MessageCircle
+          <p class="notification-item-body mt-2 line-clamp-2">{{ item.body }}</p>
+          <div class="notification-item-meta mt-3 flex items-center gap-2">
+            <Users v-if="item.kind === 'CONTRIBUTION'" :size="14" aria-hidden="true" /><MessageCircle
               v-else
-              :size="11"
+              :size="14"
+              aria-hidden="true"
             /><span class="truncate">{{ 'postTitle' in item ? item.postTitle : item.title }}</span
             ><span class="ml-auto shrink-0">{{ relativeDate(item.createdAt) }}</span>
           </div>
         </div>
         <span
           v-if="!item.read"
-          class="size-1.5 rounded-full bg-[#b79b69] mt-2 shrink-0"
+          class="notification-unread-dot mt-2 shrink-0"
           aria-label="未读"
         />
       </button>

@@ -1,3 +1,4 @@
+import { selectOption } from './helpers/select-option'
 import { test, expect, type APIRequestContext, type Page } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 import { resolve } from 'node:path'
@@ -99,9 +100,8 @@ test('组合搜索、文本高亮、收藏夹新建移动重命名删除和排�
   await expect(page.locator('[data-post-id]')).toHaveCount(1)
   await option(page, '选择收藏夹', '默认收藏')
   await expect(page.locator('[data-post-id]')).toHaveCount(1)
-  await page
-    .getByRole('combobox', { name: '移动收藏：海风里的旧照片' })
-    .selectOption({ label: '海边旧时光' })
+  await selectOption(page
+    .getByRole('combobox', { name: '移动收藏：海风里的旧照片' }), { label: '海边旧时光' })
   await expect(page.locator('[data-post-id]')).toHaveCount(0)
   await option(page, '选择收藏夹', '海边旧时光')
   await expect(page.locator('[data-post-id]')).toHaveCount(1)
@@ -152,7 +152,8 @@ test('手机离线照片说明、拖动排序、草稿发布及大图说明持�
   await page.goto('/')
   await page.getByRole('button', { name: '写下今天的故事' }).click()
   let composer = page.getByRole('dialog', { name: '记一件小事' })
-  await composer.getByRole('button', { name: '共同记录', exact: true }).click()
+  await composer.locator('.composer-options > summary').click()
+  await composer.getByRole('button', { name: '邀请圈友一起写', exact: true }).click()
   await composer.getByLabel('给这件事起个名字').fill('照片顺序与说明测试')
   await composer
     .getByLabel('从你的视角开始，朋友可以接着补充')
@@ -162,6 +163,8 @@ test('手机离线照片说明、拖动排序、草稿发布及大图说明持�
     .getByLabel('从相册选择照片', { exact: true })
     .setInputFiles([resolve('public/images/coast.jpg'), resolve('public/images/mountain.jpg')])
   await expect(composer.locator('.photo-organizer-grid > li')).toHaveCount(2)
+  for (const summary of await composer.locator('.photo-caption-editor > summary').all()) await summary.click()
+  await composer.getByRole('button', { name: '调整顺序', exact: true }).click()
   await composer.getByLabel('第1张照片说明', { exact: true }).fill('海边的风')
   await composer.getByLabel('第2张照片说明', { exact: true }).fill('山里的晨光')
   await composer.getByRole('button', { name: '前移第2张照片', exact: true }).click()
@@ -210,14 +213,10 @@ test('手机离线照片说明、拖动排序、草稿发布及大图说明持�
   await page.goto('/drafts')
   await page.getByRole('button', { name: '恢复并继续写', exact: true }).click()
   composer = page.getByRole('dialog', { name: '记一件小事', exact: true })
-  await expect(composer.getByLabel('第1张照片说明', { exact: true })).toHaveValue('山里的晨光')
-  await expect(composer.getByLabel('第2张照片说明', { exact: true })).toHaveValue('海边的风')
+  await expect(composer.locator('.photo-caption-preview').nth(0)).toHaveText('山里的晨光')
+  await expect(composer.locator('.photo-caption-preview').nth(1)).toHaveText('海边的风')
   await confirmPhotoReview(composer)
   await composer.getByRole('button', { name: '发布记录', exact: true }).click()
-  const review = composer.getByRole('region', { name: '发布前检查', exact: true })
-  await expect(review).toHaveAttribute('aria-busy', 'false')
-  for (const confirmation of await review.getByRole('checkbox').all()) await confirmation.check()
-  await composer.getByRole('button', { name: '确认发布', exact: true }).click()
   await expect(composer).not.toBeVisible()
   await page.goto('/')
   const card = page.locator('[data-post-id]').filter({ hasText: '照片顺序与说明测试' })
@@ -238,11 +237,8 @@ test('手机离线照片说明、拖动排序、草稿发布及大图说明持�
   await card.getByRole('button', { name: '编辑记录', exact: true }).click()
   const editor = page.getByRole('dialog', { name: '编辑这件小事', exact: true })
   await expect(editor.getByLabel('第1张照片说明', { exact: true })).toHaveValue('山里的晨光')
+  await editor.locator('.photo-caption-editor > summary').first().click()
   await editor.getByLabel('第1张照片说明', { exact: true }).fill('')
-  await editor.getByRole('button', { name: '保存修改', exact: true }).click()
-  const editReview = editor.getByRole('region', { name: '发布前检查', exact: true })
-  await expect(editReview).toHaveAttribute('aria-busy', 'false')
-  for (const confirmation of await editReview.getByRole('checkbox').all()) await confirmation.check()
   await editor.getByRole('button', { name: '保存修改', exact: true }).click()
   await expect(editor).not.toBeVisible()
   expect((await (await page.request.get('/api/posts/' + id)).json()).post.images[0].caption).toBe(

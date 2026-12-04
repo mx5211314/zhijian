@@ -9,6 +9,8 @@ import { IMAGE_ACCEPT, prepareImageUpload } from '../lib/image-upload'
 import BaseModal from './BaseModal.vue'
 import { useSaveState } from '../composables/use-save-state'
 import SaveFeedback from './SaveFeedback.vue'
+import CoverPositionPreview from './CoverPositionPreview.vue'
+import { coverPositionText } from '../lib/cover-position'
 
 const props = defineProps<{ open: boolean }>()
 const emit = defineEmits<{ close: [] }>()
@@ -143,16 +145,13 @@ const saveState = useSaveState({
   <BaseModal :open="open" title="给自己的空间换张封面" :busy="busy" wide @close="close">
     <form :aria-busy="busy" @submit.prevent="save" class="space-y-4">
       <p class="field-hint">可以是喜欢的风景，也可以是一个想记住的瞬间。先看看效果，再保存。</p>
-      <div class="personal-cover-preview" data-testid="personal-cover-preview">
-        <img
-          :src="preview"
-          alt="个人封面预览"
-          :style="{ objectPosition: '50% ' + position + '%' }"
-        />
+      <CoverPositionPreview v-model="position" class="personal-cover-preview" data-testid="personal-cover-preview"
+        :src="preview" alt="个人封面预览" :disabled="busy || !open">
         <div class="personal-cover-preview-caption">
           <span>A LITTLE SPACE OF MY OWN</span><strong>{{ auth.user?.displayName }} 的空间</strong>
         </div>
-      </div>
+      </CoverPositionPreview>
+      <p class="field-hint">拖动调整位置，也可以用下方滑杆上下微调。</p>
       <div class="flex gap-3 flex-wrap items-center">
         <button type="button" class="button" :disabled="busy" @click="input?.click()">
           <LoaderCircle v-if="busy" :size="15" class="spinner" /><ImagePlus v-else :size="15" />{{
@@ -181,18 +180,18 @@ const saveState = useSaveState({
       </div>
       <label class="field"
         ><span class="profile-field-heading"
-          ><span class="field-label">调整个人封面显示位置</span
-          ><span class="field-hint">{{ position }}%</span></span
+          ><span class="field-label">调整个人封面显示位置</span></span
         >
         <input
           v-model.number="position"
           type="range"
           min="0"
           max="100"
-          class="w-full accent-[#345940]"
+          class="cover-position-range w-full accent-[#345940]"
+          :aria-valuetext="coverPositionText(position)"
           :disabled="busy"
         />
-        <span class="field-hint">上下调整，让人物或风景出现在合适的位置。</span>
+        <span class="cover-position-directions" aria-hidden="true"><span>照片上部</span><span>照片下部</span></span>
       </label>
       <p class="profile-avatar-privacy">
         <ShieldCheck :size="13" />只有你和当前共同圈友可见，公开分享不展示个人封面。

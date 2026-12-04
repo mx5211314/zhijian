@@ -1,9 +1,10 @@
+import { selectOption } from './helpers/select-option'
 import { test, expect, type APIRequestContext, type Browser, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { randomUUID } from 'node:crypto'
 import type { CirclePoll, Draft, Post, PostDetail, Notification } from '../src/types'
 
-const baseURL = 'http://127.0.0.1:5187'
+let baseURL = ''
 async function write(request: APIRequestContext, method: 'post' | 'put' | 'patch' | 'delete', path: string, data?: unknown) {
   const csrf = await (await request.get('/api/auth/csrf')).json()
   return request[method](path, { headers: { [csrf.headerName]: csrf.token }, data })
@@ -40,7 +41,8 @@ async function openMemory(page: Page, circleId: number, title: string) {
   return page.getByRole('dialog', { name: '把回忆，一起写完整' })
 }
 test.beforeEach(async ({ page, baseURL: current }) => {
-  expect(current).toBe(baseURL)
+  expect(current).toBeTruthy()
+  baseURL = current!
   expect((await (await page.request.get('/api/auth/config')).json()).demo).toBe(true)
   await login(page.request, 'demo')
 })
@@ -73,6 +75,9 @@ test('发布和编辑提及保留草稿选择，朋友通过通知定位记录',
     await expect(restored.getByRole('checkbox', { name: /小林/ })).toBeChecked()
     await restored.getByRole('button', { name: '选好了', exact: true }).click()
     await restored.getByRole('button', { name: '发布记录', exact: true }).click()
+    const review = restored.getByRole('region', { name: '发布前检查', exact: true })
+    for (const checkbox of await review.getByRole('checkbox').all()) await checkbox.check()
+    await restored.getByRole('button', { name: '确认发布', exact: true }).click()
     await expect(restored).not.toBeVisible()
     await page.goto('/circles/' + circleId)
     const created = (await (await page.request.get('/api/posts?circleId=' + circleId)).json()).items.find((p: Post) => p.title === title) as Post
@@ -83,6 +88,10 @@ test('发布和编辑提及保留草稿选择，朋友通过通知定位记录',
     await card.getByRole('button', { name: '编辑记录', exact: true }).click()
     const edit = page.getByRole('dialog', { name: '编辑这件小事' })
     await edit.getByLabel('从你的视角开始，朋友可以接着补充').fill('修改正文也保留小林。')
+    await edit.getByRole('button', { name: '保存修改', exact: true }).click()
+    const editReview = edit.getByRole('region', { name: '发布前检查', exact: true })
+    await expect(editReview).toHaveAttribute('aria-busy', 'false')
+    for (const checkbox of await editReview.getByRole('checkbox').all()) await checkbox.check()
     await edit.getByRole('button', { name: '保存修改', exact: true }).click()
     await expect(edit).not.toBeVisible()
     const notes = await (await context.request.get('/api/notifications')).json() as Notification[]
@@ -129,13 +138,14 @@ test('回复讨论折叠与展开，回复和补充通知准确定位，删除�
     await expect(await write(page.request, 'post', '/api/posts/' + p.id + '/contributions', { body: '给小林补上的共同回忆', mediaIds: [], mentionUserIds: [friendId] })).toBeOK()
     await otherPage.reload()
     await otherPage.locator('.notification-item').filter({ hasText: '给小林补上的共同回忆' }).click()
-    await expect(otherPage.locator('[id^="story-contribution-"]')).toHaveClass(/interaction-highlight/)
+    await expect(otherPage.locator('.contribution-item[id^="story-contribution-"]')).toHaveClass(/interaction-highlight/)
     await otherDetail.getByRole('button', { name: '关闭', exact: true }).click()
     await expect(await write(context.request, 'delete', '/api/posts/' + p.id + '/comments/' + root.id)).toBeOK()
     await detail.getByRole('button', { name: '关闭', exact: true }).click()
     const reopened = await openMemory(page, circleId, title)
     await expect(reopened).toContainText('原评论已删除或不可见')
-    await reopened.getByRole('button', { name: '查看讨论（1 条回复）', exact: true }).click()
+    const discussion = reopened.getByRole('button', { name: /^(查看讨论（1 条回复）|收起讨论)$/ })
+    if (await discussion.getAttribute('aria-expanded') === 'false') await discussion.click()
     await expect(reopened.locator('.thread-reply')).toContainText('接上你的那句话')
   } finally { await context.close() }
 })
@@ -152,7 +162,7 @@ test('投票创建、结果保密、多选改票、版本冲突刷新与禁止�
     await editor.getByLabel('投票题目', { exact: true }).fill(title)
     await editor.getByLabel('选项 1', { exact: true }).fill('山里')
     await editor.getByLabel('选项 2', { exact: true }).fill('海边')
-    await editor.getByRole('combobox', { name: '选择方式', exact: true }).selectOption({ label: '多选' })
+    await selectOption(editor.getByRole('combobox', { name: '选择方式', exact: true }), { label: '多选' })
     await editor.getByRole('button', { name: '发起投票', exact: true }).click()
     await expect(editor).not.toBeVisible()
     const card = page.locator('[data-poll-id]').filter({ hasText: title })
@@ -173,8 +183,10 @@ test('投票创建、结果保密、多选改票、版本冲突刷新与禁止�
     await card.getByRole('button', { name: '修改选择', exact: true }).click()
     await expect(card.getByRole('alert')).toContainText('其他页面更新')
     await card.getByRole('button', { name: '刷新投票', exact: true }).click()
-    await expect(card.getByRole('checkbox', { name: /山里/ })).not.toBeChecked()
-    await expect(card.getByRole('checkbox', { name: /海边/ })).toBeChecked()
+    // 刷新后以服务器票数为基线，但保留冲突前尚未提交的“山里”改票草稿。
+    await expect(card.getByRole('checkbox', { name: /山里/ })).toBeChecked()
+    await expect(card.getByRole('checkbox', { name: /海边/ })).not.toBeChecked()
+    await expect(card).toContainText('修改尚未提交')
     const fixedResponse = await write(context.request, 'post', '/api/circles/' + circleId + '/polls', { ...pollInput('固定单选 ' + title), multiple: false, allowChange: false, resultsVisibility: 'AFTER_CLOSE' })
     await expect(fixedResponse).toBeOK()
     const fixed = await fixedResponse.json() as CirclePoll
@@ -197,8 +209,10 @@ test('管理员置顶排序与取消，普通成员没有管理按钮', async ({
     const existing = await (await page.request.get('/api/circles/' + circleId + '/pins')).json() as Post[]
     for (const row of existing) await expect(await write(page.request, 'put', '/api/posts/' + row.id + '/pin', { active: false })).toBeOK()
     await page.goto('/circles/' + circleId)
+    await page.locator('[data-post-id="' + first.id + '"] .post-more-menu > summary').click()
     await page.locator('[data-post-id="' + first.id + '"]').getByRole('button', { name: '置顶记录', exact: true }).click()
     await expect(page.getByRole('region', { name: '重要记录置顶' })).toContainText(first.title)
+    await page.locator('[data-post-id="' + second.id + '"] .post-more-menu > summary').click()
     await page.locator('[data-post-id="' + second.id + '"]').getByRole('button', { name: '置顶记录', exact: true }).click()
     const pins = page.getByRole('region', { name: '重要记录置顶' })
     await expect(pins.locator('li')).toHaveCount(2)
@@ -212,6 +226,8 @@ test('管理员置顶排序与取消，普通成员没有管理按钮', async ({
     await expect(otherPage.getByRole('button', { name: /^上移置顶：/ })).toHaveCount(0)
     await expect(otherPage.getByRole('button', { name: '置顶记录', exact: true })).toHaveCount(0)
     expect((await write(context.request, 'put', '/api/posts/' + first.id + '/pin', { active: false })).status()).toBe(403)
+    const pinMenu = page.locator('[data-post-id="' + first.id + '"] .post-more-menu')
+    if ((await pinMenu.getAttribute('open')) === null) await pinMenu.locator('summary').click()
     await page.locator('[data-post-id="' + first.id + '"]').getByRole('button', { name: '取消置顶', exact: true }).click()
     await expect(pins.locator('li')).toHaveCount(1)
     await expect(pins.locator('li')).toContainText(second.title)

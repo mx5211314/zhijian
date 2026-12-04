@@ -232,8 +232,8 @@ async function submitRejection() {
       ><ShieldCheck v-if="managed" :size="27" /><UserRoundPlus v-else :size="27"
     /></span>
     <div>
-      <div class="section-kicker">
-        {{ managed ? circle?.name || 'CIRCLE REQUESTS' : 'MY REQUESTS' }}
+      <div v-if="managed && circle?.name" class="section-kicker">
+        {{ circle.name }}
       </div>
       <h1 class="page-title mt-2">{{ managed ? '入圈申请' : '我的入圈申请' }}</h1>
       <p class="page-description">

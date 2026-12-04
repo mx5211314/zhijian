@@ -3,7 +3,7 @@ import { createRenderer, h, nextTick, reactive, ssrContextKey, type Ref } from '
 import PhotoOrganizer from './PhotoOrganizer.vue'
 import type { Media } from '../types'
 
-type State = { removePhoto: (image: Media) => void; restorePhoto: (id: string) => void; removed: Ref<{ image: Media }[]>; recoveryError: Ref<string> }
+type State = { removePhoto: (image: Media) => void; restorePhoto: (id: string) => void; removed: Ref<{ image: Media }[]>; recoveryError: Ref<string>; reordering: Ref<boolean>; reorder: (from: number, to: number) => void }
 const renderer = createRenderer<object, object>({ patchProp() {}, insert() {}, remove() {}, createElement: () => ({}), createText: () => ({}), createComment: () => ({}), setText() {}, setElementText() {}, parentNode: () => null, nextSibling: () => null })
 const unmounts: (() => void)[] = []
 function photo(id: string): Media { return { id, url: '/api/media/' + id, width: 1, height: 1, caption: id + '说明' } }
@@ -35,6 +35,24 @@ beforeEach(() => { vi.useFakeTimers(); vi.spyOn(console, 'warn').mockImplementat
 afterEach(() => { unmounts.splice(0).forEach((unmount) => unmount()); vi.useRealTimers(); vi.restoreAllMocks() })
 
 describe('照片短时间恢复', () => {
+  it('仅排序模式允许移动，禁用和切换对象后不能继续排序', async () => {
+    const { state, props, events } = setup()
+    state.reorder(0, 1)
+    expect(events).not.toHaveBeenCalled()
+    state.reordering.value = true
+    state.reorder(0, 1)
+    expect(props.modelValue.map(item => item.id)).toEqual(['b', 'a', 'c'])
+    expect(props.modelValue[1]?.caption).toBe('a说明')
+    props.disabled = true
+    state.reorder(0, 2)
+    expect(props.modelValue.map(item => item.id)).toEqual(['b', 'a', 'c'])
+    props.contextKey = 'two'
+    await nextTick()
+    expect(state.reordering.value).toBe(false)
+    props.disabled = false
+    state.reorder(0, 2)
+    expect(props.modelValue.map(item => item.id)).toEqual(['b', 'a', 'c'])
+  })
   it('最后一张也能恢复，保留原说明并通知本机恢复先于列表更新', () => {
     const { state, props, events } = setup(['a'])
     state.removePhoto(props.modelValue[0]!)

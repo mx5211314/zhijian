@@ -1,7 +1,6 @@
 .relationship-page { max-width: 1060px; margin: 0 auto; padding: 8px 0 28px; color: #303d32; }
 .relationship-page *, .relationship-form * { box-sizing: border-box; }
 .relationship-page-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 25px; }
-.relationship-page-heading h1 { font-family: Georgia, 'Noto Serif SC', SimSun, serif; font-size: 31px; line-height: 1.3; margin: 7px 0 10px; }
 .relationship-page-heading > div > p:last-child { color: #62705f; font-size: 13px; max-width: 440px; }
 .relationship-eyebrow { display: flex; align-items: center; gap: 7px; color: #677960; font-size: 11px; letter-spacing: .08em; margin: 0; }
 .relationship-mode { display: flex; gap: 8px; margin-bottom: 18px; border-bottom: 1px solid #dfe5db; padding-bottom: 12px; }
@@ -13,6 +12,7 @@
 .relationship-index-search input { width: 100%; min-width: 0; padding: 10px; border: 0; outline-offset: -3px; background: transparent; font-size: 16px; }
 .relationship-index-search button { border: 0; display: grid; place-items: center; background: transparent; color: #4f6748; min-width: 44px; min-height: 44px; }
 .relationship-index-intro { padding: 10px 7px; font-size: 11px !important; }
+.relationship-page :is(.relationship-eyebrow, .relationship-index-intro, .relationship-person small, .relationship-meta, .relationship-entry-date, .relationship-detail-footer > span) { color: #53624d; }
 .relationship-person { display: flex; align-items: center; gap: 10px; padding: 13px 10px; min-height: 68px; border-radius: 12px; color: inherit; text-decoration: none; margin-bottom: 5px; }
 .relationship-person > span:last-child { min-width: 0; }
 .relationship-person strong, .relationship-person small { display: block; overflow-wrap: anywhere; }
@@ -87,7 +87,6 @@
   .relationship-layout:not(.relationship-has-detail) .relationship-detail { border-top: 1px solid #e1e6dc; }
   .relationship-detail { padding: 18px 16px; }
   .relationship-page-heading { align-items: flex-start; flex-direction: column; gap: 8px; }
-  .relationship-page-heading h1 { font-size: 28px; }
   .relationship-page-heading > .button { align-self: flex-start; }
   .relationship-large-initial { flex-basis: 49px; height: 49px; font-size: 24px; }
   .relationship-friend-heading { gap: 10px; }

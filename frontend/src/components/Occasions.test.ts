@@ -142,6 +142,46 @@ describe('纪念日编辑', () => {
   })
 })
 describe('个人提醒与日历', () => {
+  it('开关立即请求，等待期间展示原值并禁止重复，失败不会留下开启状态', async () => {
+    const { state, emit } = mount<{
+      enabled: Ref<boolean>; busy: Ref<boolean>; saving: Ref<boolean>; error: Ref<string>
+      changeEnabled(event: Event): void
+    }>(Reminder, reactive({ circleId: 7, kind: 'activities', targetId: 1 }))
+    let reject!: (error: Error) => void
+    mocks.reminder.mockReturnValueOnce(new Promise((_resolve, fail) => { reject = fail }))
+    const input = { checked: true }
+    state.changeEnabled({ target: input } as unknown as Event)
+    expect(input.checked).toBe(false)
+    expect(state.enabled.value).toBe(false)
+    expect(state.saving.value).toBe(true)
+    state.changeEnabled({ target: { checked: true } } as unknown as Event)
+    expect(mocks.reminder).toHaveBeenCalledTimes(1)
+    reject(new Error('网络错误'))
+    await flush()
+    expect(state.busy.value).toBe(false)
+    expect(state.error.value).toContain('提醒保存未确认')
+    expect(state.enabled.value).toBe(false)
+    expect(emit).not.toHaveBeenCalled()
+  })
+  it('提前时间失败保留已保存值，切目标后迟到请求不写回', async () => {
+    const props = reactive({ circleId: 7, kind: 'activities' as const, targetId: 1, reminder: { enabled: true, minutesBefore: 60 } })
+    const { state, emit } = mount<{ minutes: Ref<number>; feedback: Ref<string>; changeMinutes(event: Event): void; save(value: { enabled: boolean; minutesBefore: number }): Promise<void> }>(Reminder, props)
+    mocks.reminder.mockRejectedValueOnce(new Error('服务暂不可用'))
+    const select = { value: '1440' }
+    state.changeMinutes({ target: select } as unknown as Event)
+    expect(select.value).toBe('60')
+    await flush()
+    expect(state.minutes.value).toBe(60)
+    let finish!: (value: unknown) => void
+    mocks.reminder.mockReturnValueOnce(new Promise(done => { finish = done }))
+    const pending = state.save({ enabled: false, minutesBefore: 60 })
+    props.targetId = 2
+    await flush()
+    finish({ enabled: false, minutesBefore: 60 })
+    await pending
+    expect(emit).not.toHaveBeenCalled()
+    expect(state.feedback.value).toBe('')
+  })
   it('父组件回写已保存的提醒后保留反馈，切换事项清空反馈', async () => {
     const props = reactive({
       circleId: 7,
@@ -153,7 +193,8 @@ describe('个人提醒与日历', () => {
       enabled: Ref<boolean>
       feedback: Ref<string>
       busy: Ref<boolean>
-      dirty: Ref<boolean>
+      saving: Ref<boolean>
+      minutes: Ref<number>
       save(): Promise<void>
     }>(Reminder, props)
     emit.mockImplementation((event, value) => {
@@ -164,7 +205,9 @@ describe('个人提醒与日历', () => {
     await flush()
     expect(state.feedback.value).toBe('个人提醒已保存')
     expect(state.busy.value).toBe(false)
-    expect(state.dirty.value).toBe(false)
+    expect(state.saving.value).toBe(false)
+    expect(state.enabled.value).toBe(props.reminder.enabled)
+    expect(state.minutes.value).toBe(props.reminder.minutesBefore)
     props.targetId = 2
     await flush()
     expect(state.feedback.value).toBe('')

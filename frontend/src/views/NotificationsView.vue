@@ -16,6 +16,7 @@ import SecurityEventsPanel from '../components/SecurityEventsPanel.vue'
 import { categoryLabels, type NotificationCategory } from '../lib/notification-categories'
 import { useNotificationUnreadStore } from '../stores/notification-unread'
 import NotificationCategoryRead from '../components/NotificationCategoryRead.vue'
+import FilterSelect from '../components/FilterSelect.vue'
 const unread = useNotificationUnreadStore()
 const route = useRoute(),
   router = useRouter()
@@ -52,6 +53,14 @@ const tab = computed(
                 ? 'responses'
                 : 'announcements'),
 )
+const secondaryTabs = ['comments', 'mentions', 'contributions', 'activities', 'requests', 'occasions', 'capsules', 'items'] as const
+const additionalLabels = { requests: '入圈申请', occasions: '活动与纪念日', capsules: '时间胶囊', items: '共享物品与借还' }
+const secondaryOptions = computed(() => [{ value: '', label: '选择其他提醒', disabled: true }, ...secondaryTabs.map(value => {
+  const label = value in categoryLabels ? categoryLabels[value as NotificationCategory] : additionalLabels[value as keyof typeof additionalLabels]
+  const count = unread.counts[value]
+  return { value, label: label + (count ? ' · ' + count + ' 条未读' : '') }
+})])
+const secondaryTab = computed(() => secondaryTabs.some(value => value === tab.value) ? tab.value : '')
 async function setTab(
   value:
     | NotificationCategory
@@ -69,12 +78,13 @@ async function setTab(
 </script>
 <template>
   <header class="notification-center-header">
-    <div class="section-kicker">NEWS & CONNECTIONS</div>
-    <h1 class="page-title mt-3">通知中心</h1>
+    <div class="notification-center-top">
+      <h1 class="page-title">通知中心</h1>
+      <button type="button" class="button button-small" @click="showSettings(true)">
+        <Settings2 :size="15" aria-hidden="true" />提醒设置
+      </button>
+    </div>
     <p class="page-description">评论、提及、共同回忆和账号动态，按分类查看。</p>
-    <button type="button" class="button button-small mt-4" @click="showSettings(true)">
-      <Settings2 :size="15" aria-hidden="true" />提醒设置
-    </button>
   </header>
   <NotificationSettingsPanel v-if="settingsOpen" @close="showSettings(false)" />
   <div class="notification-center-tabs" role="group" aria-label="通知分类">
@@ -85,25 +95,6 @@ async function setTab(
       @click="setTab('responses')"
     >
       朋友互动<span v-if="unread.responses">{{ unread.responses }}</span>
-    </button>
-    <button
-      v-for="category in primaryCategories"
-      :key="category"
-      type="button"
-      :aria-pressed="tab === category"
-      :class="{ selected: tab === category }"
-      @click="setTab(category)"
-    >
-      {{ categoryLabels[category]
-      }}<span v-if="unread.counts[category]">{{ unread.counts[category] }}</span>
-    </button>
-    <button
-      type="button"
-      :aria-pressed="tab === 'requests'"
-      :class="{ selected: tab === 'requests' }"
-      @click="setTab('requests')"
-    >
-      入圈申请<span v-if="unread.counts.requests">{{ unread.counts.requests }}</span>
     </button>
     <button
       type="button"
@@ -121,30 +112,7 @@ async function setTab(
     >
       账号安全<span v-if="unread.counts.security">{{ unread.counts.security }}</span>
     </button>
-    <button
-      type="button"
-      :aria-pressed="tab === 'occasions'"
-      :class="{ selected: tab === 'occasions' }"
-      @click="setTab('occasions')"
-    >
-      活动与纪念日<span v-if="unread.counts.occasions">{{ unread.counts.occasions }}</span>
-    </button>
-    <button
-      type="button"
-      :aria-pressed="tab === 'capsules'"
-      :class="{ selected: tab === 'capsules' }"
-      @click="setTab('capsules')"
-    >
-      时间胶囊<span v-if="unread.counts.capsules">{{ unread.counts.capsules }}</span>
-    </button>
-    <button
-      type="button"
-      :aria-pressed="tab === 'items'"
-      :class="{ selected: tab === 'items' }"
-      @click="setTab('items')"
-    >
-      共享物品与借还<span v-if="unread.counts.items">{{ unread.counts.items }}</span>
-    </button>
+    <FilterSelect :model-value="secondaryTab" label="其他提醒" :options="secondaryOptions" @update:model-value="setTab($event as Parameters<typeof setTab>[0])" />
   </div>
   <NotificationCategoryRead :category="tab" />
   <NotificationGroupList

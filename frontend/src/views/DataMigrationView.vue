@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppSelect from '../components/AppSelect.vue'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { ArrowLeft, Download, FolderInput, Image, RefreshCw } from '@lucide/vue'
 import { isAxiosError } from 'axios'
@@ -171,7 +172,7 @@ async function moreJobs() { try { await loadJobs(true) } catch (cause) { error.v
     <template v-else-if="pane === 'import'">
       <section v-if="!job" class="migration-card" aria-labelledby="migration-select">
         <h2 id="migration-select"><span>01</span>选择要搬进来的内容</h2>
-        <label class="migration-field">目标圈子<select v-model="circle" :disabled="reading || creating" @change="changed"><option value="">仅自己</option><option v-for="c in activeCircles" :key="c.id" :value="String(c.id)">{{ c.name }}</option></select></label>
+        <label class="migration-field">目标圈子<AppSelect v-model="circle" :disabled="reading || creating" @change="changed"><option value="">仅自己</option><option v-for="c in activeCircles" :key="c.id" :value="String(c.id)">{{ c.name }}</option></AppSelect></label>
         <p class="migration-hint">{{ circle ? '导入后目标圈子内的成员可以看到这些记录。' : '导入后只有自己可以看到，可稍后分享。' }}</p>
         <label class="migration-drop"><Image :size="28" /><strong>选择照片、文字或归档</strong><span>可一次选多个文件，每批最多 200 个条目</span><input type="file" multiple accept="image/*,.txt,.md,.json,.zip" :disabled="reading || creating" aria-label="选择导入文件" @change="choose" /></label>
         <p class="migration-hint">照片支持 JPG、PNG 及浏览器可转换的图片；文字支持 UTF-8 TXT、Markdown、JSON。ZIP 可恢复“之间”导出的照片与文字。HEIC 请先转换。</p>
@@ -219,7 +220,7 @@ async function moreJobs() { try { await loadJobs(true) } catch (cause) { error.v
     </template>
     <section v-else-if="!loading" class="migration-card" aria-labelledby="migration-export">
       <h2 id="migration-export"><span>01</span>带走自己的记录</h2><p class="migration-hint">导出本人当前可读的主记录和照片，最多 500 条记录、64 MiB 照片。需要包含本人补充或逐条授权内容时，可使用<RouterLink to="/data-export">个人数据导出</RouterLink>。</p>
-      <div class="migration-export-fields"><label class="migration-field">导出范围<select v-model="exportCircle" :disabled="exporting"><option value="">本人全部可读主记录</option><option v-for="c in circles" :key="c.id" :value="String(c.id)">{{ c.name }}</option></select></label><label class="migration-field">文件格式<select v-model="format" :disabled="exporting"><option value="ZIP">ZIP · 文字与照片归档</option><option value="JSON">JSON · 可迁移的完整数据</option><option value="PDF">PDF · 便于阅读和打印</option></select></label><label class="migration-field">开始日期（可不填）<input v-model="exportFrom" type="date" :disabled="exporting" /></label><label class="migration-field">结束日期（可不填）<input v-model="exportTo" type="date" :disabled="exporting" /></label></div>
+      <div class="migration-export-fields"><label class="migration-field">导出范围<AppSelect v-model="exportCircle" :disabled="exporting"><option value="">本人全部可读主记录</option><option v-for="c in circles" :key="c.id" :value="String(c.id)">{{ c.name }}</option></AppSelect></label><label class="migration-field">文件格式<AppSelect v-model="format" :disabled="exporting"><option value="ZIP">ZIP · 文字与照片归档</option><option value="JSON">JSON · 可迁移的完整数据</option><option value="PDF">PDF · 便于阅读和打印</option></AppSelect></label><label class="migration-field">开始日期（可不填）<input v-model="exportFrom" type="date" :disabled="exporting" /></label><label class="migration-field">结束日期（可不填）<input v-model="exportTo" type="date" :disabled="exporting" /></label></div>
       <p class="migration-hint">日期按事情发生时间筛选；不填日期时包含未注明日期的记录。JSON / ZIP 可以重新导入，PDF 用作阅读副本。</p>
       <button class="button" :disabled="exporting" @click="previewExport">{{ exporting ? '正在处理…' : '核对导出数量' }}</button>
       <div v-if="exportPreview" class="migration-export-check"><h3>「{{ exportPreview.scope }}」</h3><p>当前有 <strong>{{ exportPreview.counts.records }}</strong> 条记录、<strong>{{ exportPreview.counts.photos }}</strong> 张照片可导出。</p><label><input v-model="exportConfirmed" type="checkbox" :disabled="exporting" />我已核对范围，确认下载自己的数据</label><button class="button button-primary" :disabled="!exportConfirmed || exporting || !exportPreview.counts.records" @click="download">下载 {{ format }}</button><p class="migration-hint">下载时会重新核对权限与实际数量，文件内保留最终数量。</p></div>

@@ -143,7 +143,7 @@ test('没有账号和邀请码也能注册、建立自己的空间、退出再�
   await page.getByRole('button', { name: '写第一条私密记录', exact: true }).click()
   const composer = page.getByRole('dialog', { name: '记一件小事' })
   // 即使已经创建圈子，首次引导中的“私密记录”也必须明确选中仅自己。
-  await expect(composer.getByLabel('留在哪里')).toHaveValue('self')
+  await expect(composer.getByLabel('留在哪里')).toContainText('仅自己')
   await composer.getByLabel('标题（可以不写）').fill('第一条自己的记录')
   await composer.getByLabel('今天有什么想留住的？').fill('用我自己注册的账号，留下第一条内容。')
   await composer.getByRole('button', { name: '发布记录', exact: true }).click()

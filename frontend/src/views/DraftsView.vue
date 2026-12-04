@@ -101,8 +101,7 @@ async function remove(draft: Draft) {
     ><ArrowLeft :size="16" />回到我的空间</RouterLink
   >
   <header class="mb-6">
-    <div class="section-kicker">STORIES IN THE MAKING</div>
-    <h1 class="page-title mt-3">没写完的，也先留住。</h1>
+    <h1 class="page-title">没写完的，也先留住。</h1>
     <p class="page-description">
       停止输入后自动保存，草稿按最近编辑排序。断网内容先留在本机，退出账号会清理本机草稿。
     </p>
@@ -186,7 +185,7 @@ async function remove(draft: Draft) {
   </article>
   <EmptyState
     v-if="!localOnly && !loading && !error && !drafts.length"
-    title="还没有没写完的小事"
-    text="在发布框里点击“保存草稿”，就能在这里继续。"
+    title="暂时没有草稿"
+    text="写到一半的内容，可以保存在这里。"
   />
 </template>

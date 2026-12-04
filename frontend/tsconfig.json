@@ -22,6 +22,7 @@
     "src/**/*.vue",
     "vite.config.ts",
     "playwright.config.ts",
+    "playwright.navigation.config.ts",
     "playwright.account-security.config.ts",
     "playwright.offline.config.ts",
     "playwright.notification-preferences.config.ts",

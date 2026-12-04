@@ -218,6 +218,7 @@ describe('活动列表加载', () => {
 })
 
 type EditorState = {
+  fieldErrors: Ref<Partial<Record<'title' | 'start' | 'end' | 'deadline', string>>>
   title: Ref<string>
   start: Ref<string>
   end: Ref<string>
@@ -240,7 +241,7 @@ describe('活动编辑与幂等提交', () => {
     state.end.value = '2026-11-25T17:00'
     await state.save()
     expect(mocks.create).not.toHaveBeenCalled()
-    expect(state.error.value).toContain('晚于')
+    expect(state.fieldErrors.value.end).toContain('晚于')
     state.end.value = '2026-11-25T20:00'
     await state.save()
     expect(mocks.create).toHaveBeenCalledWith(

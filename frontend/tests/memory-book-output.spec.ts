@@ -1,3 +1,4 @@
+import { selectOption } from './helpers/select-option'
 import { expect, test, type APIRequestContext } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 
@@ -49,15 +50,14 @@ test('编排参与人、PDF 与打印页下载、原尺寸图片包、二维码�
   }
   await page.goto('/memory-books')
   await page.getByRole('button', { name: '新建回忆册', exact: true }).click()
-  await page.getByRole('combobox', { name: '回忆册类型', exact: true }).selectOption('TOPIC')
-  await page
-    .getByRole('combobox', { name: '来源圈子', exact: true })
-    .selectOption(String(circle.id))
+  await selectOption(page.getByRole('combobox', { name: '回忆册类型', exact: true }), 'TOPIC')
+  await selectOption(page
+    .getByRole('combobox', { name: '来源圈子', exact: true }), String(circle.id))
   await page.getByLabel('标题（可选）', { exact: true }).fill('有风的日子 · 一起走过')
   await page.getByRole('button', { name: '创建仅自己可见的草稿' }).click()
   await expect(page.getByLabel('回忆册标题', { exact: true })).toHaveValue('有风的日子 · 一起走过')
-  await page.getByRole('combobox', { name: /封面配色/ }).selectOption('OCEAN')
-  await page.getByRole('combobox', { name: /封面照片/ }).selectOption(photo.id)
+  await selectOption(page.getByRole('combobox', { name: /封面配色/ }), 'OCEAN')
+  await selectOption(page.getByRole('combobox', { name: /封面照片/ }), photo.id)
   await page.getByLabel('扉页文字', { exact: true }).fill('给一起走过这些日子的我们。')
   await page.getByLabel('填写参与人', { exact: true }).fill('小满')
   await page.getByRole('button', { name: '加入署名', exact: true }).click()
@@ -86,7 +86,7 @@ test('编排参与人、PDF 与打印页下载、原尺寸图片包、二维码�
   await expect(
     panel.getByRole('checkbox', { name: '我已核对本册内容与参与人的输出授权，确认下载' }),
   ).toHaveCount(0)
-  await panel.getByRole('combobox', { name: '每页照片数', exact: true }).selectOption('1')
+  await selectOption(panel.getByRole('combobox', { name: '每页照片数', exact: true }), '1')
   await panel.getByRole('button', { name: '核对输出内容', exact: true }).click()
   await expect(panel.locator('.memory-output-summary')).toContainText('1 页 A4')
   await expect(panel.locator('.memory-output-warning')).toContainText('150 DPI')

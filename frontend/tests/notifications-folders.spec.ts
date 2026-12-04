@@ -1,3 +1,4 @@
+import { openAccessibility } from './helpers/accessibility'
 import { test, expect, type Page } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 
@@ -47,7 +48,7 @@ test('公告默认最新在前，切换最早后重新进入仍优先显示最�
 
 async function assertTabs(page: Page) {
   const group = page.getByRole('group', { name: '通知分类', exact: true })
-  const measurements = await group.getByRole('button').evaluateAll((buttons) =>
+  const measurements = await group.locator(':scope > button').evaluateAll((buttons) =>
     buttons.map((button) => {
       const bounds = button.getBoundingClientRect()
       const text = document.createRange()
@@ -60,15 +61,14 @@ async function assertTabs(page: Page) {
         labelHeight: label.height,
         height: bounds.height,
         within: label.left >= bounds.left && badge.right <= bounds.right + 1,
-        separate: label.right <= badge.left,
+        separate: label.right <= badge.left || label.bottom <= badge.top + 1,
         fits: button.scrollWidth <= button.clientWidth + 1,
         badgeWidth: badge.width,
       }
     }),
   )
-  expect(measurements).toHaveLength(11)
+  expect(measurements).toHaveLength(3)
   for (const item of measurements) {
-    expect(item.whiteSpace).toBe('nowrap')
     expect(item.labelHeight).toBeLessThanOrEqual(item.lineHeight + 1)
     expect(item.height).toBeGreaterThanOrEqual(44)
     expect(item.within).toBe(true)
@@ -148,19 +148,14 @@ test('十一类通知均带三位未读数，选中和大字模式名称不拆�
   ])
     await page.route('**/api/' + path, (route) => route.fulfill({ json: notices }))
   await page.goto('/notifications')
-  await expect(page.locator('.notification-center-tabs button > span')).toHaveText([
-    '369',
-    '123',
-    '123',
-    '123',
-    '123',
-    '123',
-    '123',
-    '123',
-    '123',
-    '123',
-    '123',
-  ])
+  await expect(page.locator('.notification-center-tabs > button > span')).toHaveText(['369', '123', '123'])
+  const secondary = page.getByRole('combobox', { name: '其他提醒', exact: true })
+  await secondary.click()
+  const secondaryMenu = page.getByRole('listbox', { name: '其他提醒', exact: true })
+  const secondaryOptions = secondaryMenu.getByRole('option').filter({ hasText: '123 条未读' })
+  await expect(secondaryOptions).toHaveCount(8)
+  const names = await secondaryOptions.allTextContents()
+  await page.keyboard.press('Escape')
   for (const width of [1440, 1200, 1024, 768, 540, 430, 390, 320]) {
     await page.setViewportSize({ width, height: 950 })
     await assertTabs(page)
@@ -168,12 +163,20 @@ test('十一类通知均带三位未读数，选中和大字模式名称不拆�
       await page.screenshot({ path: info.outputPath('notifications-' + width + '.png') })
   }
   const group = page.getByRole('group', { name: '通知分类', exact: true })
-  for (const button of await group.getByRole('button').all()) {
+  for (const button of await group.locator(':scope > button').all()) {
     await button.click()
     await expect(button).toHaveAttribute('aria-pressed', 'true')
     await assertTabs(page)
   }
-  await page.getByLabel('打开易用设置', { exact: true }).click()
+  for (const name of names) {
+    await secondary.click()
+    const option = secondaryMenu.getByRole('option', { name: name.trim(), exact: true })
+    expect((await option.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+    expect(await option.evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true)
+    await option.click()
+    await assertTabs(page)
+  }
+  await openAccessibility(page)
   await page.getByRole('checkbox', { name: /大字和大按钮/ }).check()
   await page.keyboard.press('Escape')
   for (const width of [1440, 390, 320]) {
@@ -187,11 +190,13 @@ test('十一类通知均带三位未读数，选中和大字模式名称不拆�
     const preview = page.getByRole('region', { name: '通知预览', exact: true })
     const category = preview.getByRole('combobox', { name: '通知分类', exact: true })
     await expect(
-      preview.getByRole('group', { name: '通知分组', exact: true }).getByRole('button'),
+      preview.getByRole('group', { name: '常用通知', exact: true }).getByRole('button'),
     ).toHaveCount(3)
+    await expect(category).toHaveCount(0)
+    await preview.getByRole('button', { name: '筛选', exact: true }).click()
     await category.click()
     const menu = page.getByRole('listbox', { name: '通知分类', exact: true })
-    await expect(menu.getByRole('option')).toHaveCount(2)
+    await expect(menu.getByRole('option')).toHaveCount(11)
     for (const option of await menu.getByRole('option').all()) {
       expect(await option.evaluate((node) => node.scrollWidth <= node.clientWidth + 1)).toBe(true)
       expect((await option.boundingBox())!.height).toBeGreaterThanOrEqual(44)
@@ -203,7 +208,8 @@ test('十一类通知均带三位未读数，选中和大字模式名称不拆�
     expect(bounds.x + bounds.width).toBeLessThanOrEqual(width)
     expect(bounds.y + bounds.height).toBeLessThanOrEqual(700)
     await page.screenshot({ path: info.outputPath('bell-large-counts-' + width + '.png') })
-    await preview.getByRole('button', { name: '系统消息', exact: true }).click()
+    await category.click()
+    await menu.getByRole('option', { name: /^账号安全/ }).click()
     const all = preview.getByRole('link', { name: '查看全部安全记录', exact: true })
     await all.scrollIntoViewIfNeeded()
     await expect(all).toBeInViewport()

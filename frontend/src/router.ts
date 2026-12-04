@@ -1,4 +1,5 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHistory, loadRouteLocation } from 'vue-router'
+import { accountRestricted } from './lib/account-access'
 import { useAuthStore } from './stores/auth'
 import LoginView from './views/LoginView.vue'
 import { loadHomePage, loadCirclesPage, loadNotificationsPage, loadProfilePage, loadRelationshipPage } from './lib/route-pages'
@@ -187,8 +188,11 @@ router.afterEach((to, from, failure) => {
   businessActivityEnabled.value = to.meta.public !== true && to.path !== '/preservation' && to.path !== '/offline'
   rememberSupportNavigation(to.path, from.matched.length ? from.path : '')
 })
-router.beforeEach(async (to) => {
-  if (!(await allowEditorNavigation((options) => useConfirmationStore().ask(options)))) return false
+router.beforeEach(async (to, from) => {
+  // 服务端已确认受限时优先进入恢复入口，不能被未保存编辑拦住隐私清理。
+  if (accountRestricted.value && !to.meta.public && to.path !== '/preservation') return '/preservation'
+  const openingRestrictedSettings = accountRestricted.value && to.path === '/preservation'
+  if (!openingRestrictedSettings && !(await allowEditorNavigation((options) => useConfirmationStore().ask(options)))) return false
   const auth = useAuthStore()
   if (!navigator.onLine && writingOwner()) {
     if (to.path === '/offline') { document.title = '本机写作 · 之间'; return }
@@ -204,10 +208,17 @@ router.beforeEach(async (to) => {
       return { path: '/login', query: { redirect: to.fullPath } }
   }
   if (!to.meta.public && !auth.user) return { path: '/login', query: { redirect: to.fullPath } }
-  if (auth.user && !to.meta.public && to.path !== '/preservation') {
+  // 只预取页面代码，不挂载页面；需要状态校验的入口仍可并行下载模块。
+  if (auth.user && !to.meta.public && to.path !== '/preservation' && !to.meta.admin)
+    void loadRouteLocation(to).catch(() => { /* 实际导航仍负责报告模块加载失败并允许重试。 */ })
+  // 已打开的业务页内部跳转不再额外串行请求；每个内容 API 仍实时经过后端权限过滤器。
+  const internalNavigation = from.matched.length > 0 && !from.meta.public &&
+    !['/preservation', '/offline'].includes(from.path) && !auth.contentHidden
+  if (auth.user && !to.meta.public && to.path !== '/preservation' && (!internalNavigation || to.meta.admin)) {
     const { api } = await import('./lib/api')
     const status = await api.preservationStatus()
-    if (status.state !== 'ACTIVE') return '/preservation'
+    accountRestricted.value = status.state !== 'ACTIVE'
+    if (accountRestricted.value) return '/preservation'
   }
   if (to.meta.admin) {
     try {

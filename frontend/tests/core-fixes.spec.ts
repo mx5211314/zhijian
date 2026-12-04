@@ -74,7 +74,7 @@ test('记录信息同行、列表没有整屏占位，详情操作在桌面手�
         .evaluate((node) => getComputedStyle(node).display),
     ).toBe('flex')
     expect(await dialog.evaluate((node) => node.scrollWidth <= node.clientWidth + 1)).toBe(true)
-    const share = await dialog.getByRole('button', { name: '分享链接', exact: true }).boundingBox()
+    const share = await dialog.getByRole('button', { name: '创建公开链接', exact: true }).boundingBox()
     const author = await dialog.locator('.post-identity').boundingBox()
     expect(share).toBeTruthy()
     expect(author).toBeTruthy()
@@ -137,12 +137,11 @@ test('新建收藏夹保留原收藏与范围，手机表单、返回入口和�
     else {
       const panel = page.getByRole('region', { name: '通知预览', exact: true })
       const category = panel.getByRole('combobox', { name: '通知分类', exact: true })
-      const groups = page.getByRole('group', { name: '通知分组', exact: true })
-      await expect(groups.getByRole('button')).toHaveCount(3)
-      await groups.getByRole('button', { name: '圈子动态', exact: true }).click()
+      await expect(category).toHaveCount(0)
+      await panel.getByRole('button', { name: '筛选', exact: true }).click()
       await category.click()
       const menu = page.getByRole('listbox', { name: '通知分类', exact: true })
-      await expect(menu.getByRole('option')).toHaveCount(5)
+      await expect(menu.getByRole('option')).toHaveCount(11)
       for (const option of await menu.getByRole('option').all()) {
         expect((await option.boundingBox())!.height).toBeGreaterThanOrEqual(44)
         expect(await option.evaluate((node) => node.scrollWidth <= node.clientWidth + 1)).toBe(true)

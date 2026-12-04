@@ -1,3 +1,4 @@
+import { openAccessibility } from './helpers/accessibility'
 import { test, expect, type Page } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 import AxeBuilder from '@axe-core/playwright'
@@ -26,7 +27,7 @@ async function noOverflow(page: Page) {
   )
 }
 
-test('铃铛分组保留全部类别，安全摘要保持真实，矮窗口和大字仍能读完', async ({ page }, info) => {
+test('铃铛直接显示通知，按需筛选保留全部类别，矮窗口和大字仍能读完', async ({ page }, info) => {
   await login(page)
   const categories = {
     items: 123,
@@ -68,35 +69,28 @@ test('铃铛分组保留全部类别，安全摘要保持真实，矮窗口和�
   await page.goto('/')
   await page.getByRole('button', { name: '查看通知', exact: true }).click()
   const panel = page.getByRole('region', { name: '通知预览', exact: true })
-  const groups = panel.getByRole('group', { name: '通知分组', exact: true })
+  const shortcuts = panel.getByRole('group', { name: '常用通知', exact: true })
   const category = panel.getByRole('combobox', { name: '通知分类', exact: true })
   const menu = page.getByRole('listbox', { name: '通知分类', exact: true })
-  await expect(groups.getByRole('button')).toHaveCount(3)
+  await expect(shortcuts.getByRole('button')).toHaveCount(3)
+  await expect(category).toHaveCount(0)
   await expect(panel.locator('.security-preview li')).toHaveCount(2)
   await expect(panel.locator('.security-preview li h3')).toHaveText([
     '登录密码已修改',
     '新设备登录',
   ])
-  const seen = new Set<string>()
-  for (const [group, count] of [
-    ['朋友互动', 4],
-    ['圈子动态', 5],
-    ['系统消息', 2],
-  ] as const) {
-    await groups.getByRole('button', { name: group, exact: true }).click()
-    await category.click()
-    await expect(menu.getByRole('option')).toHaveCount(count)
-    for (const option of await menu.getByRole('option').all()) {
-      seen.add((await option.innerText()).replace(/\d+ 条未读/g, '').trim())
-      expect(await option.evaluate((node) => node.scrollWidth <= node.clientWidth + 1)).toBe(true)
-    }
-    await page.keyboard.press('Escape')
-    await expect(panel).toBeVisible()
+  await shortcuts.getByRole('button', { name: '筛选', exact: true }).click()
+  await category.click()
+  await expect(menu.getByRole('option')).toHaveCount(11)
+  const names = await menu.getByRole('option').locator('div > span').allTextContents()
+  for (const option of await menu.getByRole('option').all()) {
+    expect(await option.evaluate((node) => node.scrollWidth <= node.clientWidth + 1)).toBe(true)
   }
-  expect(seen.size).toBe(11)
+  await page.keyboard.press('Escape')
+  await expect(panel).toBeVisible()
   await page.screenshot({ path: info.outputPath('bell-desktop.png') })
   await page.keyboard.press('Escape')
-  await page.getByLabel('打开易用设置', { exact: true }).click()
+  await openAccessibility(page)
   await page.getByRole('checkbox', { name: /大字和大按钮/ }).check()
   await page.keyboard.press('Escape')
   for (const width of [1440, 768]) {
@@ -105,22 +99,14 @@ test('铃铛分组保留全部类别，安全摘要保持真实，矮窗口和�
     await expect(panel).toBeVisible()
     const bounds = (await panel.boundingBox())!
     expect(bounds.y + bounds.height).toBeLessThanOrEqual(430)
-    for (const group of ['朋友互动', '圈子动态', '系统消息']) {
-      await groups.getByRole('button', { name: group, exact: true }).click()
+    await shortcuts.getByRole('button', { name: '筛选', exact: true }).click()
+    for (const name of names) {
       await category.click()
-      const names = await menu.getByRole('option').locator('div > span').allTextContents()
-      await page.keyboard.press('Escape')
-      for (const name of names) {
-        await category.click()
-        await menu.getByRole('option').filter({ hasText: name }).click()
-        await expect(category).toBeInViewport()
-        await expect(panel).toBeVisible()
-        expect(await category.evaluate((node) => node.scrollWidth <= node.clientWidth + 1)).toBe(
-          true,
-        )
-      }
+      await menu.getByRole('option').filter({ hasText: name }).click()
+      await expect(category).toBeInViewport()
+      await expect(panel).toBeVisible()
+      expect(await category.evaluate((node) => node.scrollWidth <= node.clientWidth + 1)).toBe(true)
     }
-    await groups.getByRole('button', { name: '系统消息', exact: true }).click()
     await category.click()
     await menu.getByRole('option', { name: /^账号安全/ }).click()
     const all = panel.getByRole('link', { name: '查看全部安全记录', exact: true })
@@ -155,7 +141,7 @@ test('返回空间、顶栏和底栏在桌面与手机保持间距，通知带�
   await page.goto('/drafts')
   for (const large of [false, true]) {
     if (large) {
-      await page.getByLabel('打开易用设置', { exact: true }).click()
+      await openAccessibility(page)
       await page.getByRole('checkbox', { name: /大字和大按钮/ }).check()
       await page.keyboard.press('Escape')
     }
@@ -168,11 +154,12 @@ test('返回空间、顶栏和底栏在桌面与手机保持间距，通知带�
         await back.evaluate((node) => parseFloat(getComputedStyle(node).fontSize)),
       ).toBeGreaterThanOrEqual(14)
       const controls = page.locator(
-        '.topbar .social-header-links > a, .topbar .accessibility-settings > summary, .topbar .notification-trigger',
+        '.topbar .topbar-search-toggle:visible, .topbar .social-header-links > a:visible, .topbar > .topbar-actions > .accessibility-settings > summary, .topbar .app-utilities > summary, .topbar .notification-trigger',
       )
       const boxes = await Promise.all(
         (await controls.all()).map((control) => control.boundingBox()),
       )
+      boxes.sort((a, b) => a!.x - b!.x)
       for (let i = 0; i < boxes.length; i++) {
         const box = boxes[i]!
         expect(box.height).toBeGreaterThanOrEqual(44)
@@ -180,16 +167,32 @@ test('返回空间、顶栏和底栏在桌面与手机保持间距，通知带�
         expect(box.x + box.width).toBeLessThanOrEqual(width)
         if (i) expect(box.x).toBeGreaterThanOrEqual(boxes[i - 1]!.x + boxes[i - 1]!.width + 1)
       }
-      const search = (await page.locator('.topbar .search-box').boundingBox())!
-      if (width <= 1000)
+      if (width <= 767) {
+        const searchToggle = page.getByRole('button', { name: '展开搜索', exact: true })
+        await expect(searchToggle).toBeVisible()
+        await expect(page.locator('.topbar .search-box')).toBeHidden()
+        await searchToggle.click()
+        await expect(page.locator('.topbar .search-box')).toBeVisible()
+        const search = (await page.locator('.topbar .search-box').boundingBox())!
         expect(search.y).toBeGreaterThanOrEqual(
           Math.max(...boxes.map((box) => box!.y + box!.height)) + 8,
         )
+        await noOverflow(page)
+        await page.getByRole('button', { name: '收起搜索', exact: true }).click()
+        await expect(page.locator('.topbar .search-box')).toBeHidden()
+      } else {
+        const search = (await page.locator('.topbar .search-box').boundingBox())!
+        if (width <= 1000)
+          expect(search.y).toBeGreaterThanOrEqual(
+            Math.max(...boxes.map((box) => box!.y + box!.height)) + 8,
+          )
+      }
       if (width <= 540) {
         const nav = page.getByRole('navigation', { name: '移动导航', exact: true })
-        await expect(nav.locator(':scope > a, :scope > button')).toHaveCount(6)
-        const notification = nav.getByRole('link', { name: '通知，123 条未读', exact: true })
-        await expect(notification.locator('.badge')).toHaveText('99+')
+        await expect(nav.locator(':scope > a, :scope > button')).toHaveCount(5)
+        await expect(nav.locator('a[href="/notifications"]')).toHaveCount(0)
+        const notification = page.getByRole('button', { name: '查看通知', exact: true })
+        await expect(notification.locator('.notification-count')).toHaveText('99+')
         const navBoxes = await Promise.all(
           (await nav.locator(':scope > a, :scope > button').all()).map((control) =>
             control.boundingBox(),
@@ -203,17 +206,12 @@ test('返回空间、顶栏和底栏在桌面与手机保持间距，通知带�
               navBoxes[i - 1]!.x + navBoxes[i - 1]!.width + 1,
             )
         }
-        const bell = nav.locator('.mobile-notification-link .mobile-nav-icon')
-        const iconBox = (await bell.locator('svg').boundingBox())!
-        const badgeBox = (await bell.locator('.badge').boundingBox())!
-        expect(badgeBox.x + badgeBox.width).toBeGreaterThanOrEqual(iconBox.x + iconBox.width - 1)
-        expect(badgeBox.y).toBeLessThan(iconBox.y + 8)
         const styles = await nav.evaluate((element) => {
           const style = getComputedStyle(element)
           return { radius: style.borderRadius, bottom: style.bottom, background: style.backgroundColor }
         })
         const navBox = (await nav.boundingBox())!
-        expect(styles.radius).not.toBe('0px')
+        expect(styles.radius).toBe('0px')
         expect(styles.background).not.toBe('rgba(0, 0, 0, 0)')
         expect(navBox.x).toBeGreaterThanOrEqual(0)
         expect(navBox.x + navBox.width).toBeLessThanOrEqual(width)
@@ -226,13 +224,10 @@ test('返回空间、顶栏和底栏在桌面与手机保持间距，通知带�
     }
   }
   await page.setViewportSize({ width: 390, height: 900 })
-  await page
-    .getByRole('navigation', { name: '移动导航', exact: true })
-    .getByRole('link', { name: '通知，123 条未读', exact: true })
-    .click()
-  await expect(page).toHaveURL(/\/notifications$/)
+  await page.getByRole('button', { name: '查看通知', exact: true }).click()
+  await expect(page).toHaveURL(/\/notifications\?tab=/)
   await expect(page.getByRole('heading', { name: '通知中心', exact: true })).toBeVisible()
-  await expect(page.locator('.mobile-notification-link')).toHaveAttribute('aria-current', 'page')
+  await expect(page.locator('.mobile-nav a[href="/notifications"]')).toHaveCount(0)
 })
 
 test.describe('手机触摸收藏夹表单', () => {
@@ -241,7 +236,7 @@ test.describe('手机触摸收藏夹表单', () => {
     await fresh(page)
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/saved')
-    await page.getByLabel('打开易用设置', { exact: true }).tap()
+    await openAccessibility(page)
     await page.getByRole('checkbox', { name: /大字和大按钮/ }).check()
     await page.keyboard.press('Escape')
     for (const width of [320, 390, 430]) {
@@ -279,7 +274,7 @@ test('个人空间入口等高，退出按钮清楚可见，手机大字无挤�
   for (const width of [1440, 768, 430, 390, 320]) {
     await page.setViewportSize({ width, height: 900 })
     const shortcuts = page.getByRole('navigation', { name: '个人常用入口', exact: true })
-    for (const path of ['/relationships', '/mood-journals', '/saved', '/drafts', '/security'])
+    for (const path of ['/saved', '/drafts'])
       await expect(shortcuts.locator('a[href="' + path + '"]')).toBeVisible()
     const boxes = await Promise.all(
       (await shortcuts.getByRole('link').all()).map((link) => link.boundingBox()),
@@ -287,7 +282,10 @@ test('个人空间入口等高，退出按钮清楚可见，手机大字无挤�
     expect(
       Math.max(...boxes.map((box) => box!.height)) - Math.min(...boxes.map((box) => box!.height)),
     ).toBeLessThan(1)
-    expect(new Set(boxes.map((box) => Math.round(box!.x))).size).toBe(width <= 350 ? 1 : 2)
+    expect(new Set(boxes.map((box) => Math.round(box!.x))).size).toBe(2)
+    await page.locator('.profile-tools-compact').evaluate(node => node.setAttribute('open', ''))
+    for (const path of ['/relationships', '/mood-journals', '/security'])
+      await expect(page.locator('.profile-tools-compact a[href="' + path + '"]')).toBeVisible()
     const logout = page.locator('.profile-logout-entry')
     await logout.scrollIntoViewIfNeeded()
     await expect(logout).toHaveText('退出登录')
@@ -296,7 +294,7 @@ test('个人空间入口等高，退出按钮清楚可见，手机大字无挤�
     if (width === 1440 || width === 390)
       await page.screenshot({ path: info.outputPath('profile-' + width + '.png') })
   }
-  await page.getByLabel('打开易用设置', { exact: true }).click()
+  await openAccessibility(page)
   await page.getByRole('checkbox', { name: /大字和大按钮/ }).check()
   await page.keyboard.press('Escape')
   for (const width of [430, 390, 320]) {
@@ -347,7 +345,7 @@ test('圈子置顶和选择组内位置反馈明确，取消不保存，大字�
       ),
     ).toBe(true)
   }
-  await page.getByLabel('打开易用设置', { exact: true }).click()
+  await openAccessibility(page)
   await page.getByRole('checkbox', { name: /大字和大按钮/ }).check()
   await page.keyboard.press('Escape')
   for (const width of [768, 390, 320]) {

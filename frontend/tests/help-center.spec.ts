@@ -1,3 +1,4 @@
+import { selectOption } from './helpers/select-option'
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
@@ -66,7 +67,7 @@ test('匿名帮助搜索、分类、文档阅读与窄屏布局', async ({ page 
   await page.getByRole('button', { name: '搜索', exact: true }).click()
   await page.getByRole('button', { name: '操作说明', exact: true }).click()
   await expect(page.locator('.help-card')).toHaveCount(3)
-  await page.getByLabel('帮助分类').selectOption('FEEDBACK')
+  await selectOption(page.getByLabel('帮助分类'), 'FEEDBACK')
   await expect(page.locator('.help-card')).toHaveCount(1)
   await page.getByLabel('搜索帮助').fill('不存在的帮助关键词')
   await page.getByRole('button', { name: '搜索', exact: true }).click()
@@ -90,7 +91,7 @@ test('反馈记录来源、浏览器和接口错误编号并支持新类别', as
   await page.getByRole('link', { name: '我们的日常', exact: true }).first().click()
   await expect(page.getByText('当前账号没有访问权限', { exact: false }).first()).toBeVisible()
   await page.getByRole('link', { name: '反馈这个问题', exact: true }).first().click()
-  await expect(page.getByLabel('反馈类别')).toHaveValue('PERMISSION_ISSUE')
+  await expect(page.getByLabel('反馈类别')).toContainText('权限')
   const diagnostics = page.getByLabel('问题诊断信息')
   await expect(diagnostics).toContainText('FORBIDDEN')
   await expect(diagnostics).toContainText(requestId)
@@ -110,7 +111,7 @@ test('反馈记录来源、浏览器和接口错误编号并支持新类别', as
   await expect(page.getByRole('dialog').getByLabel('问题诊断信息')).toContainText(requestId)
   await page.unroute('**/api/posts?*')
   await page.getByRole('button', { name: '返回反馈列表' }).click()
-  await page.getByLabel('反馈类别').selectOption('UPLOAD_FAILURE')
+  await selectOption(page.getByLabel('反馈类别'), 'UPLOAD_FAILURE')
   await page.getByLabel('问题描述').fill('新上传分类反馈')
   await page.getByRole('button', { name: '提交反馈', exact: true }).click()
   await expect(page.getByRole('dialog', { name: '上传失败' })).toBeVisible()
@@ -131,7 +132,7 @@ test('帮助文档管理、公告更新关联、公开阅读及文档下线', as
   await page.getByLabel('文档地址').fill(slug)
   await page.getByLabel('摘要', { exact: true }).fill('帮助中心验收说明')
   await page.getByLabel('说明正文').fill('第一步：打开功能入口。\n\n第二步：确认操作结果。')
-  await page.getByLabel('发布状态').selectOption('PUBLISHED')
+  await selectOption(page.getByLabel('发布状态'), 'PUBLISHED')
   await page.getByRole('button', { name: '保存文档' }).click()
   await expect(page.getByText('帮助文档已发布，可在帮助中心阅读。')).toBeVisible()
   await layout(page)
@@ -168,7 +169,7 @@ test('帮助文档管理、公告更新关联、公开阅读及文档下线', as
     const card = page.locator('[data-admin-announcement-id="' + announcement.id + '"]')
     await card.getByRole('button', { name: '编辑公告' }).click()
     const editor = page.getByRole('dialog', { name: '编辑公告', exact: true })
-    await editor.getByLabel('关联帮助文档（选填）').selectOption(String(article.id))
+    await selectOption(editor.getByLabel('关联帮助文档（选填）'), String(article.id))
     await editor.getByRole('button', { name: '保存修改' }).click()
     await expect(editor).not.toBeVisible()
     const anonymousAnnouncement = await reader.request.get('/api/announcements/' + announcement.id)
@@ -183,7 +184,7 @@ test('帮助文档管理、公告更新关联、公开阅读及文档下线', as
     await page.screenshot({ path: testInfo.outputPath('help-document-mobile.png'), fullPage: true })
     await page.goto('/admin/help')
     await page.getByRole('button').filter({ hasText: title }).click()
-    await page.getByLabel('发布状态').selectOption('DRAFT')
+    await selectOption(page.getByLabel('发布状态'), 'DRAFT')
     await page.getByRole('button', { name: '保存文档' }).click()
     await expect(page.getByText('已保存为草稿，公开帮助中心不会展示。')).toBeVisible()
     expect((await reader.request.get('/api/help/' + slug)).status()).toBe(404)

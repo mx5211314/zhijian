@@ -1,3 +1,4 @@
+import { selectOption } from './helpers/select-option'
 import { test, expect, type APIRequestContext, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -82,7 +83,7 @@ test('相册返回定位主图与补充图，并保留相册筛选和阅读滚�
   const post = await write(page.request, '/api/posts', { kind: 'MEMORY', visibility: 'CIRCLE', circleId: circle.id, title: '海边的相片', body: '很长的一段海边故事。'.repeat(250), occurredOn: '2018-08-16', mediaIds: [mainPhoto] })
   const added = await write(page.request, '/api/posts/' + post.id + '/contributions', { body: '朋友补充的海边视角。'.repeat(30), mediaIds: [extraPhoto] })
   await page.goto('/circles/' + circle.id + '?tab=photos')
-  await page.getByLabel('相册时间范围', { exact: true }).selectOption('month')
+  await selectOption(page.getByLabel('相册时间范围', { exact: true }), 'month')
   await page.getByLabel('事情发生月份', { exact: true }).fill('2018-08')
   await page.getByLabel('搜索相册故事', { exact: true }).fill('海边')
   await page.getByRole('button', { name: '查找故事照片', exact: true }).click()
@@ -118,14 +119,15 @@ test('故事关闭重开恢复详情内部位置，退出清除浏览记忆', as
   const detail = page.getByRole('dialog', { name: '把回忆，一起写完整', exact: true })
   const scroll = detail.getByTestId('post-detail-scroll')
   await expect(scroll.locator('#story-post')).toBeVisible()
-  await detail.getByRole('button', { name: '展开正文', exact: true }).click()
+  await expect(scroll.locator('#story-post-text')).toHaveText(post.body)
+  await expect.poll(() => page.evaluate(id => JSON.parse(sessionStorage.getItem('between:browsing:v1') ?? '{}').entries?.['story:' + id] != null, post.id)).toBe(true)
   await scroll.evaluate(element => { element.scrollTop = element.scrollHeight })
   await page.waitForTimeout(160)
   const top = await scroll.evaluate(element => element.scrollTop)
   expect(top).toBeGreaterThan(0)
   await detail.getByRole('button', { name: '关闭', exact: true }).click()
   await open()
-  await expect(detail.getByRole('button', { name: '收起正文', exact: true })).toHaveAttribute('aria-expanded', 'true')
+  await expect(detail.getByRole('button', { name: /^(展开|收起)正文$/ })).toHaveCount(0)
   await expect(scroll.locator('#story-post-text')).toHaveText(post.body)
   await expect.poll(() => scroll.evaluate(element => element.scrollTop)).toBe(top)
   await detail.getByRole('button', { name: '关闭', exact: true }).click()

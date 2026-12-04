@@ -1,3 +1,4 @@
+import { selectOption } from './helpers/select-option'
 import { clickCircleManagement } from './helpers/circle-navigation'
 import { confirmPhotoReview } from './helpers/photo-review'
 import { approvePending } from './helpers/join-approval'
@@ -144,7 +145,7 @@ test('两位朋友共同记录、补图、相册大图回看及退圈隔离', as
     await friendPage.screenshot({ path: testInfo.outputPath('story-detail.png') })
     await detail.getByRole('button', { name: '关闭', exact: true }).click()
 
-    for (const width of [390, 320]) {
+    for (const width of [320, 390, 430, 1440]) {
       await friendPage.setViewportSize({ width, height: 844 })
       expect(
         await friendPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
@@ -197,7 +198,7 @@ test('补充照片独立进入相册，删图后旧引用失效且失败可以�
   const title = '只有补充带照片 · ' + Date.now()
   await composer.getByRole('button', { name: '共同记录', exact: true }).click()
   // 相册用例明确发布到目标圈子，不依赖异步圈子摘要的加载时机。
-  await composer.getByLabel('留在哪里').selectOption('1')
+  await selectOption(composer.getByLabel('留在哪里'), '1')
   await composer.getByLabel('给这件事起个名字').fill(title)
   await composer
     .getByLabel('从你的视角开始，朋友可以接着补充')

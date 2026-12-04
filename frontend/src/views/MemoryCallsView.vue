@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppSelect from '../components/AppSelect.vue'
 import ResponsiveImage from '../components/ResponsiveImage.vue'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -282,7 +283,7 @@ async function reveal() {
     <header class="flex flex-wrap items-start justify-between gap-3">
       <div>
         <p class="eyebrow">{{ circle?.name || '圈内' }} · 一人一段，一起记住</p>
-        <h1 class="mt-2 text-2xl">{{ call?.title || '回忆征集' }}</h1>
+        <h1 class="page-title">{{ call?.title || '回忆征集' }}</h1>
       </div>
       <div class="flex gap-2">
         <button class="button button-small" :disabled="loading || busy" @click="load()">刷新</button
@@ -533,10 +534,10 @@ async function reveal() {
         /></label>
         <label class="field"
           ><span class="field-label">揭晓方式</span
-          ><select v-model="mode" :disabled="busy">
+          ><AppSelect v-model="mode" :disabled="busy">
             <option value="SEALED">先密封，结束后挑选揭晓</option>
             <option value="IMMEDIATE">提交后圈内可见</option>
-          </select></label
+          </AppSelect></label
         >
         <p class="text-xs leading-6 text-[#656e5c]">
           {{

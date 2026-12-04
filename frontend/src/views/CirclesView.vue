@@ -60,31 +60,33 @@ onBeforeUnmount(() => { disposed = true; active?.abort() })
 <template>
   <PullToRefresh :refresh="() => load()" :disabled="loading">
   <header class="pt-2">
-    <div class="section-kicker">A PLACE FOR OUR PEOPLE</div>
-    <div class="flex items-start justify-between gap-4 mt-3 flex-wrap">
+    <div class="flex items-start justify-between gap-4 flex-wrap">
       <div>
         <h1 class="page-title">不同的我们，都有一席之地。</h1>
         <p class="page-description">圈子不必按人生阶段分。可以是共同爱好，也可以只是“我们几个”。</p>
       </div>
     </div>
-    <div class="flex items-center justify-between mt-6 gap-3">
+    <div class="flex items-center justify-between mt-4 gap-3">
       <span class="text-[11px] text-[#666f5a] flex gap-1.5 items-center"
         ><LockKeyhole :size="12" />只属于你和受邀的朋友</span
-      ><button class="button button-primary" @click="space.createCircleOpen = true">
+      ><button class="button button-primary circle-create-button" @click="space.createCircleOpen = true">
         <Plus :size="14" />新建圈子
       </button>
     </div>
   </header>
   <div class="circle-page-shortcuts">
-  <RouterLink to="/circle-todos" class="button"
-    ><CheckCheck :size="16" />圈子待办<ArrowUpRight :size="14" />
-  </RouterLink>
-  <RouterLink to="/join-requests" class="button"
-    ><UserRoundPlus :size="16" />我的入圈申请<ArrowUpRight :size="14"
-  /></RouterLink>
+    <RouterLink to="/circle-todos" class="button"
+      ><CheckCheck :size="16" />圈子待办<ArrowUpRight :size="14" />
+    </RouterLink>
+    <RouterLink to="/join-requests" class="button"
+      ><UserRoundPlus :size="16" />我的入圈申请<ArrowUpRight :size="14"
+    /></RouterLink>
+    <CircleOrganizationPanel />
   </div>
-  <div class="mt-4 flex flex-wrap items-center gap-3"><CircleOrganizationPanel /><span class="text-[11px] text-[#666f5a]">置顶在前，按你的习惯排列。</span></div>
-  <div class="circle-grid">
+  <p class="mt-2 text-[12px] text-[#666f5a]">置顶在前，按你的习惯排列。</p>
+  <p v-if="loading && !circles.length" class="loading" role="status">正在查看圈子…</p>
+  <p v-else-if="!loading && !error && !circles.length" class="circle-list-empty">还没有圈子。点上方“新建圈子”，给你们留个地方。</p>
+  <div v-if="circles.length" class="circle-grid">
     <article v-for="(circle, index) in circles" :key="circle.id" class="min-w-0" :data-circle-card="circle.id">
     <RouterLink
       :to="'/circles/' + circle.id"
@@ -114,7 +116,7 @@ onBeforeUnmount(() => { disposed = true; active?.abort() })
             />
           </div>
           <span class="circle-card-count"
-            >{{ circle.memberCount }} 位朋友 · {{ circle.postCount }} 件小事</span
+            >{{ circle.memberCount }} 位成员 · {{ circle.postCount }} 件小事</span
           >
         </div>
       </div></RouterLink>
@@ -123,11 +125,6 @@ onBeforeUnmount(() => { disposed = true; active?.abort() })
         <button type="button" class="text-link mt-2" :disabled="snoozing !== undefined" @click="snooze(circle)">30 天后再提醒</button>
       </aside>
     </article>
-    <button class="empty-state !min-h-66 !p-6" @click="space.createCircleOpen = true">
-      <div class="empty-illustration !size-12"><Plus :size="22" /></div>
-      <h3 class="!text-[14px]">还有一群特别的人？</h3>
-      <p>给你们留一个独立的小空间。</p>
-    </button>
   </div>
   <p v-if="error" role="alert" class="error-text">{{ error }}<button type="button" class="text-link" @click="load(!!cursor)">重试加载圈子</button></p>
   <ListContinuation :enabled="!!cursor && !error" :loading="loading" label="加载更多圈子" @more="load(true)" />
@@ -157,7 +154,7 @@ onBeforeUnmount(() => { disposed = true; active?.abort() })
           </div>
           <p>{{ circle.description }}</p>
           <span class="text-[11px] text-[#686f5d]"
-            >{{ circle.memberCount }} 位朋友 · {{ circle.postCount }} 件往日记录</span
+            >{{ circle.memberCount }} 位成员 · {{ circle.postCount }} 件往日记录</span
           >
         </div>
       </RouterLink>

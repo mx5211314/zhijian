@@ -1,0 +1,39 @@
+/* 局部调整信息层级，沿用现有颜色、组件和可访问交互。 */
+.sidebar > nav { min-height: 0; }
+.sidebar .sidebar-label { margin-block: 14px 4px; }
+.sidebar .sidebar-create-circle { min-width: 44px; min-height: 44px; }
+.sidebar-nav-group { margin-top: 10px; border-top: 1px solid #e2e7dc; padding-top: 4px; }
+.sidebar-nav-group > summary { min-height: 44px; padding: 11px 14px; color: #596451; font-size: 12px; cursor: pointer; }
+.sidebar .sidebar-account { margin-top: auto; }
+
+/* 有安全提醒时仅收起装饰图，一级标题仍在文档中。 */
+.main-column-compact:has(>.account-security-notice) .hero.home-hero { display: block; min-height: 0; height: 0; padding: 0; margin: 0; overflow: visible; box-shadow: none; }
+.main-column-compact:has(>.account-security-notice) .hero.home-hero > :not(.home-main-title) { display: none; }
+.main-column-compact:has(>.account-security-notice) .home-main-title { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.main-column-compact > .account-security-notice .text-link { min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+
+.notification-center-tabs { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.notification-center-tabs > .filter-select { flex: 1 1 190px; max-width: 340px; }
+.profile-shortcuts.profile-library.profile-primary-shortcuts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.profile-primary-shortcuts.profile-management > a { min-height: 58px; padding: 10px 12px; gap: 8px; }
+.profile-primary-shortcuts.profile-management > a small { display: none; }
+.profile-tools-compact { margin: 0 0 18px; border-bottom: 1px solid #e1e6da; }
+.profile-tools-compact > summary { min-height: 44px; padding: 10px 0; color: #53634b; font-size: 13px; cursor: pointer; }
+.profile-tools-compact .profile-logout-entry { margin-block: 10px; }
+.composer-current-scope { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 0; padding: 8px 20px; border-bottom: 1px solid #e2e7dc; color: #465b3c; font-size: 12px; line-height: 1.7; }
+.composer-current-scope svg { flex-shrink: 0; }
+body:has(dialog[open]) .mobile-nav { visibility: hidden; pointer-events: none; }
+
+@media (max-width: 767px) {
+  .login-layout .login-cover { min-height: 0; padding: 18px 22px; }
+  .login-cover .auth-cover-story, .login-cover .auth-cover-caption { display: none; }
+  .login-layout .login-panel { align-items: flex-start; padding: 18px 22px 32px; }
+  .login-form .auth-accessibility { margin-bottom: 8px; }
+  .notification-center-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .notification-center-tabs > button { min-width: 0; min-height: 44px; padding: 6px 4px; gap: 2px 4px; justify-content: center; align-self: stretch; flex-wrap: wrap; white-space: normal; }
+  .notification-center-tabs > .filter-select { grid-column: 1 / -1; max-width: none; }
+  .profile-shortcuts.profile-library.profile-primary-shortcuts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-block: 12px 4px; }
+  .profile-primary-shortcuts.profile-management > a > svg:last-child { display: none; }
+  .profile-primary-shortcuts.profile-management strong { font-size: 13px; }
+  .composer-current-scope { padding-inline: 16px; }
+}

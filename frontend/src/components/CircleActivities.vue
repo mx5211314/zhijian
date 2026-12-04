@@ -2,7 +2,6 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import axios from 'axios'
 import {
-  ArrowRight,
   Bell,
   CalendarDays,
   CalendarPlus,
@@ -224,14 +223,6 @@ function changed(activity: CircleActivity) {
       <span class="activity-empty-icon"><CalendarDays :size="32" aria-hidden="true" /></span>
       <h3>{{ empty[0] }}</h3>
       <p>{{ empty[1] }}</p>
-      <button
-        v-if="filter === 'upcoming' && !archived"
-        type="button"
-        class="button button-primary"
-        @click="create"
-      >
-        约一次见面 <ArrowRight :size="16" aria-hidden="true" />
-      </button>
     </div>
     <div class="activity-agenda">
       <section

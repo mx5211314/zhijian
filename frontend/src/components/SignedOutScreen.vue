@@ -37,7 +37,9 @@ async function openLogin() {
     </h1>
     <p>
       {{
-        auth.user
+        auth.loggingOut
+          ? '正在安全退出，你的私密内容已经隐藏。'
+          : auth.user
           ? '你的私密内容已经从页面隐藏。网络恢复后可以重试退出。'
           : '你的私密记录已经隐藏，只有重新登录后才能查看。'
       }}
@@ -49,7 +51,7 @@ async function openLogin() {
       @click="openLogin"
     >
       <LoaderCircle v-if="auth.loggingOut || retrying" :size="17" class="spinner" />{{
-        auth.user ? '重试退出' : '返回登录'
+        auth.loggingOut ? '正在退出…' : auth.user ? '重试退出' : '返回登录'
       }}
     </button>
   </main>

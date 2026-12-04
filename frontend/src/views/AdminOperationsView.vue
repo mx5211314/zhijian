@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppSelect from '../components/AppSelect.vue'
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import {
   ArrowLeft,
@@ -289,8 +290,7 @@ onBeforeUnmount(() => {
     <RouterLink to="/admin" class="text-link mb-5"><ArrowLeft :size="15" />回到站点管理</RouterLink>
     <header class="operations-heading">
       <div>
-        <div class="section-kicker">SITE OPERATIONS</div>
-        <h1 class="page-title mt-3">站长运维面板</h1>
+        <h1 class="page-title">站长运维面板</h1>
         <p class="page-description">检查容量、保管备份，及时发现问题。</p>
       </div>
       <button class="button" type="button" :disabled="loading || denied" @click="load(true)">
@@ -393,11 +393,11 @@ onBeforeUnmount(() => {
             <label class="operations-toggle"
               ><input v-model="form.enabled" type="checkbox" />启用维护模式</label
             ><label
-              >维护期间允许的操作<select v-model="form.mode" class="input">
+              >维护期间允许的操作<AppSelect v-model="form.mode" class="input">
                 <option v-for="(label, value) in maintenanceModes" :key="value" :value="value">
                   {{ label }}
                 </option>
-              </select></label
+              </AppSelect></label
             ><label
               >新备份及演练保留天数<input
                 v-model.number="form.retentionDays"
@@ -594,12 +594,12 @@ onBeforeUnmount(() => {
               <p>保存最近 30 天的脱敏事件，不回填旧日志。</p>
             </div>
             <label class="operations-filter"
-              >故障分类<select v-model="faultCategory" class="input" @change="loadFaults()">
+              >故障分类<AppSelect v-model="faultCategory" class="input" @change="loadFaults()">
                 <option value="">全部分类</option>
                 <option v-for="(label, value) in categories" :key="value" :value="value">
                   {{ label }}
                 </option>
-              </select></label
+              </AppSelect></label
             >
           </div>
           <p v-if="faultError" class="operations-error" role="alert">
@@ -643,12 +643,12 @@ onBeforeUnmount(() => {
               <p>记录账号编号、时间与动作，敏感配置和正文不入轨迹。</p>
             </div>
             <label class="operations-filter"
-              >操作类型<select v-model="auditAction" class="input" @change="loadAudits()">
+              >操作类型<AppSelect v-model="auditAction" class="input" @change="loadAudits()">
                 <option value="">全部操作</option>
                 <option v-for="(label, value) in auditActions" :key="value" :value="value">
                   {{ label }}
                 </option>
-              </select></label
+              </AppSelect></label
             >
           </div>
           <p v-if="auditError" class="operations-error" role="alert">

@@ -8,6 +8,7 @@ import cn.between.persistence.UserBlockMapper;
 import cn.between.safety.ModerationProperties;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import java.time.*;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.*;
@@ -54,10 +55,42 @@ public class MessageService {
     var last=db.one(MessageRow.class,"SELECT * FROM direct_message WHERE conversation_id=? ORDER BY id DESC LIMIT 1",row.id());
     return new Conversation(row.id(),policy.person(other),row.status(),!row.requesterId().equals(viewer),!policy.visible(viewer,other),"ACCEPTED".equals(row.status()) && receivable(viewer,other),db.count("SELECT COUNT(*) FROM direct_message WHERE conversation_id=? AND sender_id<>? AND id>?",row.id(),viewer,read),last==null?"":last.removed()?"该消息已被移除":last.body().substring(0,Math.min(last.body().length(),80)),row.updatedAt());
   }
-  public Page<Conversation> conversations(Long viewer,Long cursor) {
+  private record ConversationCursor(LocalDateTime updatedAt,long id) {}
+  private String conversationToken(ConversationRow row) {
+    return Base64.getUrlEncoder().withoutPadding().encodeToString(("1|"+row.updatedAt()+"|"+row.id()).getBytes(StandardCharsets.UTF_8));
+  }
+  private ConversationCursor conversationCursor(Long viewer,Long cursor,String token) {
+    if(token!=null) {
+      ConversationCursor parsed;
+      try {
+        if(token.length()>200)throw new IllegalArgumentException();
+        var parts=new String(Base64.getUrlDecoder().decode(token),StandardCharsets.UTF_8).split("\\|",-1);
+        if(parts.length!=3 || !"1".equals(parts[0]))throw new IllegalArgumentException();
+        parsed=new ConversationCursor(LocalDateTime.parse(parts[1]),Long.parseLong(parts[2]));
+        if(parsed.id()<=0)throw new IllegalArgumentException();
+      } catch(IllegalArgumentException | DateTimeException error) {
+        throw ApiException.bad("聊天列表分页参数无效，请刷新列表");
+      }
+      owned(parsed.id(),viewer,false);
+      return parsed;
+    }
     policy.cursor(cursor);
-    var rows=db.list(ConversationRow.class,"SELECT * FROM direct_conversation WHERE (lower_user_id=? OR upper_user_id=?) AND id<? ORDER BY id DESC LIMIT 21",viewer,viewer,cursor==null?Long.MAX_VALUE:cursor);
-    return new Page<>(rows.stream().limit(20).map(row->view(row,viewer)).toList(),rows.size()>20?rows.get(19).id():null);
+    if(cursor==null)return null;
+    var row=owned(cursor,viewer,false);
+    return new ConversationCursor(row.updatedAt(),row.id());
+  }
+  public ConversationPage conversations(Long viewer,Long cursor) {return conversations(viewer,cursor,null);}
+  public ConversationPage conversations(Long viewer,Long cursor,String pageToken) {
+    var boundary=conversationCursor(viewer,cursor,pageToken);
+    String sql="SELECT * FROM direct_conversation WHERE (lower_user_id=? OR upper_user_id=?)";
+    var args=new ArrayList<Object>(List.of(viewer,viewer));
+    if(boundary!=null) {
+      sql+=" AND (updated_at<? OR (updated_at=? AND id<?))";
+      args.add(boundary.updatedAt());args.add(boundary.updatedAt());args.add(boundary.id());
+    }
+    var rows=db.list(ConversationRow.class,sql+" ORDER BY updated_at DESC,id DESC LIMIT 21",args.toArray());
+    var last=rows.size()>20?rows.get(19):null;
+    return new ConversationPage(rows.stream().limit(20).map(row->view(row,viewer)).toList(),last==null?null:last.id(),last==null?null:conversationToken(last));
   }
   public Thread thread(Long id,Long viewer,Long before) {
     policy.cursor(before);

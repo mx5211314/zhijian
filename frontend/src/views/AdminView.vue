@@ -262,7 +262,6 @@ async function action(item: AdminAnnouncement, type: 'publish' | 'withdraw' | 'd
     >
     <header class="admin-header">
       <div>
-        <div class="section-kicker">SITE WORKSPACE</div>
         <h1>站点管理</h1>
         <p>站点运行、公告发布和管理记录，都在这里查看。</p>
       </div>

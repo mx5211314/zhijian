@@ -1,8 +1,26 @@
 .filter-select {
   min-width: 0;
 }
+.filter-select-label-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.app-select { display: block; position: relative; min-width: 0; max-width: 100%; }
+.app-select.input { padding: 0; border: 0; background: transparent; }
+.app-select > .filter-select { width: 100%; margin: 0; }
+.app-select .filter-select-trigger { font-size: max(14px, .875rem); min-height: 46px; }
+.filter-select-trigger:disabled { opacity: .55; cursor: not-allowed; }
+.filter-select-trigger[aria-invalid='true'] { border-color: #ad503c; }
 .filter-select-trigger {
   display: flex;
+  min-width: 0;
+  max-width: 100%;
   justify-content: space-between;
   align-items: center;
   gap: 10px;
@@ -14,9 +32,12 @@
   color: #465e3d;
   background: #fffefa;
   text-align: left;
-  font-size: 12px;
+  font-size: max(14px, .875rem);
+  cursor: pointer;
 }
 .filter-select-trigger > span {
+  min-width: 0;
+  flex: 1 1 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -28,8 +49,9 @@
 }
 .filter-select-trigger.expanded {
   border-color: #839d72;
-  box-shadow: 0 0 0 3px #d9e4d180;
+  box-shadow: 0 0 0 2px #d9e4d160;
 }
+.filter-select-trigger:hover:not(:disabled) { border-color: #a4b49a; background: #fafbf6; }
 .filter-select-trigger.expanded > svg {
   transform: rotate(180deg);
 }
@@ -55,7 +77,7 @@
   min-height: 46px;
   padding: 11px 12px;
   border-radius: 7px;
-  font-size: 12px;
+  font-size: max(14px, .875rem);
   cursor: pointer;
 }
 .filter-select-option > div {
@@ -78,6 +100,16 @@
 }
 .filter-select-option.active {
   background: #e8efde;
-  outline: 1px solid #cad9bc;
-  outline-offset: -1px;
+}
+.filter-select-option.disabled { opacity: .45; cursor: not-allowed; }
+@media (max-width: 540px) {
+  .app-select .filter-select-trigger { font-size: max(16px, 1rem); }
+  .filter-select-menu { padding: 7px; border-radius: 14px; }
+  .filter-select-option { min-height: 48px; padding: 12px; }
+}
+:root[data-accessibility-high-contrast] .filter-select-menu { border-color: #345940; }
+:root[data-accessibility-high-contrast] .filter-select-option.active { outline: 2px solid #345940; outline-offset: -2px; }
+@media (forced-colors: active) {
+  .filter-select-menu { border-color: CanvasText; }
+  .filter-select-option.active { outline: 2px solid Highlight; outline-offset: -2px; }
 }

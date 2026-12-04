@@ -1,3 +1,4 @@
+import { selectOption } from './helpers/select-option'
 import { test, expect, type APIRequestContext, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { randomUUID } from 'node:crypto'
@@ -32,7 +33,7 @@ async function sourceFiles(page: Page) {
 }
 async function begin(page: Page, row: { id: number; name: string }, files: { name: string; mimeType: string; buffer: Buffer }[]) {
   await page.goto('/data-migration')
-  await page.getByRole('combobox', { name: '目标圈子', exact: true }).selectOption(String(row.id))
+  await selectOption(page.getByRole('combobox', { name: '目标圈子', exact: true }), String(row.id))
   await page.getByLabel('选择导入文件', { exact: true }).setInputFiles(files)
   await expect(page.getByRole('heading', { name: /02\s*导入前预览/ })).toBeVisible()
 }
@@ -88,10 +89,10 @@ test('JSON、ZIP、PDF 直接下载，ZIP 可恢复为同一条正文和照片',
   await expect(page.getByRole('heading', { name: /02\s*导入完成/ })).toBeVisible()
   const original = (await (await page.request.get('/api/posts', { params: { circleId: row.id } })).json()).items
   expect(original).toHaveLength(1); expect(original[0].body).toBe(text); expect(original[0].images).toHaveLength(1)
-  await page.getByRole('button', { name: '导出数据', exact: true }).click(); await page.getByRole('combobox', { name: '导出范围', exact: true }).selectOption(String(row.id))
+  await page.getByRole('button', { name: '导出数据', exact: true }).click(); await selectOption(page.getByRole('combobox', { name: '导出范围', exact: true }), String(row.id))
   let zipBytes: Buffer | undefined
   for (const format of ['JSON', 'ZIP', 'PDF']) {
-    await page.getByRole('combobox', { name: '文件格式', exact: true }).selectOption(format)
+    await selectOption(page.getByRole('combobox', { name: '文件格式', exact: true }), format)
     await page.getByRole('button', { name: '核对导出数量', exact: true }).click()
     await page.getByRole('checkbox', { name: '我已核对范围，确认下载自己的数据' }).check()
     const downloading = page.waitForEvent('download'); await page.getByRole('button', { name: '下载 ' + format, exact: true }).click()

@@ -283,9 +283,7 @@ test('管理端草稿、预览、发布、铃铛分类与已读，普通账号�
   const preview = page.getByRole('region', { name: '通知预览' })
   await expect(preview).toBeVisible()
   expect(new URL(page.url()).pathname).toBe('/admin')
-  await preview.getByRole('button', { name: '系统消息', exact: true }).click()
-  await preview.getByRole('combobox', { name: '通知分类', exact: true }).click()
-  await page.getByRole('listbox', { name: '通知分类', exact: true }).getByRole('option', { name: /系统公告/ }).click()
+  await preview.getByRole('button', { name: '系统公告', exact: true }).click()
   await preview.getByRole('button', { name: new RegExp(title) }).click()
   const detail = page.getByRole('dialog', { name: '站点公告', exact: true })
   await expect(detail.getByRole('heading', { name: title, exact: true })).toBeVisible()
@@ -415,15 +413,13 @@ test('短暂 502 读取重试且模块独立，写入只发一次', async ({ pag
   ).toBeVisible()
   await expect(page.locator('.circle-card').first()).toBeVisible()
   expect(failures).toBeGreaterThanOrEqual(3)
-  await page.route('**/api/notifications', (route) =>
+  await page.route('**/api/notifications/groups/page**', (route) =>
     route.fulfill({ status: 502, contentType: 'text/html', body: 'Bad Gateway' }),
   )
   await page.goto('/')
   await page.getByRole('button', { name: '查看通知', exact: true }).click()
   const preview = page.getByRole('region', { name: '通知预览' })
   await preview.getByRole('button', { name: '朋友互动', exact: true }).click()
-  await preview.getByRole('combobox', { name: '通知分类', exact: true }).click()
-  await page.getByRole('listbox', { name: '通知分类', exact: true }).getByRole('option', { name: /全部互动/ }).click()
   await expect(preview.getByRole('alert')).toContainText('连接暂时不稳定')
   await expect(page.locator('.sidebar-circle').first()).toBeVisible()
   await expect(page.getByText('圈子与消息暂时未能刷新', { exact: false })).toHaveCount(0)

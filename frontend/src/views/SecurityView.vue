@@ -299,8 +299,7 @@ async function closeCodes() {
     ><ArrowLeft :size="16" />回到我的空间</RouterLink
   >
   <header class="mb-6">
-    <div class="section-kicker">KEEP YOUR SPACE SAFE</div>
-    <h1 class="page-title mt-3">账号安全</h1>
+    <h1 class="page-title">账号安全</h1>
     <p class="page-description">把账号交给自己保管，让朋友之间的小事更安心。</p>
   </header>
   <p :aria-busy="loading" v-if="loading" role="status" class="field-hint mb-5">

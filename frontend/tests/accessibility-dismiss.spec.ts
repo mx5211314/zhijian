@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
+import { openAccessibility } from './helpers/accessibility'
 
 test.beforeEach(async ({ page }) => {
   expect((await (await page.request.get('/api/auth/config')).json()).demo).toBe(true)
@@ -93,14 +94,14 @@ test('手机触摸外部收起，点击内部选项不收起', async ({ browser,
       }),
     ).toBeOK()
     await page.goto('/')
-    const { trigger, panel } = settings(page)
-    await trigger.tap()
+    const { panel } = settings(page)
+    await openAccessibility(page)
     await expect(panel).toBeVisible()
     await panel.getByRole('checkbox', { name: /高对比度/ }).tap()
     await expect(panel).toBeVisible()
     await page.locator('.topbar-title').tap()
     await expect(panel).toBeHidden()
-    await trigger.tap()
+    await openAccessibility(page)
     await expect(panel).toBeVisible()
     await page.getByRole('button', { name: '查看通知', exact: true }).tap()
     await expect(page).toHaveURL(/notifications/)

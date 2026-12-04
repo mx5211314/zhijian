@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppSelect from './AppSelect.vue'
 import { computed } from 'vue'
 import { SlidersHorizontal, Star } from '@lucide/vue'
 import { useSpaceStore } from '../stores/space'
@@ -22,15 +23,15 @@ function setDensity(event: Event) {
 <template>
   <section class="paper-panel home-personalization" aria-label="个性化首页">
     <div class="home-personalization-heading">
-      <div><div class="section-kicker">MADE FOR YOU</div><h2><SlidersHorizontal :size="16" />按你的习惯回看</h2></div>
+      <div><h2><SlidersHorizontal :size="16" />按你的习惯回看</h2></div>
       <span :aria-busy="homepage.loading" v-if="homepage.loading" class="home-save-status" role="status">加载中</span>
       <span v-else-if="homepage.saving" class="home-save-status" role="status">保存中</span>
       <span v-else-if="homepage.notice" class="home-save-status" role="status">{{ homepage.notice }}</span>
     </div>
     <fieldset class="home-preference-grid" :disabled="!homepage.ready" aria-label="首页显示偏好">
-      <label class="home-preference-control"><span>查看范围</span><select :value="homepage.preferences.circleId ?? ''" @change="setCircle"><option value="">全部有权限的圈子</option><option v-for="circle in circles" :key="circle.id" :value="circle.id">{{ circle.name }}</option></select></label>
-      <label class="home-preference-control"><span>首页内容</span><select :value="homepage.preferences.kind" @change="setKind"><option value="ALL">全部动态</option><option value="NOTE">日常分享</option><option value="MEMORY">共同回忆</option><option value="PHOTOS">照片记录</option></select></label>
-      <label class="home-preference-control"><span>阅读密度</span><select :value="homepage.preferences.density" @change="setDensity"><option value="COMPACT">紧凑列表</option><option value="LARGE">大图浏览</option></select></label>
+      <label class="home-preference-control"><span>查看范围</span><AppSelect :value="homepage.preferences.circleId ?? ''" @change="setCircle"><option value="">全部有权限的圈子</option><option v-for="circle in circles" :key="circle.id" :value="circle.id">{{ circle.name }}</option></AppSelect></label>
+      <label class="home-preference-control"><span>首页内容</span><AppSelect :value="homepage.preferences.kind" @change="setKind"><option value="ALL">全部动态</option><option value="NOTE">日常分享</option><option value="MEMORY">共同回忆</option><option value="PHOTOS">照片记录</option></AppSelect></label>
+      <label class="home-preference-control"><span>阅读密度</span><AppSelect :value="homepage.preferences.density" @change="setDensity"><option value="COMPACT">紧凑列表</option><option value="LARGE">大图浏览</option></AppSelect></label>
     </fieldset>
     <div class="home-favorite-section"><div><h3><Star :size="14" />常用圈子</h3><span>标记后会优先显示在侧边栏</span></div><div v-if="circles.length" class="home-favorite-circles"><button v-for="circle in circles" :key="circle.id" type="button" class="home-favorite-chip" :disabled="!homepage.ready" :aria-pressed="homepage.favorites.has(circle.id)" @click="homepage.toggleFavorite(circle.id)"><Star :size="12" :fill="homepage.favorites.has(circle.id) ? 'currentColor' : 'none'" />{{ circle.name }}</button></div><p v-else class="home-muted">加入圈子后，可以在这里标记常用圈子。</p></div>
     <p v-if="homepage.error" class="home-error" role="alert">{{ homepage.ready ? '偏好暂时无法保存' : '首页偏好暂时无法读取' }}：{{ homepage.error }} <button type="button" class="text-link" @click="homepage.ready ? homepage.scheduleSave() : homepage.load()">重试</button></p>

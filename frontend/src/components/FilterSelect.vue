@@ -7,8 +7,12 @@ const props = withDefaults(
   defineProps<{
     modelValue: string
     label: string
-    options: { value: string; label: string; description?: string }[]
+    options: { value: string; label: string; description?: string; disabled?: boolean }[]
     disabled?: boolean
+    labelHidden?: boolean
+    triggerId?: string
+    required?: boolean
+    invalid?: boolean
     menuContext?: 'notification-preview'
   }>(),
   { disabled: false },
@@ -28,6 +32,12 @@ const position = ref({
   maxHeight: '280px',
 })
 const selected = computed(() => props.options.find((item) => item.value === props.modelValue))
+function enabled(start: number, step: number) {
+  for (let index = start; index >= 0 && index < props.options.length; index += step) {
+    if (!props.options[index]?.disabled) return index
+  }
+  return -1
+}
 function place() {
   if (!open.value || !trigger.value) return
   const rect = trigger.value.getBoundingClientRect()
@@ -50,10 +60,8 @@ function reveal() {
   if (props.disabled) return
   // 弹窗中的菜单留在同一个顶层与焦点范围内，避免被原生 dialog 遮住。
   menuTarget.value = trigger.value?.closest('dialog') ?? 'body'
-  active.value = Math.max(
-    0,
-    props.options.findIndex((item) => item.value === props.modelValue),
-  )
+  const index = props.options.findIndex((item) => item.value === props.modelValue && !item.disabled)
+  active.value = index < 0 ? Math.max(0, enabled(0, 1)) : index
   open.value = true
   place()
   void nextTick(scrollActive)
@@ -79,7 +87,7 @@ watch(
 )
 function choose(index: number) {
   const item = props.options[index]
-  if (!item) return
+  if (!item || item.disabled) return
   emit('update:modelValue', item.value)
   open.value = false
   trigger.value?.focus({ preventScroll: true })
@@ -108,11 +116,13 @@ function keyboard(event: KeyboardEvent) {
   if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
     event.preventDefault()
     if (!open.value) reveal()
-    else if (event.key === 'ArrowDown')
-      active.value = Math.min(props.options.length - 1, active.value + 1)
-    else if (event.key === 'ArrowUp') active.value = Math.max(0, active.value - 1)
-    if (event.key === 'Home') active.value = 0
-    if (event.key === 'End') active.value = Math.max(0, props.options.length - 1)
+    else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      const step = event.key === 'ArrowDown' ? 1 : -1
+      const next = enabled(active.value + step, step)
+      if (next >= 0) active.value = next
+    }
+    if (event.key === 'Home') active.value = Math.max(0, enabled(0, 1))
+    if (event.key === 'End') active.value = Math.max(0, enabled(props.options.length - 1, -1))
     void nextTick(scrollActive)
     return
   }
@@ -122,7 +132,7 @@ function keyboard(event: KeyboardEvent) {
     clearTimeout(typedTimer)
     typed += event.key.toLocaleLowerCase()
     const index = props.options.findIndex((item) =>
-      item.label.toLocaleLowerCase().startsWith(typed),
+      !item.disabled && item.label.toLocaleLowerCase().startsWith(typed),
     )
     if (index >= 0) active.value = index
     typedTimer = setTimeout(() => {
@@ -166,14 +176,17 @@ onBeforeUnmount(() => {
       <span :id="id + '-label'" class="field-label">{{ label }}</span>
       <slot name="label-action" />
     </div>
-    <span v-else :id="id + '-label'" class="field-label">{{ label }}</span>
+    <span v-else :id="id + '-label'" class="field-label" :class="{ 'filter-select-label-hidden': labelHidden }">{{ label }}</span>
     <button
       ref="trigger"
+      :id="triggerId"
       type="button"
       role="combobox"
       class="filter-select-trigger"
       :class="{ expanded: open }"
       :disabled="disabled"
+      :aria-required="required || undefined"
+      :aria-invalid="invalid || undefined"
       :aria-labelledby="id + '-label'"
       :aria-expanded="open"
       aria-haspopup="listbox"
@@ -191,6 +204,7 @@ onBeforeUnmount(() => {
         ref="panel"
         :id="id + '-list'"
         class="filter-select-menu"
+        :data-select-owner="triggerId || undefined"
         :data-notification-preview-menu="menuContext === 'notification-preview' ? '' : undefined"
         role="listbox"
         :aria-label="label"
@@ -202,9 +216,10 @@ onBeforeUnmount(() => {
           :key="item.value"
           role="option"
           :aria-selected="item.value === modelValue"
+          :aria-disabled="item.disabled || undefined"
           class="filter-select-option"
-          :class="{ active: index === active, selected: item.value === modelValue }"
-          @pointermove="active = index"
+          :class="{ active: index === active, selected: item.value === modelValue, disabled: item.disabled }"
+          @pointermove="!item.disabled && (active = index)"
           @mousedown.prevent
           @click="choose(index)"
         >

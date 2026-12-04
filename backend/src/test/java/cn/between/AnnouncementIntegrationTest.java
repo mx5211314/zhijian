@@ -61,6 +61,9 @@ class AnnouncementIntegrationTest {
 
   private AppUser admin, reader, stranger;
 
+  @Autowired
+  cn.between.notification.NotificationUnreadService unread;
+
   @BeforeEach
   void setup() {
     admin = account("administrator");
@@ -122,6 +125,37 @@ class AnnouncementIntegrationTest {
       ApiException.class,
       e -> assertThat(e.status).isEqualTo(status)
     );
+  }
+
+  @Test
+  void historicalAndPreRegistrationUpdatesRemainReadableWithoutUnreadDebt() {
+    var old = published();
+    reader.createdAt = LocalDateTime.now(Clock.systemUTC()).plusSeconds(1);
+    users.updateById(reader);
+    var historical = service.importHistory(admin.id, List.of(new HistoricalEntry(
+      "quiet-history", new Content("历史功能", "回看", "旧功能说明", "UPDATE", LocalDate.of(2026, 11, 20), true)
+    ))).ids().getFirst();
+    assertThat(service.summary(reader.id).unreadCount()).isZero();
+    assertThat(service.unreadItems(reader.id)).isEmpty();
+    assertThat(unread.summary(reader.id).categories().get("announcements")).isZero();
+    for (var id : List.of(old.id(), historical)) {
+      var detail = service.detail(reader.id, id);
+      assertThat(detail.read()).isFalse();
+      assertThat(detail.requiresAttention()).isFalse();
+    }
+    assertThat(reads.selectCount(new QueryWrapper<AnnouncementRead>().eq("user_id", reader.id))).isZero();
+    var notice = service.create(admin.id, new Create(new Content(
+      "需要阅读的通知", "通知", "请留意", "NOTICE", LocalDate.of(2026, 11, 20), false
+    ), UUID.randomUUID().toString()));
+    var liveNotice = service.publish(admin.id, notice.id(), notice.revision());
+    assertThat(service.detail(reader.id, liveNotice.id()).requiresAttention()).isTrue();
+    assertThat(service.summary(reader.id).unreadCount()).isEqualTo(1);
+    assertThat(service.unreadItems(reader.id)).extracting(ReadItem::id).containsExactly(liveNotice.id());
+    assertThat(unread.summary(reader.id).categories().get("announcements")).isEqualTo(1);
+    unread.readCategory(reader.id, "announcements");
+    assertThat(service.summary(reader.id).unreadCount()).isZero();
+    assertThat(service.detail(reader.id, old.id()).read()).isFalse();
+    assertThat(service.detail(reader.id, historical).read()).isFalse();
   }
 
   @Test

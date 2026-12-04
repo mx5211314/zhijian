@@ -4,6 +4,7 @@ import { LOCAL_LOGOUT_EVENT } from '../lib/local-drafts'
 import { backgroundScrollTop, browsingMemoryOwner, captureReadingPosition, clearBrowsingMemory, positionTop, readBrowsingEntry, writeBrowsingEntry, type BrowsingEntry } from '../lib/browsing-memory'
 
 interface Options {
+  resetStateOnFirstVisit?: boolean
   key: () => string
   state: () => Record<string, unknown>
   apply: (state: Record<string, unknown>) => void
@@ -77,7 +78,7 @@ export function useBrowsingMemory(options: Options) {
     key = next
     pending = readBrowsingEntry(key)
     applying = true
-    if (pending || previous !== undefined) options.apply(pending?.state ?? {})
+    if (pending || previous !== undefined || options.resetStateOnFirstVisit) options.apply(pending?.state ?? {})
     applying = false
     state = JSON.parse(JSON.stringify(options.state())) as Record<string, unknown>
     count = 0

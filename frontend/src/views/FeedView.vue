@@ -25,7 +25,6 @@ import ContentSearchFilters from '../components/ContentSearchFilters.vue'
 import BookmarkFolders from '../components/BookmarkFolders.vue'
 import BookmarkMover from '../components/BookmarkMover.vue'
 import PostCard from '../components/PostCard.vue'
-import ResponsiveImage from '../components/ResponsiveImage.vue'
 import Avatar from '../components/Avatar.vue'
 import EmptyState from '../components/EmptyState.vue'
 import ListPlaceholder from '../components/ListPlaceholder.vue'
@@ -97,14 +96,21 @@ const effectiveFilters = computed<ContentFilters>(() => ({
   kind: memories.value || tab.value === 'memories' ? 'MEMORY' : tab.value === 'photos' ? undefined : homepageFilters.value.kind,
   photosOnly: tab.value === 'photos' || (tab.value === 'memories' ? !!filters.value.photosOnly : !!homepageFilters.value.photosOnly),
 }))
+const participatingOnly = computed(() => !saved.value && effectiveFilters.value.participated === true)
 function clearSearchFilters() {
   space.search = ''
   setSearchFilters({})
+}
+function clearParticipation() {
+  const next = { ...effectiveFilters.value }
+  delete next.participated
+  setSearchFilters(next)
 }
 const folder = ref('all'),
   savedSort = ref('savedNewest'),
   folders = ref<BookmarkFolder[]>([])
 useBrowsingMemory({
+  resetStateOnFirstVisit: true,
   key: () => 'feed:' + route.path,
   state: () => ({ tab: tab.value, filters: filters.value, folder: folder.value, sort: savedSort.value, recordSort: recordSort.value, search: space.search }),
   apply: state => {
@@ -117,18 +123,21 @@ useBrowsingMemory({
       fromDate: typeof value.fromDate === 'string' ? value.fromDate.slice(0, 10) : undefined,
       toDate: typeof value.toDate === 'string' ? value.toDate.slice(0, 10) : undefined,
       photosOnly: value.photosOnly === true || undefined,
+      participated: value.participated === true || undefined,
     }).filter(([, item]) => item !== undefined)) as ContentFilters
     folder.value = typeof state.folder === 'string' && /^(all|\d+)$/.test(state.folder) ? state.folder : 'all'
     savedSort.value = ['savedNewest', 'savedOldest', 'newest', 'oldest'].includes(String(state.sort)) ? String(state.sort) : 'savedNewest'
-    recordSort.value = restoredRecordSort(state.recordSort)
-    if (typeof state.search === 'string') space.search = state.search.slice(0, 100)
+    const restoredSort = restoredRecordSort(state.recordSort)
+    recordSort.value = state.recordSort === 'participated' ? 'newest' : restoredSort
+    if (state.recordSort === 'participated') filters.value.participated = true
+    space.search = typeof state.search === 'string' ? state.search.slice(0, 100) : ''
   },
   count: () => posts.value.length, hasMore: () => !!cursor.value || !!sortCursor.value,
   loading: () => loading.value, error: () => error.value, loadMore: () => load(true),
 })
 const filtered = computed(() => posts.value)
 const hasFilters = computed(
-  () => !!space.search || Object.values(homepageFilters.value).some(Boolean),
+  () => !!space.search || Object.entries(homepageFilters.value).some(([key, value]) => key !== 'participated' && Boolean(value)),
 )
 const filterKey = computed(() =>
   JSON.stringify([
@@ -138,13 +147,13 @@ const filterKey = computed(() =>
     homepageFilters.value,
     saved.value ? folder.value : '',
     saved.value ? savedSort.value : '',
-    saved.value ? '' : recordSort.value,
+    saved.value || participatingOnly.value ? '' : recordSort.value,
   ]),
 )
 const emptyTitle = computed(() =>
   hasFilters.value
     ? '没有找到匹配的记录'
-    : !saved.value && recordSort.value === 'participated'
+    : participatingOnly.value
       ? '还没有你参与过的共同回忆'
     : saved.value
       ? '还没有收藏的小事'
@@ -157,7 +166,7 @@ const emptyTitle = computed(() =>
 const emptyText = computed(() =>
   hasFilters.value
     ? '试试其他关键词，或清除搜索看看其他记录。'
-    : !saved.value && recordSort.value === 'participated'
+    : participatingOnly.value
       ? '自己发起或补充过的共同回忆会出现在这里，去看看朋友们的故事吧。'
     : saved.value
       ? '遇到喜欢的内容，点一下收藏，就能在这里找到。'
@@ -192,8 +201,10 @@ async function load(more = false) {
       filters.value.fromDate > filters.value.toDate
     )
       throw new Error('开始日期不能晚于结束日期')
+    const queryFilters = { ...homepageFilters.value }
+    delete queryFilters.participated
     const result = await api.feed({
-      ...homepageFilters.value,
+      ...queryFilters,
       kind:
         memories.value || tab.value === 'memories'
           ? 'MEMORY'
@@ -204,7 +215,7 @@ async function load(more = false) {
       search: space.search || undefined,
       cursor: more ? cursor.value : undefined,
       sortCursor: more ? sortCursor.value : undefined,
-      sort: saved.value ? savedSort.value : recordSort.value,
+      sort: saved.value ? savedSort.value : participatingOnly.value ? 'participated' : recordSort.value,
       photosOnly:
         tab.value === 'photos' ||
         (tab.value === 'memories'
@@ -259,7 +270,7 @@ function update(post: Post) {
   pendingChanges?.set(post.id, post)
   posts.value = posts.value.map((p) => (p.id === post.id ? post : p))
   if (!inSelectedFolder(post)) posts.value = posts.value.filter((p) => p.id !== post.id)
-  if (!saved.value && recordSort.value !== 'newest') void load()
+  if (!saved.value && (participatingOnly.value || recordSort.value !== 'newest')) void load()
 }
 watch(() => space.postChange, change => { if (change) update(change.post) })
 function inSelectedFolder(post: Post) {
@@ -281,22 +292,22 @@ function deleted(id: number) {
     class="home-easy-entry paper-panel"
     aria-labelledby="home-easy-heading"
   >
-    <p class="home-easy-kicker">欢迎回家</p>
-    <h1 id="home-easy-heading">想看看家人的近况吗？</h1>
-    <p class="home-easy-description">照片、家人动态，或者记下今天的一件小事。</p>
+    <p class="home-easy-kicker">欢迎回来</p>
+    <h1 id="home-easy-heading">最近，大家过得怎么样？</h1>
+    <p class="home-easy-description">看看朋友的近况，或者记下今天的一件小事。</p>
     <div class="home-easy-actions">
       <RouterLink :to="homePhotoLocation" class="home-easy-action home-easy-photo">
         <span class="home-easy-icon" aria-hidden="true"><Image :size="24" /></span>
-        <span class="home-easy-label">看家人照片</span>
+        <span class="home-easy-label">看圈子照片</span>
         <span class="home-easy-hint"
           >{{
-            space.circles.find((item) => item.status !== 'ARCHIVED')?.name ?? '选择一个家人圈子'
+            space.circles.find((item) => item.status !== 'ARCHIVED')?.name ?? '选择一个圈子'
           }}的相册</span
         >
       </RouterLink>
       <button type="button" class="home-easy-action home-easy-dynamics" @click="showHomeRecords">
         <span class="home-easy-icon" aria-hidden="true"><Leaf :size="24" /></span>
-        <span class="home-easy-label">看家人动态</span>
+        <span class="home-easy-label">看最近动态</span>
         <span class="home-easy-hint">看看最近分享了什么</span>
       </button>
       <button
@@ -312,17 +323,10 @@ function deleted(id: number) {
   </section>
   <template v-if="!memories && !saved && !space.search && !accessibility.preferences.simpleHome"
     ><section class="hero home-hero">
-      <ResponsiveImage src="/images/mountain.jpg" alt="山间湖泊与安静的小村庄" sizes="(max-width: 767px) 100vw, 900px" priority />
-      <div class="hero-label">
-        <Leaf :size="13" :stroke-width="1.5" /><span>一些日常，一些我们</span>
-      </div>
-      <h1>把我们的小事，<br />慢慢记下来。</h1>
+      <h1 class="home-main-title">把我们的小事，<br />慢慢记下来。</h1>
     </section>
   </template>
   <header v-else-if="memories || saved || space.search" class="mb-6 pt-2">
-    <div class="section-kicker">
-      {{ saved ? 'KEEP THE MOMENTS' : memories ? 'OUR SHARED STORIES' : 'FIND A LITTLE MEMORY' }}
-    </div>
     <h1 class="page-title mt-3">
       {{ saved ? '想再看一遍的小事' : memories ? '有些回忆，我们一起写' : '找到了哪些回忆？' }}
     </h1>
@@ -336,8 +340,9 @@ function deleted(id: number) {
       }}
     </p>
     <div v-if="memories" class="memory-entry-actions">
+      <button class="button" @click="space.openComposer('MEMORY', 'self')">自己先记</button>
       <button class="button button-primary" @click="space.openComposer('MEMORY')">
-        <PenLine :size="14" />发起一段共同回忆
+        <PenLine :size="14" />邀请圈友一起写
       </button>
       <RouterLink to="/memories/timeline" class="button memory-timeline-link"
         ><CalendarDays :size="16" /><span>按时间回看 · 那年今天</span><ArrowUpRight :size="14"
@@ -359,7 +364,7 @@ function deleted(id: number) {
     v-if="route.path === '/' && !space.search && !accessibility.preferences.simpleHome"
     class="home-feed-heading"
   >
-    <h2 id="home-record-heading">家人最近的动态</h2>
+    <h2 id="home-record-heading">我们留下的日常</h2>
   </div>
   <BookmarkFolders
     v-if="saved"
@@ -377,7 +382,7 @@ function deleted(id: number) {
     @update:model-value="setSearchFilters"
   />
   <h2 v-if="route.path === '/' && accessibility.preferences.simpleHome && !space.search" id="home-record-heading" class="home-easy-record-heading">
-    家人最近的动态
+    我们留下的日常
   </h2>
   <div
     v-if="!accessibility.preferences.simpleHome || memories || saved || space.search"
@@ -411,10 +416,10 @@ function deleted(id: number) {
     <span v-else class="text-[12px] text-[#607150]">{{
       memories ? '我们一起留下的' : '好好收起来的'
     }}</span>
-    <RecordSort v-if="!saved" v-model="recordSort" />
+    <RecordSort v-if="!saved && !participatingOnly" v-model="recordSort" />
   </div>
   <RecordSort
-    v-if="route.path === '/' && accessibility.preferences.simpleHome && !memories && !saved && !space.search"
+    v-if="route.path === '/' && accessibility.preferences.simpleHome && !memories && !saved && !space.search && !participatingOnly"
     v-model="recordSort"
     class="mb-4"
   />
@@ -451,13 +456,11 @@ function deleted(id: number) {
       />
     </div>
     <EmptyState v-if="!loading && !error && !filtered.length" :title="emptyTitle" :text="emptyText"
-      ><button v-if="hasFilters" class="button button-primary mt-3" @click="clearSearchFilters">
+      ><button v-if="participatingOnly" class="button mt-3" @click="clearParticipation">
+        查看全部记录</button
+      ><button v-else-if="hasFilters" class="button button-primary mt-3" @click="clearSearchFilters">
         {{ space.search ? '清除搜索' : '清除筛选' }}</button
       ><button
-        v-else-if="!saved && recordSort === 'participated'"
-        class="button mt-3"
-        @click="recordSort = 'newest'"
-      >查看全部记录</button><button
         v-else-if="!saved"
         class="button button-primary mt-3"
         @click="space.openComposer(memories || tab === 'memories' ? 'MEMORY' : 'NOTE')"

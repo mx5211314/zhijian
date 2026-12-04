@@ -27,7 +27,7 @@ vi.mock('../lib/api', () => ({ errorMessage: (cause: Error) => cause.message }))
 vi.mock('../stores/auth', () => ({ useAuthStore: () => mocks.auth }))
 vi.mock('../stores/space', () => ({ useSpaceStore: () => ({ reset: mocks.reset }) }))
 vi.mock('../stores/confirmation', () => ({ useConfirmationStore: () => ({ ask: mocks.ask }) }))
-vi.mock('vue-router', () => ({ useRouter: () => ({ replace: mocks.replace }) }))
+vi.mock('vue-router', () => ({ useRouter: () => ({ replace: mocks.replace }), useRoute: () => ({ path: '/' }) }))
 
 const unmounts: (() => void)[] = []
 const renderer = createRenderer<object, object>({

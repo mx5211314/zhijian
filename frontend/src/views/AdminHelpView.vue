@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppSelect from '../components/AppSelect.vue'
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { ArrowLeft, Plus, Save } from '@lucide/vue'
 import { helpApi, helpCategories, type HelpInput, type ManagedHelpArticle } from '../lib/help'
@@ -93,7 +94,6 @@ onMounted(() => void load())
     <RouterLink to="/admin" class="text-link"><ArrowLeft :size="16" />返回站点管理</RouterLink>
     <header>
       <div>
-        <p class="section-kicker">HELP LIBRARY</p>
         <h1 class="page-title">帮助文档管理</h1>
         <p>维护公开的常见问题与操作说明。已发布文档可关联到公告。</p>
       </div>
@@ -146,16 +146,16 @@ onMounted(() => void load())
           </label>
           <div class="admin-help-options">
             <label
-              >文档类型<select v-model="form.kind" class="input">
+              >文档类型<AppSelect v-model="form.kind" class="input">
                 <option value="GUIDE">操作说明</option>
                 <option value="FAQ">常见问题</option>
-              </select></label
+              </AppSelect></label
             ><label
-              >文档分类<select v-model="form.category" class="input">
+              >文档分类<AppSelect v-model="form.category" class="input">
                 <option v-for="(label, key) in helpCategories" :key="key" :value="key">
                   {{ label }}
                 </option>
-              </select></label
+              </AppSelect></label
             >
           </div>
           <label
@@ -168,10 +168,10 @@ onMounted(() => void load())
               required
             /></label
           ><label
-            >发布状态<select v-model="form.status" class="input">
+            >发布状态<AppSelect v-model="form.status" class="input">
               <option value="DRAFT">草稿（仅管理员可见）</option>
               <option value="PUBLISHED">已发布（所有人可读）</option>
-            </select></label
+            </AppSelect></label
           >
           <p class="field-hint">改为草稿后，公告中的文档链接也会隐藏。文档地址保持不变。</p>
           <button class="button button-primary" type="submit">

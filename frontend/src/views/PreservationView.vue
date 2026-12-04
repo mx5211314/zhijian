@@ -1,10 +1,12 @@
 <script setup lang="ts">
+import AppSelect from '../components/AppSelect.vue'
 import { computed, onMounted, ref } from 'vue'
 import { ArrowLeft, Archive, Bell, Check, Download, LoaderCircle, LockKeyhole, ShieldCheck, Trash2, UserPlus } from '@lucide/vue'
 import { useRouter } from 'vue-router'
 import { api, errorMessage } from '../lib/api'
 import { fullDate } from '../lib/format'
 import { useAuthStore } from '../stores/auth'
+import { accountRestricted } from '../lib/account-access'
 import { useConfirmationStore } from '../stores/confirmation'
 import type { PreservationCircle, PreservationContact, PreservationNotice, PreservationRecord, PreservationSettings } from '../types'
 
@@ -24,6 +26,7 @@ async function load() {
   loading.value = true; error.value = ''
   try {
     settings.value = await api.preservationSettings()
+    accountRestricted.value = settings.value.state !== 'ACTIVE'
     if (settings.value.state !== 'ACTIVE') return
     const [c, own, incoming, n, page] = await Promise.all([
       api.preservationCircles(), api.preservationContacts(),
@@ -161,12 +164,12 @@ async function leaveSession() {
       <section v-if="settings.state === 'ACTIVE'" class="paper-panel preservation-panel" aria-labelledby="preservation-options">
         <div class="preservation-title"><span class="preservation-icon"><Bell :size="21" /></span><div><h2 id="preservation-options">长期未登录提醒</h2><p>按最近一次已认证活动计算；提醒不会向联系人泄露你的记录或身份凭据。</p></div></div>
         <label class="preservation-check"><input v-model="settings.remindersEnabled" type="checkbox" />启用站内长期未登录提醒</label>
-        <label class="preservation-field">提醒间隔<select v-model.number="settings.reminderDays"><option :value="90">90 天</option><option :value="180">180 天</option><option :value="365">365 天</option></select></label>
+        <label class="preservation-field">提醒间隔<AppSelect v-model.number="settings.reminderDays"><option :value="90">90 天</option><option :value="180">180 天</option><option :value="365">365 天</option></AppSelect></label>
         <label class="preservation-check"><input v-model="settings.emailReminders" type="checkbox" :disabled="!settings.emailVerified || !settings.mailAvailable" />同时发送通用邮件提醒</label>
         <p v-if="!settings.emailVerified" class="preservation-muted">需要先在账号安全中验证邮箱。<RouterLink to="/security">前往账号安全</RouterLink></p>
         <p v-else-if="!settings.mailAvailable" class="preservation-muted">站点邮件尚未配置，邮件提醒暂不可用。</p>
         <label class="preservation-check"><input v-model="settings.notifyContacts" type="checkbox" :disabled="!contacts.some(item => item.status === 'ACCEPTED')" />提醒已接受的可信联系人（仅发送通用提醒）</label>
-        <label class="preservation-field">本人记录自动移入回收站<select v-model.number="settings.retentionDays"><option :value="0">关闭</option><option :value="365">满 1 年</option><option :value="1095">满 3 年</option><option :value="1825">满 5 年</option></select></label>
+        <label class="preservation-field">本人记录自动移入回收站<AppSelect v-model.number="settings.retentionDays"><option :value="0">关闭</option><option :value="365">满 1 年</option><option :value="1095">满 3 年</option><option :value="1825">满 5 年</option></AppSelect></label>
         <p class="preservation-muted">开启或更改周期后先等待 30 天生效。已标记保护、已归档圈子，以及有评论、补充或语音的记录不会被自动移入回收站；自动处理不会直接物理删除。</p>
         <p v-if="settings.retentionEnabledAt" class="preservation-muted">当前周期生效时间：{{ fullDate(settings.retentionEnabledAt) }}</p>
         <button class="button button-primary" :disabled="busy" @click="saveSettings"><Check :size="16" />保存设置</button>

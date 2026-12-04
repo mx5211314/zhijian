@@ -26,14 +26,410 @@
   letter-spacing: 0.5px;
 }
 
-/* 普通模式用一层圆角光环，保留高对比与系统强制色彩的原有焦点轮廓。 */
+/* 普通模式用一层柔和圆角光环，保留高对比与系统强制色彩的原有焦点轮廓。 */
+@media (forced-colors: none) {
+  :root:not([data-accessibility-high-contrast]) #app :is(button, a, summary, [tabindex]):focus:not(:focus-visible) {
+    outline: 0;
+  }
+  :root:not([data-accessibility-high-contrast]) #app :is(button, a, summary, [tabindex]):focus-visible {
+    outline: 2px solid rgb(52 89 64 / 72%);
+    outline-offset: 2px;
+  }
+  :root:not([data-accessibility-high-contrast]) #app
+    :where(
+      input:not([type='checkbox']):not([type='radio']):not([type='range']),
+      textarea,
+      select,
+      .input,
+      .filter-select-trigger
+    ):is(:focus, :focus-visible) {
+    outline: 0;
+    border-color: #6c8b68;
+    box-shadow: 0 0 0 3px rgb(52 89 64 / 13%);
+  }
+}
+
+/* 路由的阅读焦点留在主区域，容器本身不画成输入控件。 */
+#app #main-content[tabindex='-1']:focus { outline: 0; }
+
+/* 全站复合搜索栏：只在外层圆角容器呈现一层柔和聚焦态，内部输入框彻底去边框和重框。 */
+#app .homepage-search.content-search .content-search-row {
+  padding: 3px;
+  gap: 6px;
+}
+#app :is(
+  .search-box,
+  .content-search .content-search-input,
+  .social-search,
+  .help-search,
+  .library-search,
+  .shared-search,
+  .relationship-index-search
+) input {
+  border: 0;
+  box-shadow: none;
+}
+#app :is(
+  .search-box,
+  .content-search .content-search-row,
+  .social-search,
+  .help-search,
+  .library-search,
+  .shared-search,
+  .relationship-index-search
+) {
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
 @media (forced-colors: none) {
   :root:not([data-accessibility-high-contrast]) #app
-    :is(.input, .filter-select-trigger):focus-visible {
-    outline: none;
-    border-color: #7b9878;
-    box-shadow: 0 0 0 3px rgb(66 109 75 / 18%);
+    :is(
+      .search-box,
+      .content-search .content-search-row,
+      .social-search,
+      .help-search,
+      .library-search,
+      .relationship-index-search
+    ):focus-within {
+    outline: 0;
+    background: #fffefa;
+    border-color: #6c8b68;
+    box-shadow: 0 0 0 3px rgb(52 89 64 / 12%);
   }
+  :root:not([data-accessibility-high-contrast]) #app .shared-search:focus-within {
+    outline: 0;
+    border-bottom-color: #345940;
+    box-shadow: 0 2px 0 -1px rgb(52 89 64 / 22%);
+  }
+  :root:not([data-accessibility-high-contrast]) #app
+    :is(
+      .search-box,
+      .content-search .content-search-input,
+      .social-search,
+      .help-search,
+      .library-search,
+      .shared-search,
+      .relationship-index-search
+    )
+    input:is(:focus, :focus-visible) {
+    outline: 0;
+    border: 0;
+    box-shadow: none;
+  }
+  :root:not([data-accessibility-high-contrast]) #app .content-search .content-search-input:focus-within {
+    outline: 0;
+    box-shadow: none;
+  }
+  /* 收敛原生 search 清空叉号为柔和森林灰，避免默认亮蓝刺眼。 */
+  #app input[type='search']::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    cursor: pointer;
+    background:
+      center / 11px 11px no-repeat
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23596754' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M3 3l6 6M9 3L3 9'/%3E%3C/svg%3E");
+    opacity: 0.72;
+    transition: background-color 140ms ease, opacity 140ms ease;
+  }
+  #app input[type='search']::-webkit-search-cancel-button:hover {
+    background-color: #e7ede0;
+    opacity: 1;
+  }
+}
+
+/* 桌面侧栏快捷发布、防底部重叠排版与桌面顶栏通知未读数同行排布。 */
+.sidebar {
+  padding-top: 22px;
+}
+.sidebar .brand {
+  padding: 0 10px 14px;
+}
+.sidebar-compose {
+  flex-shrink: 0;
+  width: 100%;
+  min-height: 44px;
+  margin: 0 0 10px;
+  border-radius: 10px;
+  border-color: #c4d5bb;
+  background: #eaf1e4;
+  color: #294c33;
+  font-weight: 600;
+}
+.sidebar-compose:hover {
+  background: #dfe9d7;
+  border-color: #aec4a3;
+  color: #203e29;
+}
+.sidebar-compose:not(:disabled):active {
+  background: #d3e1c9;
+  border-color: #9bb58f;
+  color: #1c3624;
+}
+.sidebar > nav {
+  flex: 1 0 auto;
+}
+.sidebar .nav-link {
+  padding: 9px 14px;
+  margin: 2px 0;
+  min-height: 40px;
+}
+.sidebar .sidebar-label {
+  margin-block: 10px 4px;
+}
+.sidebar .sidebar-circle {
+  padding: 6px 12px;
+  min-height: 36px;
+}
+.sidebar-nav-group {
+  margin-top: 6px;
+  padding-top: 2px;
+}
+.sidebar-nav-group > summary {
+  min-height: 38px;
+  padding: 8px 14px;
+}
+.sidebar .sidebar-account {
+  flex-shrink: 0;
+  margin-top: 12px;
+  padding-top: 12px;
+}
+@media (min-width: 1001px) {
+  #app .topbar .notification-trigger {
+    padding-inline: 10px;
+  }
+  #app .topbar .notification-trigger .notification-count {
+    position: static;
+    margin-left: 2px;
+    box-shadow: none;
+  }
+}
+.circle-tool-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.circle-tool-link > svg {
+  flex-shrink: 0;
+  opacity: 0.7;
+}
+
+/* 统一的悬浮与点击按压细节反馈（遵守减少动态效果设置）。 */
+.button,
+.icon-button,
+.text-link,
+.tab,
+.post-action,
+.nav-link,
+.sidebar-circle,
+.mobile-nav > a,
+.mobile-nav .publish-mobile,
+.social-filter,
+.home-favorite-chip,
+.profile-content-tabs button,
+.notification-center-tabs > button,
+.conversation-row,
+.notification-item,
+.notice-preview-item,
+.rail-recent-item,
+details > summary {
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease,
+    transform 120ms ease;
+}
+.button:not(:disabled):active {
+  background: #e5ecde;
+  border-color: #b1c4ab;
+  transform: scale(0.985);
+}
+.button-primary:not(:disabled):active {
+  background: #223e2b;
+  border-color: #223e2b;
+  transform: scale(0.985);
+}
+.button-danger:not(:disabled):active {
+  background: #f9e8e3;
+  border-color: #d9b0a6;
+  transform: scale(0.985);
+}
+.icon-button:not(:disabled):active,
+.nav-link:active,
+.sidebar-circle:active,
+.mobile-nav > a:active,
+.mobile-nav .publish-mobile:active {
+  transform: scale(0.96);
+}
+.nav-link:active,
+.sidebar-circle:active {
+  background: #e4ecdc;
+}
+.mobile-nav > a:active {
+  background: #eef3e8;
+}
+.mobile-nav .publish-mobile:active {
+  background: #23422e;
+}
+.tab:hover,
+.profile-content-tabs button:hover {
+  color: #2f553b;
+}
+.tab:active,
+.profile-content-tabs button:active,
+.social-filter:active,
+.home-favorite-chip:active,
+.notification-center-tabs > button:active {
+  transform: scale(0.97);
+}
+details > summary {
+  border-radius: 8px;
+}
+details > summary:hover {
+  background: rgb(233 239 227 / 55%);
+}
+details > summary:active {
+  background: #e5ecdd;
+}
+
+/* 记录卡片底部互动按钮：清晰的悬浮底色、点击按压和已点赞/已收藏状态。 */
+.post-card .post-actions {
+  gap: 4px 8px;
+}
+.post-card .post-action {
+  padding: 0 9px;
+  border-radius: 9px;
+}
+.post-card .post-action:not(:disabled):hover {
+  background: #f0f4eb;
+  color: #2d5439;
+}
+.post-card .post-action:not(:disabled):active {
+  background: #e2ebda;
+  transform: scale(0.97);
+}
+.post-card .post-action.heart.on {
+  color: #b44736;
+  background: #fdf1ee;
+}
+.post-card .post-action.heart.on svg {
+  fill: currentColor;
+}
+.post-card .post-action.heart.on:not(:disabled):hover {
+  background: #fae5df;
+  color: #9f3b2c;
+}
+.post-card .post-action.bookmark-action.on {
+  color: #2b5539;
+  background: #eaf2e5;
+}
+.post-card .post-action.bookmark-action.on:not(:disabled):hover {
+  background: #dfebd8;
+  color: #22462e;
+}
+.conversation-row:active,
+.notification-item:active,
+.notice-preview-item:active,
+.rail-recent-item:active {
+  background: #e8efe0;
+}
+
+/* 信息流照片排布：4 图改用 2x2 均衡网格，单图按自然比例限幅减少竖图裁切。 */
+.post-images.quad {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.post-images.quad img {
+  height: 185px;
+}
+.post-images.single img {
+  aspect-ratio: var(--single-photo-ratio, 16 / 10);
+  height: auto;
+  max-height: 360px;
+  min-height: 190px;
+}
+.stable-record-list.homepage-large .post-images.single img {
+  aspect-ratio: auto;
+  height: clamp(280px, 42vw, 520px);
+  max-height: none;
+  min-height: 0;
+}
+.post-images button:active img {
+  transform: scale(0.99);
+}
+
+/* 照片大图查看器：桌面放大视野，手机全屏沉浸且保持清晰高对比说明区。 */
+.photo-viewer .photo-viewer-stage img {
+  height: min(64dvh, 680px);
+}
+@media (max-width: 767px) {
+  .photo-viewer.modal-mobile-fullscreen > .modal-inner {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+  }
+  .photo-viewer.modal-mobile-fullscreen figure {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .photo-viewer.modal-mobile-fullscreen .photo-viewer-stage {
+    min-height: min(46dvh, 300px);
+  }
+  .photo-viewer.modal-mobile-fullscreen .photo-viewer-stage img {
+    height: min(58dvh, 520px);
+  }
+}
+@media (max-width: 540px) {
+  .post-images.quad img {
+    height: 132px;
+  }
+  .post-images.single img {
+    max-height: 235px;
+    min-height: 168px;
+  }
+  .stable-record-list.homepage-large .post-images.single img {
+    height: clamp(280px, 42vw, 520px);
+    max-height: none;
+    min-height: 0;
+  }
+}
+@media (max-width: 640px) {
+  #app .homepage-search.content-search .content-search-row {
+    padding: 3px;
+    gap: 4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .button:active,
+  .icon-button:active,
+  .nav-link:active,
+  .sidebar-circle:active,
+  .mobile-nav > a:active,
+  .mobile-nav .publish-mobile:active,
+  .tab:active,
+  .post-action:active,
+  .post-images button:active img {
+    transform: none !important;
+  }
+}
+:root[data-accessibility-reduced-motion] :is(
+  .button,
+  .icon-button,
+  .nav-link,
+  .sidebar-circle,
+  .mobile-nav > a,
+  .mobile-nav .publish-mobile,
+  .tab,
+  .post-action,
+  .post-images button img
+):active {
+  transform: none !important;
 }
 
 /* 让徽标在信息丰富时保持紧凑，也避免数字把侧栏文字挤偏。 */
@@ -87,20 +483,23 @@
   border-radius: 999px;
 }
 
-/* 年、月是原生选择器；恢复一致的点击高度，并在键盘操作时显示焦点。 */
-.date-picker-month select.date-picker-select {
+/* 年月与其他表单共用选择菜单，窄屏保持两个等宽入口。 */
+.date-picker-month > .app-select {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.date-picker-month .date-picker-select .filter-select-trigger {
   min-height: 44px;
   min-width: 72px;
   padding: 8px 7px;
   border: 1px solid transparent;
-  appearance: auto;
   cursor: pointer;
   touch-action: manipulation;
 }
-.date-picker-month select.date-picker-select:hover {
+.date-picker-month .date-picker-select .filter-select-trigger:hover {
   background: #f2f6ec;
 }
-.date-picker-month select.date-picker-select:focus-visible {
+.date-picker-month .date-picker-select .filter-select-trigger:focus-visible {
   outline: 3px solid #345940;
   outline-offset: 1px;
 }
@@ -135,7 +534,7 @@
     flex: 1;
     gap: 6px;
   }
-  .date-picker-month select.date-picker-select {
+  .date-picker-month .date-picker-select .filter-select-trigger {
     flex: 1;
     min-width: 0;
     font-size: 14px;
@@ -145,11 +544,83 @@
 :root[data-accessibility-large-text] .notification-preview-content .notice-preview-empty {
   min-height: 0;
 }
-:root[data-accessibility-high-contrast] .date-picker-month select.date-picker-select {
+:root[data-accessibility-high-contrast] .date-picker-month .date-picker-select .filter-select-trigger {
   border-color: #405343;
 }
 @media (forced-colors: active) {
-  .date-picker-month select.date-picker-select:focus-visible {
+  .date-picker-month .date-picker-select .filter-select-trigger:focus-visible {
     outline-color: Highlight;
+  }
+}
+
+/* 第二轮精修：通知中心标题与工具条紧凑排列，为移动首屏留出列表空间。 */
+.notification-center-header {
+  margin: 2px 0 14px;
+}
+.notification-center-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.notification-center-top .page-title {
+  margin-block: 0;
+}
+.notification-center-top .button {
+  min-height: 44px;
+  flex-shrink: 0;
+}
+.notification-center-header .page-description {
+  margin-top: 4px;
+}
+.notification-center-tabs {
+  margin-bottom: 14px;
+}
+.announcement-toolbar {
+  gap: 8px;
+}
+.announcement-list-heading {
+  margin: 10px 0 12px;
+}
+.notice-kind-filter button {
+  min-height: 36px;
+  padding: 6px 10px;
+}
+.announcement-order button {
+  min-height: 34px;
+  padding: 6px 10px;
+}
+@media (max-width: 767px) {
+  .notification-center-header {
+    margin-bottom: 10px;
+  }
+  .notification-center-tabs {
+    margin-bottom: 10px;
+  }
+  .announcement-list-heading > p {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+}
+
+/* 草稿页安装说明改为轻量化虚线次级按钮，并在手机端避免三枚大按钮纵向硬堆。 */
+.draft-page-actions > .install-app-button {
+  background: transparent;
+  border-style: dashed;
+  border-color: #c5d1bc;
+  color: #55644f;
+}
+.draft-page-actions > .install-app-button:hover {
+  background: #f2f6ec;
+  border-color: #9cb092;
+  color: #324f38;
+}
+@media (max-width: 640px) {
+  .draft-page-actions > .button-primary {
+    flex: 1 0 100%;
+  }
+  .draft-page-actions > .button:not(.button-primary) {
+    flex: 1 1 130px;
   }
 }

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppSelect from '../components/AppSelect.vue'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { ArrowLeft, Download, LockKeyhole } from '@lucide/vue'
 import { api, errorMessage } from '../lib/api'
@@ -157,7 +158,7 @@ onMounted(load)
     <form :aria-busy="busy || loading" class="paper-panel memory-editor" @submit.prevent="download">
       <h2>选择这次要带走的内容</h2>
       <label class="memory-field"
-        >导出圈子<select
+        >导出圈子<AppSelect
           v-model="circle"
           aria-label="导出圈子"
           :disabled="busy || loading"
@@ -166,7 +167,7 @@ onMounted(load)
           <option v-for="option in circleOptions" :key="option.value" :value="option.value">
             {{ option.label }}
           </option>
-        </select></label
+        </AppSelect></label
       >
       <label class="memory-check"
         ><input

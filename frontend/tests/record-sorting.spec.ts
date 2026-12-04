@@ -31,8 +31,20 @@ async function sort(page: Page, label: string, value: string) {
   await response
 }
 const titles = (page: Page) => page.locator('[data-post-id] .post-title')
+async function participate(page: Page, checked: boolean) {
+  const checkbox = page.getByRole('checkbox', { name: '我参与过的共同回忆', exact: true })
+  if (new URL(page.url()).pathname.startsWith('/circles/')) await expect(checkbox).toBeVisible()
+  else if (!await checkbox.isVisible())
+    await page.getByRole('region', { name: '记录搜索与筛选' }).getByRole('button', { name: /^筛选/ }).click()
+  const response = page.waitForResponse(r => {
+    const url = new URL(r.url())
+    return url.pathname === '/api/posts' && (url.searchParams.get('sort') === 'participated') === checked && !url.searchParams.has('cursor') && r.ok()
+  })
+  await checkbox.setChecked(checked)
+  await response
+}
 
-test('首页五种排序、共同回忆和圈子入口使用服务端实际顺序', async ({ page }) => {
+test('首页四种排序与参与筛选、共同回忆和圈子入口使用服务端实际顺序', async ({ page }) => {
   const errors: string[] = []; page.on('pageerror', e => errors.push(e.message))
   const circle = await account(page)
   const first = await record(page, circle.id, '发生较近的回忆', '2024-08-16')
@@ -54,8 +66,11 @@ test('首页五种排序、共同回忆和圈子入口使用服务端实际顺�
   await expect(titles(page)).toHaveText(['发生较近的回忆', '没有日期的小事', '有照片的旧回忆'])
   await sort(page, '有照片优先', 'photosFirst')
   await expect(titles(page)).toHaveText(['有照片的旧回忆', '没有日期的小事', '发生较近的回忆'])
-  await sort(page, '我参与过的共同回忆', 'participated')
+  await participate(page, true)
   await expect(titles(page)).toHaveText(['有照片的旧回忆', '发生较近的回忆'])
+  await expect(page.getByRole('combobox', { name: '记录排序', exact: true })).toHaveCount(0)
+  await participate(page, false)
+  await expect(page.getByRole('combobox', { name: '记录排序', exact: true })).toContainText('有照片优先')
   await sort(page, '最新发布', 'newest')
   await expect(titles(page)).toHaveCount(3)
   await page.goto('/memories')
@@ -80,7 +95,7 @@ test('手机排序菜单不越界，参与为空时可返回全部记录', async
   await expect(titles(page)).toHaveCount(1)
   await page.getByRole('combobox', { name: '记录排序', exact: true }).click()
   const list = page.getByRole('listbox', { name: '记录排序', exact: true })
-  await expect(list.getByRole('option')).toHaveCount(5)
+  await expect(list.getByRole('option')).toHaveCount(4)
   const bounds = await list.boundingBox()
   expect(bounds).toBeTruthy()
   expect(bounds!.x).toBeGreaterThanOrEqual(0)
@@ -88,12 +103,13 @@ test('手机排序菜单不越界，参与为空时可返回全部记录', async
   expect(bounds!.y).toBeGreaterThanOrEqual(0)
   expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(812)
   await page.screenshot({ path: '../runtime/record-sorting-validation-20261127/e2e/mobile-menu.png', fullPage: true })
-  await list.getByText('我参与过的共同回忆', { exact: true }).click()
+  await page.keyboard.press('Escape')
+  await participate(page, true)
   await expect(page.getByText('还没有你参与过的共同回忆', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: '查看全部记录', exact: true }).click()
   await expect(titles(page)).toHaveText(['只有普通记录'])
   await page.goto('/circles/' + circle.id)
-  await sort(page, '我参与过的共同回忆', 'participated')
+  await participate(page, true)
   await expect(page.getByText('还没有你参与过的共同回忆', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: '查看全部记录', exact: true }).click()
   await expect(titles(page)).toHaveText(['只有普通记录'])

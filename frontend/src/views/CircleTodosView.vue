@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppSelect from '../components/AppSelect.vue'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { ArrowRight, CalendarClock, CheckCheck, CircleAlert, ClipboardList, LoaderCircle, RefreshCw, Users } from '@lucide/vue'
 import { RouterLink } from 'vue-router'
@@ -69,15 +70,14 @@ onBeforeUnmount(() => { serial++; active?.abort() })
     <header class="todo-hero paper-panel">
       <div class="todo-hero-icon" aria-hidden="true"><CheckCheck :size="23" /></div>
       <div class="min-w-0 flex-1">
-        <p class="section-kicker">A LITTLE HELP FOR WHAT'S NEXT</p>
-        <h1 id="todo-title" class="page-title mt-2">圈子待办中心</h1>
+        <h1 id="todo-title" class="page-title">圈子待办中心</h1>
         <p class="page-description mt-2">把等你回应、整理或确认的事放在一起；每项仍由原来的圈子权限保护。</p>
       </div>
       <button class="button todo-refresh" type="button" :disabled="loading" @click="load"><RefreshCw :size="15" :class="{ 'animate-spin': loading }" />刷新</button>
     </header>
 
     <div class="todo-toolbar">
-      <label class="field todo-filter"><span class="field-label">查看范围</span><select v-model="selectedCircle" class="input"><option value="all">所有圈子与我可管理的站点事项</option><option v-for="circle in circles" :key="circle.id" :value="String(circle.id)">{{ circle.name }}</option></select></label>
+      <label class="field todo-filter"><span class="field-label">查看范围</span><AppSelect v-model="selectedCircle" class="input"><option value="all">所有圈子与我可管理的站点事项</option><option v-for="circle in circles" :key="circle.id" :value="String(circle.id)">{{ circle.name }}</option></AppSelect></label>
       <p class="todo-count" aria-live="polite">{{ loading ? '正在汇总…' : '当前有 ' + total + ' 项待处理' }}</p>
     </div>
 
@@ -105,12 +105,12 @@ onBeforeUnmount(() => { serial++; active?.abort() })
 </template>
 
 <style scoped>
-.circle-todos { display: grid; gap: 18px; }
+.circle-todos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
 .todo-hero { display: flex; align-items: center; gap: 16px; padding: clamp(17px, 4vw, 28px); border: 1px solid #e8eae3; border-radius: 20px; background: linear-gradient(120deg, #fff 0%, #f4f6ef 100%); }
 .todo-hero-icon, .todo-empty-icon { display: grid; flex: 0 0 auto; place-items: center; width: 48px; height: 48px; border-radius: 16px; color: #496440; background: #e9efe3; }
 .todo-refresh { flex: 0 0 auto; min-height: 44px; }
 .todo-toolbar { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
-.todo-filter { width: min(100%, 360px); }
+.todo-filter { width: min(100%, 360px); max-width: 100%; flex: 0 1 360px; }
 .todo-count { padding: 0 2px 5px; color: #697361; font-size: 13px; }
 .todo-groups { display: grid; gap: 20px; }
 .todo-group { min-width: 0; }

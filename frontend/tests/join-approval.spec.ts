@@ -200,7 +200,9 @@ test('通知铃铛显示管理待办与申请结果，普通成员不能审批',
     await page.goto('/circles')
     await page.getByRole('button', { name: '查看通知', exact: true }).click()
     const preview = page.getByRole('region', { name: '通知预览', exact: true })
-    await preview.getByRole('button', { name: /^入圈申请/ }).click()
+    await preview.getByRole('button', { name: '筛选', exact: true }).click()
+    await preview.getByRole('combobox', { name: '通知分类', exact: true }).click()
+    await page.getByRole('listbox', { name: '通知分类', exact: true }).getByRole('option', { name: /^入圈申请/ }).click()
     await preview.getByRole('link', { name: /^申请通知朋友 想加入/ }).click()
     await expect(page.getByRole('article', { name: '申请通知朋友的申请' })).toBeVisible()
     await expect(

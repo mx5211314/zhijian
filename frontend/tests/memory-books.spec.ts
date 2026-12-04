@@ -1,3 +1,4 @@
+import { selectOption } from './helpers/select-option'
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 
 async function write(request: APIRequestContext, path: string, data: unknown, method = 'POST') {
@@ -13,7 +14,7 @@ async function write(request: APIRequestContext, path: string, data: unknown, me
 async function choose(page: Page, label: string, name: string) {
   const control = page.getByRole('combobox', { name: label, exact: true })
   if (await control.evaluate((element) => element.tagName === 'SELECT')) {
-    await control.selectOption({ label: name })
+    await selectOption(control, { label: name })
     return
   }
   await control.click()
@@ -94,9 +95,8 @@ test('月度回顾真实生成、编排确认、圈友审核、手机布局与�
     await page.setViewportSize({ width: 390, height: 844 })
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
     await page.screenshot({ path: info.outputPath('memory-book-mobile.png'), fullPage: true })
-    await page
-      .getByRole('combobox', { name: '选择圈友', exact: true })
-      .selectOption(String(friendRecord.author.id))
+    await selectOption(page
+      .getByRole('combobox', { name: '选择圈友', exact: true }), String(friendRecord.author.id))
     await page.getByRole('button', { name: '邀请补充', exact: true }).click()
     await expect(page.locator('.memory-workspace').getByRole('status')).toContainText('邀请已放入')
     const list = await (await friend.get('/api/memory-books')).json()

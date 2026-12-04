@@ -1,0 +1,6 @@
+# 兼容已有服务器，只补充前端构建范围，不覆盖运行配置。
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile

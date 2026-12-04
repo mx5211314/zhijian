@@ -71,7 +71,7 @@ onBeforeUnmount(() => { generation++ })
   <div class="ledger-detail">
     <div class="ledger-detail-nav"><button type="button" class="text-link" @click="emit('back')"><ArrowLeft :size="15" />全部账本</button><button type="button" class="text-link" :disabled="refreshing || busy" @click="refresh"><RefreshCw :size="14" :class="{ spinner: refreshing }" />刷新账本</button></div>
     <header class="paper-panel ledger-hero">
-      <div><p class="ledger-eyebrow">相聚的每一笔，都有着落</p><h2>{{ ledger.title }}</h2><p v-if="ledger.description" class="ledger-description">{{ ledger.description }}</p><p class="ledger-private-note">{{ ledger.participants.length }} 位参与人 · 人民币 · 仅参与人可见</p></div>
+      <div><p class="ledger-eyebrow">相聚的每一笔，都有着落</p><h2 class="feature-title">{{ ledger.title }}</h2><p v-if="ledger.description" class="ledger-description">{{ ledger.description }}</p><p class="ledger-private-note">{{ ledger.participants.length }} 位参与人 · 人民币 · 仅参与人可见</p></div>
       <div class="ledger-hero-total"><span>共同开销</span><strong>¥{{ ledger.total }}</strong><small>{{ activeExpenses.length }} 笔有效开销</small></div>
     </header>
     <p v-if="!writable" class="ledger-notice">圈子已归档，账本和结算记录可继续查看。</p>

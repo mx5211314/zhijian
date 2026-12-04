@@ -1,3 +1,4 @@
+import { selectOption } from './helpers/select-option'
 import { test, expect, type APIRequestContext, type Browser, type Page } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 import { mkdir } from 'node:fs/promises'
@@ -80,7 +81,7 @@ test('作者邀请、圈友认领和建议、作者采纳并确认发布', async
   try {
     await page.goto('/drafts')
     await page.getByRole('link', { name: '共同回忆协作', exact: true }).click()
-    await page.getByLabel('选择共同回忆草稿').selectOption(String(draft.id))
+    await selectOption(page.getByLabel('选择共同回忆草稿'), String(draft.id))
     await expect(page.getByRole('checkbox', { name: /阿寻/ })).toHaveCount(0)
     await page.getByRole('checkbox', { name: /小林/ }).check()
     await page.getByRole('button', { name: '创建协作空间', exact: true }).click()

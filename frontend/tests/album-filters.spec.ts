@@ -1,3 +1,4 @@
+import { selectOption } from './helpers/select-option'
 import { test, expect, type APIRequestContext } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { readFileSync } from 'node:fs'
@@ -72,7 +73,7 @@ test('相册按故事月份与标题筛选，补图同归故事，清除与手�
   await page.getByRole('button', { name: '相册', exact: true }).click()
   const gallery = page.getByRole('list', { name: '圈内照片', exact: true })
   await expect(gallery.getByRole('listitem')).toHaveCount(4)
-  await page.getByLabel('相册时间范围', { exact: true }).selectOption('month')
+  await selectOption(page.getByLabel('相册时间范围', { exact: true }), 'month')
   await page.getByLabel('事情发生月份', { exact: true }).fill('2018-08')
   await expect(gallery.getByRole('listitem')).toHaveCount(2)
   await expect(gallery).toContainText(stories[0]!.title)
@@ -114,7 +115,7 @@ test('相册按故事月份与标题筛选，补图同归故事，清除与手�
   await expect(page.getByLabel('搜索相册故事', { exact: true })).toHaveValue('海边')
   await page.getByRole('button', { name: '清除筛选', exact: true }).click()
   await expect(gallery.getByRole('listitem')).toHaveCount(4)
-  await page.getByLabel('相册时间范围', { exact: true }).selectOption('undated')
+  await selectOption(page.getByLabel('相册时间范围', { exact: true }), 'undated')
   await expect(gallery.getByRole('listitem')).toHaveCount(1)
   await expect(gallery).toContainText(stories[2]!.title)
   await page.getByRole('button', { name: '清除筛选', exact: true }).click()

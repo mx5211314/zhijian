@@ -1,3 +1,4 @@
+import { selectOption } from './helpers/select-option'
 import { test, expect, type APIRequestContext, type Page, type Locator } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 import { readFile, writeFile } from 'node:fs/promises'
@@ -133,6 +134,8 @@ test('断网重开恢复最后文字、照片顺序与说明，联网后由用�
     { name: '秋日.png', mimeType: 'image/png', buffer: second },
   ])
   await expect(editor.locator('[data-organizer-photo]')).toHaveCount(2)
+  for (const summary of await editor.locator('.photo-caption-editor > summary').all()) await summary.click()
+  await editor.getByRole('button', { name: '调整顺序', exact: true }).click()
   await editor.getByLabel('第1张照片说明', { exact: true }).fill('绿叶说明')
   await editor.getByLabel('第2张照片说明', { exact: true }).fill('秋日说明')
   await editor.getByRole('button', { name: '前移第2张照片' }).click()
@@ -190,7 +193,7 @@ test('发布响应丢失后重开锁定正文，沿用原标识确认且只有�
   await ready(page)
   const title = unique('发布响应丢失')
   const editor = await composer(page)
-  await editor.getByLabel('留在哪里').selectOption('self')
+  await selectOption(editor.getByLabel('留在哪里'), 'self')
   await editor.getByRole('textbox', { name: '标题（可以不写）' }).fill(title)
   await editor
     .getByRole('textbox', { name: '今天有什么想留住的？' })
@@ -346,17 +349,24 @@ test('手机入口可打开安装说明，版本更新等待确认并在刷新�
     await page.evaluate(async () => {
       await (await navigator.serviceWorker.getRegistration())!.update()
     })
-    await expect(page.getByText('有新版可用。', { exact: false })).toBeVisible()
+    await expect(page.getByText('有新版可用', { exact: true })).toBeVisible()
     expect(await page.evaluate(() => performance.timeOrigin)).toBe(origin)
-    await context.setOffline(true)
     const editor = await composer(page)
+    await context.setOffline(true)
+    await editor.getByText('更多选项 · 标题、一起写与整理', { exact: true }).click()
     await editor.getByRole('textbox', { name: '标题（可以不写）' }).fill('更新前最后输入')
     await editor
       .getByRole('textbox', { name: '今天有什么想留住的？' })
       .fill('新版刷新后也要恢复的文字')
     await editor.getByRole('button', { name: '关闭', exact: true }).click()
+    await page.getByRole('button', { name: '留在本机并关闭', exact: true }).click()
+    await expect(editor).toHaveCount(0)
+    await expect(page.locator('[data-local-draft-id]')).toHaveCount(1)
     await context.setOffline(false)
-    await page.getByRole('button', { name: '保存本机草稿并刷新', exact: true }).click()
+    const status = page.getByRole('complementary', { name: '写作与应用状态' })
+    await expect(status).toContainText('有本机草稿待同步')
+    await status.getByRole('button', { name: /还有 .* 项状态/ }).click()
+    await page.getByRole('button', { name: '更新并刷新', exact: true }).click()
     await page.waitForFunction((previous) => performance.timeOrigin !== previous, origin)
     const restored = await recover(page)
     await expect(restored.getByRole('textbox', { name: '今天有什么想留住的？' })).toHaveValue(

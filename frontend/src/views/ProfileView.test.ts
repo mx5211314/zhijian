@@ -11,17 +11,20 @@ const mocks = vi.hoisted(() => ({
   changed: vi.fn(),
   message: vi.fn(),
   ask: vi.fn(),
+  openComposer: vi.fn(),
+  routerPush: vi.fn(),
+  circles: [] as { id: number }[],
   auth: { user: { displayName: '阿寻', bio: '日常', avatarColor: 'sage', avatarUrl: '/avatar' } },
 }))
 vi.mock('../stores/auth', () => ({ useAuthStore: () => mocks.auth }))
 vi.mock('../stores/space', () => ({
-  useSpaceStore: () => ({ refreshKey: 0, changed: mocks.changed, message: mocks.message }),
+  useSpaceStore: () => ({ refreshKey: 0, changed: mocks.changed, message: mocks.message, circles: mocks.circles, openComposer: mocks.openComposer }),
 }))
 vi.mock('../stores/confirmation', () => ({ useConfirmationStore: () => ({ ask: mocks.ask }) }))
 vi.mock('../stores/notice', () => ({
   useNoticeStore: () => ({ canManage: false, reset: vi.fn() }),
 }))
-vi.mock('vue-router', () => ({ useRoute: () => ({ query: {} }), useRouter: () => ({}) }))
+vi.mock('vue-router', () => ({ useRoute: () => ({ query: {} }), useRouter: () => ({ push: mocks.routerPush }) }))
 vi.mock('../lib/api', () => ({
   api: mocks,
   errorMessage: (cause: unknown) => (cause instanceof Error ? cause.message : String(cause)),
@@ -35,6 +38,9 @@ vi.mock('../components/BaseModal.vue', () => ({ default: {} }))
 vi.mock('../components/PostCard.vue', () => ({ default: {} }))
 
 type State = {
+  personalTab: Ref<'all' | 'memories' | 'photos'>
+  personalEmpty: Ref<{ title: string; text: string; action: string }>
+  startPersonalRecord: () => void
   edit: Ref<boolean>
   busy: Ref<boolean>
   name: Ref<string>
@@ -103,6 +109,7 @@ function deferred<T>() {
 beforeEach(() => {
   setActivePinia(createPinia())
   vi.clearAllMocks()
+  mocks.circles.length = 0
   mocks.auth.user = reactive({
     displayName: '阿寻',
     bio: '日常',
@@ -122,6 +129,37 @@ afterEach(() => {
 })
 
 describe('个人资料交互回归', () => {
+  it('切换标签与离开页面取消旧列表请求，避免继续占用内容加载连接', async () => {
+    const state = setup()
+    await nextTick()
+    const initial = mocks.feed.mock.calls.at(-1)![1] as AbortSignal
+    state.personalTab.value = 'photos'
+    await nextTick()
+    expect(initial.aborted).toBe(true)
+    const photos = mocks.feed.mock.calls.at(-1)![1] as AbortSignal
+    unmounts.at(-1)!()
+    expect(photos.aborted).toBe(true)
+  })
+  it('按当前标签说明空结果，照片与共同回忆不误称从未记录', async () => {
+    const state = setup()
+    expect(state.personalEmpty.value.title).toBe('你还没留下第一件小事')
+    state.startPersonalRecord()
+    expect(mocks.openComposer).toHaveBeenLastCalledWith('NOTE', 'self')
+    state.personalTab.value = 'photos'
+    expect(state.personalEmpty.value.title).toBe('还没有带照片的记录')
+    expect(state.personalEmpty.value.action).toBe('写一条图文记录')
+    state.startPersonalRecord()
+    expect(mocks.openComposer).toHaveBeenLastCalledWith('NOTE', 'self')
+    state.personalTab.value = 'memories'
+    expect(state.personalEmpty.value.title).toBe('还没有共同回忆')
+    state.startPersonalRecord()
+    expect(mocks.routerPush).toHaveBeenCalledWith('/circles')
+    mocks.circles.push({ id: 7 })
+    state.startPersonalRecord()
+    expect(mocks.openComposer).toHaveBeenLastCalledWith('MEMORY', 7)
+    await nextTick()
+    expect(mocks.feed).toHaveBeenLastCalledWith({ scope: 'mine', cursor: undefined, kind: 'MEMORY' }, expect.any(AbortSignal))
+  })
   it('旧请求失败不能覆盖新请求结果，分页失败保留旧页并记录重试模式', async () => {
     const state = setup()
     await nextTick()
@@ -141,7 +179,7 @@ describe('个人资料交互回归', () => {
     expect(state.posts.value).toEqual([{ id: 1 }])
     mocks.feed.mockResolvedValueOnce({ items: [{ id: 2 }], nextCursor: undefined })
     await state.load(state.retryMore.value)
-    expect(mocks.feed).toHaveBeenLastCalledWith({ scope: 'mine', cursor: 7 })
+    expect(mocks.feed).toHaveBeenLastCalledWith({ scope: 'mine', cursor: 7 }, expect.any(AbortSignal))
     expect(state.posts.value).toEqual([{ id: 1 }, { id: 2 }])
     expect(state.loadError.value).toBe('')
   })

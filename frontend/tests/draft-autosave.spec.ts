@@ -1,3 +1,4 @@
+import { selectOption } from './helpers/select-option'
 import { test, expect, type APIRequestContext, type Locator, type Page } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 
@@ -65,7 +66,7 @@ test('停止输入自动保存，显示保存时间，不发布且列表最近�
   await page.getByRole('button', { name: '写一件小事', exact: true }).click()
   const form = editor(page)
   await expect(body(form)).toBeEnabled()
-  await form.getByLabel('留在哪里').selectOption('self')
+  await selectOption(form.getByLabel('留在哪里'), 'self')
   await form.getByRole('textbox', { name: '标题（可以不写）' }).fill(title)
   await body(form).fill('停止输入后留下的最后一句。')
   await expect(form.locator('[data-cloud-saved-at]')).toContainText('最后云端保存：')

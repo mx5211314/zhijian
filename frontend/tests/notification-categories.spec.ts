@@ -1,3 +1,4 @@
+import { openAccessibility } from './helpers/accessibility'
 import { test, expect, type Page } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 
@@ -45,7 +46,7 @@ test('七类通知可切换，刷新保留分类，手机和大字模式不溢�
     'true',
   )
   await page.screenshot({ path: info.outputPath('categories-desktop.png'), fullPage: true })
-  await page.getByLabel('打开易用设置', { exact: true }).click()
+  await openAccessibility(page)
   await page.getByRole('checkbox', { name: /大字和大按钮/ }).check()
   await page.keyboard.press('Escape')
   for (const width of [1440, 768, 390, 320]) {

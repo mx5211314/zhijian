@@ -6,6 +6,8 @@ import { IMAGE_ACCEPT } from '../lib/image-upload'
 import { coverUrl } from '../lib/format'
 import { circleThemes, circleThemeStyle } from '../lib/circle-appearance'
 import type { CircleAppearance } from '../types'
+import CoverPositionPreview from './CoverPositionPreview.vue'
+import { coverPositionText } from '../lib/cover-position'
 
 const props = defineProps<{
   coverKey: string
@@ -86,30 +88,29 @@ async function upload(event: Event) {
         @change="upload"
       />
     </div>
-    <div class="appearance-preview" data-testid="circle-cover-preview">
-      <img
-        :src="preview"
-        alt="圈子封面预览"
-        :style="{ objectPosition: '50% ' + modelValue.position + '%' }"
-      />
+    <CoverPositionPreview class="appearance-preview" data-testid="circle-cover-preview"
+      :src="preview" alt="圈子封面预览" :model-value="modelValue.position"
+      :disabled="disabled || uploading" @update:model-value="change({ position: $event })">
       <div class="appearance-preview-overlay">
         <span class="appearance-preview-kicker">OUR LITTLE WORLD</span>
         <h3>{{ name?.trim() || '属于我们的地方' }}</h3>
         <span>{{ circleThemes.find((item) => item.key === modelValue.theme)?.label }}</span>
       </div>
-    </div>
+    </CoverPositionPreview>
+    <p class="field-hint">拖动调整位置，也可以用下方滑杆上下微调。</p>
     <label class="field"
       ><span class="field-label flex justify-between gap-2"
-        >调整封面显示位置<span class="field-hint">{{ modelValue.position }}%</span></span
+        >调整封面显示位置</span
       ><input
         type="range"
         min="0"
         max="100"
         :value="modelValue.position"
+        :aria-valuetext="coverPositionText(modelValue.position)"
         :disabled="disabled || uploading"
-        class="w-full accent-[#446b43]"
+        class="cover-position-range w-full accent-[#446b43]"
         @input="change({ position: Number(($event.target as HTMLInputElement).value) })"
-      /><span class="field-hint">左右保持居中，拖动让人物或风景出现在合适的位置。</span></label
+      /><span class="cover-position-directions" aria-hidden="true"><span>照片上部</span><span>照片下部</span></span></label
     >
     <fieldset>
       <legend class="field-label mb-2">选一种属于你们的氛围</legend>

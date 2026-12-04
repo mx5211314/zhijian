@@ -1,0 +1,58 @@
+/* 导航层标题保持一致，记录正文与封面里的阅读字体由各自场景决定。 */
+:root {
+  --page-heading-size: 26px;
+  --feature-heading-size: 22px;
+}
+.page-title {
+  font-family: var(--font-sans);
+  font-size: var(--page-heading-size);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0;
+  margin-block: 12px 8px;
+  overflow-wrap: anywhere;
+}
+.feature-title {
+  font-family: var(--font-sans);
+  font-size: var(--feature-heading-size);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0;
+  margin-block: 6px 8px;
+  color: #35473a;
+  overflow-wrap: anywhere;
+}
+.empty-state.empty-state-quiet {
+  min-height: 0;
+  padding: 28px 8px;
+  gap: 8px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.empty-state.empty-state-quiet p { max-width: 440px; }
+.empty-state.empty-state-message {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 8px;
+}
+.empty-state.empty-state-message h3 { font-size: 14px; font-weight: 500; }
+.circle-list-empty { color: #626f5a; font-size: 14px; line-height: 1.8; padding-block: 28px; }
+.circle-page-shortcuts + .loading + .circle-list-empty { padding-top: 12px; }
+.button.min-h-11, .circle-create-button { min-height: 46px; }
+.cover-position-range { min-height: 44px; cursor: pointer; }
+.cover-position-directions { display: flex; justify-content: space-between; gap: 16px; font-size: 12px; color: #626f5a; }
+/* 这些功能沿用各自容器布局，仅让导航标题使用同一套排版。 */
+#app :is(.memory-heading, .habits-header, .migration-heading, .mood-header, .trash-heading, .admin-header, .feature-page-heading) h1 {
+  font-family: var(--font-sans);
+  font-size: var(--page-heading-size);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0;
+  margin-block: 12px 8px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 640px) {
+  :root { --page-heading-size: 23px; --feature-heading-size: 20px; }
+}
