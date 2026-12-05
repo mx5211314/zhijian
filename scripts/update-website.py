@@ -340,8 +340,10 @@ def update(args):
     save("prepared")
     stopped = switched = sources_changed = False
     try:
-        print("1/4 构建前后端镜像，原站点继续运行；首次下载依赖可能需要数分钟。", flush=True)
-        docker.run(*base, "-f", str(build), "--progress=plain", "build", "backend", "frontend", live=True, timeout=3600)
+        print("1/4 依次构建后端、前端镜像，原站点继续运行；首次下载依赖可能需要数分钟。", flush=True)
+        for service in ("backend", "frontend"):
+            print("正在构建：" + service, flush=True)
+            docker.run(*base, "-f", str(build), "--progress=plain", "build", service, live=True, timeout=3600)
         for item in images.values():
             item["new"] = docker.image(item["image"])
         save("built")

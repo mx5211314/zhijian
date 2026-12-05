@@ -6,7 +6,10 @@ COPY frontend/package.json frontend/package-lock.json frontend/prepare-ocr-asset
 RUN npm ci
 COPY frontend/ ./
 COPY docs/announcement-history.json /source/docs/announcement-history.json
-RUN node node_modules/vue-tsc/bin/vue-tsc.js -b && node node_modules/vite/bin/vite.js build
+# 2GB 主机的默认 Node 堆不足以检查全部 Vue 源码；仅提高构建进程的上限。
+ARG NODE_BUILD_HEAP_MB=1536
+RUN node --max-old-space-size=${NODE_BUILD_HEAP_MB} node_modules/vue-tsc/bin/vue-tsc.js -b
+RUN node --max-old-space-size=${NODE_BUILD_HEAP_MB} node_modules/vite/bin/vite.js build
 
 FROM ${NGINX_IMAGE}
 COPY frontend/deploy/nginx.conf /etc/nginx/conf.d/default.conf

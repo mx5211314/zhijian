@@ -98,10 +98,11 @@ class UpdateFailureTests(unittest.TestCase):
                     nonlocal failed
                     calls.append(args)
                     if "build" in args:
-                        images["test/backend:local"] = "new-backend-image"
-                        if failure == "build":
-                            raise update.UpdateError("模拟构建失败")
-                        images["test/frontend:local"] = "new-frontend-image"
+                        # 单项构建可能先改了镜像标签再报错，回退仍需恢复两项原标签。
+                        service = args[-1]
+                        images["test/" + service + ":local"] = "new-" + service + "-image"
+                        if failure == "build-" + service:
+                            raise update.UpdateError("模拟" + service + "构建失败")
                     elif args[:2] == ("image", "tag"):
                         images[args[3]] = images.get(args[2], args[2])
                     elif args[:1] == ("exec",):
@@ -150,15 +151,19 @@ class UpdateFailureTests(unittest.TestCase):
             self.assertEqual(state["stage"], "rolled-back" if failure else "complete")
             for service in ("backend", "frontend"):
                 self.assertEqual(images["test/" + service + ":local"], ("old-" if failure else "new-") + service + "-image")
+            builds = [call for call in calls if "build" in call]
+            expected = ["backend"] if failure == "build-backend" else ["backend", "frontend"]
+            self.assertEqual([call[call.index("build") + 1:] for call in builds], [(service,) for service in expected])
             for call in calls:
                 self.assertFalse("down" in call or "prune" in call)
                 if "up" in call:
                     self.assertIn("--no-deps", call)
                     self.assertEqual(list(call[:len(base)]), base)
                     self.assertNotEqual(call[-1], "database")
-            if failure == "build":
+            if failure in {"build-backend", "build-frontend"}:
                 self.assertEqual(saved, [])
                 self.assertEqual(switches, [])
+                self.assertFalse(any("stop" in call or "start" in call for call in calls))
             elif failure == "backup":
                 self.assertIn(("start", "old-backend"), calls)
                 self.assertEqual(switches, [])
@@ -171,8 +176,11 @@ class UpdateFailureTests(unittest.TestCase):
     def test_success_preserves_all_original_configuration_and_volumes(self):
         self.check_update(None)
 
-    def test_build_failure_restores_image_labels_without_touching_running_services(self):
-        self.check_update("build")
+    def test_backend_build_failure_restores_labels_without_building_frontend_or_stopping_services(self):
+        self.check_update("build-backend")
+
+    def test_frontend_build_failure_restores_both_labels_without_stopping_services(self):
+        self.check_update("build-frontend")
 
     def test_backup_failure_restarts_original_backend_without_switching(self):
         self.check_update("backup")

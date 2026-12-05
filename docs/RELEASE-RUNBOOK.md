@@ -26,6 +26,16 @@
 
 关闭本机代理通常不会改变服务器的 Maven 下载路径；如需临时清除服务器当前终端的代理变量，可执行 `unset HTTP_PROXY HTTPS_PROXY ALL_PROXY http_proxy https_proxy all_proxy`。这不会修改 Docker 守护进程的代理配置。
 
+### 前端构建报 JavaScript heap out of memory
+
+2026-12-05 的 2GB 服务器更新在前端构建时触及 Node 约 960MB 的默认堆上限，日志包含 `FATAL ERROR: Ineffective mark-compacts near heap limit Allocation failed - JavaScript heap out of memory` 和退出码 134。后端镜像已构建成功，更新脚本恢复了旧镜像标签，尚未切换网站。
+
+前端 Docker 构建为类型检查和 Vite 打包分别设置 1536MiB 的 Node 老生代堆上限；可通过构建参数 `NODE_BUILD_HEAP_MB` 调整。该参数仅用于构建阶段，不给运行中的 Nginx 设置 Node 参数。两步分开执行，以便从日志区分失败阶段，并复用已通过的类型检查缓存。2GB 主机仍需给系统和运行中的服务预留内存，已有交换空间可以协助构建，不应直接把堆设为全部物理内存。
+
+`scripts/update-website.py` 按后端、前端顺序分别构建，避免两项构建同时占用资源。任一步失败都在暂停后端和备份业务数据前恢复旧镜像标签；只有两项构建通过才继续备份、切换及健康检查。服务器重试必须同时使用修复后的 `frontend/Dockerfile` 和更新脚本，重新生成源码更新包；不要直接重跑旧更新包。
+
+本次验证：更新脚本 8 项回归通过，覆盖后端构建失败、前端构建失败、备份失败、切换失败及成功路径。与服务器同一摘要的 Node 24 Alpine 镜像完成 Docker 构建；随后在 2GiB 内存、3GiB 内存与交换空间合计上限、2 CPU 的独立容器内，以 1536MiB 堆上限强制重跑完整类型检查和 Vite 打包，均通过，cgroup 记录峰值 1316605952 字节（约 1.23GiB）。1422 文件更新包已校验包含新 Dockerfile 及更新脚本；证据保留在本机 `runtime/frontend-heap-fix-*.log`。实际服务器仍需执行更新并通过健康检查。
+
 ## 上线前人工配置
 
 - 确定实际域名、HTTPS 终止位置和网络访问范围；外层代理必须覆盖客户端自报的转发头。当前内层 Nginx 会覆盖 X-Forwarded-For。需要准确客户 IP 时，由维护者按实际代理地址配置可信 real_ip 来源，不能信任任意外部地址。
