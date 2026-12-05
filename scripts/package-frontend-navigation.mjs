@@ -8,17 +8,25 @@ import { fileURLToPath } from 'node:url'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const run = promisify(execFile)
-const directory = resolve(root, 'runtime/frontend-navigation-update-20261203')
+const desktopClarity = process.argv.includes('--desktop-clarity')
+const packageName = desktopClarity ? 'frontend-desktop-clarity-20261205' : 'frontend-navigation-update-20261203'
+const directory = resolve(root, 'runtime/' + packageName)
 const staging = resolve(directory, 'payload-' + randomUUID())
-const filename = 'frontend-navigation-update-20261203.tar.gz'
+const filename = packageName + '.tar.gz'
 const files = [
-  'compose.frontend-build.yml',
   'docs/announcement-history.json',
-  'docs/NAVIGATION-PERFORMANCE.md',
-  'docs/FRONTEND-NAVIGATION-SYNC.md',
   'scripts/build-frontend.mjs',
   'scripts/frontend-release.mjs',
   'scripts/package-frontend-navigation.mjs',
+  ...(desktopClarity ? [
+    'docs/DESKTOP-CLARITY-20261205.md',
+    'docs/DESKTOP-CLARITY-SYNC-20261205.md',
+    'scripts/update-frontend-clarity.sh',
+  ] : [
+    'compose.frontend-build.yml',
+    'docs/NAVIGATION-PERFORMANCE.md',
+    'docs/FRONTEND-NAVIGATION-SYNC.md',
+  ]),
 ]
 const frontendFiles = [
   'Dockerfile', 'Dockerfile.dockerignore', '.dockerignore', '.prettierrc.json',
@@ -70,7 +78,15 @@ await writeFile(resolve(directory, filename.replace('.tar.gz', '.sha256')), sha2
 await writeFile(resolve(directory, 'files.json'), JSON.stringify(manifest, null, 2) + '\n')
 await writeFile(resolve(directory, 'package-result.json'), JSON.stringify({
   filename, sha256, bytes: archive.length, files: manifest.length,
-  dateBasis: '2026-12-03 Asia/Shanghai client context',
+  dateBasis: (desktopClarity ? '2026-12-05' : '2026-12-03') + ' Asia/Shanghai client context',
   scope: '当前前端工作区快照；不含后端和运行数据',
 }, null, 2) + '\n')
+if (desktopClarity) {
+  for (const [source, target] of [
+    ['scripts/update-frontend-clarity.sh', 'update-frontend-clarity.sh'],
+    ['docs/DESKTOP-CLARITY-SYNC-20261205.md', 'README.md'],
+  ]) {
+    await writeFile(resolve(directory, target), (await readFile(resolve(root, source), 'utf8')).replaceAll('\r\n', '\n'))
+  }
+}
 console.log(JSON.stringify({ output, sha256, bytes: archive.length, files: manifest.length }))

@@ -2,11 +2,9 @@
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import {
-  Bell,
   Bookmark,
   BookOpen,
   Check,
-  ChevronRight,
   CircleAlert,
   CheckCheck,
   Compass,
@@ -47,7 +45,6 @@ import SignedOutScreen from './components/SignedOutScreen.vue'
 import WritingStatus from './components/WritingStatus.vue'
 import AccountSecurityNotice from './components/AccountSecurityNotice.vue'
 import SiteMaintenanceNotice from './components/SiteMaintenanceNotice.vue'
-import AccessibilitySettings from './components/AccessibilitySettings.vue'
 import AppUtilities from './components/AppUtilities.vue'
 import FeedbackErrors from './components/FeedbackErrors.vue'
 import { useOperationFeedback } from './composables/use-operation-feedback'
@@ -74,11 +71,6 @@ useBottomNavigation(mobileNavigation)
 
 const auth = useAuthStore()
 const route = useRoute()
-const compactHeaderQuery = window.matchMedia('(max-width: 1000px)')
-const compactHeader = ref(compactHeaderQuery.matches)
-function updateCompactHeader(event: MediaQueryListEvent) { compactHeader.value = event.matches }
-compactHeaderQuery.addEventListener('change', updateCompactHeader)
-onBeforeUnmount(() => compactHeaderQuery.removeEventListener('change', updateCompactHeader))
 const mobileSearchOpen = ref(false)
 const topbarSearchInput = ref<HTMLInputElement>()
 const space = useSpaceStore()
@@ -290,14 +282,14 @@ const navigation = computed(() => [
   { path: '/', label: '我们的日常', icon: House },
   { path: '/circles', label: '我的圈子', icon: Users },
   { path: '/memories', label: '共同回忆', icon: BookOpen },
-  { path: '/notifications', label: '通知中心', icon: Bell },
-  { path: '/messages', label: '私信', icon: MessageCircle },
 ])
 const secondaryNavigation = computed(() => [
-  { label: '记录与协作', items: [
-    { path: '/circle-todos', label: '圈子待办', icon: CheckCheck },
+  { label: '我的记录', items: [
     { path: '/drafts', label: '我的草稿', icon: FilePenLine },
     { path: '/saved', label: '我的收藏', icon: Bookmark },
+  ] },
+  { label: '更多工具', items: [
+    { path: '/circle-todos', label: '圈子待办', icon: CheckCheck },
     { path: '/relationships', label: '关系档案', icon: Heart },
   ] },
   { label: '发现与帮助', items: [
@@ -336,19 +328,7 @@ const memorySection = computed(() =>
   route.path.startsWith('/draft-collaborations') ||
   (route.path === '/capsules' && typeof route.query.circle !== 'string'),
 )
-const friends = computed(() =>
-  [
-    ...new Map(
-      space.circles
-        .flatMap((c) => c.members)
-        .filter((u) => u.id !== auth.user?.id)
-        .map((u) => [u.id, u]),
-    ).values(),
-  ].slice(0, 5),
-)
-const showRecent = computed(() => ['/', '/memories'].includes(route.path) && homepage.recent.length > 0)
-const showFriends = computed(() => route.path === '/' && friends.value.length > 0)
-const showRightRail = computed(() => showRecent.value || showFriends.value)
+const readingPage = computed(() => ['/', '/memories', '/saved'].includes(route.path))
 const sectionTitle = computed(() => route.meta.title ?? '我们的日常')
 async function logout() {
   const report = reportFailure.capture()
@@ -482,7 +462,7 @@ watch(
           ></RouterLink
         >
       <div class="sidebar-label">
-        <span>那些小圈子</span
+        <span>常用圈子</span
         ><button
           class="icon-button sidebar-create-circle"
           aria-label="创建圈子"
@@ -514,13 +494,23 @@ watch(
           <component :is="item.icon" :size="18" aria-hidden="true" /><span class="nav-label">{{ item.label }}</span>
         </RouterLink>
       </details>
+      <details v-if="homepage.recent.length" class="sidebar-nav-group sidebar-recent">
+        <summary>最近浏览</summary>
+        <p class="sidebar-recent-note">仅自己可见</p>
+        <button v-for="post in homepage.recent.slice(0, 5)" :key="post.postId"
+          type="button" class="sidebar-recent-item"
+          :aria-label="'打开最近浏览：' + (post.title || post.snippet || '一条日常记录')"
+          @click="space.postId = post.postId">
+          {{ post.title || post.snippet || '一条日常记录' }}
+        </button>
+      </details>
       </nav>
       <div class="sidebar-account" v-if="auth.user">
         <RouterLink to="/profile"><Avatar :user="auth.user" :size="35" /></RouterLink
         ><RouterLink to="/profile" class="account-name flex-1 min-w-0"
           ><div class="text-[12px] text-[#4e5f42] truncate">{{ auth.user.displayName }}</div>
           <div class="text-[11px] text-[#6b6e5e] mt-0.5">去我的小空间</div></RouterLink
-        ><button type="button" class="sidebar-logout" @click="logout">
+        ><button type="button" class="sidebar-logout" aria-label="退出登录" title="退出登录" @click="logout">
           <LogOut :size="17" /><span>退出登录</span>
         </button>
       </div>
@@ -528,7 +518,6 @@ watch(
     <div class="workspace">
       <header class="topbar">
         <div class="min-w-0">
-          <div class="topbar-greeting">日子慢慢，朋友常在。</div>
           <div class="topbar-title">{{ sectionTitle }}</div>
         </div>
         <div class="topbar-actions flex items-center gap-4 max-sm:gap-2">
@@ -573,8 +562,7 @@ watch(
               ><MessageCircle :size="19" aria-hidden="true" /><span>私信</span></RouterLink>
           </nav>
           <NotificationPreview />
-          <AccessibilitySettings v-if="!compactHeader" />
-          <AppUtilities v-else />
+          <AppUtilities />
           <RouterLink
             v-if="auth.user"
             to="/profile"
@@ -584,7 +572,7 @@ watch(
           /></RouterLink>
         </div>
       </header>
-      <div class="content-layout" :class="{ 'content-layout-single': !showRightRail }">
+      <div class="content-layout content-layout-single" :class="{ 'content-layout-reading': readingPage }">
         <main id="main-content" ref="mainContent" tabindex="-1" class="main-column" :class="{ 'main-column-compact': route.path === '/' }">
           <AccountSecurityNotice :key="auth.user.id" />
           <WritingStatus inline />
@@ -607,48 +595,6 @@ watch(
           <FeedbackErrors />
           <RouterView />
         </main>
-        <aside v-if="showRightRail" class="right-rail" aria-label="最近浏览与圈内朋友">
-          <section v-if="showRecent" class="paper-panel rail-panel" aria-labelledby="rail-recent-heading">
-            <div class="section-heading">
-              <h2 id="rail-recent-heading">最近浏览</h2>
-              <span class="rail-privacy-note">仅自己可见</span>
-            </div>
-            <div v-if="homepage.recent.length" class="rail-recent-list">
-              <button
-                v-for="post in homepage.recent.slice(0, 5)"
-                :key="post.postId"
-                type="button"
-                class="rail-recent-item"
-                :aria-label="'打开最近浏览：' + (post.title || post.snippet || '一条日常记录')"
-                @click="space.postId = post.postId"
-              >
-                <strong>{{ post.title || post.snippet || '一条日常记录' }}</strong>
-                <span>{{ post.circleName || '仅自己可见' }}</span>
-              </button>
-            </div>
-          </section>
-          <section v-if="showFriends" class="paper-panel rail-panel" aria-labelledby="rail-friends-heading">
-            <div class="section-heading">
-              <h2 id="rail-friends-heading">圈内朋友</h2>
-              <RouterLink to="/circles" class="text-link">
-                查看圈子<ChevronRight :size="13" />
-              </RouterLink>
-            </div>
-            <div v-if="friends.length" class="rail-friends-list">
-              <div v-for="friend in friends" :key="friend.id" class="rail-friend">
-                <Avatar :user="friend" :size="34" />
-                <span>{{ friend.displayName }}</span>
-              </div>
-            </div>
-            <p class="rail-friend-note">来自你有权限查看的共同圈子，不代表在线状态。</p>
-            <RouterLink to="/circles" class="text-link rail-circle-link">
-              <Users :size="14" />管理我的圈子
-            </RouterLink>
-          </section>
-          <footer class="rail-footer">
-            <span>之间 · 从朋友开始的分享空间</span><br /><span v-if="auth.config.demo">本地开发版 · 人物与记录均为示例</span><span v-else>私密内测 · 仅邀请加入</span>
-          </footer>
-        </aside>
       </div>
     </div>
     <nav ref="mobileNavigation" class="mobile-nav" aria-label="移动导航">

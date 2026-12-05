@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 import { Search, SlidersHorizontal, X } from '@lucide/vue'
 import { api, errorMessage } from '../lib/api'
 import type { ContentFilters } from '../types'
@@ -15,6 +15,36 @@ const emit = defineEmits<{
 }>()
 const space = useSpaceStore()
 const history = useRecentSearchStore()
+const searchInput = ref<HTMLInputElement>()
+const historyOpen = ref(false)
+const filterId = useId()
+function leaveSearch(event: FocusEvent) {
+  if (event.relatedTarget instanceof Node && (event.currentTarget as HTMLElement).contains(event.relatedTarget)) return
+  historyOpen.value = false
+}
+function closeHistory() {
+  searchInput.value?.focus({ preventScroll: true })
+  historyOpen.value = false
+}
+function searchFocused() {
+  historyOpen.value = true
+  void history.load()
+}
+function searchKeydown(event: KeyboardEvent) {
+  if (event.key !== 'Escape' || !historyOpen.value) return
+  event.preventDefault()
+  event.stopPropagation()
+  closeHistory()
+}
+function chooseRecent(word: string) {
+  // 关键词会重新排序；先把焦点交回输入框，避免旧按钮移动时误收起列表。
+  searchInput.value?.focus({ preventScroll: true })
+  choose(word)
+}
+function forgetRecent(word?: string) {
+  searchInput.value?.focus({ preventScroll: true })
+  void history.forget(word)
+}
 onMounted(() => { void history.load() })
 const { text, input, submit, choose, compositionStart, compositionEnd } = useSearchInput(
   () => props.keyword, value => { if (value !== props.keyword) emit('update:keyword', value) },
@@ -40,6 +70,9 @@ const authorOptions = computed(() => [
   ...authors.value.map((author) => ({ value: String(author.id), label: author.displayName })),
 ])
 const selectedRecent = computed(() => props.keyword.trim())
+const scopeSummary = computed(() => props.modelValue.circleId
+  ? circleOptions.value.find(item => item.value === String(props.modelValue.circleId))?.label ?? '指定圈子'
+  : props.scope === 'saved' ? '搜索我的收藏' : '搜索我的记录与圈子')
 const searchScope = computed(() => {
   const circle = props.modelValue.circleId
     ? circleOptions.value.find(item => item.value === String(props.modelValue.circleId))?.label ?? '指定圈子'
@@ -98,7 +131,8 @@ function clearCondition(key: string) {
 }
 </script>
 <template>
-  <section class="content-search paper-panel" aria-label="记录搜索与筛选">
+  <section class="content-search paper-panel" aria-label="记录搜索与筛选"
+    @focusout="leaveSearch" @keydown="searchKeydown">
     <form
       class="content-search-row"
       role="search"
@@ -106,11 +140,12 @@ function clearCondition(key: string) {
     >
       <label class="content-search-input"
         ><Search :size="16" aria-hidden="true" /><input
+          ref="searchInput"
           :value="text"
           @input="input"
           @compositionstart="compositionStart"
           @compositionend="compositionEnd"
-          @focus="history.load()"
+          @focus="searchFocused"
           type="search"
           autocomplete="off"
           maxlength="100"
@@ -120,25 +155,30 @@ function clearCondition(key: string) {
       <button type="submit" class="button button-primary content-search-submit">搜索</button>
     </form>
     <div class="content-search-toolbar">
-      <p class="content-search-scope" aria-live="polite"><span>搜索范围：</span>{{ searchScope }}</p>
+      <details v-if="opened || activeCount || memoryOnly || scope === 'saved'" class="content-search-scope">
+        <summary>{{ scopeSummary }}<span class="sr-only">，查看搜索范围</span></summary>
+        <p><span>搜索范围：</span>{{ searchScope }}</p>
+      </details>
       <button
         type="button"
         class="button content-filter-toggle"
         :aria-expanded="opened"
+        :aria-controls="filterId"
         :aria-label="'筛选' + (activeCount ? '，' + activeCount + ' 项条件已生效' : '')"
         @click="opened = !opened"
       >
         <SlidersHorizontal :size="14" />筛选{{ activeCount ? ' · ' + activeCount : '' }}
       </button>
     </div>
-    <div v-if="history.keywords.length" class="content-search-recent" aria-label="最近搜索，仅本人可见">
+    <div v-if="historyOpen && history.keywords.length" class="content-search-recent" aria-label="最近搜索，仅本人可见">
       <div class="content-search-recent-heading"><span>最近搜索 · 仅本人可见</span>
-        <button type="button" class="text-link" :disabled="history.busy" @click="history.forget()">清空最近搜索</button>
+        <button type="button" class="text-link" @click="closeHistory">收起</button>
+        <button type="button" class="text-link" :disabled="history.busy" @click="forgetRecent()">清空最近搜索</button>
       </div>
       <ul class="content-search-recent-list">
         <li v-for="word in history.keywords" :key="word">
-          <button type="button" :class="{ selected: selectedRecent === word }" :aria-label="'搜索：' + word" :aria-pressed="selectedRecent === word" @click="choose(word)">{{ word }}</button>
-          <button type="button" :aria-label="'删除最近搜索：' + word" :disabled="history.busy" @click="history.forget(word)">×</button>
+          <button type="button" :class="{ selected: selectedRecent === word }" :aria-label="'搜索：' + word" :aria-pressed="selectedRecent === word" @click="chooseRecent(word)">{{ word }}</button>
+          <button type="button" :aria-label="'删除最近搜索：' + word" :disabled="history.busy" @click="forgetRecent(word)">×</button>
         </li>
       </ul>
     </div>
@@ -153,7 +193,7 @@ function clearCondition(key: string) {
       </div>
       <button type="button" class="text-link content-search-clear-all" @click="choose(''); emit('update:modelValue', {})">全部清除</button>
     </div>
-    <div v-if="opened" class="content-filter-fields">
+    <div v-if="opened" :id="filterId" class="content-filter-fields">
       <FilterSelect
         :model-value="String(modelValue.circleId ?? '')"
         label="按圈子筛选"

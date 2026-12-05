@@ -67,8 +67,9 @@ test('快速连续点头像与左侧导航不等待已离开的页面请求', as
     await expect(page).toHaveURL(/\/profile$/)
     await page.locator('.sidebar nav a[href="/circles"]').click()
     await expect(page).toHaveURL(/\/circles$/)
-    await page.locator('.sidebar nav a[href="/notifications"]').click()
-    await expect(page).toHaveURL(/\/notifications$/)
+    await page.locator('.notification-trigger').click()
+    await page.locator('.notification-preview-all').click()
+    await expect(page).toHaveURL(/\/notifications(?:\?|$)/)
     await page.locator('.sidebar nav a[href="/"]').click()
     await expect(page).toHaveURL(new RegExp('/$'))
   } finally { finish() }

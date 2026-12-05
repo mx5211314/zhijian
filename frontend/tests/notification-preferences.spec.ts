@@ -40,15 +40,16 @@ test('关闭提醒后消息仍未读可查看，恢复分类和渠道立即恢�
     kind: 'NOTE', visibility: 'CIRCLE', circleId: circle.id, title: '提醒留存验收 ' + randomUUID().slice(0, 8),
     body: '保留消息与未读状态', timeLabel: '', location: '', linkUrl: '', mediaIds: [],
   })
+  const commentBody = '关闭提醒仍然能看到这句留言 ' + post.id
   const friend = await playwright.request.newContext({ baseURL })
   try {
     await write(friend, 'post', '/api/auth/login', { username: 'xiaolin', password: 'Between2026!' })
-    await write(friend, 'post', `/api/posts/${post.id}/comments`, { body: '关闭提醒仍然能看到这句留言' })
+    await write(friend, 'post', `/api/posts/${post.id}/comments`, { body: commentBody })
     const notifications = await (await page.request.get('/api/notifications')).json()
     const message = notifications.find((item: { postId: number }) => item.postId === post.id)
     expect(message.read).toBe(false)
     await page.goto('/notifications?tab=responses')
-    await expect(page.getByText('关闭提醒仍然能看到这句留言', { exact: true })).toBeVisible()
+    await expect(page.getByText(commentBody, { exact: true })).toBeVisible()
     await page.getByRole('button', { name: '提醒设置', exact: true }).click()
     const panel = page.getByRole('dialog', { name: '提醒设置', exact: true })
     await panel.getByRole('switch', { name: '评论提醒', exact: true }).uncheck()
@@ -57,6 +58,7 @@ test('关闭提醒后消息仍未读可查看，恢复分类和渠道立即恢�
     expect((await (await page.request.get('/api/notifications/attention')).json()).responseIds).not.toContain(message.id)
     expect((await (await page.request.get('/api/notifications')).json()).find((item: { id: number }) => item.id === message.id).read).toBe(false)
     await panel.getByRole('switch', { name: '评论提醒', exact: true }).check()
+    await panel.getByRole('button', { name: '接收方式', exact: true }).click()
     await panel.getByRole('switch', { name: '站内提醒', exact: true }).uncheck()
     await panel.getByRole('button', { name: '保存提醒设置', exact: true }).click()
     await expect(panel.getByRole('button', { name: '保存提醒设置', exact: true })).toBeDisabled()
@@ -66,8 +68,8 @@ test('关闭提醒后消息仍未读可查看，恢复分类和渠道立即恢�
     await expect(panel.getByRole('button', { name: '保存提醒设置', exact: true })).toBeDisabled()
     expect((await (await page.request.get('/api/notifications/attention')).json()).responseIds).toContain(message.id)
     await panel.getByRole('button', { name: '关闭', exact: true }).click()
-    await expect(page.locator('.sidebar .nav-link[href="/notifications"] .badge')).toBeVisible()
-    await expect(page.getByText('关闭提醒仍然能看到这句留言', { exact: true })).toBeVisible()
+    await expect(page.locator('.notification-trigger .notification-count')).toBeVisible()
+    await expect(page.getByText(commentBody, { exact: true })).toBeVisible()
   } finally {
     await friend.dispose()
     await write(page.request, 'delete', `/api/posts/${post.id}`)

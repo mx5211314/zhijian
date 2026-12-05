@@ -42,7 +42,7 @@ async function fits(page: Page, dialog: Locator, width: number) {
   else { expect(box!.width).toBeLessThan(1000); expect(box!.height).toBeLessThan(900) }
 }
 test.beforeEach(async ({ page, baseURL }) => {
-  expect(baseURL).toBe('http://127.0.0.1:5199')
+  expect(['http://127.0.0.1:5199', 'http://127.0.0.1:5174']).toContain(baseURL)
   const config = await (await page.request.get('/api/auth/config')).json()
   expect(config.demo).toBe(true)
   await write(page.request, '/auth/login', { username: config.username, password: config.password })
@@ -161,7 +161,7 @@ test('零事项不显示进度与筛选，添加首项后恢复，清空后回�
   expect((await (await page.request.get(`/api/circles/${circle.id}/checklists/${list.id}`)).json()).list.totalCount).toBe(0)
 })
 
-test('新用户空右栏让出空间，最近浏览有内容才出现，任务页面不展示右栏', async ({ page }) => {
+test('新用户与任务页保持单列，最近浏览按需从侧栏打开', async ({ page }) => {
   const suffix = randomUUID().slice(0, 8)
   await write(page.request, '/auth/register', { username: 'expect_' + suffix, password: 'Expect2026!', confirmPassword: 'Expect2026!', displayName: '体验验证' })
   await page.setViewportSize({ width: 1440, height: 900 })
@@ -179,9 +179,9 @@ test('新用户空右栏让出空间，最近浏览有内容才出现，任务�
     await hit(detail.getByRole('button', { name: '关闭', exact: true }))
   }
   await detail.getByRole('button', { name: '关闭', exact: true }).click()
-  await expect(page.locator('.right-rail')).toBeVisible()
-  await expect(page.locator('#rail-friends-heading')).toHaveCount(0)
-  await expect(page.locator('#rail-recent-heading')).toBeVisible()
+  await expect(page.locator('.right-rail')).toHaveCount(0)
+  await page.locator('.sidebar-recent > summary').click()
+  await expect(page.locator('.sidebar-recent-item')).toContainText('阅读动作-' + suffix)
   for (const path of ['/drafts', '/circles', '/profile', '/circle-todos']) {
     await page.goto(path)
     await expect(page.locator('.right-rail')).toHaveCount(0)

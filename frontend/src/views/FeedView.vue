@@ -25,7 +25,6 @@ import ContentSearchFilters from '../components/ContentSearchFilters.vue'
 import BookmarkFolders from '../components/BookmarkFolders.vue'
 import BookmarkMover from '../components/BookmarkMover.vue'
 import PostCard from '../components/PostCard.vue'
-import Avatar from '../components/Avatar.vue'
 import EmptyState from '../components/EmptyState.vue'
 import ListPlaceholder from '../components/ListPlaceholder.vue'
 import HomepagePersonalization from '../components/HomepagePersonalization.vue'
@@ -321,12 +320,7 @@ function deleted(id: number) {
       </button>
     </div>
   </section>
-  <template v-if="!memories && !saved && !space.search && !accessibility.preferences.simpleHome"
-    ><section class="hero home-hero">
-      <h1 class="home-main-title">把我们的小事，<br />慢慢记下来。</h1>
-    </section>
-  </template>
-  <header v-else-if="memories || saved || space.search" class="mb-6 pt-2">
+  <header v-if="memories || saved || space.search" class="mb-6 pt-2">
     <h1 class="page-title mt-3">
       {{ saved ? '想再看一遍的小事' : memories ? '有些回忆，我们一起写' : '找到了哪些回忆？' }}
     </h1>
@@ -354,18 +348,14 @@ function deleted(id: number) {
     class="paper-panel quick-composer"
     aria-label="快捷发布"
   >
-    <Avatar v-if="auth.user" :user="auth.user" :size="34" />
+    <div class="home-intro">
+      <h1 id="home-record-heading">最近动态</h1>
+      <p>看看朋友的近况，记下自己的生活。</p>
+    </div>
     <button class="compose-prompt" aria-label="写下今天的故事" @click="space.openComposer()">
-      <span class="compose-prompt-copy">今天，想记点什么？</span>
-      <span class="compose-prompt-action"><Plus :size="16" aria-hidden="true" />记一下</span>
+      <span class="compose-prompt-action"><Plus :size="17" aria-hidden="true" />写记录</span>
     </button>
   </section>
-  <div
-    v-if="route.path === '/' && !space.search && !accessibility.preferences.simpleHome"
-    class="home-feed-heading"
-  >
-    <h2 id="home-record-heading">我们留下的日常</h2>
-  </div>
   <BookmarkFolders
     v-if="saved"
     v-model="folder"

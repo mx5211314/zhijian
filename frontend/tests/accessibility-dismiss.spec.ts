@@ -10,7 +10,7 @@ test.beforeEach(async ({ page }) => {
   })
   await expect(login).toBeOK()
   await page.goto('/')
-  await expect(page.getByLabel('打开易用设置', { exact: true })).toBeVisible()
+  await expect(page.getByLabel('更多功能', { exact: true })).toBeVisible()
 })
 
 function settings(page: Page) {
@@ -22,7 +22,7 @@ function settings(page: Page) {
 
 test('桌面点击外部关闭，内部设置保留展开与保存，Esc 返回入口焦点', async ({ page }) => {
   const { trigger, panel } = settings(page)
-  await trigger.click()
+  await openAccessibility(page)
   await expect(panel).toBeVisible()
   const contrast = panel.getByRole('checkbox', { name: /高对比度/ })
   await contrast.check()
@@ -31,7 +31,7 @@ test('桌面点击外部关闭，内部设置保留展开与保存，Esc 返回�
   await expect(panel).toContainText('偏好保存在此设备。')
   await page.locator('.topbar-title').click()
   await expect(panel).toBeHidden()
-  await trigger.click()
+  await openAccessibility(page)
   await expect(contrast).toBeChecked()
   await contrast.uncheck()
   await page.keyboard.press('Escape')
@@ -39,20 +39,20 @@ test('桌面点击外部关闭，内部设置保留展开与保存，Esc 返回�
   await expect(trigger).toBeFocused()
   await trigger.press('Enter')
   await expect(panel).toBeVisible()
-  await trigger.click()
+  await openAccessibility(page)
   await expect(panel).toBeHidden()
 })
 
 test('与通知交替打开只显示一个面板，点击通知外部可以关闭', async ({ page }) => {
-  const { trigger, panel } = settings(page)
+  const { panel } = settings(page)
   const bell = page.getByRole('button', { name: '查看通知', exact: true })
   const notices = page.locator('#notification-preview-panel')
-  await trigger.click()
+  await openAccessibility(page)
   await expect(panel).toBeVisible()
   await bell.click()
   await expect(panel).toBeHidden()
   await expect(notices).toBeVisible()
-  await trigger.click()
+  await openAccessibility(page)
   await expect(notices).toBeHidden()
   await expect(panel).toBeVisible()
   await bell.click()
@@ -63,8 +63,8 @@ test('与通知交替打开只显示一个面板，点击通知外部可以关�
 })
 
 test('路由切换收起易用设置，设备偏好保持', async ({ page }) => {
-  const { trigger, panel } = settings(page)
-  await trigger.click()
+  const { panel } = settings(page)
+  await openAccessibility(page)
   await panel.getByRole('checkbox', { name: /大字和大按钮/ }).check()
   // 从地址历史触发路由切换，不先用外部点击关闭面板。
   await page.evaluate(() => {
@@ -73,7 +73,7 @@ test('路由切换收起易用设置，设备偏好保持', async ({ page }) => 
   })
   await expect(page).toHaveURL(/[/]profile$/)
   await expect(panel).toBeHidden()
-  await trigger.click()
+  await openAccessibility(page)
   await expect(panel.getByRole('checkbox', { name: /大字和大按钮/ })).toBeChecked()
 })
 

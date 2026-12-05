@@ -126,6 +126,7 @@ test('公开分享链接复用 HTTP 兼容复制', async ({ page }) => {
   expect(created.ok()).toBe(true)
   const post = await created.json()
   await page.goto('/profile')
+  await page.locator('[data-post-id="' + post.id + '"] summary[aria-label="记录更多操作"]').click()
   await page
     .locator('[data-post-id="' + post.id + '"]')
     .getByRole('button', { name: '创建公开链接', exact: true })

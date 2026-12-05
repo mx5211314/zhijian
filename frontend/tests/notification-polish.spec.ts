@@ -43,18 +43,20 @@ test('通知选中位置稳定，圆角焦点与排序支持键盘，桌面和�
   })
   await page.setViewportSize({ width: 1440, height: 1000 })
   await page.goto('/')
-  const link = page.locator('.sidebar .nav-link[href="/notifications"]')
-  await expect(link.locator('.badge')).toBeVisible()
+  const link = page.locator('.notification-trigger')
+  await expect(link.locator('.notification-count')).toBeVisible()
   async function positions() {
     return Promise.all(
-      [link.locator('svg'), link.locator('.nav-label'), link.locator('.badge')].map((part) =>
+      [link.locator('svg'), link.locator('.notification-label'), link.locator('.notification-count')].map((part) =>
         part.boundingBox(),
       ),
     )
   }
   const before = await positions()
   await link.click()
-  await expect(link).toHaveAttribute('aria-current', 'page')
+  await page.locator('.notification-preview-shortcuts').getByRole('button', { name: '系统公告', exact: true }).click()
+  await page.locator('.notification-preview-all').click()
+  await expect(page).toHaveURL(/notifications/)
   const after = await positions()
   for (let i = 0; i < before.length; i++) {
     expect(Math.abs(after[i]!.x - before[i]!.x)).toBeLessThan(1)
@@ -92,7 +94,7 @@ test('通知选中位置稳定，圆角焦点与排序支持键盘，桌面和�
         .all()) {
         expect((await tab.boundingBox())!.height).toBeGreaterThanOrEqual(44)
         expect(await tab.evaluate((node) => node.scrollWidth <= node.clientWidth + 1)).toBe(true)
-        expect(await tab.evaluate((node) => getComputedStyle(node).whiteSpace)).toBe('nowrap')
+        expect(await tab.evaluate((node) => node.scrollHeight <= node.clientHeight + 1)).toBe(true)
       }
     }
   }
@@ -103,6 +105,8 @@ test('通知选中位置稳定，圆角焦点与排序支持键盘，桌面和�
   await openAccessibility(page)
   await page.getByRole('checkbox', { name: /高对比度/ }).check()
   await page.keyboard.press('Escape')
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: '展开搜索', exact: true }).click()
   await search.click()
   expect(await search.evaluate((node) => getComputedStyle(node).outlineStyle)).toBe('solid')
   await page.emulateMedia({ forcedColors: 'active' })

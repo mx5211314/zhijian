@@ -49,6 +49,7 @@ test('分享预览的发现授权默认关闭，可独立加入和撤回', async
   const post = await publish(page.request, title, false)
   await page.goto('/profile')
   const card = page.locator('[data-post-id="' + post.id + '"]')
+  await card.locator('summary[aria-label="记录更多操作"]').click()
   await card.getByRole('button', { name: '创建公开链接', exact: true }).click()
   const modal = page.getByRole('dialog', { name: '创建公开链接 · 持链接的人可查看' })
   await expect(

@@ -6,7 +6,7 @@ import { resolve } from 'node:path'
 async function write(request: APIRequestContext, path: string, data: unknown) {
   const csrf = await (await request.get('/api/auth/csrf')).json()
   const response = await request.post(path, { data, headers: { [csrf.headerName]: csrf.token } })
-  expect(response).toBeOK()
+  await expect(response).toBeOK()
   return response.json()
 }
 
@@ -47,8 +47,8 @@ test('实际头像和导航点击耗时、首屏内容以及四种宽度', async
     { label: '头像首次', selector: '.topbar-profile-link', path: '/profile', ready: '.profile-home-card' },
     { label: '我的圈子首次', selector: '.sidebar nav a[href="/circles"]', path: '/circles', ready: '[data-circle-card]' },
     { label: '共同回忆首次', selector: '.sidebar nav a[href="/memories"]', path: '/memories', ready: '.stable-record-list' },
-    { label: '通知中心首次', selector: '.sidebar nav a[href="/notifications"]', path: '/notifications', ready: '.main-column' },
-    { label: '私信首次', selector: '.sidebar nav a[href="/messages"]', path: '/messages', ready: '.main-column' },
+    { label: '通知中心首次', selector: '.notification-preview-all', path: '/notifications', ready: '.main-column' },
+    { label: '私信首次', selector: '.topbar a[href="/messages"]', path: '/messages', ready: '.main-column' },
     { label: '头像重复', selector: '.topbar-profile-link', path: '/profile', ready: '.profile-home-card' },
     { label: '我的圈子重复', selector: '.sidebar nav a[href="/circles"]', path: '/circles', ready: '[data-circle-card]' },
     { label: '圈子内容', selector: '.sidebar nav a[href="/circles/' + circle.id + '"]', path: '/circles/' + circle.id, ready: '.post-card' },
@@ -56,6 +56,10 @@ test('实际头像和导航点击耗时、首屏内容以及四种宽度', async
   ]
   const timings = []
   for (const step of sequence) {
+    if (step.path === '/notifications') {
+      await page.locator('.notification-trigger').click()
+      await page.locator('.notification-preview-shortcuts').getByRole('button', { name: '系统公告', exact: true }).click()
+    }
     const before = calls.length
     const contentSelector = step.path === '/profile' ? '[aria-label="个人记录列表"][aria-busy="false"] .post-card'
       : step.path === '/circles' ? '[data-circle-card]'

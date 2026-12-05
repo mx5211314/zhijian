@@ -41,7 +41,7 @@ async function post(page: Page, circleId: number, body: string, title = '') {
   })
 }
 test.beforeEach(async ({ page, baseURL }) => {
-  expect(baseURL).toBe('http://127.0.0.1:5391')
+  expect(['http://127.0.0.1:5391', 'http://127.0.0.1:5174']).toContain(baseURL)
   expect((await (await page.request.get('/api/auth/config')).json()).demo).toBe(true)
   await write(page, '/auth/login', { username: 'demo', password: 'Between2026!' })
 })
@@ -82,6 +82,7 @@ test('四档记录点击范围明确，正文可选、内部操作独立、成�
     await page.keyboard.press('Enter')
     const detail = page.locator('dialog[open]').filter({ has: page.locator('#story-post-text') })
     await expect(detail.locator('#story-post-text')).toContainText(short.body)
+    await detail.getByLabel('记录详情更多操作', { exact: true }).click()
     await expect(detail.getByRole('button', { name: '创建公开链接', exact: true })).toBeVisible()
     await detail.getByRole('button', { name: '关闭', exact: true }).click()
     await expect(entry).toBeFocused()
@@ -127,6 +128,7 @@ test('公开入口四档可达，复制拒绝是中性指引且重试清除，�
     await page.setViewportSize({ width, height: 900 })
     await ready(page, '/circles/' + group.id)
     const card = page.locator('[data-post-id="' + item.id + '"]')
+    await card.locator('summary[aria-label="记录更多操作"]').click()
     const entry = card.getByRole('button', { name: '创建公开链接', exact: true })
     expect((await entry.boundingBox())!.height).toBeGreaterThanOrEqual(44)
     await entry.click()
@@ -142,6 +144,7 @@ test('公开入口四档可达，复制拒绝是中性指引且重试清除，�
     await page.request.get('/api/posts/' + item.id + '/publication')
   ).json()
   expect(unpublished.active).toBe(false)
+  await page.locator('[data-post-id="' + item.id + '"] summary[aria-label="记录更多操作"]').click()
   await page
     .locator('[data-post-id="' + item.id + '"]')
     .getByRole('button', { name: '创建公开链接' })

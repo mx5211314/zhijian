@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { Compass, MoreHorizontal } from '@lucide/vue'
+import { Bookmark, CircleHelp, Compass, FilePenLine, MoreHorizontal } from '@lucide/vue'
 import AccessibilitySettings from './AccessibilitySettings.vue'
 
 const route = useRoute()
@@ -32,7 +32,10 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', outside, true)
   <details ref="menu" class="app-utilities" @keydown.capture="escape">
     <summary aria-label="更多功能"><MoreHorizontal :size="19" aria-hidden="true" /><span>更多</span></summary>
     <div class="app-utilities-panel" aria-label="更多功能入口">
+      <RouterLink to="/saved"><Bookmark :size="19" aria-hidden="true" /><span>我的收藏</span></RouterLink>
+      <RouterLink to="/drafts"><FilePenLine :size="19" aria-hidden="true" /><span>我的草稿</span></RouterLink>
       <RouterLink to="/discover"><Compass :size="19" aria-hidden="true" /><span>发现公开分享</span></RouterLink>
+      <RouterLink to="/help"><CircleHelp :size="19" aria-hidden="true" /><span>反馈与帮助</span></RouterLink>
       <AccessibilitySettings />
     </div>
   </details>

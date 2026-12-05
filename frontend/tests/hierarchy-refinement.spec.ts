@@ -53,8 +53,8 @@ test('首页安全提醒与简洁模式保留一级标题和圈子中性文案�
     await ready(page, '/')
     await expect(page.locator('.account-security-notice')).toBeVisible()
     await expect(page.locator('main h1')).toHaveCount(1)
-    await expect(page.locator('main h1')).toHaveAccessibleName('把我们的小事， 慢慢记下来。')
-    await expect(page.locator('#home-record-heading')).toHaveText('我们留下的日常')
+    await expect(page.locator('main h1')).toHaveAccessibleName('最近动态')
+    await expect(page.locator('#home-record-heading')).toHaveText('最近动态')
     await expect(page.locator('.post-card').first()).toBeVisible()
     await noOverflow(page)
     measurements.push({ width, firstPost: await page.locator('.post-card').first().boundingBox() })
@@ -98,7 +98,7 @@ test('空圈子收起公告和空卡，管理员仍可添加公告；首条记�
   await info.attach('圈子布局', { body: JSON.stringify(measurements), contentType: 'application/json' })
 })
 
-test('侧栏保留五个核心入口，发现由键盘展开且常用圈子优先', async ({ page }) => {
+test('侧栏保留三个核心入口，发现由键盘展开且常用圈子优先', async ({ page }) => {
   await login(page)
   for (const width of widths) {
     await page.setViewportSize({ width, height: 900 })
@@ -121,13 +121,13 @@ test('侧栏保留五个核心入口，发现由键盘展开且常用圈子优�
     await expect(compose).toBeVisible()
     expect((await compose.boundingBox())!.width).toBeGreaterThanOrEqual(44)
     const navigation = page.getByRole('navigation', { name: '主导航', exact: true })
-    await expect(navigation.locator(':scope > .nav-link')).toHaveCount(5)
+    await expect(navigation.locator(':scope > .nav-link')).toHaveCount(3)
     await expect(navigation.getByRole('link', { name: '去发现', exact: true })).toHaveCount(0)
   }
   await page.setViewportSize({ width: 1440, height: 1000 })
   await ready(page, '/')
   const navigation = page.getByRole('navigation', { name: '主导航', exact: true })
-  const group = navigation.locator('details').filter({ has: page.getByText('记录与协作', { exact: true }) })
+  const group = navigation.locator('details').filter({ has: page.getByText('我的记录', { exact: true }) })
   const trigger = group.locator('summary')
   await trigger.focus()
   await page.keyboard.press('Enter')

@@ -51,7 +51,7 @@ const singlePhotoStyle = computed(() => {
   if (props.post.images.length !== 1) return undefined
   const first = props.post.images[0]
   if (!first?.width || !first?.height) return undefined
-  const ratio = Math.min(1.85, Math.max(0.85, first.width / first.height))
+  const ratio = first.width / first.height
   return { '--single-photo-ratio': String(Number(ratio.toFixed(3))) }
 })
 const excerpt = computed(() => searchExcerpt(props.post.body, props.keyword))
@@ -215,6 +215,10 @@ async function blockAuthor() {
               }}<span v-if="post.updatedAt && post.updatedAt !== post.createdAt"> · 已编辑</span>
             </p>
             <PinButton :post="post" show-label @update="emit('update', $event)" />
+            <button v-if="post.kind === 'NOTE' && post.author.id === auth.user?.id"
+              type="button" class="post-more-action" @click="space.openPublication(post.id)">
+              <Share2 :size="15" aria-hidden="true" />创建公开链接
+            </button>
             <button
               v-if="post.author.id !== auth.user?.id"
               type="button"
@@ -357,12 +361,6 @@ async function blockAuthor() {
       >
         <Bookmark :size="16" :fill="post.bookmarked ? 'currentColor' : 'none'" aria-hidden="true" />
         <span>{{ post.bookmarked ? '已收藏' : '收藏' }}</span></button
-      ><button
-        v-if="post.kind === 'NOTE' && post.author.id === auth.user?.id"
-        class="post-action ml-auto"
-        @click="space.openPublication(post.id)"
-      >
-        <Share2 :size="15" />创建公开链接</button
       ><button
         v-if="post.kind === 'MEMORY'"
         class="post-action post-contribute"
