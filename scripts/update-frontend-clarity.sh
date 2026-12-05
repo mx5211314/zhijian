@@ -3,10 +3,15 @@
 set -Eeuo pipefail
 umask 077
 
+if (( EUID != 0 )); then
+  printf '备份和解包需要管理员权限，正在通过 sudo 继续。\n'
+  exec sudo bash -- "${BASH_SOURCE[0]}" "$@"
+fi
+
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 package=frontend-desktop-clarity-20261205.tar.gz
 checksum=frontend-desktop-clarity-20261205.sha256
-compose=(sudo docker compose -p app -f compose.yml -f compose.frontend-build.yml -f compose.operations-volume.yml)
+compose=(docker compose -p app -f compose.yml -f compose.frontend-build.yml -f compose.operations-volume.yml)
 
 for input in compose.yml compose.frontend-build.yml compose.operations-volume.yml "$package" "$checksum"; do
   if [[ ! -f "$input" ]]; then
@@ -20,13 +25,13 @@ if [[ -z "$frontend_id" ]]; then
   printf '未找到 app 项目中正在运行的 frontend，已停止。\n' >&2
   exit 1
 fi
-previous_image=$(sudo docker inspect --format '{{.Image}}' "$frontend_id")
-image_name=$(sudo docker inspect --format '{{.Config.Image}}' "$frontend_id")
+previous_image=$(docker inspect --format '{{.Image}}' "$frontend_id")
+image_name=$(docker inspect --format '{{.Config.Image}}' "$frontend_id")
 mkdir -p runtime
 backup=$(mktemp -d "$PWD/runtime/frontend-clarity-20261205.XXXXXX")
 printf '%s\n' "$previous_image" > "$backup/previous-image.txt"
 printf '%s\n' "$image_name" > "$backup/image-name.txt"
-sudo docker image tag "$previous_image" "zhijian-web:before-clarity-${backup##*/}"
+docker image tag "$previous_image" "zhijian-web:before-clarity-${backup##*/}"
 tar --exclude='frontend/node_modules' --exclude='frontend/dist' \
   --exclude='frontend/test-results' --exclude='frontend/playwright-report' \
   -czf "$backup/source.tar.gz" frontend docs/announcement-history.json \
@@ -44,7 +49,7 @@ rollback() {
   if [[ "$source_changed" == 1 ]]; then
     tar -xzf "$backup/source.tar.gz" || recovery_failed=1
   fi
-  sudo docker image tag "$previous_image" "$image_name" || recovery_failed=1
+  docker image tag "$previous_image" "$image_name" || recovery_failed=1
   if [[ "$switch_started" == 1 ]]; then
     "${compose[@]}" up -d --no-deps --no-build --pull never --wait --wait-timeout 180 frontend || recovery_failed=1
   fi

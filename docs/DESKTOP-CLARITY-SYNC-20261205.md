@@ -13,8 +13,10 @@
 在服务器终端执行：
 
 ```sh
-cd ~/between/app && bash update-frontend-clarity.sh
+cd ~/between/app && sudo bash update-frontend-clarity.sh
 ```
+
+备份目录、源码解包和 Docker 操作统一以管理员权限执行，以兼容原部署创建的受限目录。新版脚本在普通用户执行时会通过 `sudo` 重新启动自身。若已经上传旧版脚本，直接使用上面的命令即可继续，无须重新上传文件。
 
 脚本沿用截图中的 Compose 项目 `app`，同时加载 `compose.yml`、`compose.frontend-build.yml`、`compose.operations-volume.yml`。此脚本适用于截图中的配置。
 
