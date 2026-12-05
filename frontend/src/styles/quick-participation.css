@@ -1,0 +1,403 @@
+/* 常用控件共用字号；选中状态用色彩与轮廓区分，切换时不改变字宽和高度。 */
+:root {
+  --ui-control-size: max(14px, 0.875rem);
+  --ui-hint-size: max(13px, 0.8125rem);
+  --ui-body-size: max(15px, 0.9375rem);
+}
+:root[data-accessibility-large-text] {
+  --ui-control-size: max(18px, 1.125rem);
+  --ui-hint-size: max(18px, 1.125rem);
+  --ui-body-size: max(18px, 1.125rem);
+}
+#app
+  :is(
+    .button,
+    .text-link,
+    .field-label,
+    .tab,
+    .profile-content-tabs > button,
+    .notification-center-tabs > button,
+    .notice-kind-filter > button,
+    .announcement-order > button,
+    .activity-filters > button,
+    .library-categories > button,
+    .social-filter,
+    .type-picker > button,
+    .activity-response-options > button
+  ) {
+  font-family: var(--font-sans);
+  font-size: var(--ui-control-size);
+  line-height: 1.5;
+}
+#app
+  :is(
+    .button,
+    .text-link,
+    .tab,
+    .profile-content-tabs > button,
+    .notification-center-tabs > button,
+    .notice-kind-filter > button,
+    .announcement-order > button,
+    .activity-filters > button,
+    .library-categories > button,
+    .social-filter,
+    .type-picker > button,
+    .activity-response-options > button
+  ) {
+  min-height: 44px;
+}
+#app
+  :is(
+    .tab,
+    .profile-content-tabs > button,
+    .notification-center-tabs > button,
+    .notice-kind-filter > button,
+    .announcement-order > button,
+    .activity-filters > button,
+    .library-categories > button,
+    .social-filter,
+    .type-picker > button,
+    .activity-response-options > button
+  ) {
+  font-weight: 500;
+  border-radius: 8px;
+}
+:root:not([data-accessibility-high-contrast])
+  #app
+  :is(
+    .tab,
+    .profile-content-tabs > button,
+    .notification-center-tabs > button,
+    .notice-kind-filter > button,
+    .announcement-order > button,
+    .activity-filters > button,
+    .library-categories > button,
+    .social-filter,
+    .type-picker > button,
+    .activity-response-options > button
+  ).selected {
+  color: #284e33;
+  background: #e8efdf;
+  box-shadow: inset 0 0 0 1px #a7bb99;
+}
+#app :is(.field-hint, .page-description, .error-text) {
+  font-family: var(--font-sans);
+  font-size: var(--ui-hint-size);
+  line-height: 1.75;
+}
+#app .input {
+  font-family: var(--font-sans);
+  font-size: var(--ui-body-size);
+  line-height: 1.65;
+}
+.tabs,
+.profile-content-tabs,
+.activity-filters,
+.library-categories {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.create-circle-modal.modal {
+  overflow: hidden;
+}
+.create-circle-modal .modal-inner {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+  padding: 0;
+}
+.create-circle-modal .modal-header {
+  flex: none;
+  padding: 18px 22px;
+  margin: 0;
+  border-bottom: 1px solid var(--visual-line);
+}
+.create-circle-modal .modal-header .icon-button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.create-circle-form {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.create-circle-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 18px 22px;
+  display: grid;
+  gap: 18px;
+}
+.create-circle-body .field-label small {
+  margin-left: 5px;
+  color: var(--visual-muted);
+  font-size: var(--ui-hint-size);
+  font-weight: 400;
+}
+.create-circle-body textarea {
+  min-height: 76px;
+}
+.create-circle-appearance {
+  min-width: 0;
+  border-top: 1px solid var(--visual-line);
+  border-bottom: 1px solid var(--visual-line);
+}
+.create-circle-appearance > summary {
+  min-height: 48px;
+  padding-block: 10px;
+  cursor: pointer;
+  color: #42623e;
+  font-size: var(--ui-control-size);
+}
+.create-circle-appearance > summary small {
+  display: block;
+  margin: 3px 0 0 17px;
+  font-size: var(--ui-hint-size);
+  color: var(--visual-muted);
+}
+.create-circle-appearance > section {
+  margin-block: 12px 18px;
+}
+.create-circle-privacy {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: #35543d;
+  font-size: var(--ui-control-size);
+}
+.create-circle-privacy > svg {
+  flex: none;
+}
+.create-circle-privacy p {
+  margin: 0;
+}
+.create-circle-footer {
+  flex: none;
+  padding: 14px 22px max(14px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--visual-line);
+  background: var(--visual-paper);
+}
+.create-circle-footer .error-text {
+  margin-bottom: 10px;
+}
+.create-circle-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.circle-weekly-question {
+  min-width: 0;
+  margin: 0 0 22px;
+  padding: 18px;
+  background: #f2f5ec;
+  border: 1px solid #dce5d2;
+  border-radius: 12px;
+}
+.weekly-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.weekly-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #4d6a40;
+  font-size: var(--ui-hint-size);
+}
+.circle-weekly-question h2 {
+  margin: 6px 0 14px;
+  color: #304d36;
+  font-family: var(--font-sans);
+  font-size: max(17px, 1.0625rem);
+  font-weight: 600;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.weekly-editor {
+  display: grid;
+  gap: 10px;
+}
+.weekly-editor textarea {
+  min-height: 76px;
+  background: #fffefa;
+  resize: vertical;
+}
+.weekly-visibility {
+  border: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  min-width: 0;
+}
+.weekly-visibility label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: var(--ui-control-size);
+  color: #46583e;
+  cursor: pointer;
+}
+.weekly-visibility input {
+  accent-color: #345940;
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.weekly-editor-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+.weekly-editor-footer p {
+  margin: 0;
+}
+.weekly-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+.weekly-own-answer p,
+.weekly-shared p,
+.weekly-conflict-preview p {
+  font-size: var(--ui-body-size);
+  line-height: 1.8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+.weekly-answer-meta {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  color: #536649;
+}
+.weekly-answer-meta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--ui-hint-size);
+}
+.weekly-notice {
+  color: #355f3c;
+  font-size: var(--ui-hint-size);
+  margin-top: 10px;
+}
+.weekly-error {
+  color: #8b4435;
+  font-size: var(--ui-hint-size);
+}
+.weekly-shared {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #d7e1cc;
+}
+.weekly-shared article {
+  min-width: 0;
+}
+.weekly-shared strong {
+  color: #4d6343;
+  font-size: var(--ui-hint-size);
+  font-weight: 500;
+}
+.weekly-shared p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.weekly-shared .text-link {
+  justify-self: start;
+}
+.weekly-conflict-preview {
+  margin-block: 8px;
+  padding: 10px;
+  background: #fffefa;
+  border-radius: 8px;
+}
+.detail-additions {
+  margin-block: 18px;
+}
+.detail-additions > summary,
+.voice-addition > summary {
+  min-height: 44px;
+  padding-block: 10px;
+  cursor: pointer;
+  font-size: var(--ui-control-size);
+  color: #4b6841;
+}
+.detail-additions[open] {
+  padding-bottom: 12px;
+}
+.voice-addition {
+  min-width: 0;
+}
+.voice-addition > .voice-memo {
+  margin-top: 0;
+}
+.library-empty-actions > summary {
+  min-height: 44px;
+  padding-block: 10px;
+  cursor: pointer;
+  color: #4b6841;
+  font-size: var(--ui-control-size);
+}
+.library-empty-actions .field-hint {
+  margin-bottom: 10px;
+}
+.post-detail-modal .library-empty-collapsed {
+  margin-top: 4px;
+}
+:root[data-accessibility-high-contrast] .circle-weekly-question {
+  background: #fff;
+  border: 2px solid #243b2a;
+}
+:root[data-accessibility-high-contrast]
+  :is(.weekly-kicker, .weekly-visibility label, .weekly-answer-meta, .weekly-shared strong) {
+  color: #243b2a;
+}
+@media (max-width: 640px) {
+  :root:not([data-accessibility-large-text]) #app .input {
+    font-size: max(16px, 1rem);
+  }
+  .create-circle-modal .modal-header {
+    padding: 12px 16px;
+  }
+  .create-circle-body {
+    padding: 16px;
+    gap: 14px;
+  }
+  .create-circle-footer {
+    padding: 12px 16px max(12px, env(safe-area-inset-bottom));
+  }
+  .create-circle-actions > .button {
+    flex: 1;
+  }
+  .circle-weekly-question {
+    padding: 14px;
+  }
+  .weekly-heading {
+    align-items: flex-start;
+  }
+  .weekly-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}

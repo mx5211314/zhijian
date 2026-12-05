@@ -42,6 +42,7 @@ const CircleLedgers = lazyFeature(() => import('../components/CircleLedgers.vue'
 const CirclePolls = lazyFeature(() => import('../components/CirclePolls.vue'))
 import CirclePins from '../components/CirclePins.vue'
 import CircleHomeAttention from '../components/CircleHomeAttention.vue'
+import CircleWeeklyQuestion from '../components/CircleWeeklyQuestion.vue'
 const CircleAnniversaries = lazyFeature(() => import('../components/CircleAnniversaries.vue'))
 const CircleFootprints = lazyFeature(() => import('../components/CircleFootprints.vue'))
 const CircleFiles = lazyFeature(() => import('../components/CircleFiles.vue'))
@@ -822,6 +823,7 @@ function deleted(postId: number) {
     <CircleFootprints v-else-if="tab === 'footprints'" :key="circle.id" :circle-id="circle.id" :archived="circle.status === 'ARCHIVED'" />
     <template v-else>
       <CirclePins v-if="pinsReady" :circle-id="circle.id" :kind="tab === 'memories' ? 'MEMORY' : undefined" />
+      <CircleWeeklyQuestion v-if="tab === 'all'" :key="'weekly-' + circle.id" :circle-id="circle.id" :archived="circle.status === 'ARCHIVED'" :refresh-key="space.refreshKey + homeRefreshKey" @access-lost="homeAccessLost" />
       <PostCard
         v-for="(post, index) in posts"
         :key="post.id"

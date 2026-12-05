@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { createRenderer, h, nextTick, reactive, ssrContextKey, type Ref } from 'vue'
 import VoiceMemoSection from './VoiceMemoSection.vue'
 import type { VoiceMemo } from '../types'
+import { allowEditorNavigation } from '../lib/unsaved-changes'
 
 const mocks = vi.hoisted(() => ({
   upload: vi.fn(),
@@ -261,4 +262,21 @@ it('关闭组件明确停止播放器并清空音频来源', () => {
   expect(pause).toHaveBeenCalled()
   expect(removeAttribute).toHaveBeenCalledWith('src')
   expect(load).toHaveBeenCalled()
+})
+
+it('录制期间阻止离开，试听内容需确认，放弃后解除保护', async () => {
+  const { state, emit } = mount({ collapseEmpty: true })
+  await state.startRecording()
+  expect(emit).toHaveBeenCalledWith('busy', true)
+  const ask = vi.fn().mockResolvedValue(false)
+  expect(await allowEditorNavigation(ask)).toBe(false)
+  expect(ask).not.toHaveBeenCalled()
+  state.stopRecording()
+  await nextTick()
+  expect(emit).toHaveBeenCalledWith('dirty', true)
+  expect(await allowEditorNavigation(ask)).toBe(false)
+  expect(ask).toHaveBeenCalledOnce()
+  state.cancelPreview()
+  expect(emit).toHaveBeenCalledWith('dirty', false)
+  expect(await allowEditorNavigation(ask)).toBe(true)
 })

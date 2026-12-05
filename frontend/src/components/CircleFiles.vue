@@ -385,7 +385,12 @@ onBeforeUnmount(reset)
     :class="{ 'library-compact': compact, 'library-empty-collapsed': emptyCollapsed }"
     :aria-label="compact ? '关联文件资料' : '圈内文件资料库'"
   >
-    <div class="library-heading">
+    <details v-if="emptyCollapsed" class="library-empty-actions">
+      <summary>{{ archived ? '相关文件 · 暂无文件' : '添加文件' }}</summary>
+      <p class="field-hint">{{ archived ? '圈子已归档，现有资料仍可查看。' : '把行程、票据或其他资料放在这条记录旁边。' }}</p>
+      <button v-if="!archived" type="button" class="button" @click="start('create')"><Plus :size="16" />选择一份文件</button>
+    </details>
+    <div v-else class="library-heading">
       <div>
         <p v-if="!compact" class="library-eyebrow">下次要找的时候，就在这里</p>
         <h2>

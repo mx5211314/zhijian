@@ -4,14 +4,16 @@ import { Mic, Square, Trash2, Upload } from '@lucide/vue'
 import { api, errorMessage } from '../lib/api'
 import { useConfirmationStore } from '../stores/confirmation'
 import type { VoiceMemo } from '../types'
+import { registerUnsavedEditor } from '../lib/unsaved-changes'
 
 const props = defineProps<{
   postId: number
   contributionId?: number
   memos: VoiceMemo[]
   canRecord: boolean
+  collapseEmpty?: boolean
 }>()
-const emit = defineEmits<{ refresh: []; busy: [value: boolean] }>()
+const emit = defineEmits<{ refresh: []; busy: [value: boolean]; dirty: [value: boolean] }>()
 const confirmation = useConfirmationStore()
 const memo = computed(() =>
   props.memos.find((item) => (item.contributionId ?? null) === (props.contributionId ?? null)),
@@ -38,7 +40,11 @@ let stream: MediaStream | undefined,
 let generation = 0,
   disposed = false
 const preview = ref<Blob>()
-watch(saving, (value) => emit('busy', value), { flush: 'sync' })
+const recorderOpen = ref(false)
+const working = computed(() => saving.value || acquiring.value || recording.value || stopping.value)
+watch(working, (value) => emit('busy', value), { flush: 'sync' })
+watch(preview, (value) => emit('dirty', !!value), { flush: 'sync' })
+const unregister = registerUnsavedEditor({ active: () => props.canRecord, dirty: () => !!preview.value, busy: () => working.value, snapshot: () => String(generation) + ':' + (previewUrl.value || '') })
 function stopPlayback() {
   player.value?.pause()
   player.value?.removeAttribute('src')
@@ -77,12 +83,19 @@ function leavePage() {
   stopPlayback()
   disposeRecording()
 }
+function beforeUnload(event: BeforeUnloadEvent) {
+  if (working.value || preview.value) { event.preventDefault(); event.returnValue = '' }
+}
 if (typeof window !== 'undefined') window.addEventListener('pagehide', leavePage)
+if (typeof window !== 'undefined') window.addEventListener('beforeunload', beforeUnload)
 onBeforeUnmount(() => {
+  unregister()
   disposed = true
   leavePage()
   if (typeof window !== 'undefined') window.removeEventListener('pagehide', leavePage)
+  if (typeof window !== 'undefined') window.removeEventListener('beforeunload', beforeUnload)
   emit('busy', false)
+  emit('dirty', false)
 })
 watch(
   () => [props.postId, props.contributionId, props.canRecord],
@@ -275,6 +288,7 @@ async function removeMemo() {
 
 <template>
   <section
+    v-if="memo || canRecord || error"
     class="voice-memo mt-3"
     :aria-label="contributionId == null ? '主记录语音手记' : '补充语音手记'"
   >
@@ -305,7 +319,8 @@ async function removeMemo() {
         <Trash2 :size="13" />
       </button>
     </div>
-    <template v-else-if="canRecord">
+    <details v-else-if="canRecord" class="voice-addition" :open="!collapseEmpty || recorderOpen || working || !!preview" @toggle="recorderOpen = ($event.target as HTMLDetailsElement).open">
+      <summary v-show="collapseEmpty" @click="(working || !!preview) && $event.preventDefault()">添加语音</summary>
       <div v-if="acquiring" class="flex items-center gap-2">
         <span class="field-hint" role="status">等待麦克风授权…</span
         ><button class="text-link" type="button" @click="cancelPreview">取消录音</button>
@@ -361,7 +376,7 @@ async function removeMemo() {
           <Upload :size="13" />选择音频
         </button>
       </div>
-    </template>
+    </details>
     <p v-if="error" class="error-text mt-2" role="alert">{{ error }}</p>
   </section>
 </template>

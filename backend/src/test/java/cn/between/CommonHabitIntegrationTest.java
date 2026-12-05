@@ -85,6 +85,38 @@ class CommonHabitIntegrationTest {
     assertThat(habits.selectById(weekly.id()).finishedAt).isNotNull();
   }
 
+  @Test void weeklyQuestionFindsThisWeekBeyondFirstPageWithoutLeakingPrivateAnswers() {
+    var weekly = service.weekly(circleId, owner.id).question();
+    assertThat(weekly.habit().kind()).isEqualTo("WEEKLY");
+    for (int i = 0; i < 24; i++)
+      service.create(circleId, owner.id, new TravelInput("新行程" + i, "问题", today, today, "CIRCLE"));
+    assertThat(service.current(circleId, owner.id).items()).extracting(HabitView::id).doesNotContain(weekly.habit().id());
+    service.save(circleId, weekly.habit().id(), owner.id, weekly.habit().startDate(), input(0, "只有我知道的回答", "SELF"));
+    var peer = service.weekly(circleId, friend.id).question();
+    assertThat(peer.habit().id()).isEqualTo(weekly.habit().id());
+    assertThat(peer.myEntries()).isEmpty();
+    assertThat(peer.entries()).isEmpty();
+    service.save(circleId, weekly.habit().id(), owner.id, weekly.habit().startDate(), input(1, "分享给朋友的一句话", "CIRCLE"));
+    assertThat(service.weekly(circleId, friend.id).question().entries()).extracting(EntryView::content).containsExactly("分享给朋友的一句话");
+    blocks.add(friend.id, owner.id);
+    assertThat(service.weekly(circleId, friend.id).question().entries()).isEmpty();
+  }
+
+  @Test void weeklyEndpointUsesMemberAndCsrfChecksAndArchivedCirclesNeverCreateQuestions() throws Exception {
+    var base = "/api/circles/" + circleId + "/habits/weekly";
+    mvc.perform(post(base).with(user(p(owner)))).andExpect(status().isForbidden());
+    mvc.perform(post(base).with(user(p(stranger))).with(csrf())).andExpect(status().isNotFound());
+    assertThat(habits.selectCount(new QueryWrapper<CommonHabit>().eq("circle_id", circleId))).isZero();
+    mvc.perform(post(base).with(user(p(friend))).with(csrf()))
+      .andExpect(status().isOk()).andExpect(jsonPath("$.question.habit.kind").value("WEEKLY"))
+      .andExpect(jsonPath("$.question.myEntries").isEmpty());
+    circles.archive(circleId, owner.id);
+    assertThat(service.weekly(circleId, friend.id).question().habit().canWrite()).isFalse();
+    when(clock.today()).thenReturn(today.plusWeeks(1));
+    assertThat(service.weekly(circleId, owner.id).question()).isNull();
+    assertThat(habits.selectCount(new QueryWrapper<CommonHabit>().eq("circle_id", circleId))).isEqualTo(2);
+  }
+
   @Test void privateEntrySkipAndVersionsNeverLeakIntoCircleProjection() {
     var h = kind("DAILY");
     var saved = service.save(circleId, h.id(), owner.id, today, input(0, "只给自己的想法", "SELF"));

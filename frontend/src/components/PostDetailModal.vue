@@ -53,6 +53,8 @@ const space = useSpaceStore()
 const historyOpen = ref(false)
 const historyBusy = ref(false)
 const busyVoices = ref(new Set<string>()), voiceMemos = ref<VoiceMemo[]>([]), voiceError = ref(''), voiceLoading = ref(false)
+const dirtyVoices = ref(new Set<string>())
+function setVoiceDirty(key: string, value: boolean) { const next = new Set(dirtyVoices.value); if (value) next.add(key); else next.delete(key); dirtyVoices.value = next }
 const voiceBusy = computed(() => busyVoices.value.size > 0)
 function setVoiceBusy(key: string, value: boolean) { const next = new Set(busyVoices.value); if (value) next.add(key); else next.delete(key); busyVoices.value = next }
 const auth = useAuthStore()
@@ -192,7 +194,7 @@ watch(
   [() => space.postId, () => auth.user?.id, () => auth.contentHidden, retryKey],
   async ([id, userId, hidden]) => {
     const serial = ++request
-    voiceRequest++; voiceMemos.value = []; voiceError.value = ''; busyVoices.value = new Set(); voiceLoading.value = false
+    voiceRequest++; voiceMemos.value = []; voiceError.value = ''; busyVoices.value = new Set(); dirtyVoices.value = new Set(); voiceLoading.value = false
     detail.value = undefined
     historyOpen.value = false
     text.value = ''
@@ -413,6 +415,12 @@ async function saveEdit() {
     busy.value = false
   }
 }
+async function closeDetail() {
+  if (busy.value || uploading.value || historyBusy.value || voiceBusy.value) return
+  const id = space.postId
+  if (dirtyVoices.value.size && !await confirmation.ask({ title: '语音还没有保存', message: '关闭后，这段尚未保存的语音会被丢弃。', confirmLabel: '放弃语音并关闭', cancelLabel: '继续试听' })) return
+  if (space.postId === id && !busy.value && !uploading.value && !voiceBusy.value) space.postId = undefined
+}
 </script>
 <template>
   <BaseModal
@@ -422,7 +430,7 @@ async function saveEdit() {
     :title="detail?.post.kind === 'MEMORY' ? '把回忆，一起写完整' : '小小日常'"
     wide
     :busy="busy || uploading || historyBusy || voiceBusy"
-    @close="space.postId = undefined"
+    @close="closeDetail"
     ><UndoNotices />
     <div ref="scrollBody" class="post-detail-scroll" data-testid="post-detail-scroll"><div :aria-busy="loading" role="status" v-if="loading" class="loading">
       <LoaderCircle :size="20" class="spinner" />正在翻开这段故事…
@@ -532,19 +540,6 @@ async function saveEdit() {
         <div class="detail-copy mt-3"><p id="story-post-text" class="post-text">{{ detail.post.body }}</p></div>
         <MentionTags :mentions="detail.post.mentions" />
       </section>
-      <template v-if="detail.post.kind === 'MEMORY' && detail.post.visibility === 'CIRCLE' && detail.post.circleId">
-        <p :aria-busy="voiceLoading" v-if="voiceLoading" class="field-hint mt-3" role="status">正在加载语音手记…</p>
-        <p v-if="voiceError" class="error-text mt-3" role="alert">{{ voiceError }} <button class="text-link" type="button" @click="refreshVoiceMemos">重试加载语音</button></p>
-        <VoiceMemoSection
-          v-else
-          :key="'voice-post-' + detail.post.id"
-          :post-id="detail.post.id"
-          :memos="voiceMemos"
-          :can-record="!voiceLoading && detail.post.author.id === auth.user?.id && detail.post.canInteract"
-          @busy="setVoiceBusy('post', $event)"
-          @refresh="refreshVoiceMemos"
-        />
-      </template>
       <section v-if="detail.post.images.length" class="story-section mt-7" aria-labelledby="story-photos-heading">
         <h3 id="story-photos-heading" class="detail-section-title">照片 <span class="field-hint">{{ detail.post.images.length }} 张</span></h3>
         <p class="field-hint mb-2 wrap-anywhere">{{ detail.post.author.displayName }} 上传的照片</p>
@@ -562,6 +557,13 @@ async function saveEdit() {
           />
         </div>
       </section>
+      <template v-if="detail.post.kind === 'MEMORY' && detail.post.visibility === 'CIRCLE' && detail.post.circleId">
+        <p :aria-busy="voiceLoading" v-if="voiceLoading" class="field-hint mt-3" role="status">正在加载语音手记…</p>
+        <p v-if="voiceError" class="error-text mt-3" role="alert">{{ voiceError }} <button class="text-link" type="button" @click="refreshVoiceMemos">重试加载语音</button></p>
+        <VoiceMemoSection v-else :key="'voice-post-' + detail.post.id" :post-id="detail.post.id" :memos="voiceMemos"
+          collapse-empty :can-record="!voiceLoading && detail.post.author.id === auth.user?.id && detail.post.canInteract"
+          @busy="setVoiceBusy('post', $event)" @dirty="setVoiceDirty('post', $event)" @refresh="refreshVoiceMemos" />
+      </template>
       <a
         v-if="external"
         :href="external"
@@ -570,7 +572,7 @@ async function saveEdit() {
         class="text-link mt-3 break-all"
         ><Link2 :size="14" />{{ external }}</a
       >
-      <CircleFiles v-if="detail.post.circleId" :key="'files-' + detail.post.id" :circle-id="detail.post.circleId" :post-id="detail.post.id" :archived="!detail.post.canInteract" compact />
+      <CircleFiles v-if="detail.post.circleId" :key="'files-' + detail.post.id" :circle-id="detail.post.circleId" :post-id="detail.post.id" :archived="!detail.post.canInteract" compact collapse-empty />
       <section
         v-if="detail.post.kind === 'MEMORY'"
         class="story-section mt-7"
@@ -686,8 +688,10 @@ async function saveEdit() {
             :post-id="detail.post.id"
             :contribution-id="contribution.id"
             :memos="voiceMemos"
+            collapse-empty
             :can-record="!voiceLoading && contribution.author.id === auth.user?.id && detail.post.canInteract"
             @busy="setVoiceBusy('contribution-' + contribution.id, $event)"
+            @dirty="setVoiceDirty('contribution-' + contribution.id, $event)"
             @refresh="refreshVoiceMemos"
           />
           <div

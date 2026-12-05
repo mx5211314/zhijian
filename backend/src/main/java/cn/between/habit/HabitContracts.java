@@ -38,6 +38,8 @@ public final class HabitContracts {
   @JsonInclude(JsonInclude.Include.ALWAYS)
   public record HabitPage(List<HabitView> items, Long nextCursor, LocalDate today) {}
   @JsonInclude(JsonInclude.Include.ALWAYS)
+  public record WeeklyQuestion(Detail question) {}
+  @JsonInclude(JsonInclude.Include.ALWAYS)
   public record Detail(HabitView habit, List<EntryView> myEntries, List<EntryView> entries,
     Long nextCursor, String sharedRecap, String personalRecap, LocalDate today) {}
 }

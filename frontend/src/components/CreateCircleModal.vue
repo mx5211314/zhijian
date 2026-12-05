@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { LoaderCircle, LockKeyhole, Users } from '@lucide/vue'
 import { useRouter } from 'vue-router'
 import BaseModal from './BaseModal.vue'
@@ -7,6 +7,8 @@ import { useSpaceStore } from '../stores/space'
 import { api, errorMessage } from '../lib/api'
 import CircleAppearancePicker from './CircleAppearancePicker.vue'
 import type { CircleAppearance } from '../types'
+import { useConfirmationStore } from '../stores/confirmation'
+import { registerUnsavedEditor } from '../lib/unsaved-changes'
 const space = useSpaceStore(),
   router = useRouter()
 const name = ref(''),
@@ -16,6 +18,44 @@ const name = ref(''),
   busy = ref(false)
 const uploading = ref(false)
 const appearance = ref<CircleAppearance>({ position: 50, theme: 'forest' })
+const appearanceOpen = ref(false)
+const confirmation = useConfirmationStore()
+const snapshot = () =>
+  JSON.stringify([name.value, description.value, coverKey.value, appearance.value])
+const baseline = ref(snapshot())
+const dirty = computed(() => snapshot() !== baseline.value)
+const unregister = registerUnsavedEditor({
+  active: () => space.createCircleOpen,
+  dirty: () => dirty.value,
+  busy: () => busy.value || uploading.value,
+  snapshot,
+})
+function beforeUnload(event: BeforeUnloadEvent) {
+  if (space.createCircleOpen && (dirty.value || busy.value || uploading.value)) {
+    event.preventDefault()
+    event.returnValue = ''
+  }
+}
+window.addEventListener('beforeunload', beforeUnload)
+onBeforeUnmount(() => {
+  unregister()
+  window.removeEventListener('beforeunload', beforeUnload)
+})
+async function close() {
+  if (busy.value || uploading.value) return
+  const current = snapshot()
+  if (
+    dirty.value &&
+    !(await confirmation.ask({
+      title: '先放下这个圈子？',
+      message: '还没有创建，已填写的名字和外观设置会丢失。',
+      confirmLabel: '放弃创建',
+      cancelLabel: '继续填写',
+    }))
+  )
+    return
+  if (!busy.value && !uploading.value && snapshot() === current) space.createCircleOpen = false
+}
 watch(
   () => space.createCircleOpen,
   (open) => {
@@ -24,6 +64,8 @@ watch(
       description.value = ''
       coverKey.value = 'mountain'
       appearance.value = { position: 50, theme: 'forest' }
+      appearanceOpen.value = false
+      baseline.value = snapshot()
       error.value = ''
     }
   },
@@ -37,14 +79,13 @@ async function create() {
   busy.value = true
   try {
     const circle = await api.createCircle({
-      name: name.value,
-      description: description.value,
+      name: name.value.trim(),
+      description: description.value.trim(),
       coverKey: coverKey.value,
       appearance: appearance.value,
     })
     space.createCircleOpen = false
-    await space.changed()
-    await router.push('/circles/' + circle.id)
+    await Promise.allSettled([space.changed(), router.push('/circles/' + circle.id)])
     space.message('小圈子建好了，邀请朋友一起加入吧。')
   } catch (e) {
     error.value = errorMessage(e)
@@ -58,49 +99,66 @@ async function create() {
     :open="space.createCircleOpen"
     title="建一个属于你们的圈子"
     :busy="busy || uploading"
-    @close="space.createCircleOpen = false"
-    ><form :aria-busy="busy || uploading" class="space-y-5" @submit.prevent="create">
-      <p class="text-[12px] text-[#656e59]">不用分类，不用标签。名字可以是你们之间的一个暗号。</p>
-      <label class="field"
-        ><span class="field-label">圈子名字</span
-        ><input
-          v-model="name"
-          class="input"
-          maxlength="40"
-          required
-          placeholder="比如：周末出逃计划" /></label
-      ><label class="field"
-        ><span class="field-label">这里会装下什么故事？</span
-        ><textarea
-          v-model="description"
-          class="input !min-h-20"
-          maxlength="300"
-          placeholder="一句介绍，或者只有你们懂的话。"
-        />
-      </label>
-      <CircleAppearancePicker
-        v-model="appearance"
-        v-model:cover-key="coverKey"
-        :name="name"
-        :disabled="busy"
-        @busy="uploading = $event"
-      />
-      <div class="flex gap-3 rounded-xl bg-[#f0f4e9] p-4">
-        <LockKeyhole :size="18" class="text-[#646f53] shrink-0 mt-1" />
-        <div>
-          <p class="text-[12px] text-[#59714a]">这是一个私密圈子</p>
-          <p class="text-[11px] text-[#686f5c] mt-1">
-            只有你邀请的人能加入。圈内的故事不会被搜索或公开推荐。
-          </p>
+    class="create-circle-modal"
+    @close="close"
+    ><form :aria-busy="busy || uploading" class="create-circle-form" @submit.prevent="create">
+      <div class="create-circle-body">
+        <p class="field-hint">先起个名字，就有了属于你们的地方。</p>
+        <label class="field"
+          ><span class="field-label">圈子名字</span
+          ><input
+            v-model="name"
+            class="input"
+            maxlength="40"
+            required
+            :disabled="busy || uploading"
+            placeholder="比如：周末出逃计划" /></label
+        ><label class="field"
+          ><span class="field-label">一句介绍 <small>选填</small></span
+          ><textarea
+            v-model="description"
+            class="input !min-h-20"
+            maxlength="300"
+            :disabled="busy || uploading"
+            placeholder="一句介绍，或者只有你们懂的话。"
+          />
+        </label>
+        <details
+          class="create-circle-appearance"
+          :open="appearanceOpen"
+          @toggle="appearanceOpen = ($event.target as HTMLDetailsElement).open"
+        >
+          <summary @click="(busy || uploading) && $event.preventDefault()">
+            调整封面与主题 <small>也可以创建后再改</small>
+          </summary>
+          <CircleAppearancePicker
+            v-model="appearance"
+            v-model:cover-key="coverKey"
+            :name="name"
+            :disabled="busy || uploading"
+            @busy="uploading = $event"
+          />
+        </details>
+        <div class="create-circle-privacy">
+          <LockKeyhole :size="18" class="text-[#646f53] shrink-0 mt-1" />
+          <div>
+            <p>私密圈子 · 仅圈友可见</p>
+            <p class="field-hint">加入需要邀请，故事不会公开推荐。</p>
+          </div>
         </div>
       </div>
-      <p v-if="error" class="error-text" role="alert">{{ error }}</p>
-      <div class="modal-footer !justify-end">
-        <button type="submit" class="button button-primary" :disabled="busy || uploading">
-          <LoaderCircle v-if="busy" :size="14" class="spinner" /><Users v-else :size="15" />{{
-            busy ? '正在创建…' : '创建圈子'
-          }}
-        </button>
+      <div class="create-circle-footer">
+        <p v-if="error" class="error-text" role="alert">{{ error }}</p>
+        <div class="create-circle-actions">
+          <button type="button" class="button" :disabled="busy || uploading" @click="close">
+            取消
+          </button>
+          <button type="submit" class="button button-primary" :disabled="busy || uploading">
+            <LoaderCircle v-if="busy" :size="14" class="spinner" /><Users v-else :size="15" />{{
+              busy ? '正在创建…' : '创建圈子'
+            }}
+          </button>
+        </div>
       </div>
     </form></BaseModal
   >

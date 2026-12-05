@@ -46,6 +46,18 @@ public class HabitService {
     return list(circleId, viewer, null);
   }
 
+  @Transactional(isolation = Isolation.READ_COMMITTED)
+  public WeeklyQuestion weekly(Long circleId, Long viewer) {
+    var circle = circles.lockById(circleId);
+    access.requireCircle(circleId, viewer);
+    if ("ACTIVE".equals(circle.status)) prepare(circleId);
+    var monday = clock.today().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+    var habit = habits.selectOne(new QueryWrapper<CommonHabit>().eq("circle_id", circleId)
+      .eq("auto_key", "WEEKLY:" + monday));
+    // 使用原详情投影，私人回答、退出成员与屏蔽关系仍由同一权限规则过滤。
+    return new WeeklyQuestion(habit == null ? null : detailView(habit, viewer, circle, null));
+  }
+
   @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
   public HabitPage list(Long circleId, Long viewer, Long cursor) {
     var circle = access.requireCircle(circleId, viewer);

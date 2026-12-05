@@ -19,6 +19,8 @@ public class HabitController {
       @RequestParam(required = false) Long cursor) { return service.list(circleId, p.id(), cursor); }
   @PostMapping("/current")
   public HabitPage current(@PathVariable Long circleId, @AuthenticationPrincipal MemberPrincipal p) { return service.current(circleId, p.id()); }
+  @PostMapping("/weekly")
+  public WeeklyQuestion weekly(@PathVariable Long circleId, @AuthenticationPrincipal MemberPrincipal p) { return service.weekly(circleId, p.id()); }
   @PostMapping
   public Detail create(@PathVariable Long circleId, @AuthenticationPrincipal MemberPrincipal p,
       @Valid @RequestBody TravelInput input) { return service.create(circleId, p.id(), input); }

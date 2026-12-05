@@ -48,6 +48,8 @@ export interface TravelInput {
 export interface HabitEntryInput { revision: number; content: string; visibility: HabitVisibility; skipped: boolean }
 const path = (circle: number, id?: number) => '/circles/' + circle + '/habits' + (id == null ? '' : '/' + id)
 export const commonHabits = {
+  weekly: async (circle: number, signal?: AbortSignal) =>
+    (await http.post<{ question: HabitDetail | null }>(path(circle) + '/weekly', undefined, { signal })).data,
   current: async (circle: number) => (await http.post<HabitPage>(path(circle) + '/current')).data,
   list: async (circle: number, cursor?: number) => (await http.get<HabitPage>(path(circle), { params: { cursor } })).data,
   detail: async (circle: number, id: number, cursor?: number) =>
