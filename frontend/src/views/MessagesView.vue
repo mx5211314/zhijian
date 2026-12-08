@@ -37,11 +37,14 @@ import FilterSelect from '../components/FilterSelect.vue'
 import MessageSafetyPanel from '../components/MessageSafetyPanel.vue'
 import type { ReportReason } from '../types'
 import '../styles/social.css'
+import { useDetailsMenu } from '../composables/use-details-menu'
+import PageHeader from '../components/PageHeader.vue'
 
 const route = useRoute(),
   router = useRouter(),
   confirmation = useConfirmationStore(),
   auth = useAuthStore()
+const messageOptions = useDetailsMenu()
 const conversations = ref<Conversation[]>([]),
   contacts = ref<Person[]>([]),
   thread = ref<MessageThread>()
@@ -87,6 +90,7 @@ const selectedId = computed(() => {
   const value = Number(route.params.id)
   return Number.isSafeInteger(value) && value > 0 ? value : undefined
 })
+watch(selectedId, () => messageOptions.close())
 const draftTarget = computed(() => selectedId.value ? 'thread:' + selectedId.value
   : typeof route.query.author === 'string' ? 'author:' + route.query.author
   : composing.value ? 'contact:' + (contactId.value ?? 'new') : '')
@@ -548,22 +552,14 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <header class="social-page-heading messages-heading">
-    <div>
-      <h1 class="page-title">私信</h1>
-    </div>
-    <div class="social-actions">
-      <button class="button button-small" @click="settingsOpen = true">
-        <Settings2 :size="14" />接收设置</button
-      ><button
-        class="button button-small button-primary"
-        :disabled="busy || !!pending"
-        @click="createNew"
-      >
+  <PageHeader compact title="私信">
+    <template #actions>
+      <button class="button" @click="settingsOpen = true"><Settings2 :size="14" />接收设置</button>
+      <button class="button button-primary" :disabled="busy || !!pending" @click="createNew">
         <Plus :size="14" />发起聊天
       </button>
-    </div>
-  </header>
+    </template>
+  </PageHeader>
   <p v-if="error" class="error-text mb-4" role="alert">{{ error }}</p>
   <p v-if="actionError && !settingsOpen && !reportId" class="error-text mb-4" role="alert">
     {{ actionError }}
@@ -633,7 +629,7 @@ onBeforeUnmount(() => {
         >
           <Shield :size="16" />
         </button>
-        <details class="message-options">
+        <details v-if="thread.conversation.status === 'ACCEPTED' && !thread.conversation.blocked" :ref="messageOptions.bind" class="message-options" @keydown="messageOptions.onKeydown" @click="messageOptions.onClick">
           <summary class="icon-button" aria-label="聊天设置"><MoreHorizontal :size="18" /></summary>
           <div class="message-options-menu paper-panel">
             <button v-if="thread.conversation.status === 'ACCEPTED'" type="button" class="text-link" :disabled="busy" @click="decide('REFUSE')">

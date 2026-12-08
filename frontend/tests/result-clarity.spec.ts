@@ -28,8 +28,8 @@ async function touchTarget(control: Locator) {
   expect(box.height).toBeGreaterThanOrEqual(44)
 }
 async function closeComposer(page: Page) {
-  await page.getByRole('dialog', { name: '记一件小事', exact: true }).getByRole('button', { name: /关闭/ }).click()
-  await expect(page.getByRole('dialog', { name: '记一件小事', exact: true })).toBeHidden()
+  await page.locator('.composer-modal').getByRole('button', { name: /关闭/ }).click()
+  await expect(page.locator('.composer-modal')).toBeHidden()
 }
 test.beforeAll(async ({ request, baseURL }) => {
   expect(baseURL).toBe('http://127.0.0.1:5211')
@@ -69,13 +69,13 @@ for (const width of [320, 390, 430, 1440]) {
       expect(item.font).toBeGreaterThanOrEqual((item.width - 4) * 0.35)
     }
     await info.attach('文字头像尺寸', { body: JSON.stringify(measurements), contentType: 'application/json' })
-    await page.getByRole('button', { name: '有照片的', exact: true }).click()
+    await page.getByRole('button', { name: '照片', exact: true }).click()
     await expect(list.getByRole('heading', { name: '还没有带照片的记录' })).toBeVisible()
     await expect(list).not.toContainText('第一件')
     const photoAction = list.getByRole('button', { name: '写一条图文记录' })
     await touchTarget(photoAction)
     await photoAction.click()
-    const composer = page.getByRole('dialog', { name: '记一件小事', exact: true })
+    const composer = page.locator('.composer-modal')
     await expect(composer).toContainText('只有你能看到')
     await closeComposer(page)
     await page.getByRole('button', { name: '共同回忆', exact: true }).click()
@@ -88,7 +88,7 @@ for (const width of [320, 390, 430, 1440]) {
     await composer.locator('summary').filter({ hasText: '更多选项' }).click()
     await expect(composer.getByRole('button', { name: '邀请圈友一起写' })).toHaveAttribute('aria-pressed', 'true')
     await closeComposer(page)
-    await page.getByRole('button', { name: '全部小事', exact: true }).click()
+    await page.getByRole('button', { name: '全部', exact: true }).click()
     await expect(list).toContainText('已经留下的文字小事')
     await fits(page)
     await ready(page, '/drafts')

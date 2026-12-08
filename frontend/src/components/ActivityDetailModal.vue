@@ -5,6 +5,8 @@ import {
   CalendarDays,
   Check,
   Clock3,
+  ChevronDown,
+  ChevronUp,
   LoaderCircle,
   LockKeyhole,
   MapPin,
@@ -50,6 +52,30 @@ const participantCursor = ref<number>(),
 const cancelReason = ref('')
 const showCancellation = ref(false)
 const managementOpen = ref(false)
+const managementPanel = ref<HTMLDetailsElement>()
+const managementTrigger = ref<HTMLElement>()
+async function closeManagement() {
+  managementOpen.value = false
+  if (managementPanel.value) managementPanel.value.open = false
+  closeCancellation()
+  await nextTick()
+  const trigger = managementTrigger.value
+  trigger?.focus({ preventScroll: true })
+  const box = trigger?.getBoundingClientRect()
+  const modal = trigger?.closest('dialog')
+  const bounds = modal?.getBoundingClientRect()
+  const headerBottom = modal?.querySelector('.modal-header')?.getBoundingClientRect().bottom
+  if (box && bounds && (box.top < (headerBottom ?? bounds.top) || box.bottom > bounds.bottom))
+    trigger?.scrollIntoView({ block: 'nearest', behavior: 'instant' })
+}
+function managementKeyboard(event: KeyboardEvent) {
+  if (event.key !== 'Escape' || !managementOpen.value || event.defaultPrevented) return
+  event.preventDefault()
+  event.stopPropagation()
+  if (busy.value) return
+  if (showCancellation.value) void keepActivity()
+  else void closeManagement()
+}
 const cancelInput = ref<HTMLInputElement>()
 const cancelTrigger = ref<HTMLButtonElement>()
 function closeCancellation() {
@@ -345,7 +371,9 @@ async function writeMemory() {
               :disabled="!item.canRespond || busy || loading || stale"
               @click="respond(response.value)"
             >
-              <Check v-if="item.myResponse === response.value" :size="18" aria-hidden="true" />{{ response.label }}
+              <Check v-if="item.myResponse === response.value" :size="18" aria-hidden="true" />{{
+                response.label
+              }}
             </button>
           </div>
           <button
@@ -377,7 +405,11 @@ async function writeMemory() {
           :disabled="busy || loading || stale || (!item.canRespond && !item.canWithdraw)"
           @saved="item.reminder = $event"
         />
-        <section v-if="item.goingCount + item.tentativeCount + item.declinedCount > 0 || participantError" class="activity-participants" aria-label="朋友的报名">
+        <section
+          v-if="item.goingCount + item.tentativeCount + item.declinedCount > 0 || participantError"
+          class="activity-participants"
+          aria-label="朋友的报名"
+        >
           <h4><Users :size="17" aria-hidden="true" />看看谁会来</h4>
           <div class="activity-participant-tabs" role="group" aria-label="报名名单分类">
             <button
@@ -470,11 +502,19 @@ async function writeMemory() {
       />
       <details
         v-if="item.canEdit || item.canCancel || item.canComplete"
+        ref="managementPanel"
         class="activity-management-menu"
         :open="managementOpen"
         @toggle="toggleManagement"
+        @keydown="managementKeyboard"
       >
-        <summary>管理活动</summary>
+        <summary ref="managementTrigger" :aria-expanded="managementOpen">
+          <span>管理活动</span>
+          <span class="activity-management-state" aria-hidden="true"
+            >{{ managementOpen ? '收起' : '展开' }}<ChevronDown :size="15"
+          /></span>
+        </summary>
+        <p class="field-hint activity-management-hint">修改约定、标记结束或取消活动。</p>
         <div class="activity-management">
           <button
             v-if="item.canEdit"
@@ -532,6 +572,14 @@ async function writeMemory() {
             </button>
           </div>
         </div>
+        <button
+          type="button"
+          class="button activity-management-close"
+          :disabled="busy"
+          @click="closeManagement"
+        >
+          <ChevronUp :size="15" aria-hidden="true" />收起活动管理
+        </button>
       </details>
     </template>
   </BaseModal>
@@ -540,18 +588,48 @@ async function writeMemory() {
 <style scoped>
 .activity-management-menu {
   margin-top: 20px;
-  border-top: 1px solid #e3e8d7;
+  min-width: 0;
+  border: 1px solid var(--visual-line, #e3e8d7);
+  border-radius: 10px;
 }
 .activity-management-menu > summary {
-  width: fit-content;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
   min-height: 44px;
-  padding: 12px 4px;
+  padding: 12px;
   cursor: pointer;
+  list-style: none;
   font-size: 13px;
+}
+.activity-management-menu > summary::-webkit-details-marker {
+  display: none;
+}
+.activity-management-state {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 6px;
+  font-size: 12px;
+}
+.activity-management-menu[open] > summary {
+  border-bottom: 1px solid var(--visual-line, #e3e8d7);
+}
+.activity-management-menu[open] .activity-management-state svg {
+  transform: rotate(180deg);
+}
+.activity-management-hint {
+  padding: 12px 12px 0;
+}
+.activity-management-close {
+  margin: 8px 12px 12px;
+  max-width: calc(100% - 24px);
 }
 .activity-management-menu .activity-management {
   margin-top: 0;
-  padding-top: 4px;
+  padding: 4px 12px;
   border-top: 0;
 }
 .activity-management-menu .button,

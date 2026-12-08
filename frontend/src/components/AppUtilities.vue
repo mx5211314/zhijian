@@ -15,6 +15,9 @@ function close() {
 function outside(event: PointerEvent) {
   if (event.target instanceof Node && !menu.value?.contains(event.target)) close()
 }
+function navigate(event: MouseEvent) {
+  if (event.target instanceof Element && event.target.closest('a[href]')) close()
+}
 function escape(event: KeyboardEvent) {
   // 内层易用设置先处理 Escape，第二次再退出「更多」。
   if (event.key !== 'Escape' || !menu.value?.open || menu.value.querySelector('details[open]')) return
@@ -31,7 +34,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', outside, true)
 <template>
   <details ref="menu" class="app-utilities" @keydown.capture="escape">
     <summary aria-label="更多功能"><MoreHorizontal :size="19" aria-hidden="true" /><span>更多</span></summary>
-    <div class="app-utilities-panel" aria-label="更多功能入口">
+    <div class="app-utilities-panel" aria-label="更多功能入口" @click="navigate">
       <RouterLink to="/saved"><Bookmark :size="19" aria-hidden="true" /><span>我的收藏</span></RouterLink>
       <RouterLink to="/drafts"><FilePenLine :size="19" aria-hidden="true" /><span>我的草稿</span></RouterLink>
       <RouterLink to="/discover"><Compass :size="19" aria-hidden="true" /><span>发现公开分享</span></RouterLink>

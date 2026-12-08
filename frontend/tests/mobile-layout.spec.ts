@@ -175,7 +175,7 @@ test('延迟筛选时保持个人列表高度，慢结果不覆盖新筛选，�
     if (new URL(route.request().url()).searchParams.get('photosOnly') === 'true') await paused
     await route.fulfill({ json: { items: [] } })
   })
-  const photoTab = page.getByRole('button', { name: '有照片的', exact: true })
+  const photoTab = page.getByRole('button', { name: '照片', exact: true })
   await photoTab.scrollIntoViewIfNeeded()
   const before = (await photoTab.boundingBox())!.y
   const scrollBefore = await page.evaluate(() => scrollY)
@@ -210,7 +210,7 @@ test('快速切换个人筛选，迟到的旧请求不会替换当前结果', as
         json: { items: [{ ...original, id: 99887, kind: 'MEMORY', title: '当前筛选的回忆' }] },
       })
   })
-  await page.getByRole('button', { name: '有照片的', exact: true }).click()
+  await page.getByRole('button', { name: '照片', exact: true }).click()
   await expect(list).toHaveAttribute('aria-busy', 'true')
   await page.getByRole('button', { name: '共同回忆', exact: true }).click()
   await expect(list).toContainText('当前筛选的回忆')

@@ -1,17 +1,19 @@
 <script setup lang="ts">
 import AppSelect from './AppSelect.vue'
 import { prefersReducedMotion } from '../lib/reduced-motion'
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue'
 import {
   CalendarDays,
   Camera,
+  ChevronDown,
+  ChevronUp,
   FilePenLine,
   ImagePlus,
   Link2,
   LoaderCircle,
   LockKeyhole,
   MapPin,
-  Plus,
+  PenLine,
   Save,
   Send,
   Users,
@@ -59,7 +61,12 @@ const images = ref<Media[]>([]),
   baseline = ref('')
 const fileInput = ref<HTMLInputElement>()
 const cameraInput = ref<HTMLInputElement>()
-const { scrollArea, keepInputVisible, viewportStyle } = useComposerViewport(() => space.composer)
+const photoEditor = ref<{ review: () => Promise<void> }>()
+const photoEditDirty = ref(false)
+const photoEditProcessing = ref(false)
+const { scrollArea, keepInputVisible, cancelReveal, viewportStyle } = useComposerViewport(
+  () => space.composer,
+)
 function bindScrollArea(element: unknown) {
   scrollArea.value = element as HTMLElement | undefined
 }
@@ -80,6 +87,45 @@ watch(
 const ready = ref(false)
 const originalScope = ref('self')
 const showDetails = ref(false)
+const detailsPanel = ref<HTMLDetailsElement>()
+const detailsTrigger = ref<HTMLElement>()
+const extrasTrigger = ref<HTMLButtonElement>()
+const detailsId = useId()
+const extrasId = useId()
+const extraCount = computed(
+  () =>
+    [occurredOn.value, timeLabel.value, location.value, linkUrl.value].filter((value) =>
+      value.trim(),
+    ).length,
+)
+async function returnToOption(trigger?: HTMLElement) {
+  await nextTick()
+  trigger?.focus({ preventScroll: true })
+  const box = trigger?.getBoundingClientRect()
+  const area = scrollArea.value
+  if (!box || !area) return
+  const bounds = area.getBoundingClientRect()
+  if (box.top < bounds.top + 12) area.scrollTop += box.top - bounds.top - 12
+  else if (box.bottom > bounds.bottom - 12) area.scrollTop += box.bottom - bounds.bottom + 12
+}
+function collapseDetails() {
+  showDetails.value = false
+  templateMode.value = false
+  if (detailsPanel.value) detailsPanel.value.open = false
+  void returnToOption(detailsTrigger.value)
+}
+function collapseExtras() {
+  showExtras.value = false
+  void returnToOption(extrasTrigger.value)
+}
+function optionKeyboard(event: KeyboardEvent, section: 'details' | 'extras') {
+  if (event.key !== 'Escape' || event.defaultPrevented) return
+  if (section === 'details' ? !showDetails.value : !showExtras.value) return
+  event.preventDefault()
+  event.stopPropagation()
+  if (section === 'details') collapseDetails()
+  else collapseExtras()
+}
 const writing = useLocalWriting(() => ({ content: payload(), images: images.value }))
 const preflight = usePublishPreflight(() => ({
   content: payload(),
@@ -171,8 +217,8 @@ async function applyPhotoEdit(result: {
   file: File
   width: number
   height: number
-}) {
-  if (pending.value) return
+}): Promise<boolean> {
+  if (busy.value || autosaving.value || uploading.value) return false
   const generation = editorGeneration
   const oldCaption = result.original.caption ?? ''
   const previousOrder = organizedPhotos.value
@@ -195,8 +241,10 @@ async function applyPhotoEdit(result: {
     const next = previousOrder.map((image) => (image.id === result.original.id ? edited : image))
     images.value = images.value.filter((image) => image.id !== result.original.id)
     organizePhotos(next)
+    return true
   } catch (cause) {
     if (currentEditor(generation)) error.value = errorMessage(cause)
+    return false
   } finally {
     if (currentEditor(generation)) uploading.value = false
   }
@@ -220,6 +268,13 @@ function assertEditor(generation: number) {
 const editing = computed(() => space.composerMode === 'edit')
 const templateMode = ref(false)
 const templateResetKey = ref(0)
+watch(
+  kind,
+  (value) => {
+    if (value !== 'MEMORY') templateMode.value = false
+  },
+  { flush: 'sync' },
+)
 function setTemplateMode(value: boolean) {
   templateMode.value = value
 }
@@ -227,7 +282,15 @@ function toggleDetails(event: Event) {
   showDetails.value = (event.target as HTMLDetailsElement).open
   if (!showDetails.value) templateMode.value = false
 }
-const pending = computed(() => busy.value || autosaving.value || uploading.value)
+function preventImplicitPublish(event: KeyboardEvent) {
+  const target = event.target
+  if (!(target instanceof HTMLInputElement)) return
+  // 模板表单可用回车独立保存；普通输入不隐式触发外层发布。
+  if (target.closest('form')?.classList.contains('composer-form')) event.preventDefault()
+}
+const pending = computed(
+  () => busy.value || autosaving.value || uploading.value || photoEditProcessing.value,
+)
 const textLocked = computed(() => !ready.value || (busy.value && !writing.uploadingPhotos.value))
 const cloudSaveFullTime = computed(
   () => writing.lastCloudSavedAt.value && savedTime(writing.lastCloudSavedAt.value),
@@ -245,7 +308,15 @@ const scopeLabel = computed(() =>
   scope.value === 'self' ? '只有你能看到' : preflight.audience.value,
 )
 const modalTitle = computed(() =>
-  editing.value ? '编辑这件小事' : space.composerMode === 'draft' ? '继续写草稿' : '记一件小事',
+  editing.value
+    ? kind.value === 'MEMORY'
+      ? '编辑共同回忆'
+      : '编辑这件小事'
+    : space.composerMode === 'draft'
+      ? '继续写草稿'
+      : kind.value === 'MEMORY'
+        ? '发起共同回忆'
+        : '记一件小事',
 )
 const availableCircles = computed(() =>
   space.circles.filter((circle) => circle.status === 'ACTIVE' || String(circle.id) === scope.value),
@@ -292,6 +363,7 @@ watch(
   async ([open]) => {
     const generation = ++editorGeneration
     removedPhotoActions.clear()
+    photoEditDirty.value = photoEditProcessing.value = false
     seenPhotoFingerprints.clear()
     photoPreviewOpen.value = false
     confirmedPhotoSignature.value = ''
@@ -500,6 +572,11 @@ async function autosaveSilently() {
 }
 async function saveDraft() {
   if (pending.value) return
+  if (photoEditDirty.value) {
+    error.value = '照片还有未确认的调整，请先确认替换照片，或撤销调整。'
+    await photoEditor.value?.review()
+    return
+  }
   if (!photoReviewConfirmed.value) {
     error.value = '请先检查照片导入预览，并确认日期、可见范围和照片顺序。'
     photoPreviewOpen.value = true
@@ -551,6 +628,11 @@ async function publish() {
   ) {
     if (uploading.value || writing.uploadingPhotos.value)
       error.value = '还有图片正在处理或上传，请等待完成后再发布。'
+    return
+  }
+  if (photoEditDirty.value) {
+    error.value = '照片还有未确认的调整，请先确认替换照片，或撤销调整。'
+    await photoEditor.value?.review()
     return
   }
   clearTimeout(autosaveTimer)
@@ -614,10 +696,12 @@ async function close() {
   if (pending.value) return
   const generation = editorGeneration
   if (
-    saveState.dirty.value &&
+    (saveState.dirty.value || photoEditDirty.value) &&
     !(await useConfirmationStore().ask({
       title: '还有未保存的修改',
-      message: '这次修改还未保存到账号。可以留在本机草稿后关闭，或继续编辑。',
+      message: photoEditDirty.value
+        ? '照片还有未确认的调整。关闭会放弃这些调整；正文、照片说明和原照片会留在本机草稿。'
+        : '这次修改还未保存到账号。可以留在本机草稿后关闭，或继续编辑。',
       confirmLabel: '留在本机并关闭',
       cancelLabel: '继续编辑',
     }))
@@ -664,6 +748,7 @@ function saveSnapshot(content = payload()) {
     contentSignature(content),
     writing.local.value?.photos.map((photo) => [photo.id, photo.caption]),
     writing.local.value?.photoOrder,
+    photoEditDirty.value,
   ])
 }
 const saveState = useSaveState({
@@ -685,12 +770,23 @@ const saveState = useSaveState({
     :style="viewportStyle"
     @close="close"
   >
-    <form :aria-busy="busy || uploading" @submit.prevent="publish" class="composer-form" novalidate>
+    <form
+      :aria-busy="busy || uploading"
+      @submit.prevent="publish"
+      @keydown.enter="preventImplicitPublish"
+      class="composer-form"
+      novalidate
+    >
       <p class="composer-current-scope">
         <LockKeyhole :size="14" aria-hidden="true" />当前范围：{{ scopeLabel
         }}<span v-if="kind === 'MEMORY' && scope === 'self'"> · 选择圈子后，朋友才可以补充</span>
       </p>
-      <div :ref="bindScrollArea" class="composer-scroll" @focusin="keepInputVisible">
+      <div
+        :ref="bindScrollArea"
+        class="composer-scroll"
+        @focusin="keepInputVisible"
+        @pointerdown.capture="cancelReveal"
+      >
         <fieldset :disabled="textLocked" class="composer-fields">
           <div class="composer-draft-status field-hint" role="status" aria-live="polite">
             {{
@@ -797,11 +893,14 @@ const saveState = useSaveState({
                 "
                 @click="fileInput?.click()"
               >
-                <LoaderCircle v-if="uploading" :size="18" class="spinner" aria-hidden="true" /><ImagePlus
-                  v-else
-                  :size="19"
+                <LoaderCircle
+                  v-if="uploading"
+                  :size="18"
+                  class="spinner"
                   aria-hidden="true"
-                /><span>{{ uploading ? '暂存中…' : '相册' }}</span
+                /><ImagePlus v-else :size="19" aria-hidden="true" /><span>{{
+                  uploading ? '暂存中…' : '相册'
+                }}</span
                 ><span class="composer-photo-count" aria-hidden="true"
                   >{{ images.length + writing.photos.value.length }}/6</span
                 >
@@ -843,66 +942,88 @@ const saveState = useSaveState({
                 placeholder="比如：一个说走就走的周末"
             /></label>
             <details
+              ref="detailsPanel"
               class="composer-options"
               :open="showDetails"
               @toggle="toggleDetails"
+              @keydown="optionKeyboard($event, 'details')"
             >
-              <summary>更多选项 · 标题、一起写与整理</summary>
-              <label v-if="kind === 'NOTE'" class="field"
-                ><span class="field-label">标题（可以不写）</span
-                ><input
-                  v-model="title"
-                  class="input"
-                  maxlength="100"
-                  placeholder="比如：一个说走就走的周末"
-              /></label>
-              <div class="type-picker">
-                <button
-                  type="button"
-                  :disabled="editing || pending"
-                  :class="{ selected: kind === 'NOTE' }"
-                  :aria-pressed="kind === 'NOTE'"
-                  @click="kind = 'NOTE'"
-                >
-                  <PenLine :size="15" />自己先记</button
-                ><button
-                  type="button"
-                  :disabled="editing || pending"
-                  :class="{ selected: kind === 'MEMORY' }"
-                  :aria-pressed="kind === 'MEMORY'"
-                  @click="kind = 'MEMORY'"
-                >
-                  <Users :size="15" />邀请圈友一起写
+              <summary ref="detailsTrigger" :aria-expanded="showDetails" :aria-controls="detailsId">
+                <span>更多选项 · 标题、一起写与整理</span>
+                <span class="composer-option-state" aria-hidden="true"
+                  >{{ showDetails ? '收起' : '展开' }}<ChevronDown :size="15"
+                /></span>
+              </summary>
+              <div :id="detailsId" class="composer-option-body">
+                <label v-if="kind === 'NOTE'" class="field"
+                  ><span class="field-label">标题（可以不写）</span
+                  ><input
+                    v-model="title"
+                    class="input"
+                    maxlength="100"
+                    placeholder="比如：一个说走就走的周末"
+                /></label>
+                <div class="type-picker">
+                  <button
+                    type="button"
+                    :disabled="editing || pending"
+                    :class="{ selected: kind === 'NOTE' }"
+                    :aria-pressed="kind === 'NOTE'"
+                    @click="kind = 'NOTE'"
+                  >
+                    <PenLine :size="15" />自己先记</button
+                  ><button
+                    type="button"
+                    :disabled="editing || pending"
+                    :class="{ selected: kind === 'MEMORY' }"
+                    :aria-pressed="kind === 'MEMORY'"
+                    @click="kind = 'MEMORY'"
+                  >
+                    <Users :size="15" />邀请圈友一起写
+                  </button>
+                </div>
+                <MemoryTemplatePicker
+                  v-if="kind === 'MEMORY'"
+                  :model-value="body"
+                  :user-id="auth.user?.id ?? 0"
+                  :reset-key="templateResetKey"
+                  :disabled="textLocked || Boolean(writing.local.value?.pendingPublish)"
+                  :template-mode="templateMode"
+                  :has-title="Boolean(title.trim())"
+                  @update:model-value="body = $event"
+                  @title="title = $event"
+                  @mode="setTemplateMode"
+                />
+                <MentionPicker
+                  v-model="mentionUserIds"
+                  :circle-id="scope === 'self' ? undefined : Number(scope)"
+                  :disabled="pending"
+                />
+                <SmartOrganization
+                  v-if="space.composer && ready"
+                  :key="'smart-' + editorGeneration"
+                  :source="{ title, body, occurredOn, timeLabel, location }"
+                  :photos="organizedPhotos"
+                  :pending-photos="writing.photos.value"
+                  :disabled="pending || Boolean(writing.local.value?.pendingPublish)"
+                  @body="body = $event"
+                  @date="
+                    (value) => {
+                      occurredOn = value
+                      showExtras = true
+                    }
+                  "
+                  @location="
+                    (value) => {
+                      location = value
+                      showExtras = true
+                    }
+                  "
+                />
+                <button type="button" class="button composer-option-close" @click="collapseDetails">
+                  <ChevronUp :size="15" aria-hidden="true" />收起更多选项
                 </button>
               </div>
-              <MemoryTemplatePicker
-                v-if="kind === 'MEMORY'"
-                :model-value="body"
-                :user-id="auth.user?.id ?? 0"
-                :reset-key="templateResetKey"
-                :disabled="textLocked || Boolean(writing.local.value?.pendingPublish)"
-                :template-mode="templateMode"
-                :has-title="Boolean(title.trim())"
-                @update:model-value="body = $event"
-                @title="title = $event"
-                @mode="setTemplateMode"
-              />
-              <MentionPicker
-                v-model="mentionUserIds"
-                :circle-id="scope === 'self' ? undefined : Number(scope)"
-                :disabled="pending"
-              />
-              <SmartOrganization
-                v-if="space.composer && ready"
-                :key="'smart-' + editorGeneration"
-                :source="{ title, body, occurredOn, timeLabel, location }"
-                :photos="organizedPhotos"
-                :pending-photos="writing.photos.value"
-                :disabled="pending || Boolean(writing.local.value?.pendingPublish)"
-                @body="body = $event"
-                @date="(value) => { occurredOn = value; showExtras = true }"
-                @location="(value) => { location = value; showExtras = true }"
-              />
             </details>
             <PhotoOrganizer
               v-if="space.composer && ready"
@@ -917,12 +1038,21 @@ const saveState = useSaveState({
             <fieldset v-if="organizedPhotos.length" :disabled="pending" class="composer-fields">
               <PhotoLightEdit
                 v-if="organizedPhotos.length"
+                ref="photoEditor"
+                :key="editorGeneration"
                 :photos="organizedPhotos"
                 :source-files="sourcePhotoFiles"
-                @apply="applyPhotoEdit"
+                :disabled="pending || Boolean(writing.local.value?.pendingPublish)"
+                :save="applyPhotoEdit"
+                @dirty="photoEditDirty = $event"
+                @processing="photoEditProcessing = $event"
               />
             </fieldset>
-            <section class="composer-attachments" aria-label="记录照片">
+            <section
+              v-show="uploading || images.length || writing.photos.value.length"
+              class="composer-attachments"
+              aria-label="记录照片"
+            >
               <div class="composer-attachment-tools">
                 <input
                   ref="fileInput"
@@ -944,16 +1074,13 @@ const saveState = useSaveState({
                   :disabled="pending || organizedPhotos.length >= 6"
                   @change="upload"
                 />
-                <button
-                  type="button"
-                  class="text-link"
-                  :disabled="pending"
-                  @click="showExtras = !showExtras"
-                >
-                  <Plus :size="12" />日期、地点与链接
-                </button>
               </div>
-              <p v-if="uploading || images.length || writing.photos.value.length" class="composer-photo-hint" role="status" aria-live="polite">
+              <p
+                v-if="uploading || images.length || writing.photos.value.length"
+                class="composer-photo-hint"
+                role="status"
+                aria-live="polite"
+              >
                 {{
                   uploading
                     ? '正在处理并暂存照片，可以继续编辑标题和正文…'
@@ -1039,40 +1166,64 @@ const saveState = useSaveState({
                 </div>
               </fieldset>
             </section>
-            <fieldset
-              v-if="showExtras"
-              :disabled="pending"
-              class="space-y-3 bg-[#f4f6ed] rounded-xl p-4 min-w-0"
-            >
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <section class="composer-extra-section" @keydown="optionKeyboard($event, 'extras')">
+              <button
+                ref="extrasTrigger"
+                type="button"
+                class="composer-extra-trigger"
+                :disabled="pending"
+                :aria-expanded="showExtras"
+                :aria-controls="extrasId"
+                @click="showExtras = !showExtras"
+              >
+                <CalendarDays :size="16" aria-hidden="true" />
+                <span class="composer-option-copy"
+                  >日期、地点与链接<small v-if="extraCount">已填写 {{ extraCount }} 项</small></span
+                >
+                <span class="composer-option-state" aria-hidden="true"
+                  >{{ showExtras ? '收起' : '展开' }}<ChevronDown :size="15"
+                /></span>
+              </button>
+              <fieldset
+                v-if="showExtras"
+                :id="extrasId"
+                :disabled="pending"
+                class="composer-extra-fields space-y-3 min-w-0"
+              >
+                <p class="field-hint">可以只填一项；收起后已填内容会保留。</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <label class="field"
+                    ><span class="field-label flex items-center gap-1"
+                      ><CalendarDays :size="12" />事情发生的日期</span
+                    ><input type="date" class="input" v-model="occurredOn" /></label
+                  ><label class="field"
+                    ><span class="field-label">或模糊的时间</span
+                    ><input v-model="timeLabel" class="input" placeholder="某个夏天" maxlength="50"
+                  /></label>
+                </div>
                 <label class="field"
                   ><span class="field-label flex items-center gap-1"
-                    ><CalendarDays :size="12" />事情发生的日期</span
-                  ><input type="date" class="input" v-model="occurredOn" /></label
+                    ><MapPin :size="12" />地点（自愿填写）</span
+                  ><input
+                    v-model="location"
+                    class="input"
+                    maxlength="80"
+                    placeholder="不需要精确地址" /></label
                 ><label class="field"
-                  ><span class="field-label">或模糊的时间</span
-                  ><input v-model="timeLabel" class="input" placeholder="某个夏天" maxlength="50"
+                  ><span class="field-label flex items-center gap-1"
+                    ><Link2 :size="12" />一起看过的链接</span
+                  ><input
+                    v-model="linkUrl"
+                    class="input"
+                    type="url"
+                    maxlength="2000"
+                    placeholder="https://…"
                 /></label>
-              </div>
-              <label class="field"
-                ><span class="field-label flex items-center gap-1"
-                  ><MapPin :size="12" />地点（自愿填写）</span
-                ><input
-                  v-model="location"
-                  class="input"
-                  maxlength="80"
-                  placeholder="不需要精确地址" /></label
-              ><label class="field"
-                ><span class="field-label flex items-center gap-1"
-                  ><Link2 :size="12" />一起看过的链接</span
-                ><input
-                  v-model="linkUrl"
-                  class="input"
-                  type="url"
-                  maxlength="2000"
-                  placeholder="https://…"
-              /></label>
-            </fieldset>
+                <button type="button" class="button composer-option-close" @click="collapseExtras">
+                  <ChevronUp :size="15" aria-hidden="true" />收起日期、地点与链接
+                </button>
+              </fieldset>
+            </section>
           </fieldset>
           <SaveFeedback :state="saveState" />
           <fieldset ref="preflightArea" :disabled="pending" class="min-w-0">
@@ -1159,7 +1310,7 @@ const saveState = useSaveState({
                       ? saveState.label('保存修改')
                       : preflight.needsAudience.value && preflight.open.value
                         ? '确认发布'
-                        : '发布记录'
+                        : '发布'
             }}
           </button>
         </div>

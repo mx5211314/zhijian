@@ -4,12 +4,12 @@ test('删除进入回收站并恢复，历史对比和本人版本恢复可操�
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   await page.goto('/')
-  await page.getByRole('button', { name: '写下今天的故事' }).click()
+  await page.locator('.quick-composer').getByRole('button', { name: '记一件小事' }).click()
   let composer = page.getByRole('dialog', { name: '记一件小事' })
   await composer.getByRole('button', { name: '共同记录', exact: true }).click()
   await composer.getByLabel('给这件事起个名字').fill('保护测试 · 旧标题')
   await composer.getByLabel('从你的视角开始，朋友可以接着补充').fill('保护测试的第一版正文。')
-  await composer.getByRole('button', { name: '发布记录', exact: true }).click()
+  await composer.getByRole('button', { name: '发布', exact: true }).click()
   const preflight = composer.getByRole('region', { name: '发布前检查', exact: true })
   await expect(preflight).toBeVisible()
   await expect(preflight.getByText('正在检查照片和未完成草稿…')).toHaveCount(0)
@@ -19,7 +19,7 @@ test('删除进入回收站并恢复，历史对比和本人版本恢复可操�
   let card = page.locator('[data-post-id]').filter({ hasText: '保护测试 · 旧标题' })
   await card.getByText('更多', { exact: true }).click()
   await card.getByRole('button', { name: '编辑记录', exact: true }).click()
-  composer = page.getByRole('dialog', { name: '编辑这件小事' })
+  composer = page.getByRole('dialog', { name: /编辑这件小事|编辑共同回忆/ })
   await composer.getByLabel('给这件事起个名字').fill('保护测试 · 新标题')
   await composer.getByLabel('从你的视角开始，朋友可以接着补充').fill('保护测试的第二版正文。')
   await composer.getByRole('button', { name: '保存修改', exact: true }).click()
@@ -78,7 +78,7 @@ test('删除进入回收站并恢复，历史对比和本人版本恢复可操�
 test('手机回收站与历史对比不横向溢出，失败可重试', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
   await page.goto('/')
-  await expect(page.getByRole('button', { name: '写下今天的故事' })).toBeVisible()
+  await expect(page.locator('.quick-composer').getByRole('button', { name: '记一件小事' })).toBeVisible()
   const csrf = await (await page.request.get('/api/auth/csrf')).json()
   const headers = { [csrf.headerName]: csrf.token }
   const created = await page.request.post('/api/posts', {

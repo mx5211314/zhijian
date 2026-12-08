@@ -611,12 +611,10 @@ img {
   justify-content: flex-end;
   gap: 8px;
 }
-.circle-manager-menu,
-.circle-tools-menu {
+.circle-manager-menu {
   position: relative;
 }
-.circle-manager-menu > summary,
-.circle-tools-menu > summary {
+.circle-manager-menu > summary {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -631,17 +629,14 @@ img {
   font-size: 12px;
   list-style: none;
 }
-.circle-manager-menu > summary::-webkit-details-marker,
-.circle-tools-menu > summary::-webkit-details-marker {
+.circle-manager-menu > summary::-webkit-details-marker {
   display: none;
 }
-.circle-manager-menu > summary::after,
-.circle-tools-menu > summary::after {
+.circle-manager-menu > summary::after {
   content: '⌄';
   font-size: 13px;
 }
-.circle-manager-menu[open] > summary::after,
-.circle-tools-menu[open] > summary::after {
+.circle-manager-menu[open] > summary::after {
   content: '⌃';
 }
 .circle-manager-panel {
@@ -668,27 +663,6 @@ img {
 }
 .circle-primary-tabs {
   gap: clamp(10px, 3vw, 24px) !important;
-}
-.circle-tools-menu {
-  flex: 0 1 auto;
-  min-width: 0;
-  max-width: 100%;
-}
-.circle-tools-menu > summary {
-  min-height: 44px;
-}
-.circle-tool-current {
-  color: #355b38;
-  font-weight: 700;
-}
-.circle-tool-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  padding: 8px 3px 3px;
-}
-.circle-tool-tabs .tab {
-  min-height: 44px;
 }
 .mood-page {
   width: min(100%, 900px);
@@ -4379,22 +4353,6 @@ body {
   gap: 22px;
   margin: 0 0 21px;
   border-bottom: 1px solid #dce5d4;
-}
-.profile-content-tabs button {
-  min-height: 44px;
-  padding: 10px 0;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  color: #65715b;
-  font-size: 13px;
-  white-space: nowrap;
-  border-bottom: 2px solid transparent;
-}
-.profile-content-tabs button.selected {
-  color: #3e6638;
-  border-bottom-color: #668654;
-  font-weight: 600;
 }
 .profile-management.profile-settings-list {
   display: flex;

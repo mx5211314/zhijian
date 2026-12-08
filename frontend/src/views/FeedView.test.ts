@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { compileScript, compileTemplate, parse } from '@vue/compiler-sfc'
 import * as Vue from 'vue'
 import FeedView from './FeedView.vue'
+import ContentTabs from '../components/ContentTabs.vue'
 import type { ContentFilters, HomepagePreferences, Post } from '../types'
 
 const mocks = vi.hoisted(() => ({
@@ -116,16 +117,12 @@ const renderer = createRenderer<Node, Node>({
   nextSibling: (el) => el.parent?.children[el.parent.children.indexOf(el) + 1] ?? null,
 })
 const source = readFileSync(new URL('./FeedView.vue', import.meta.url), 'utf8')
-const { descriptor } = parse(source)
-const script = compileScript(descriptor, { id: 'feed-test' })
-const template = compileTemplate({
-  source: descriptor.template!.content,
-  filename: 'FeedView.vue',
-  id: 'feed-test',
-  compilerOptions: { bindingMetadata: script.bindings },
-})
 // node 环境默认生成 SSR 模板；本地编译客户端模板供内存渲染器检查，不使用浏览器。
-const renderTemplate = new Function(
+function clientTemplate(source: string, filename: string) {
+  const { descriptor } = parse(source)
+  const script = compileScript(descriptor, { id: filename })
+  const template = compileTemplate({ source: descriptor.template!.content, filename, id: filename, compilerOptions: { bindingMetadata: script.bindings } })
+  return new Function(
   'Vue',
   template.code
     .replace(
@@ -133,7 +130,11 @@ const renderTemplate = new Function(
       (_match, imports: string) => `const {${imports.replace(/\bas\b/g, ':')}} = Vue`,
     )
     .replace('export function render', 'return function render'),
-)(Vue) as (...args: unknown[]) => Vue.VNode
+  )(Vue) as (...args: unknown[]) => Vue.VNode
+}
+const renderTemplate = clientTemplate(source, 'FeedView.vue')
+// 使用真实分类组件，继续覆盖子组件事件到筛选接口的整条链路。
+ContentTabs.render = clientTemplate(readFileSync(new URL('../components/ContentTabs.vue', import.meta.url), 'utf8'), 'ContentTabs.vue')
 const unmounts: (() => void)[] = []
 function setup(render = false) {
   let state!: State
@@ -525,11 +526,11 @@ describe('动态列表回归', () => {
 
   it.each([
     ['photos', '还没有照片记录', '分享第一张照片', 'NOTE'],
-    ['memories', '还没有共同记录', '发起共同记录', 'MEMORY'],
+    ['memories', '还没有共同回忆', '发起共同回忆', 'MEMORY'],
   ])('%s 分类空态与发布类型准确，并标记选中按钮', async (tab, title, action, kind) => {
     const { root } = setup(true)
     await settle()
-    const label = tab === 'photos' ? '照片' : '共同记录'
+    const label = tab === 'photos' ? '照片' : '共同回忆'
     click(
       descendants(root).find(
         (el) => el.tag === 'button' && 'aria-pressed' in el.props && text(el).includes(label),
@@ -545,18 +546,18 @@ describe('动态列表回归', () => {
     )
   })
 
-  it('共同记录路由空态发布 MEMORY，收藏空态无发布按钮', async () => {
+  it('共同回忆路由空态发布 MEMORY，收藏空态无发布按钮', async () => {
     mocks.route.path = '/memories'
     const { root } = setup(true)
     await settle()
-    expect(text(root)).toContain('还没有共同记录')
-    click(button(root, '发起共同记录'))
+    expect(text(root)).toContain('还没有共同回忆')
+    click(button(root, '发起共同回忆'))
     expect(mocks.space.openComposer).toHaveBeenCalledWith('MEMORY')
     mocks.route.path = '/saved'
     await settle()
     expect(text(root)).toContain('还没有收藏的小事')
     expect(button(root, '写下第一件')).toBeUndefined()
-    expect(button(root, '发起共同记录')).toBeUndefined()
+    expect(button(root, '发起共同回忆')).toBeUndefined()
   })
 
   it('列表 aria-busy 跟随加载，末页提示在刷新和失败时隐藏', async () => {

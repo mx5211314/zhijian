@@ -35,6 +35,8 @@ import BaseModal from '../components/BaseModal.vue'
 import MemoryBookOutputPanel from '../components/MemoryBookOutputPanel.vue'
 import DatePicker from '../components/DatePicker.vue'
 import '../styles/memory-books.css'
+import PageHeader from '../components/PageHeader.vue'
+import PageSteps from '../components/PageSteps.vue'
 
 const auth = useAuthStore(),
   confirmation = useConfirmationStore()
@@ -380,14 +382,16 @@ onMounted(async () => {
 
 <template>
   <main class="memory-workspace" :aria-busy="busy || loading">
-    <header class="memory-heading">
-      <div>
-        <p class="memory-eyebrow">把日子，装订成册</p>
-        <h1>回顾与回忆册</h1>
-        <p>从真实留下的记录开始，慢慢整理成你想记住的样子。</p>
-      </div>
-      <RouterLink to="/data-export" class="button"><Download :size="16" />个人数据导出</RouterLink>
-    </header>
+    <PageHeader eyebrow="把日子，装订成册" title="回顾与回忆册" description="从真实留下的记录开始，慢慢整理成你想记住的样子。">
+      <template #actions>
+        <RouterLink to="/data-export" class="button"><Download :size="16" />个人数据导出</RouterLink>
+      </template>
+    </PageHeader>
+    <PageSteps
+      label="回忆册制作进度"
+      :steps="['选择回顾范围', '整理内容', '预览与分享']"
+      :current="detail ? (preview || confirmed ? 3 : 2) : 1"
+    />
     <div v-if="error" class="memory-feedback memory-error" role="alert">
       {{ error }}<button v-if="!detail" class="button" @click="load">重新加载</button>
     </div>

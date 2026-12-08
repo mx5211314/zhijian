@@ -83,48 +83,10 @@
 #app .content-search-active { padding: 8px 0; }
 #app .content-filter-fields { padding: 16px 0; border-top: 1px solid var(--visual-line); }
 
-/* 页面导航与筛选分别表达当前位置和已选条件，保留独立焦点。 */
-#app :is(.feed-tabs .tabs, .circle-primary-tabs) > .tab {
-  min-height: 44px; min-width: 44px;
-  border: 0; border-radius: 6px; background: transparent; box-shadow: none;
-  color: var(--visual-muted); font-weight: 500;
-}
-#app :is(.feed-tabs .tabs, .circle-primary-tabs) > .tab.selected { color: var(--visual-evergreen); font-weight: 500; background: transparent; box-shadow: none; }
-#app :is(.feed-tabs .tabs, .circle-primary-tabs) > .tab.selected::after {
-  content: ''; position: absolute; left: 50%; right: auto; bottom: 3px;
-  width: 20px; height: 2px; background: currentColor; border-radius: 2px; transform: translateX(-50%);
-}
 #app .feed-tabs { margin-top: 0; margin-bottom: 14px; }
 
-/* 作者与时间让位于正文；卡片操作保持一组，次要动作在更多菜单中。 */
-#app .post-card { margin-bottom: 20px; padding: 22px 24px 0; border-color: #e4e7de; box-shadow: none; }
-#app .post-card .post-name { font-size: 14px; font-weight: 600; color: var(--visual-ink); }
-#app .post-card .post-meta { margin-top: 2px; font-size: 13px; line-height: 1.5; gap: 3px 10px; }
-#app .post-card .memory-tag { font-size: 12px; color: #64715e; }
-#app .post-card .post-body { padding: 10px 0 12px; }
-#app .post-card .post-title { margin-bottom: 7px; font-family: var(--font-sans); font-size: 18px; line-height: 1.6; font-weight: 600; text-align: left; }
-#app .post-card .post-text { font-family: var(--font-sans); font-size: 15px; line-height: 1.85; color: #38413b; }
-#app .post-card .post-detail-entry { min-height: 44px; margin-top: 2px; font-size: 13px; }
-#app .post-card .post-images { margin: 0 0 12px; gap: 8px; }
-#app .post-card .post-images.multiple { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-#app .post-card .post-images > button { position: relative; overflow: hidden; border: 0; border-radius: 8px; background: #eef0e8; }
-#app .post-card .post-images img { position: absolute; inset: 0; min-height: 0; border: 0; transform: none; }
-#app .post-card .post-images.single > button { width: 100%; aspect-ratio: var(--single-photo-ratio, 1.5); max-height: 400px; }
-#app .post-card .post-images.single img { width: 100%; height: 100%; max-height: 400px; object-fit: contain; }
-#app .post-card .post-images:not(.single) > button { aspect-ratio: 4 / 3; }
-#app .post-card .post-images:not(.single) img { width: 100%; height: 100%; object-fit: cover; }
-#app .post-card .post-location { margin-block: 6px 10px; gap: 6px 14px; font-size: 13px; line-height: 1.7; }
-#app .post-card .post-location > span { margin-left: 0; }
-#app .post-card .post-actions { display: flex; align-items: center; gap: 4px 10px; min-height: 58px; margin-top: 0; padding-block: 6px; }
-#app .post-card .post-action { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px; gap: 6px; border-radius: 6px; font-size: 13px; }
-#app .post-card .bookmark-action { margin-left: auto; }
-#app .post-card .post-contribute { flex-basis: 100%; justify-content: flex-start; margin: 0; padding: 8px 0; border-top: 1px solid var(--visual-line); }
-#app .stable-record-list.homepage-large .post-text { font-size: 16px; }
-#app .stable-record-list.homepage-large .post-images.single > button,
-#app .stable-record-list.homepage-large .post-images.single img { max-height: 560px; }
-#app .stable-record-list.homepage-large .post-images.single > button { aspect-ratio: min(var(--single-photo-ratio, 1.5), 1); }
-
 .sidebar-recent-note { margin: 0 13px 6px; font-size: 12px; color: var(--visual-muted); }
+#app .sidebar-circle .sidebar-circle-cover { flex: 0 0 25px; width: 25px; height: 25px; border-radius: 7px; }
 .sidebar-recent-item { display: block; width: 100%; min-height: 44px; padding: 10px 13px; text-align: left; font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; border-radius: 6px; }
 .sidebar-recent-item:hover { background: var(--visual-wash); }
 
@@ -158,20 +120,12 @@
   #app .quick-composer .compose-prompt { min-width: 90px; padding: 10px 12px; }
   #app .content-search .content-search-input input { font-size: 16px; }
   #app .content-search .content-filter-toggle { padding-inline: 10px; }
-  #app .post-card { padding: 16px 14px 0; margin-bottom: 16px; }
-  #app .post-card .post-title { font-size: 17px; }
-  #app .post-card .post-body { padding: 8px 0 10px; }
-  #app .post-card .post-images.single > button, #app .post-card .post-images.single img { max-height: 300px; }
-  #app .stable-record-list.homepage-large .post-images.single > button, #app .stable-record-list.homepage-large .post-images.single img { max-height: 440px; }
-  #app .post-card .post-actions { gap: 4px; }
-  #app .post-card .post-action { padding-inline: 6px; }
 }
 :root[data-accessibility-large-text] #app .quick-composer { flex-wrap: wrap; }
 :root[data-accessibility-large-text] #app .home-intro h1 { font-size: 28px; }
-:root[data-accessibility-large-text] #app :is(.home-intro p, .post-card .post-text, .post-card .post-title, .content-search-input input, .sidebar .nav-link) { font-size: max(1.125rem, 18px); }
-:root[data-accessibility-large-text] #app :is(.post-meta, .post-action, .post-location, .sidebar-circle, .sidebar-nav-group > summary) { font-size: max(1rem, 16px); }
-:root[data-accessibility-high-contrast] #app :is(.post-meta, .post-text, .post-location, .home-intro p, .content-search-scope, .tab) { color: #1e3024; }
+:root[data-accessibility-large-text] #app :is(.home-intro p, .content-search-input input, .sidebar .nav-link) { font-size: max(1.125rem, 18px); }
+:root[data-accessibility-large-text] #app :is(.sidebar-circle, .sidebar-nav-group > summary) { font-size: max(1rem, 16px); }
+:root[data-accessibility-high-contrast] #app :is(.home-intro p, .content-search-scope, .tab) { color: #1e3024; }
 @media (forced-colors: active) {
-  #app :is(.feed-tabs .tabs, .circle-primary-tabs) > .tab.selected::after { background: CanvasText; forced-color-adjust: none; }
   #app .quick-composer .compose-prompt { border-color: ButtonText; }
 }

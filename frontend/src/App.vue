@@ -433,11 +433,11 @@ watch(
       <button
         type="button"
         class="button sidebar-compose"
-        aria-label="写新记录"
-        title="写新记录"
+        aria-label="记一件小事"
+        title="记一件小事"
         @click="space.openComposer()"
       >
-        <PenLine :size="15" aria-hidden="true" /><span class="nav-label sidebar-compose-label">写新记录</span>
+        <PenLine :size="15" aria-hidden="true" /><span class="nav-label sidebar-compose-label">记一件小事</span>
       </button>
       <nav aria-label="主导航">
         <RouterLink
@@ -478,7 +478,7 @@ watch(
           :to="'/circles/' + circle.id"
           class="sidebar-circle"
           :class="{ archived: circle.status === 'ARCHIVED' }"
-          ><ResponsiveImage :src="circleCoverUrl(circle)" sizes="28px" alt="" /><span class="truncate">{{
+          ><ResponsiveImage :src="circleCoverUrl(circle)" sizes="28px" alt="" fallback="quiet" class="sidebar-circle-cover" /><span class="truncate">{{
             circle.name
           }}</span></RouterLink
         >

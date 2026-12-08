@@ -21,6 +21,7 @@ import {
   Image,
   BookHeart,
   Trash2,
+  LayoutGrid,
 } from '@lucide/vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
@@ -41,6 +42,8 @@ import InstallAppButton from '../components/InstallAppButton.vue'
 import { useSaveState } from '../composables/use-save-state'
 import SaveFeedback from '../components/SaveFeedback.vue'
 import PullToRefresh from '../components/PullToRefresh.vue'
+import ContentTabs from '../components/ContentTabs.vue'
+import ToolDisclosure from '../components/ToolDisclosure.vue'
 const auth = useAuthStore(),
   space = useSpaceStore(),
   router = useRouter(),
@@ -90,13 +93,6 @@ watch(
   { immediate: true },
 )
 const editCover = ref(false)
-const coverFailed = ref(false)
-watch(
-  () => auth.user?.profileCoverUrl,
-  () => {
-    coverFailed.value = false
-  },
-)
 const edit = ref(false),
   busy = ref(false),
   name = ref(''),
@@ -324,7 +320,7 @@ const saveState = useSaveState({
 })
 </script>
 <template>
-  <PullToRefresh :refresh="() => load()" :disabled="loading">
+  <PullToRefresh class="profile-page" :refresh="() => load()" :disabled="loading">
   <section
     v-if="route.query.welcome === '1'"
     class="profile-welcome"
@@ -350,20 +346,20 @@ const saveState = useSaveState({
       <RouterLink to="/security" class="text-link">生成账号恢复码</RouterLink>
     </div>
   </section>
-  <section v-if="auth.user" class="profile-home-card" :class="{ 'profile-custom-cover': auth.user.profileCoverUrl && !coverFailed }">
+  <section v-if="auth.user" class="profile-home-card" :class="{ 'profile-custom-cover': auth.user.profileCoverUrl }">
     <div class="personal-profile-cover">
       <ResponsiveImage
+        fallback="cover"
         sizes="(max-width: 767px) 100vw, 900px"
         priority
         :src="
-          !coverFailed && auth.user.profileCoverUrl
+          auth.user.profileCoverUrl
             ? auth.user.profileCoverUrl
             : '/images/forest.jpg'
         "
         :alt="auth.user.profileCoverUrl ? '个人空间的自定义封面' : '个人空间的森林封面'"
         class="size-full"
         :style="{ objectPosition: '50% ' + (auth.user.profileCoverPosition ?? 50) + '%' }"
-        @error="coverFailed = true"
       />
       <button type="button" class="personal-cover-edit" @click="editCover = true">
         <Camera :size="14" />更换封面
@@ -374,7 +370,7 @@ const saveState = useSaveState({
         <button
           type="button"
           class="profile-avatar-button"
-          aria-label="编辑头像和个人资料"
+          :aria-label="auth.user.displayName + '的头像，编辑头像和个人资料'"
           @click="edit = true"
         >
           <Avatar :user="auth.user" :size="64" />
@@ -383,13 +379,13 @@ const saveState = useSaveState({
           <h1>{{ auth.user.displayName }}</h1>
           <p class="profile-handle">@{{ auth.user.username }}</p>
         </div>
+        <div class="profile-header-actions">
+          <button type="button" class="text-link" @click="edit = true"><Pencil :size="15" aria-hidden="true" />编辑资料</button>
+          <button type="button" class="text-link" @click="settingsOpen = true"><Settings2 :size="16" aria-hidden="true" />设置</button>
+          <RouterLink v-if="notice.canManage" to="/admin" class="text-link"><ShieldCheck :size="15" aria-hidden="true" />站点管理</RouterLink>
+        </div>
       </div>
       <p v-if="auth.user.bio" class="profile-bio">{{ auth.user.bio }}</p>
-      <div class="profile-header-actions">
-        <button type="button" class="text-link" @click="edit = true"><Pencil :size="15" aria-hidden="true" />编辑资料</button>
-        <button type="button" class="text-link" @click="settingsOpen = true"><Settings2 :size="16" aria-hidden="true" />设置</button>
-        <RouterLink v-if="notice.canManage" to="/admin" class="text-link"><ShieldCheck :size="15" aria-hidden="true" />站点管理</RouterLink>
-      </div>
       <div class="profile-stats" aria-label="我的空间统计">
         <span
           ><strong>{{ summary?.total ?? '—' }}</strong
@@ -418,48 +414,18 @@ const saveState = useSaveState({
     /></RouterLink>
 
   </nav>
-  <details class="profile-tools-compact"><summary>个人工具与账号</summary><nav class="profile-shortcuts profile-library profile-management" aria-label="个人工具与账号">    <RouterLink to="/relationships"
-      ><BookHeart :size="20" /><span><strong>关系档案</strong><small>把重要的朋友和共同经历记在心里</small></span
-      ><ChevronRight :size="16"
-    /></RouterLink>    <RouterLink to="/mood-journals"
-      ><BookHeart :size="20" /><span><strong>心情与生活手记</strong><small>给每天的心情留一个位置</small></span
-      ><ChevronRight :size="16"
-    /></RouterLink>    <RouterLink to="/security" class="profile-security-entry"
-      ><ShieldCheck :size="20" /><span
-        ><strong>账号安全</strong><small>邮箱找回 · 密码与恢复码</small></span
-      ><ChevronRight :size="16"
-    /></RouterLink></nav><button type="button" class="profile-logout-entry" @click="logout"><LogOut :size="17" /><span>退出登录</span></button></details>
+  <div class="profile-reading-heading">
   <div class="profile-posts-heading">
     <div>
       <h2>我留下的小事</h2>
     </div>
     <button v-if="posts.length" type="button" class="button button-primary" @click="space.openComposer('NOTE', 'self')">
-      <Plus :size="16" />写一件小事
+      <Plus :size="16" />记一件小事
     </button>
   </div>
-  <div class="profile-content-tabs" role="group" aria-label="个人记录类型">
-    <button
-      type="button"
-      :aria-pressed="personalTab === 'all'"
-      :class="{ selected: personalTab === 'all' }"
-      @click="personalTab = 'all'"
-    >
-      全部小事</button
-    ><button
-      type="button"
-      :aria-pressed="personalTab === 'memories'"
-      :class="{ selected: personalTab === 'memories' }"
-      @click="personalTab = 'memories'"
-    >
-      共同回忆</button
-    ><button
-      type="button"
-      :aria-pressed="personalTab === 'photos'"
-      :class="{ selected: personalTab === 'photos' }"
-      @click="personalTab = 'photos'"
-    >
-      <Image :size="14" />有照片的
-    </button>
+  <ContentTabs :model-value="personalTab" class="profile-content-tabs" label="个人记录类型"
+    :items="[{ value: 'all', label: '全部' }, { value: 'memories', label: '共同回忆' }, { value: 'photos', label: '照片', icon: Image }]"
+    @update:model-value="personalTab = $event as typeof personalTab" />
   </div>
   <p v-if="route.query.adminDenied" class="error-text" role="alert">当前账号没有站点管理权限。</p>
   <p v-if="route.query.adminUnavailable" class="error-text" role="alert">
@@ -488,7 +454,7 @@ const saveState = useSaveState({
       </button>
     </div><InstallAppButton /></BaseModal
   >
-  <section class="stable-record-list" aria-label="个人记录列表" :aria-busy="loading">
+  <section class="stable-record-list profile-records" aria-label="个人记录列表" :aria-busy="loading">
     <div v-if="loadError" class="mb-4">
       <p role="alert" class="error-text">{{ loadError }}</p>
       <button type="button" class="button mt-3" :disabled="loading" @click="load(retryMore)">
@@ -523,18 +489,34 @@ const saveState = useSaveState({
       继续翻看
     </button>
   </section>
+  <ToolDisclosure class="profile-tools-compact" title="个人工具与账号" description="关系档案、心情手记与账号安全" :icon="Settings2" collapse-label="收起个人工具">
+    <h3 class="tool-group-title">个人工具与账号</h3>
+    <nav class="profile-shortcuts profile-library profile-management tool-disclosure-links" aria-label="个人工具与账号">
+      <RouterLink to="/relationships"><BookHeart :size="20" /><span><strong>关系档案</strong><small>把重要的朋友和共同经历记在心里</small></span><ChevronRight :size="16" /></RouterLink>
+      <RouterLink to="/mood-journals"><BookHeart :size="20" /><span><strong>心情与生活手记</strong><small>给每天的心情留一个位置</small></span><ChevronRight :size="16" /></RouterLink>
+      <RouterLink to="/security" class="profile-security-entry"><ShieldCheck :size="20" /><span><strong>账号安全</strong><small>邮箱找回 · 密码与恢复码</small></span><ChevronRight :size="16" /></RouterLink>
+    </nav>
+    <h3 class="tool-group-title">社区安全</h3>
+    <nav class="profile-shortcuts profile-library profile-management tool-disclosure-links" aria-label="社区安全">
+      <RouterLink to="/community-safety"><ShieldCheck :size="20" /><span><strong>社区安全</strong><small>屏蔽账号、查看举报与处理结果</small></span><ChevronRight :size="16" /></RouterLink>
+    </nav>
+    <button type="button" class="profile-logout-entry" @click="logout"><LogOut :size="17" /><span>退出登录</span></button>
+  </ToolDisclosure>
   </PullToRefresh>
-  <details class="profile-shortcuts-details">
-    <summary>更多空间工具</summary>
-    <nav class="profile-shortcuts profile-library profile-management" aria-label="更多空间工具">
-      <RouterLink to="/preservation"><Archive :size="20" /><span><strong>长期保存模式</strong><small>提醒、资料保护与账号生命周期</small></span><ChevronRight :size="16" /></RouterLink>
+  <ToolDisclosure class="profile-shortcuts-details" title="更多空间工具" description="时间胶囊、回忆册、导入导出与回收站" :icon="LayoutGrid" collapse-label="收起更多工具">
+    <h3 class="tool-group-title">我的记录</h3>
+    <nav class="profile-shortcuts profile-library profile-management tool-disclosure-links" aria-label="更多空间工具">
       <RouterLink to="/capsules"><LockKeyhole :size="20" /><span><strong>时间胶囊</strong><small>给未来的自己和朋友，留一份心意</small></span><ChevronRight :size="16" /></RouterLink>
       <RouterLink to="/memory-books"><Image :size="20" /><span><strong>回顾与回忆册</strong><small>每月回顾、年度回顾与专题整理</small></span><ChevronRight :size="16" /></RouterLink>
+    </nav>
+    <h3 class="tool-group-title">整理与备份</h3>
+    <nav class="profile-shortcuts profile-library profile-management tool-disclosure-links" aria-label="整理与备份">
       <RouterLink to="/data-migration"><FilePenLine :size="20" /><span><strong>批量导入与迁移</strong><small>预览导入旧照片和文字，续导与数据导出</small></span><ChevronRight :size="16" /></RouterLink>
       <RouterLink to="/data-export"><FilePenLine :size="20" /><span><strong>个人数据导出</strong><small>带走本人的文字、日期与照片</small></span><ChevronRight :size="16" /></RouterLink>
       <RouterLink to="/trash"><Trash2 :size="20" /><span><strong>删除回收站</strong><small>30 天内，找回误删的片刻</small></span><ChevronRight :size="16" /></RouterLink>
+      <RouterLink to="/preservation"><Archive :size="20" /><span><strong>长期保存模式</strong><small>提醒、资料保护与账号生命周期</small></span><ChevronRight :size="16" /></RouterLink>
     </nav>
-  </details>
+  </ToolDisclosure>
   <BaseModal
     :open="edit"
     title="编辑个人资料"
@@ -680,4 +662,41 @@ const saveState = useSaveState({
 
 <style scoped>
 .profile-empty-action { min-height: 44px; }
+#app .profile-page { width: 100%; max-width: 980px; margin-inline: auto; }
+#app .profile-reading-heading, #app .profile-records, #app .profile-tools-compact { width: 100%; max-width: 820px; margin-inline: auto; }
+#app .profile-home-card { margin-bottom: 0; }
+#app .profile-home-card .personal-profile-cover { height: 88px; }
+#app .profile-home-card.profile-custom-cover .personal-profile-cover { height: 160px; }
+.personal-profile-cover :deep(.image-failure) { padding-right: 120px; }
+#app .profile-home-card .profile-identity { padding: 14px 0 10px; }
+#app .profile-home-card .profile-identity-top { flex-wrap: wrap; gap: 8px 14px; }
+#app .profile-identity-top .profile-avatar-button { flex: 0 0 64px; }
+#app .profile-identity-top .profile-introduction { flex: 1; min-width: 80px; }
+#app .profile-home-card .profile-header-actions { margin: 0 0 0 auto; gap: 4px 16px; }
+#app .profile-home-card .profile-bio { margin-top: 8px; }
+#app .profile-home-card .profile-stats { margin-top: 8px; padding-top: 8px; border: 0; gap: 4px 20px; }
+#app .profile-home-card .profile-stats strong { font-size: 18px; }
+#app .profile-primary-shortcuts { display: flex; gap: 8px 24px; margin: 0 0 12px; border-bottom: 1px solid var(--visual-line); }
+#app .profile-primary-shortcuts > a { flex: 0 1 auto; gap: 7px; min-height: 44px; padding: 6px 0; }
+#app .profile-primary-shortcuts > a > svg:last-child { display: none; }
+#app .profile-primary-shortcuts > a > svg:first-child { width: 17px; height: 17px; }
+#app .profile-posts-heading { gap: 8px; margin-bottom: 6px; }
+#app .profile-posts-heading h2 { font-size: 18px; }
+#app .profile-content-tabs { margin-bottom: 16px; border-bottom: 1px solid var(--visual-line); }
+#app .profile-tools-compact { margin-top: 24px; margin-bottom: 12px; border-top: 1px solid var(--visual-line); }
+@media (max-width: 767px) {
+  #app .profile-home-card .personal-profile-cover { height: 64px; }
+  #app .profile-home-card.profile-custom-cover .personal-profile-cover { height: 120px; }
+  #app .profile-home-card .profile-header-actions { gap: 4px 12px; }
+  #app .profile-home-card .profile-stats { gap: 4px 14px; }
+  #app .profile-stats .profile-private-label { flex-basis: 100%; margin-left: 0; font-size: 12px; }
+}
+@media (max-width: 430px) {
+  .personal-profile-cover :deep(.image-failure-copy > span) { display: none; }
+  #app .profile-home-card .profile-header-actions { flex-basis: 100%; margin-left: 0; }
+  #app .profile-posts-heading h2 { font-size: 17px; }
+  #app .profile-posts-heading .button { padding-inline: 10px; }
+}
+:root[data-accessibility-large-text] #app .profile-header-actions { flex-wrap: wrap; }
+:root[data-accessibility-large-text] #app .profile-posts-heading { flex-wrap: wrap; }
 </style>

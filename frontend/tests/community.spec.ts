@@ -11,8 +11,8 @@ test('首页、完整发布、共同补充、收藏、搜索与刷新持久化',
   await page.goto('/')
   await expect(page.getByRole('heading', { name: '把我们的小事， 慢慢记下来。' })).toBeVisible()
   await expect(page.locator('[data-post-id]')).toHaveCount(5)
-  await page.getByRole('button', { name: '写下今天的故事' }).click()
-  const dialog = page.getByRole('dialog', { name: '记一件小事' })
+  await page.locator('.quick-composer').getByRole('button', { name: '记一件小事' }).click()
+  const dialog = page.locator('.composer-modal')
   await dialog.getByRole('button', { name: '共同记录', exact: true }).click()
   await dialog.getByLabel('给这件事起个名字').fill('自动测试 · 一起去看海')
   await dialog
@@ -21,7 +21,7 @@ test('首页、完整发布、共同补充、收藏、搜索与刷新持久化',
   await dialog.getByLabel('从相册选择照片', { exact: true }).setInputFiles(resolve('public/images/coast.jpg'))
   await expect(dialog.getByAltText('待发布照片')).toBeVisible()
   await confirmPhotoReview(dialog)
-  await dialog.getByRole('button', { name: '发布记录' }).click()
+  await dialog.getByRole('button', { name: '发布' }).click()
   await expect(dialog).not.toBeVisible()
   await expect(
     page.getByRole('button', { name: '自动测试 · 一起去看海', exact: true }),
@@ -57,12 +57,12 @@ test('首页、完整发布、共同补充、收藏、搜索与刷新持久化',
 
 test('作者可以分别编辑记录、自己的评论和自己的共同补充', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('button', { name: '写下今天的故事' }).click()
-  let composer = page.getByRole('dialog', { name: '记一件小事' })
+  await page.locator('.quick-composer').getByRole('button', { name: '记一件小事' }).click()
+  let composer = page.locator('.composer-modal')
   await composer.getByRole('button', { name: '共同记录', exact: true }).click()
   await composer.getByLabel('给这件事起个名字').fill('可逐项编辑的共同回忆')
   await composer.getByLabel('从你的视角开始，朋友可以接着补充').fill('记录的初始正文。')
-  await composer.getByRole('button', { name: '发布记录', exact: true }).click()
+  await composer.getByRole('button', { name: '发布', exact: true }).click()
   await expect(composer).not.toBeVisible()
 
   await page.getByRole('button', { name: '可逐项编辑的共同回忆', exact: true }).click()
@@ -90,7 +90,7 @@ test('作者可以分别编辑记录、自己的评论和自己的共同补充',
   const card = page.locator('[data-post-id]').filter({ hasText: '可逐项编辑的共同回忆' })
   await card.locator('.post-more-menu > summary').click()
   await card.getByRole('button', { name: '编辑记录', exact: true }).click()
-  composer = page.getByRole('dialog', { name: '编辑这件小事' })
+  composer = page.getByRole('dialog', { name: /编辑这件小事|编辑共同回忆/ })
   await composer.getByLabel('从你的视角开始，朋友可以接着补充').fill('主记录也已更新。')
   await composer.getByRole('button', { name: '保存修改' }).click()
   await expect(composer).not.toBeVisible()
@@ -103,8 +103,8 @@ test('作者可以分别编辑记录、自己的评论和自己的共同补充',
 
 test('草稿照片确认后保存、刷新恢复、续写后发布', async ({ page }) => {
   await page.goto('/drafts')
-  await page.getByRole('button', { name: '写一件小事', exact: true }).click()
-  let composer = page.getByRole('dialog', { name: '记一件小事' })
+  await page.locator('.main-column').getByRole('button', { name: '记一件小事', exact: true }).click()
+  let composer = page.locator('.composer-modal')
   await composer.getByRole('button', { name: '共同记录', exact: true }).click()
   await composer.getByLabel('给这件事起个名字').fill('自动保存的海边回忆')
   await composer.getByLabel('从你的视角开始，朋友可以接着补充').fill('先记下第一段。')
@@ -124,7 +124,7 @@ test('草稿照片确认后保存、刷新恢复、续写后发布', async ({ pa
   await expect(composer.getByAltText('待发布照片')).toBeVisible()
   await composer.getByLabel('从你的视角开始，朋友可以接着补充').fill('刷新后接着写完，并发布。')
   await expect(composer.getByText('草稿已保存', { exact: true })).toBeVisible({ timeout: 10000 })
-  await composer.getByRole('button', { name: '发布记录', exact: true }).click()
+  await composer.getByRole('button', { name: '发布', exact: true }).click()
   await expect(composer).not.toBeVisible()
   await expect(page.locator('[data-draft-id]')).toHaveCount(0)
 
@@ -145,10 +145,10 @@ test('自定义圈子、邀请注册、成员权限与退出后隔离', async ({
   ).toBeVisible()
   const circleId = Number(page.url().split('/').at(-1))
   await page.getByRole('button', { name: '留下第一段回忆', exact: true }).click()
-  const composer = page.getByRole('dialog', { name: '记一件小事' })
+  const composer = page.locator('.composer-modal')
   await composer.getByLabel('给这件事起个名字').fill('只有圈内能看到的记录')
   await composer.getByLabel('从你的视角开始，朋友可以接着补充').fill('这条内容不能跨圈泄露。')
-  await composer.getByRole('button', { name: '发布记录', exact: true }).click()
+  await composer.getByRole('button', { name: '发布', exact: true }).click()
   await expect(composer).not.toBeVisible()
   const postId = Number(await page.locator('[data-post-id]').first().getAttribute('data-post-id'))
   await page.locator('.circle-manager-menu > summary').click()
@@ -303,8 +303,8 @@ test('手机 390px 和窄屏 320px 无横向溢出，可打开发布框', async 
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
     ).toBeTruthy()
-    await page.getByRole('button', { name: '记一件小事', exact: true }).click()
-    const dialog = page.getByRole('dialog', { name: '记一件小事' })
+    await page.locator('.quick-composer').getByRole('button', { name: '记一件小事', exact: true }).click()
+    const dialog = page.locator('.composer-modal')
     await expect(dialog).toBeVisible()
     expect(await dialog.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBeTruthy()
     await dialog.getByRole('button', { name: '关闭', exact: true }).click()

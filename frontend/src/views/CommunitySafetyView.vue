@@ -15,6 +15,7 @@ import { useSpaceStore } from '../stores/space'
 import { useConfirmationStore } from '../stores/confirmation'
 import type { ContentReport, ModerationItem, SafetyPage, UserBlock } from '../types'
 import Avatar from '../components/Avatar.vue'
+import PageHeader from '../components/PageHeader.vue'
 
 const blocks = ref<UserBlock[]>([])
 const reports = ref<ContentReport[]>([])
@@ -132,12 +133,11 @@ onMounted(() => void load())
 
 <template>
   <RouterLink to="/profile" class="workspace-back-link"><ArrowLeft :size="16" />回到我的空间</RouterLink>
-  <header class="mb-6">
-    <h1 class="page-title">社区安全</h1>
-    <p class="page-description">
-      你可以管理自己屏蔽的账号，查看提交过的举报。屏蔽不会改变你们所在的圈子。
-    </p>
-  </header>
+  <PageHeader
+    eyebrow="账号安全"
+    title="社区安全"
+    description="你可以管理自己屏蔽的账号，查看提交过的举报。屏蔽不会改变你们所在的圈子。"
+  />
   <p v-if="error" class="error-text mb-5" role="alert">{{ error }}</p>
   <p :aria-busy="loading" v-if="loading" class="field-hint mb-5" role="status">正在读取社区安全记录…</p>
 

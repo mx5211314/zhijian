@@ -74,7 +74,7 @@ test('安静圈子四档宽度首屏读到记录正文，排序及主要入口�
     await info.attach('circle-reading-' + width + '.json', { body: JSON.stringify(measurement), contentType: 'application/json' })
     expect(measurement.body!.y + Math.min(measurement.body!.height, 24), JSON.stringify(measurement)).toBeLessThan(740)
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
-    for (const target of [page.getByRole('button', { name: '记一下', exact: true }), page.getByRole('combobox', { name: '记录排序' }), page.locator('.circle-tools-menu > summary'), page.locator('.circle-manager-menu > summary')]) {
+    for (const target of [page.locator('.circle-home-heading').getByRole('button', { name: '记一件小事', exact: true }), page.getByRole('combobox', { name: '记录排序' }), page.locator('.circle-tools-menu > summary'), page.locator('.circle-manager-menu > summary')]) {
       expect((await target.boundingBox())!.height).toBeGreaterThanOrEqual(44)
       expect(await target.evaluate(element => { const r = element.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return element === hit || element.contains(hit) })).toBe(true)
     }
@@ -139,11 +139,12 @@ test('自定义封面保留原图与焦点，组合放大下标题和全部工�
   await page.getByRole('checkbox', { name: /大字和大按钮/ }).check()
   await page.getByRole('checkbox', { name: /高对比度/ }).check()
   await page.keyboard.press('Escape')
+  await page.keyboard.press('Escape')
   await page.getByRole('button', { name: '展开圈子简介', exact: true }).click()
   await expect(page.locator('#circle-description-1')).not.toContainText('…')
   await page.locator('.circle-tools-menu > summary').click()
   await expect(page.locator('.circle-tool-groups > section')).toHaveCount(3)
-  for (const button of await page.locator('.circle-tool-groups .tab').all()) {
+  for (const button of await page.locator('.circle-tool-groups .circle-tool-entry').all()) {
     expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44)
   }
   const overflow = await page.locator('main *').evaluateAll(nodes => nodes.flatMap(node => { const r = node.getBoundingClientRect(); const css = getComputedStyle(node); return r.right > innerWidth + 1 && r.width && css.position !== 'fixed' ? [{ tag: node.tagName, className: node.className, text: node.textContent?.slice(0, 70), x: r.x, right: r.right, width: r.width, minWidth: css.minWidth, whiteSpace: css.whiteSpace }] : [] }))
@@ -238,7 +239,7 @@ test('归档保留公告与入口，发布禁用；活动权限变化清空圈�
       : route.fulfill({ status: 503, json: { message: '活动暂时不可用' } })
   })
   await page.goto('/circles/1', { waitUntil: 'domcontentloaded' })
-  await expect(page.getByRole('button', { name: '记一下', exact: true })).toBeDisabled()
+  await expect(page.locator('.circle-home-heading').getByRole('button', { name: '记一件小事', exact: true })).toBeDisabled()
   await expect(page.getByRole('region', { name: '圈内公告' })).toBeVisible()
   const retry = page.getByRole('button', { name: '重试加载近期活动' })
   await expect(retry).toBeVisible()
@@ -285,7 +286,7 @@ async function write(request: APIRequestContext, method: 'post' | 'patch', path:
 }
 
 test('真实接口完成公告保存、待审申请、活动详情和相册成员导航', async ({ page, browser, baseURL }) => {
-  expect(['http://127.0.0.1:5187', 'http://127.0.0.1:5188', 'http://127.0.0.1:5197']).toContain(baseURL)
+  expect(['http://127.0.0.1:5187', 'http://127.0.0.1:5188', 'http://127.0.0.1:5197', 'http://127.0.0.1:5217']).toContain(baseURL)
   expect((await (await page.request.get('/api/auth/config')).json()).demo).toBe(true)
   await write(page.request, 'post', '/api/auth/login', { username: 'demo', password: 'Between2026!' })
   const group = await write(page.request, 'post', '/api/circles', { name: '首页层级验收 ' + randomUUID().slice(0, 8), description: '仅供本机独立内存库验证', coverKey: 'coast' })

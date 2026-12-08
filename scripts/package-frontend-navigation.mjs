@@ -8,8 +8,10 @@ import { fileURLToPath } from 'node:url'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const run = promisify(execFile)
-const desktopClarity = process.argv.includes('--desktop-clarity')
-const packageName = desktopClarity ? 'frontend-desktop-clarity-20261205' : 'frontend-navigation-update-20261203'
+const readingPolish = process.argv.includes('--reading-polish')
+const imageProfileRepair = process.argv.includes('--image-profile-repair') || readingPolish
+const desktopClarity = process.argv.includes('--desktop-clarity') || imageProfileRepair
+const packageName = readingPolish ? 'frontend-reading-polish-20261207' : imageProfileRepair ? 'frontend-image-profile-fix-20261207' : desktopClarity ? 'frontend-desktop-clarity-20261205' : 'frontend-navigation-update-20261203'
 const directory = resolve(root, 'runtime/' + packageName)
 const staging = resolve(directory, 'payload-' + randomUUID())
 const filename = packageName + '.tar.gz'
@@ -18,6 +20,8 @@ const files = [
   'scripts/build-frontend.mjs',
   'scripts/frontend-release.mjs',
   'scripts/package-frontend-navigation.mjs',
+  ...(imageProfileRepair ? ['docs/IMAGE-AND-PROFILE-TABS-20261207.md'] : []),
+  ...(readingPolish ? ['docs/UI-READING-20261207.md'] : []),
   ...(desktopClarity ? [
     'docs/DESKTOP-CLARITY-20261205.md',
     'docs/DESKTOP-CLARITY-SYNC-20261205.md',
@@ -59,8 +63,8 @@ for (const name of [...new Set(files)].sort()) {
   assert.ok(!/(^|\/)\.env(?:[.]|$)|[.](?:log|tsbuildinfo|pyc)$/.test(name), name)
   assert.ok((await lstat(resolve(root, name))).isFile(), name)
   let data = await readFile(resolve(root, name))
-  // 归档内 shell 脚本统一 LF，避免 Windows 换行破坏容器入口。
-  if (name.endsWith('.sh')) data = Buffer.from(data.toString('utf8').replaceAll('\r\n', '\n'))
+  // 归档内脚本统一 LF，避免 Windows 换行破坏容器入口。
+  if (name.endsWith('.sh') || name.endsWith('.py')) data = Buffer.from(data.toString('utf8').replaceAll('\r\n', '\n'))
   const target = resolve(staging, name)
   await mkdir(dirname(target), { recursive: true })
   await writeFile(target, data)
@@ -78,13 +82,13 @@ await writeFile(resolve(directory, filename.replace('.tar.gz', '.sha256')), sha2
 await writeFile(resolve(directory, 'files.json'), JSON.stringify(manifest, null, 2) + '\n')
 await writeFile(resolve(directory, 'package-result.json'), JSON.stringify({
   filename, sha256, bytes: archive.length, files: manifest.length,
-  dateBasis: (desktopClarity ? '2026-12-05' : '2026-12-03') + ' Asia/Shanghai client context',
+  dateBasis: (imageProfileRepair ? '2026-12-07' : desktopClarity ? '2026-12-05' : '2026-12-03') + ' Asia/Shanghai client context',
   scope: '当前前端工作区快照；不含后端和运行数据',
 }, null, 2) + '\n')
 if (desktopClarity) {
   for (const [source, target] of [
     ['scripts/update-frontend-clarity.sh', 'update-frontend-clarity.sh'],
-    ['docs/DESKTOP-CLARITY-SYNC-20261205.md', 'README.md'],
+    [readingPolish ? 'docs/UI-READING-20261207.md' : imageProfileRepair ? 'docs/IMAGE-AND-PROFILE-TABS-20261207.md' : 'docs/DESKTOP-CLARITY-SYNC-20261205.md', 'README.md'],
   ]) {
     await writeFile(resolve(directory, target), (await readFile(resolve(root, source), 'utf8')).replaceAll('\r\n', '\n'))
   }

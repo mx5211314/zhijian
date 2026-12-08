@@ -471,7 +471,7 @@ async function closeDetail() {
           </div>
         </div>
         <div class="post-detail-controls">
-        <span v-if="detail.post.kind === 'MEMORY'" class="memory-tag"><Users :size="11" />共同记录</span>
+        <span v-if="detail.post.kind === 'MEMORY'" class="memory-tag"><Users :size="11" />共同回忆</span>
         <StoryMoreMenu label="记录详情更多操作">
         <p v-if="detail.post.updatedAt && detail.post.updatedAt !== detail.post.createdAt" class="field-hint px-2 py-1">最近修改：{{ recordTime(detail.post.updatedAt) }}</p>
         <button type="button" class="post-more-action" :disabled="busy || uploading || !!editing" @click="historyOpen = true"><History :size="14" />修改历史</button>

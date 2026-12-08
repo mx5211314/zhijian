@@ -14,6 +14,9 @@ RUN node --max-old-space-size=${NODE_BUILD_HEAP_MB} node_modules/vite/bin/vite.j
 FROM ${NGINX_IMAGE}
 COPY frontend/deploy/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /source/frontend/dist /usr/share/nginx/html
+# 更新包可能在 umask 077 下展开；公开素材必须可被 Nginx worker 遍历和读取。
+RUN find /usr/share/nginx/html -type d -exec chmod 755 {} + \
+    && find /usr/share/nginx/html -type f -exec chmod 644 {} +
 COPY frontend/deploy/20-retain-assets.sh /docker-entrypoint.d/20-retain-assets.sh
 RUN chmod +x /docker-entrypoint.d/20-retain-assets.sh
 EXPOSE 80

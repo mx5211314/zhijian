@@ -198,7 +198,7 @@ test('纯文字检查不显示图片规格，选图才显示自动处理，具�
   await editor.getByLabel('今天有什么想留住的？').fill('纯文字验证')
   await expect(editor.locator('.composer-photo-hint')).toHaveCount(0)
   await page.route('**/api/auth/me', route => route.fulfill({ status: 503, json: { message: '检查暂不可用' } }))
-  await editor.getByRole('button', { name: '发布记录', exact: true }).click()
+  await editor.getByRole('button', { name: '发布', exact: true }).click()
   await expect(editor.getByRole('region', { name: '发布前检查' })).toContainText('发布前检查未完成')
   await expect(editor).not.toContainText('16384px')
   await expect(editor).not.toContainText('32 MB')

@@ -11,6 +11,7 @@ import { useSpaceStore } from '../stores/space'
 import { useResendCountdown } from '../composables/use-resend-countdown'
 import AuthLayout from '../components/AuthLayout.vue'
 import PasswordInput from '../components/PasswordInput.vue'
+import PageSteps from '../components/PageSteps.vue'
 
 const route = useRoute(),
   router = useRouter(),
@@ -102,6 +103,11 @@ function changeAccount() {
   <AuthLayout>
     <h1>用邮箱，找回密码。</h1>
     <p class="page-description mt-3 mb-6">填写账号和之前验证过的邮箱，接收一次性验证码。</p>
+    <PageSteps
+      label="密码找回进度"
+      :steps="['填写账号邮箱', '验证邮箱验证码', '重设密码']"
+      :current="completed ? 3 : challengeId ? 2 : 1"
+    />
     <p :aria-busy="loading" v-if="loading" class="field-hint" role="status">正在检查邮件服务…</p>
     <div v-else-if="!enabled" class="email-service-note mb-5">
       <Mail :size="18" />

@@ -84,7 +84,7 @@ type State = {
     file: File
     width: number
     height: number
-  }) => Promise<void>
+  }) => Promise<boolean>
   reviewPrivacy: Ref<boolean>
   reviewDate: Ref<boolean>
   reviewOrder: Ref<boolean>
@@ -798,6 +798,45 @@ describe('写作请求跨草稿会话隔离', () => {
     expect(replacement).toMatchObject({ name: '编辑结果.png', caption: '第一张说明' })
     expect(state.writing.local.value?.photoOrder).toEqual([replacement.id, 'second-photo'])
     expect(state.writing.local.value?.content.mediaIds).toEqual(['second-photo'])
+    expect(mocks.upload).not.toHaveBeenCalled()
+  })
+
+  it('轻编辑暂存失败保留原附件和期间文字，可再次确认同一照片', async () => {
+    const { state, open } = setup()
+    const image: Media = {
+      id: 'original',
+      url: '/api/media/original',
+      width: 80,
+      height: 60,
+      caption: '原说明',
+    }
+    await open({ ...draft(1), images: [image] })
+    const edited = {
+      original: image,
+      file: new File(['edited'], '编辑.png', { type: 'image/png' }),
+      width: 40,
+      height: 30,
+    }
+    const stored = deferred<void>()
+    mocks.saveLocalDraft.mockImplementationOnce(() => stored.promise)
+    const replacing = state.applyPhotoEdit(edited)
+    await settle()
+    state.body.value = '暂存等待时仍然写下的正文'
+    stored.reject(new Error('本机空间不足'))
+    expect(await replacing).toBe(false)
+    expect(state.images.value).toEqual([image])
+    expect(state.writing.photos.value).toHaveLength(0)
+    expect(state.organizedPhotos.value.map((item) => item.id)).toEqual(['original'])
+    expect(state.body.value).toBe('暂存等待时仍然写下的正文')
+    expect(state.error.value).toBe('本机空间不足')
+    await settle()
+    const persisted = mocks.saveLocalDraft.mock.calls.at(-1)![0] as LocalDraft
+    expect(persisted.photos).toHaveLength(0)
+    expect(persisted.images).toEqual([image])
+    expect(persisted.content.body).toBe('暂存等待时仍然写下的正文')
+    expect(await state.applyPhotoEdit(edited)).toBe(true)
+    expect(state.writing.photos.value).toHaveLength(1)
+    expect(state.images.value).toHaveLength(0)
     expect(mocks.upload).not.toHaveBeenCalled()
   })
 

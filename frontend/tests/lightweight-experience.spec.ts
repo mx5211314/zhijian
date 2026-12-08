@@ -55,31 +55,31 @@ test('四档宽度正文优先、个人记录提前、圈子工具分组且操�
     })
     if (width === 390) await page.screenshot({ path: info.outputPath('profile-390.png') })
     await ready(page, '/circles/' + circle.id)
-    await expect(page.locator('.circle-primary-tabs .tab')).toHaveText([
-      '记录',
+    await expect(page.getByRole('group', { name: '圈子主要内容' }).getByRole('button')).toHaveText([
+      '日常',
       '活动',
-      '相册',
+      '照片',
     ])
     await page.locator('.circle-tools-menu > summary').click()
     await expect(page.locator('.circle-tool-groups > section')).toHaveCount(3)
-    expect(await page.locator('.circle-tool-groups h3').allTextContents()).toEqual([
+    expect(await page.locator('.circle-tool-group-title').allTextContents()).toEqual([
       '回忆与陪伴',
       '一起办事',
       '资料与足迹',
     ])
-    for (const button of await page.locator('.circle-tool-groups .tab').all())
+    for (const button of await page.locator('.circle-tool-groups .circle-tool-entry').all())
       expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44)
     await noOverflow(page)
     await page
       .locator('.circle-home-heading')
-      .getByRole('button', { name: '记一下', exact: true })
+      .getByRole('button', { name: '记一件小事', exact: true })
       .click()
     const modal = page.getByRole('dialog', { name: '记一件小事', exact: true })
     const body = modal.getByLabel('今天有什么想留住的？')
     await expect(body).toBeEnabled()
     await expect(modal.locator('.composer-options')).not.toHaveAttribute('open')
     await expect(modal.getByLabel('标题（可以不写）')).toBeHidden()
-    await expect(modal.getByRole('button', { name: '发布记录', exact: true })).toBeInViewport()
+    await expect(modal.getByRole('button', { name: '发布', exact: true })).toBeInViewport()
     // 底部面板入场后再核对最终位置，避免读取动画中的临时位移。
     await expect.poll(async () => {
       const footer = (await modal.locator('.composer-actions').boundingBox())!
@@ -107,12 +107,12 @@ test('圈内无标题记录一次发布，范围未变的正文修改一次保�
   await ready(page, '/circles/' + circle.id)
   await page
     .locator('.circle-home-heading')
-    .getByRole('button', { name: '记一下', exact: true })
+    .getByRole('button', { name: '记一件小事', exact: true })
     .click()
   let modal = page.getByRole('dialog', { name: '记一件小事', exact: true })
   const text = '圈内一次记录-' + randomUUID()
   await modal.getByLabel('今天有什么想留住的？').fill(text)
-  await modal.getByRole('button', { name: '发布记录', exact: true }).click()
+  await modal.getByRole('button', { name: '发布', exact: true }).click()
   await expect(modal).not.toBeVisible()
   const posts = await (await page.request.get('/api/posts?circleId=' + circle.id)).json()
   const post = posts.items.find((item: { body: string }) => item.body === text)
@@ -154,7 +154,7 @@ test('已保存私密草稿扩大范围后显式确认，确认后仅发布一�
     .click()
   const modal = page.getByRole('dialog', { name: '继续写草稿', exact: true })
   await selectOption(modal.getByLabel('发到哪里'), String(circle.id))
-  await modal.getByRole('button', { name: '发布记录', exact: true }).click()
+  await modal.getByRole('button', { name: '发布', exact: true }).click()
   const review = modal.getByRole('region', { name: '发布前检查', exact: true })
   await expect(review.getByRole('checkbox')).toBeVisible()
   await expect(modal.getByRole('button', { name: '确认发布', exact: true })).toBeDisabled()

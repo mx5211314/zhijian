@@ -70,7 +70,7 @@ test('相册按故事月份与标题筛选，补图同归故事，清除与手�
     mediaIds: [await upload(page.request)],
   })
   await page.goto('/circles/' + circle.id)
-  await page.getByRole('button', { name: '相册', exact: true }).click()
+  await page.getByRole('group', { name: '圈子主要内容' }).getByRole('button', { name: '照片', exact: true }).click()
   const gallery = page.getByRole('list', { name: '圈内照片', exact: true })
   await expect(gallery.getByRole('listitem')).toHaveCount(4)
   await selectOption(page.getByLabel('相册时间范围', { exact: true }), 'month')

@@ -94,7 +94,7 @@ test('手机上移除最后一张本机照片后可恢复原图说明，并能�
   const { card } = await setup(page)
   await card.locator('.post-more-menu > summary').click()
   await card.getByRole('button', { name: '编辑记录', exact: true }).click()
-  const composer = page.getByRole('dialog', { name: '编辑这件小事' })
+  const composer = page.getByRole('dialog', { name: '编辑共同回忆', exact: true })
   const buffer = await page.evaluate(async () => {
     const canvas = document.createElement('canvas')
     canvas.width = canvas.height = 80

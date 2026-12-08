@@ -267,6 +267,14 @@ def get_site(docker, app, project):
     return containers, config, config_files, base, "http://127.0.0.1:" + ports[0]["HostPort"]
 
 
+def static_assets_ready(docker, base):
+    docker.run(*base, "exec", "-T", "frontend", "sh", "-ec",
+               'for asset in /brand-mark.svg /favicon.svg /images/forest.jpg /images/responsive/mountain-640.jpg; do '
+               'attempt=0; until wget -q -T 2 -O /dev/null "http://127.0.0.1$asset"; do '
+               'attempt=$((attempt + 1)); if [ "$attempt" -ge 5 ]; then '
+               'printf "公开素材读取失败：%s\n" "$asset" >&2; exit 1; fi; sleep 1; done; done')
+
+
 def ready(url, timeout=40):
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
@@ -379,6 +387,7 @@ def update(args):
                 raise UpdateError("更新后镜像或数据卷与预期不一致：" + service)
         print("4/4 检查 Nginx、网站就绪状态和数据库容器。", flush=True)
         docker.run(*base, "exec", "-T", "frontend", "nginx", "-t")
+        static_assets_ready(docker, base)
         ready(url)
         database_id = docker.run(*base, "ps", "-q", "database").decode().strip()
         if docker.inspect(database_id)["Id"] != database["Id"]:

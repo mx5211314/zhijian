@@ -208,15 +208,6 @@
     box-shadow: none;
   }
 }
-.circle-tool-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-.circle-tool-link > svg {
-  flex-shrink: 0;
-  opacity: 0.7;
-}
 
 /* 统一的悬浮与点击按压细节反馈（遵守减少动态效果设置）。 */
 .button,

@@ -160,7 +160,7 @@ test('草稿页操作留出间距并适应手机，安装说明和写作入口�
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/drafts')
     const actions = page.locator('.draft-page-actions')
-    await expect(actions.getByRole('button', { name: '写一件小事', exact: true })).toBeVisible()
+    await expect(actions.getByRole('button', { name: '记一件小事', exact: true })).toBeVisible()
     const boxes = await Promise.all(
       (await actions.locator(':scope > .button').all()).map((control) => control.boundingBox()),
     )
@@ -195,7 +195,7 @@ test('草稿页操作留出间距并适应手机，安装说明和写作入口�
   await expect(installation).not.toBeVisible()
   await page
     .locator('.draft-page-actions')
-    .getByRole('button', { name: '写一件小事', exact: true })
+    .getByRole('button', { name: '记一件小事', exact: true })
     .click()
   await expect(page.getByRole('dialog', { name: '记一件小事', exact: true })).toBeVisible()
 })

@@ -115,6 +115,8 @@ class UpdateFailureTests(unittest.TestCase):
                             raise update.UpdateError("模拟新后端启动失败")
                         current[service]["Id"] = "current-" + service
                         current[service]["Image"] = images["test/" + service + ":local"]
+                    elif failure == "images" and "sh" in args and any("/brand-mark.svg" in str(arg) for arg in args):
+                        raise update.UpdateError("模拟公开图片返回 403")
                     elif args[-3:-1] == ("ps", "-q"):
                         return current[args[-1]]["Id"].encode()
                     return b""
@@ -187,6 +189,9 @@ class UpdateFailureTests(unittest.TestCase):
 
     def test_failed_backend_switch_restores_sources_and_both_old_images(self):
         self.check_update("switch")
+
+    def test_failed_image_read_restores_sources_and_both_old_images(self):
+        self.check_update("images")
 
 
 if __name__ == "__main__":

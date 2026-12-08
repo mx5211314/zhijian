@@ -28,6 +28,7 @@ function openStory() {
       @click="openStory"
     >
       <ResponsiveImage
+        fallback="photo" retry-on-parent class="size-full"
         :src="post.images[0]!.url"
         :alt="post.title || '这段回忆的照片'"
         :width="post.images[0]!.width"
@@ -35,7 +36,7 @@ function openStory() {
         :priority="priority"
         sizes="(max-width: 639px) 85vw, 220px"
       />
-      <span v-if="post.images.length > 1"><Image :size="13" />{{ post.images.length }} 张照片</span>
+      <span v-if="post.images.length > 1" class="memory-story-photo-count"><Image :size="13" />{{ post.images.length }} 张照片</span>
     </button>
     <div class="memory-story-copy">
       <div class="memory-story-eyebrow">

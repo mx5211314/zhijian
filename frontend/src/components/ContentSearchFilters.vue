@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
-import { Search, SlidersHorizontal, X } from '@lucide/vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
+import { ChevronUp, Search, SlidersHorizontal, X } from '@lucide/vue'
 import { api, errorMessage } from '../lib/api'
 import type { ContentFilters } from '../types'
 import { useSpaceStore } from '../stores/space'
@@ -18,6 +18,17 @@ const history = useRecentSearchStore()
 const searchInput = ref<HTMLInputElement>()
 const historyOpen = ref(false)
 const filterId = useId()
+const filterToggle = ref<HTMLButtonElement>()
+async function collapseFilters() {
+  opened.value = false
+  await nextTick()
+  const trigger = filterToggle.value
+  trigger?.focus({ preventScroll: true })
+  const box = trigger?.getBoundingClientRect()
+  const headerBottom = document.querySelector('.topbar')?.getBoundingClientRect().bottom ?? 0
+  if (box && (box.top < Math.max(0, headerBottom) || box.bottom > innerHeight - 80))
+    trigger?.scrollIntoView({ block: 'center', behavior: 'instant' })
+}
 function leaveSearch(event: FocusEvent) {
   if (event.relatedTarget instanceof Node && (event.currentTarget as HTMLElement).contains(event.relatedTarget)) return
   historyOpen.value = false
@@ -31,10 +42,12 @@ function searchFocused() {
   void history.load()
 }
 function searchKeydown(event: KeyboardEvent) {
-  if (event.key !== 'Escape' || !historyOpen.value) return
+  if (event.key !== 'Escape' || event.defaultPrevented) return
+  if (!historyOpen.value && !opened.value) return
   event.preventDefault()
   event.stopPropagation()
-  closeHistory()
+  if (historyOpen.value) closeHistory()
+  else void collapseFilters()
 }
 function chooseRecent(word: string) {
   // 关键词会重新排序；先把焦点交回输入框，避免旧按钮移动时误收起列表。
@@ -152,7 +165,7 @@ function clearCondition(key: string) {
         aria-label="搜索有权限查看的记录"
           placeholder="搜索标题、正文、日期或地点…"
       /></label>
-      <button type="submit" class="button button-primary content-search-submit">搜索</button>
+      <button type="submit" class="button content-search-submit">搜索</button>
     </form>
     <div class="content-search-toolbar">
       <details v-if="opened || activeCount || memoryOnly || scope === 'saved'" class="content-search-scope">
@@ -160,14 +173,15 @@ function clearCondition(key: string) {
         <p><span>搜索范围：</span>{{ searchScope }}</p>
       </details>
       <button
+        ref="filterToggle"
         type="button"
         class="button content-filter-toggle"
         :aria-expanded="opened"
         :aria-controls="filterId"
-        :aria-label="'筛选' + (activeCount ? '，' + activeCount + ' 项条件已生效' : '')"
+        :aria-label="(opened ? '收起筛选' : '筛选') + (activeCount ? '，' + activeCount + ' 项条件已生效' : '')"
         @click="opened = !opened"
       >
-        <SlidersHorizontal :size="14" />筛选{{ activeCount ? ' · ' + activeCount : '' }}
+        <SlidersHorizontal :size="14" />{{ opened ? '收起筛选' : '筛选' }}{{ activeCount ? ' · ' + activeCount : '' }}
       </button>
     </div>
     <div v-if="historyOpen && history.keywords.length" class="content-search-recent" aria-label="最近搜索，仅本人可见">
@@ -231,8 +245,15 @@ function clearCondition(key: string) {
         <label v-if="!memoryOnly" class="content-photo-filter"><input type="checkbox" :checked="modelValue.kind === 'MEMORY'" @change="set('kind', ($event.target as HTMLInputElement).checked ? 'MEMORY' : '')" />只看共同回忆</label>
         <label v-if="scope !== 'saved'" class="content-photo-filter"><input type="checkbox" :checked="modelValue.participated" @change="set('participated', ($event.target as HTMLInputElement).checked)" />我参与过的共同回忆</label>
       </fieldset>
-      <p class="field-hint content-filter-note">多个条件同时生效；日期按北京时间的发布时间筛选。</p>
+      <p class="field-hint content-filter-note">选择后即时生效，收起不会清除条件；日期按北京时间的发布时间筛选。</p>
       <p v-if="error" class="error-text content-filter-note" role="alert">{{ error }} <button type="button" class="text-link" @click="retryKey++">重试加载作者</button></p>
+      <div class="content-filter-footer"><button type="button" class="button" @click="collapseFilters"><ChevronUp :size="15" aria-hidden="true" />收起筛选</button></div>
     </div>
   </section>
 </template>
+
+<style scoped>
+#app .content-search-scope > summary { min-height: 44px; padding-block: 6px; }
+.content-filter-footer { grid-column: 1 / -1; display: flex; justify-content: flex-end; padding-top: 12px; border-top: 1px solid var(--visual-line); }
+.content-filter-footer .button { min-height: 44px; }
+</style>

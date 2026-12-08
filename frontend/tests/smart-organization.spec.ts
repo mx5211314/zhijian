@@ -13,7 +13,7 @@ async function account(page: Page) {
 }
 async function editor(page: Page) {
   await page.goto('/drafts')
-  await page.getByRole('button', { name: '写一件小事', exact: true }).click()
+  await page.locator('.main-column').getByRole('button', { name: '记一件小事', exact: true }).click()
   const form = page.locator('dialog.composer-modal[open]')
   await expect(form.getByRole('textbox', { name: '今天有什么想留住的？' })).toBeEnabled()
   return form
@@ -76,7 +76,7 @@ test('拍摄时间地点确认、重复提示、候选摘要保存和四尺寸�
   expect(saved.location).toBe('杭州东站'); expect(saved.occurredOn).toBe('2001-07-06')
   expect(saved.images).toHaveLength(1); expect(saved.body).toContain('摘要：')
   await page.locator('[data-draft-id="' + saved.id + '"]').getByRole('button', { name: '继续写', exact: true }).click()
-  await form.getByRole('button', { name: '发布记录', exact: true }).click()
+  await form.getByRole('button', { name: '发布', exact: true }).click()
   const preflight = form.getByRole('region', { name: '发布前检查', exact: true })
   await expect(preflight).toContainText('圈子、正文和图片检查通过')
   for (const checkbox of await preflight.getByRole('checkbox').all()) await checkbox.check()

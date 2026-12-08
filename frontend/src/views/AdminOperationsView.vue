@@ -29,6 +29,7 @@ import {
 } from '../lib/site-operations'
 import { useConfirmationStore } from '../stores/confirmation'
 import MonitoringPanel from '../components/MonitoringPanel.vue'
+import PageHeader from '../components/PageHeader.vue'
 const confirmation = useConfirmationStore()
 const overview = ref<OperationsOverview>(),
   loading = ref(false),
@@ -288,15 +289,13 @@ onBeforeUnmount(() => {
 <template>
   <div class="operations-page">
     <RouterLink to="/admin" class="text-link mb-5"><ArrowLeft :size="15" />回到站点管理</RouterLink>
-    <header class="operations-heading">
-      <div>
-        <h1 class="page-title">站长运维面板</h1>
-        <p class="page-description">检查容量、保管备份，及时发现问题。</p>
-      </div>
+    <PageHeader class="operations-heading" eyebrow="站点管理" title="站长运维面板" description="检查容量、保管备份，及时发现问题。">
+      <template #actions>
       <button class="button" type="button" :disabled="loading || denied" @click="load(true)">
         <RefreshCw :size="15" :class="{ 'animate-spin': loading }" />刷新数据
       </button>
-    </header>
+      </template>
+    </PageHeader>
     <p v-if="denied" class="operations-error" role="alert">
       当前账号没有站点运维权限，管理数据已清空。
     </p>

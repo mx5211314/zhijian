@@ -17,6 +17,7 @@ import { categoryLabels, type NotificationCategory } from '../lib/notification-c
 import { useNotificationUnreadStore } from '../stores/notification-unread'
 import NotificationCategoryRead from '../components/NotificationCategoryRead.vue'
 import FilterSelect from '../components/FilterSelect.vue'
+import PageHeader from '../components/PageHeader.vue'
 const unread = useNotificationUnreadStore()
 const route = useRoute(),
   router = useRouter()
@@ -77,15 +78,13 @@ async function setTab(
 }
 </script>
 <template>
-  <header class="notification-center-header">
-    <div class="notification-center-top">
-      <h1 class="page-title">通知中心</h1>
+  <PageHeader class="notification-center-header" eyebrow="消息与提醒" title="通知中心" description="评论、提及、共同回忆和账号动态，按分类查看。">
+    <template #actions>
       <button type="button" class="button button-small" @click="showSettings(true)">
         <Settings2 :size="15" aria-hidden="true" />提醒设置
       </button>
-    </div>
-    <p class="page-description">评论、提及、共同回忆和账号动态，按分类查看。</p>
-  </header>
+    </template>
+  </PageHeader>
   <NotificationSettingsPanel v-if="settingsOpen" @close="showSettings(false)" />
   <div class="notification-center-tabs" role="group" aria-label="通知分类">
     <button

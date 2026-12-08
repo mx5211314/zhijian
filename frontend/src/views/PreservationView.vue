@@ -9,6 +9,7 @@ import { useAuthStore } from '../stores/auth'
 import { accountRestricted } from '../lib/account-access'
 import { useConfirmationStore } from '../stores/confirmation'
 import type { PreservationCircle, PreservationContact, PreservationNotice, PreservationRecord, PreservationSettings } from '../types'
+import PageHeader from '../components/PageHeader.vue'
 
 const router = useRouter(), auth = useAuthStore()
 const confirmation = useConfirmationStore()
@@ -147,11 +148,12 @@ async function leaveSession() {
 
 <template>
   <main class="preservation-page memory-workspace" :aria-busy="loading || busy">
-    <header class="memory-heading preservation-heading">
-      <div><p class="memory-eyebrow">把自己的生活，好好留住</p><h1>长期保存模式</h1><p>管理长期未登录提醒、记录保护与账号状态。这里的设置不会改变任何圈子内容的可见权限。</p></div>
-      <RouterLink v-if="settings?.state === 'ACTIVE'" to="/profile" class="button"><ArrowLeft :size="16" />我的空间</RouterLink>
-      <button v-else-if="settings" class="button" :disabled="busy" @click="leaveSession">退出登录</button>
-    </header>
+    <PageHeader eyebrow="把自己的生活，好好留住" title="长期保存模式" description="管理长期未登录提醒、记录保护与账号状态。这里的设置不会改变任何圈子内容的可见权限。">
+      <template #actions>
+        <RouterLink v-if="settings?.state === 'ACTIVE'" to="/profile" class="button"><ArrowLeft :size="16" />我的空间</RouterLink>
+        <button v-else-if="settings" class="button" :disabled="busy" @click="leaveSession">退出登录</button>
+      </template>
+    </PageHeader>
     <p v-if="error" class="preservation-alert preservation-error" role="alert">{{ error }}</p>
     <p v-if="message" class="preservation-alert preservation-success" role="status">{{ message }}</p>
     <div v-if="loading" class="paper-panel preservation-panel" role="status"><LoaderCircle class="spinner" :size="18" />正在读取保存设置…</div>

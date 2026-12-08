@@ -137,7 +137,7 @@ test('手机、平板、桌面加载不同宽度，相册首图优先且没有�
     try {
       const screen = await context.newPage()
       await screen.goto('/circles/' + circle.id)
-      await screen.getByRole('button', { name: '相册', exact: true }).click()
+      await screen.getByRole('group', { name: '圈子主要内容' }).getByRole('button', { name: '照片', exact: true }).click()
       const images = screen.getByRole('list', { name: '圈内照片', exact: true }).locator('img')
       await expect(images).toHaveCount(3)
       await expect(images.first()).toHaveAttribute('fetchpriority', 'high')

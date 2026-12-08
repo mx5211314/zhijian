@@ -63,7 +63,7 @@ async function closeSaved(form: Locator) {
 test('停止输入自动保存，显示保存时间，不发布且列表最近编辑优先', async ({ page }) => {
   await login(page)
   const title = unique('自动保存')
-  await page.getByRole('button', { name: '写一件小事', exact: true }).click()
+  await page.locator('.main-column').getByRole('button', { name: '记一件小事', exact: true }).click()
   const form = editor(page)
   await expect(body(form)).toBeEnabled()
   await selectOption(form.getByLabel('留在哪里'), 'self')

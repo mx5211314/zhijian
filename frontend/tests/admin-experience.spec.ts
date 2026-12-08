@@ -156,7 +156,7 @@ test('发布图片按钮与正文有独立间距，预览和窄屏触摸目标�
       (await (await page.request.get('/api/drafts')).json()).map((item: { id: number }) => item.id),
     )
     await page.goto('/profile')
-    await page.getByRole('button', { name: '写一件小事', exact: true }).click()
+    await page.locator('.main-column').getByRole('button', { name: '记一件小事', exact: true }).click()
     const modal = page.getByRole('dialog', { name: '记一件小事' })
     await modal
       .getByLabel('今天有什么想留住的？', { exact: true })
@@ -436,11 +436,11 @@ test('短暂 502 读取重试且模块独立，写入只发一次', async ({ pag
       } else await route.continue()
     },
   )
-  await page.getByRole('button', { name: '写下今天的故事', exact: true }).click()
+  await page.locator('.quick-composer').getByRole('button', { name: '记一件小事', exact: true }).click()
   const dialog = page.getByRole('dialog', { name: '记一件小事' })
   await dialog.getByLabel('标题（可以不写）', { exact: true }).fill('不重试发布')
   await dialog.getByLabel('今天有什么想留住的？', { exact: true }).fill('写操作只提交一次。')
-  await dialog.getByRole('button', { name: '发布记录', exact: true }).click()
+  await dialog.getByRole('button', { name: '发布', exact: true }).click()
   await expect(dialog.getByRole('alert')).toContainText('连接暂时不稳定')
   expect(writes).toBe(1)
 })

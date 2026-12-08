@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 
 async function openComposer(page: import('@playwright/test').Page) {
   await page.goto('/')
-  const openButton = page.getByRole('button', { name: /^(记一件小事|写下今天的故事)$/ }).last()
+  const openButton = page.locator('.quick-composer').getByRole('button', { name: '记一件小事', exact: true })
   await openButton.click()
   return page.getByRole('dialog', { name: '记一件小事', exact: true })
 }

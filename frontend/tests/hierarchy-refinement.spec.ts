@@ -117,7 +117,7 @@ test('侧栏保留三个核心入口，发现由键盘展开且常用圈子优�
       continue
     }
     await expect(page.locator('.sidebar')).toBeVisible()
-    const compose = page.getByRole('button', { name: '写新记录', exact: true })
+    const compose = page.locator('.sidebar').getByRole('button', { name: '记一件小事', exact: true })
     await expect(compose).toBeVisible()
     expect((await compose.boundingBox())!.width).toBeGreaterThanOrEqual(44)
     const navigation = page.getByRole('navigation', { name: '主导航', exact: true })
@@ -246,7 +246,7 @@ test('发布先书写再选范围，底栏隐藏，矮视口按钮可命中，�
   await login(page)
   await page.setViewportSize({ width: 390, height: 820 })
   await ready(page, '/')
-  await page.getByRole('button', { name: '记一件小事', exact: true }).click()
+  await page.locator('.quick-composer').getByRole('button', { name: '记一件小事', exact: true }).click()
   const editor = page.getByRole('dialog', { name: '记一件小事', exact: true })
   await expect(page.locator('.mobile-nav')).toBeHidden()
   const body = editor.getByRole('textbox', { name: '今天有什么想留住的？', exact: true })

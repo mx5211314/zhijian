@@ -6,6 +6,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { api, errorMessage } from '../lib/api'
 import { relativeDate } from '../lib/format'
 import FeedbackDiagnostics from '../components/FeedbackDiagnostics.vue'
+import PageHeader from '../components/PageHeader.vue'
 import { supportContext } from '../lib/support-context'
 import type { FeedbackCategory, FeedbackDetail, FeedbackItem, FeedbackPage } from '../types'
 
@@ -161,7 +162,7 @@ function handleDetailKeys(event: KeyboardEvent) {
 <template>
   <main class="feedback-page">
     <RouterLink to="/profile" class="workspace-back-link"><ArrowLeft :size="16" />回到我的空间</RouterLink>
-    <header class="feedback-header"><h1 class="page-title">意见反馈</h1><p class="page-description">遇到问题或有新想法？告诉我们，站长会在这里回复你。</p></header>
+    <PageHeader class="feedback-header" eyebrow="帮助与改进" title="意见反馈" description="遇到问题或有新想法？告诉我们，站长会在这里回复你。" />
     <RouterLink to="/help" class="paper-panel feedback-help-entry"><span><strong>反馈与帮助中心</strong><small>先看看常见问题和操作说明，也许马上就能找到答案。</small></span><ArrowLeft :size="18" style="transform:rotate(180deg)" /></RouterLink>
     <p v-if="error" class="feedback-error" role="alert">{{ error }}</p>
     <p v-if="sent" class="feedback-success" role="status">{{ sent }}</p>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, useId, watch } from 'vue'
 import { Plus, Trash2 } from '@lucide/vue'
 import {
   BUILT_IN_MEMORY_TEMPLATES,
@@ -33,6 +33,28 @@ const answers = ref<string[]>([])
 const error = ref('')
 const notice = ref('')
 const managerOpen = ref(false)
+const managerTrigger = ref<HTMLButtonElement>()
+const managerId = useId()
+async function closeManager() {
+  managerOpen.value = false
+  await nextTick()
+  managerTrigger.value?.focus({ preventScroll: true })
+  const area = managerTrigger.value?.closest('.composer-scroll')
+  const box = managerTrigger.value?.getBoundingClientRect(),
+    bounds = area?.getBoundingClientRect()
+  if (area && box && bounds && box.top < bounds.top + 12)
+    area.scrollTop += box.top - bounds.top - 12
+  else if (area && box && bounds && box.bottom > bounds.bottom - 12)
+    area.scrollTop += box.bottom - bounds.bottom + 12
+}
+function keyboard(event: KeyboardEvent) {
+  if (event.key !== 'Escape' || event.defaultPrevented || (!managerOpen.value && !pendingId.value))
+    return
+  event.preventDefault()
+  event.stopPropagation()
+  if (pendingId.value) pendingId.value = ''
+  else void closeManager()
+}
 const name = ref('')
 const questions = ref<string[]>([''])
 const templates = computed(() => [...BUILT_IN_MEMORY_TEMPLATES, ...customs.value])
@@ -45,6 +67,30 @@ const completedQuestions = computed(() => questions.value.filter((item) => item.
 function matched(body = props.modelValue) {
   return matchMemoryTemplateBody(body, templates.value)
 }
+let emittedBody: string | undefined
+function updateBody(value: string) {
+  emittedBody = value
+  emit('update:modelValue', value)
+}
+watch(
+  () => props.modelValue,
+  (value) => {
+    // 自己的输入保留尚未结束的空格与换行；外部加入正文时更新答案快照。
+    if (value === emittedBody) {
+      emittedBody = undefined
+      return
+    }
+    emittedBody = undefined
+    if (!props.templateMode) return
+    const result = matched(value)
+    selectedId.value = result?.template.id ?? ''
+    answers.value = result?.answers ?? []
+    if (!result) {
+      emit('mode', false)
+      notice.value = '正文已更新，可以在完整正文中继续编辑。'
+    }
+  },
+)
 function syncMode() {
   const result = matched()
   selectedId.value = result?.template.id ?? ''
@@ -54,6 +100,7 @@ function syncMode() {
 watch(
   () => [props.userId, props.resetKey],
   ([userId]) => {
+    emittedBody = undefined
     customs.value = readMemoryTemplates(Number(userId))
     pendingId.value = ''
     syncMode()
@@ -68,7 +115,7 @@ function apply(template: MemoryTemplate) {
   error.value = ''
   if (!props.hasTitle) emit('title', template.name)
   emit('mode', true)
-  emit('update:modelValue', formatMemoryTemplateBody(template, answers.value))
+  updateBody(formatMemoryTemplateBody(template, answers.value))
   notice.value = '回答和问题会保存为普通草稿正文。每道题都可以留空，照片可用下方按钮添加。'
 }
 function choose(template: MemoryTemplate) {
@@ -87,7 +134,7 @@ function answer(index: number, event: Event) {
   const next = [...answers.value]
   next[index] = event.target.value
   answers.value = next
-  emit('update:modelValue', formatMemoryTemplateBody(selected.value, next))
+  updateBody(formatMemoryTemplateBody(selected.value, next))
 }
 function toggleEditor() {
   if (!props.templateMode) {
@@ -129,18 +176,20 @@ function remove(template: MemoryTemplate) {
 </script>
 
 <template>
-  <section class="memory-template-picker" aria-label="回忆创作模板">
+  <section class="memory-template-picker" aria-label="回忆创作模板" @keydown="keyboard">
     <header class="memory-template-heading">
       <div>
         <p class="field-label">从几个小问题开始</p>
         <p class="field-hint">选旅行、聚会、生日纪念日或“那天发生了什么”提纲，也可以直接写。</p>
       </div>
       <button
+        ref="managerTrigger"
         type="button"
         class="text-link"
         :aria-expanded="managerOpen"
+        :aria-controls="managerId"
         :disabled="disabled"
-        @click="managerOpen = !managerOpen"
+        @click="managerOpen ? closeManager() : (managerOpen = true)"
       >
         {{ managerOpen ? '收起模板管理' : '我的模板' }}
       </button>
@@ -206,7 +255,12 @@ function remove(template: MemoryTemplate) {
     </button>
     <p v-if="notice" class="field-hint" role="status">{{ notice }}</p>
     <p v-if="error" class="error-text" role="alert">{{ error }}</p>
-    <section v-if="managerOpen" class="memory-template-manager" aria-label="管理自定义模板">
+    <section
+      v-if="managerOpen"
+      :id="managerId"
+      class="memory-template-manager"
+      aria-label="管理自定义模板"
+    >
       <h3 class="field-label">保存在这台设备</h3>
       <p class="field-hint">按当前账号隔离；模板不含答案，不上传或跨设备同步。</p>
       <ul class="memory-template-list">
@@ -223,7 +277,7 @@ function remove(template: MemoryTemplate) {
         </li>
         <li v-if="!customs.length" class="field-hint">还没有自定义模板。</li>
       </ul>
-      <form class="memory-template-form" @submit.prevent="create">
+      <form class="memory-template-form" @submit.stop.prevent="create">
         <label class="field"
           ><span class="field-label">模板名称</span
           ><input
@@ -276,6 +330,9 @@ function remove(template: MemoryTemplate) {
           </button>
         </footer>
       </form>
+      <button type="button" class="text-link memory-manager-close" @click="closeManager">
+        收起模板管理
+      </button>
     </section>
   </section>
 </template>
@@ -289,6 +346,16 @@ function remove(template: MemoryTemplate) {
   border: 1px solid #e6e9dc;
   border-radius: 15px;
   background: #f7f8f2;
+}
+.memory-template-picker button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.memory-template-form .input {
+  min-height: 44px;
+}
+.memory-manager-close {
+  justify-self: start;
 }
 .memory-template-heading,
 .memory-template-actions {

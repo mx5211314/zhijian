@@ -37,10 +37,10 @@ test('两位朋友共同记录、补图、相册大图回看及退圈隔离', as
   await creation.getByRole('button', { name: '创建圈子', exact: true }).click()
   await expect(page).toHaveURL(/\/circles\/\d+$/)
   const circleId = Number(page.url().split('/').at(-1))
-  await page.getByRole('button', { name: '相册', exact: true }).click()
+  await page.getByRole('group', { name: '圈子主要内容' }).getByRole('button', { name: '照片', exact: true }).click()
   await expect(page.getByRole('heading', { name: '相册里还没有照片', exact: true })).toBeVisible()
 
-  await page.getByRole('button', { name: '所有小事', exact: true }).click()
+  await page.getByRole('button', { name: '日常', exact: true }).click()
   await page.getByRole('button', { name: '留下第一段回忆', exact: true }).click()
   const composer = page.getByRole('dialog', { name: '记一件小事' })
   await composer.getByLabel('给这件事起个名字').fill(title)
@@ -57,7 +57,7 @@ test('两位朋友共同记录、补图、相册大图回看及退圈隔离', as
       r.request().method() === 'POST' &&
       /\/api\/(posts|drafts\/\d+\/publish)$/.test(new URL(r.url()).pathname),
   )
-  await composer.getByRole('button', { name: '发布记录', exact: true }).click()
+  await composer.getByRole('button', { name: '发布', exact: true }).click()
   const post = await (await publication).json()
   await expect(composer).not.toBeVisible()
   const mainId = post.images[0].id as string
@@ -98,7 +98,7 @@ test('两位朋友共同记录、补图、相册大图回看及退圈隔离', as
     ).toBeVisible()
     await detail.getByRole('button', { name: '关闭', exact: true }).click()
     await friendPage.reload()
-    await friendPage.getByRole('button', { name: '相册', exact: true }).click()
+    await friendPage.getByRole('group', { name: '圈子主要内容' }).getByRole('button', { name: '照片', exact: true }).click()
     const gallery = friendPage.getByRole('list', { name: '圈内照片', exact: true })
     await expect(gallery.getByRole('listitem')).toHaveCount(2)
     await expect(gallery.getByText('阿寻 上传', { exact: true })).toBeVisible()
@@ -193,7 +193,7 @@ test('两位朋友共同记录、补图、相册大图回看及退圈隔离', as
 
 test('补充照片独立进入相册，删图后旧引用失效且失败可以重试', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('button', { name: '写下今天的故事', exact: true }).click()
+  await page.locator('.quick-composer').getByRole('button', { name: '记一件小事', exact: true }).click()
   const composer = page.getByRole('dialog', { name: '记一件小事' })
   const title = '只有补充带照片 · ' + Date.now()
   await composer.getByRole('button', { name: '共同记录', exact: true }).click()
@@ -208,7 +208,7 @@ test('补充照片独立进入相册，删图后旧引用失效且失败可以�
       r.request().method() === 'POST' &&
       /\/api\/(posts|drafts\/\d+\/publish)$/.test(new URL(r.url()).pathname),
   )
-  await composer.getByRole('button', { name: '发布记录', exact: true }).click()
+  await composer.getByRole('button', { name: '发布', exact: true }).click()
   const post = await (await publish).json()
   await expect(composer).not.toBeVisible()
   await page.getByRole('button', { name: title, exact: true }).click()
@@ -230,7 +230,7 @@ test('补充照片独立进入相册，删图后旧引用失效且失败可以�
     (route) => route.fulfill({ status: 503, json: { message: '相册暂时无法读取' } }),
     { times: 3 },
   )
-  await page.getByRole('button', { name: '相册', exact: true }).click()
+  await page.getByRole('group', { name: '圈子主要内容' }).getByRole('button', { name: '照片', exact: true }).click()
   await expect(page.getByRole('alert')).toHaveText('相册暂时无法读取')
   await page.getByRole('button', { name: '重新加载相册', exact: true }).click()
   const picture = page
@@ -305,7 +305,7 @@ test('相册按照片分页，加载更多失败重试保留旧页且不重复',
     ).toBeTruthy()
   }
   await page.goto('/circles/' + circle.id)
-  await page.getByRole('button', { name: '相册', exact: true }).click()
+  await page.getByRole('group', { name: '圈子主要内容' }).getByRole('button', { name: '照片', exact: true }).click()
   const pictures = page.locator('[data-photo-id]')
   await expect(pictures).toHaveCount(24)
   await expect(page.getByText('已加载 24 张照片', { exact: true })).toBeVisible()

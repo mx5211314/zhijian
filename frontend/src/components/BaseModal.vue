@@ -89,7 +89,7 @@ function keepFocus(event: KeyboardEvent) {
   // 部分浏览器反向切换焦点时会先进入浏览器工具栏；在弹窗内明确环回。
   const controls = [
     ...dialog.value.querySelectorAll<HTMLElement>(
-      'button, a[href], input, select, textarea, [tabindex]',
+      'button, a[href], input, select, textarea, summary, [tabindex]',
     ),
   ].filter(
     (element) =>

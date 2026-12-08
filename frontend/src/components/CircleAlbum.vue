@@ -275,7 +275,7 @@ onBeforeUnmount(() => {
           @click="space.openPhotos(photos, photo.id)"
         >
           <span class="relative block aspect-square bg-[#e7ebde]">
-            <ResponsiveImage :src="photo.url" :width="photo.width" :height="photo.height" :priority="index === 0" alt="" class="size-full object-cover" />
+            <ResponsiveImage :src="photo.url" :width="photo.width" :height="photo.height" :priority="index === 0" alt="" class="size-full object-cover" fallback="photo" retry-on-parent />
             <span class="album-expand" aria-hidden="true"><Expand :size="13" /></span>
           </span>
           <span class="block p-2.5 min-w-0">

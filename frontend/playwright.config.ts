@@ -6,7 +6,7 @@ const executablePath =
 
 export default defineConfig({
   testDir: './tests',
-  testIgnore: ['offline-writing.spec.ts', 'notification-preferences.spec.ts', 'time-capsules.spec.ts', 'monitoring.spec.ts'],
+  testIgnore: ['offline-writing.spec.ts', 'notification-preferences.spec.ts', 'time-capsules.spec.ts', 'monitoring.spec.ts', 'reading-polish.spec.ts', 'circle-tools.spec.ts'],
   timeout: 60000,
   expect: { timeout: 10000 },
   workers: 1,

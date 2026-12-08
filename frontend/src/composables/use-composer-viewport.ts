@@ -11,6 +11,13 @@ export function useComposerViewport(isOpen: () => boolean) {
     const area = scrollArea.value
     const active = document.activeElement
     if (!area || !(active instanceof HTMLElement) || !area.contains(active)) return
+    // 只有文字输入需要等待软键盘；按钮的延迟滚动会移动正在点按的落点。
+    if (
+      !active.matches(
+        'input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="color"]):not([type="range"]), textarea, [contenteditable]:not([contenteditable="false"])',
+      )
+    )
+      return
     const bounds = area.getBoundingClientRect()
     const input = active.getBoundingClientRect()
     const start = bounds.top + 12
@@ -22,6 +29,9 @@ export function useComposerViewport(isOpen: () => boolean) {
   function keepInputVisible() {
     clearTimeout(focusTimer)
     focusTimer = setTimeout(revealInput, 80)
+  }
+  function cancelReveal() {
+    clearTimeout(focusTimer)
   }
   function updateViewport() {
     height.value = window.visualViewport?.height ?? window.innerHeight ?? 800
@@ -43,6 +53,7 @@ export function useComposerViewport(isOpen: () => boolean) {
   return {
     scrollArea,
     keepInputVisible,
+    cancelReveal,
     viewportStyle: computed(() => ({
       '--composer-viewport-height': height.value + 'px',
       '--composer-viewport-top': top.value + 'px',

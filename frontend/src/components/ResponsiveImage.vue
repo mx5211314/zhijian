@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { ImageOff, RotateCw } from '@lucide/vue'
 import { imageSources, imageVariant } from '../lib/image-delivery'
+defineOptions({ inheritAttrs: false })
 const props = withDefaults(
   defineProps<{
     src: string
@@ -9,14 +11,124 @@ const props = withDefaults(
     height?: number
     sizes?: string
     priority?: boolean
+    fallback?: 'photo' | 'cover' | 'quiet'
+    retryOnParent?: boolean
   }>(),
   { sizes: '(max-width: 639px) 50vw, (max-width: 1023px) 33vw, 320px', priority: false },
 )
+const emit = defineEmits<{ load: [event: Event]; error: [event: Event] }>()
 const sources = computed(() => imageSources(props.src, props.width))
+const state = ref<'loading' | 'ready' | 'error'>('loading')
+const revision = ref(0)
+const root = ref<HTMLElement>()
+let parentControl: HTMLElement | null = null
+function loaded(event: Event) {
+  state.value = 'ready'
+  emit('load', event)
+}
+function failed(event: Event) {
+  state.value = 'error'
+  emit('error', event)
+}
+function retry() {
+  state.value = 'loading'
+  revision.value++
+}
+function retryFromParent(event: Event) {
+  if (state.value !== 'error') return
+  const target = event.target
+  if (
+    !(target instanceof Node) ||
+    (!root.value?.contains(target) &&
+      !(parentControl?.tagName === 'BUTTON' && target === parentControl))
+  )
+    return
+  // 父级仍负责正常的照片/圈子操作；失败时同一个点击区先重试图片。
+  event.preventDefault()
+  event.stopImmediatePropagation()
+  retry()
+}
+function bindParent() {
+  parentControl?.removeEventListener('click', retryFromParent, true)
+  parentControl = props.retryOnParent
+    ? (root.value?.parentElement?.closest<HTMLElement>('button, a') ?? null)
+    : null
+  parentControl?.addEventListener('click', retryFromParent, true)
+}
+watch(
+  () => [props.src, props.width],
+  () => {
+    state.value = 'loading'
+    revision.value++
+  },
+)
+watch(
+  () => [props.retryOnParent, props.fallback],
+  async () => {
+    await nextTick()
+    bindParent()
+  },
+)
+onMounted(bindParent)
+onBeforeUnmount(() => parentControl?.removeEventListener('click', retryFromParent, true))
 </script>
 
 <template>
+  <span
+    v-if="fallback"
+    ref="root"
+    v-bind="$attrs"
+    class="responsive-image"
+    :class="{ 'image-quiet': fallback === 'quiet', 'image-cover': fallback === 'cover' }"
+    :data-image-state="state"
+  >
+    <img
+      :key="revision"
+      class="responsive-image-content"
+      :src="imageVariant(src)"
+      :srcset="sources"
+      :sizes="sources ? sizes : undefined"
+      :alt="alt"
+      :width="width"
+      :height="height"
+      :loading="priority ? 'eager' : 'lazy'"
+      :fetchpriority="priority ? 'high' : 'auto'"
+      decoding="async"
+      :aria-hidden="state === 'error' ? true : undefined"
+      @load="loaded"
+      @error="failed"
+    />
+    <span v-if="state === 'loading'" class="image-placeholder" aria-hidden="true"
+      ><span>照片加载中</span></span
+    >
+    <span v-else-if="state === 'error'" class="image-failure">
+      <span class="image-failure-copy" role="img" :aria-label="(alt || '图片') + '暂时无法显示'">
+        <ImageOff :size="20" aria-hidden="true" /><span
+          v-if="fallback !== 'quiet'"
+          aria-hidden="true"
+          >{{ fallback === 'cover' ? '封面暂时无法显示' : '照片暂时无法显示' }}</span
+        >
+      </span>
+      <span
+        v-if="retryOnParent && fallback !== 'quiet'"
+        class="image-retry-label"
+        aria-hidden="true"
+        ><RotateCw :size="13" />点击重试</span
+      >
+      <button
+        v-else-if="!retryOnParent && fallback !== 'quiet'"
+        type="button"
+        class="image-retry"
+        :aria-label="'重试，重新加载' + (alt || '图片')"
+        @click.stop.prevent="retry"
+      >
+        <RotateCw :size="14" aria-hidden="true" />重试
+      </button>
+    </span>
+  </span>
   <img
+    v-else
+    v-bind="$attrs"
     :src="imageVariant(src)"
     :srcset="sources"
     :sizes="sources ? sizes : undefined"
@@ -26,5 +138,111 @@ const sources = computed(() => imageSources(props.src, props.width))
     :loading="priority ? 'eager' : 'lazy'"
     :fetchpriority="priority ? 'high' : 'auto'"
     decoding="async"
+    @load="loaded"
+    @error="failed"
   />
 </template>
+
+<style scoped>
+.responsive-image {
+  position: relative;
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  background: #eef0e8;
+  object-fit: cover;
+}
+.responsive-image > .responsive-image-content {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: inherit;
+  object-position: inherit;
+}
+.responsive-image:not([data-image-state='ready']) > .responsive-image-content {
+  opacity: 0;
+}
+.image-placeholder,
+.image-failure {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  padding: 8px;
+  background: #eef0e8;
+  color: #526050;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+}
+.image-placeholder {
+  background: linear-gradient(120deg, #edf0e7, #f5f6f1, #edf0e7);
+}
+.image-failure-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.image-retry,
+.image-retry-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: #31563d;
+}
+.image-retry {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.image-retry:focus-visible {
+  outline: 2px solid #31563d;
+  outline-offset: 2px;
+}
+.image-quiet .image-placeholder > span {
+  display: none;
+}
+.image-quiet .image-failure {
+  padding: 0;
+}
+.image-quiet .image-failure-copy > svg {
+  width: 14px;
+  height: 14px;
+}
+.image-cover .image-failure {
+  flex-direction: row;
+  gap: 4px 12px;
+  padding: 2px 8px;
+}
+.image-cover .image-failure-copy {
+  flex-direction: row;
+  gap: 7px;
+}
+.image-cover .image-failure-copy > svg,
+.image-cover .image-retry {
+  flex-shrink: 0;
+}
+:root[data-accessibility-large-text] .image-failure {
+  font-size: var(--ui-hint-size);
+}
+@media (forced-colors: active) {
+  .image-placeholder,
+  .image-failure {
+    background: Canvas;
+    color: CanvasText;
+  }
+  .image-retry,
+  .image-retry-label {
+    color: LinkText;
+  }
+}
+</style>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { onBeforeUnmount, ref, watch } from 'vue'
-import { ArrowLeft, ArrowRight, GripVertical, X } from '@lucide/vue'
+import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { ArrowLeft, ArrowRight, Check, ChevronDown, GripVertical, X } from '@lucide/vue'
 import type { Media } from '../types'
 import { movePhoto } from '../lib/content-organization'
 import ResponsiveImage from './ResponsiveImage.vue'
@@ -18,6 +18,24 @@ type RemovedPhoto = { image: Media; index: number; before?: string; after?: stri
 const removed = ref<RemovedPhoto[]>([])
 const reordering = ref(false)
 const recoveryError = ref('')
+const captionEditors = ref<string[]>([])
+function toggleCaption(id: string, event: Event) {
+  captionEditors.value = captionEditors.value.filter((value) => value !== id)
+  if ((event.target as HTMLDetailsElement).open) captionEditors.value.push(id)
+}
+async function finishCaption(event: KeyboardEvent | MouseEvent) {
+  if ('isComposing' in event && event.isComposing) return
+  event.preventDefault()
+  event.stopPropagation()
+  const details = (event.currentTarget as HTMLElement).closest('details')
+  if (!details) return
+  details.open = false
+  await nextTick()
+  details.querySelector('summary')?.focus({ preventScroll: true })
+}
+function captionKeyboard(event: KeyboardEvent) {
+  if (event.key === 'Escape' && !event.defaultPrevented) void finishCaption(event)
+}
 const recoveryTimers = new Map<string, ReturnType<typeof setTimeout>>()
 function forget(id: string) {
   const item = removed.value.find((entry) => entry.image.id === id)
@@ -58,7 +76,7 @@ function restorePhoto(id: string) {
   forget(id)
   recoveryError.value = ''
 }
-watch(() => props.contextKey, () => { clearRemoved(); reordering.value = false; cancelDrag() }, { flush: 'sync' })
+watch(() => props.contextKey, () => { clearRemoved(); reordering.value = false; captionEditors.value = []; cancelDrag() }, { flush: 'sync' })
 watch(() => props.modelValue.length, length => { if (length < 2) { reordering.value = false; cancelDrag() } })
 watch(() => props.disabled, disabled => { if (disabled) cancelDrag() })
 onBeforeUnmount(clearRemoved)
@@ -180,8 +198,10 @@ function caption(id: string, event: Event) {
             <X :size="13" />
           </button>
         </div>
-        <details class="photo-caption-editor">
-          <summary :aria-label="(image.caption?.trim() ? '编辑' : '填写') + '第' + (index + 1) + '张照片说明'">{{ image.caption?.trim() ? '编辑说明' : '写说明' }}</summary>
+        <details class="photo-caption-editor" @toggle="toggleCaption(image.id, $event)" @keydown="captionKeyboard">
+          <summary :aria-label="(captionEditors.includes(image.id) ? '收起说明' : image.caption?.trim() ? '编辑说明' : '写说明') + '，第' + (index + 1) + '张照片'">
+            {{ captionEditors.includes(image.id) ? '收起说明' : image.caption?.trim() ? '编辑说明' : '写说明' }}<ChevronDown :size="14" aria-hidden="true" />
+          </summary>
         <label class="field"
           ><span class="sr-only">第{{ index + 1 }}张照片说明</span
           ><input
@@ -191,7 +211,12 @@ function caption(id: string, event: Event) {
             placeholder="为这张照片写点说明…"
             :disabled="disabled"
             @input="caption(image.id, $event)"
+            @keydown.enter="finishCaption"
         /></label>
+          <p class="photo-caption-hint">说明随照片保留。</p>
+          <button type="button" class="text-link photo-caption-done" :disabled="disabled" @click="finishCaption">
+            <Check :size="14" aria-hidden="true" />完成说明
+          </button>
         </details>
         <p v-if="image.caption?.trim()" class="photo-caption-preview">{{ image.caption }}</p>
         <div v-if="reordering" class="photo-order-controls">
@@ -231,6 +256,12 @@ function caption(id: string, event: Event) {
 .photo-organizer-image[draggable="true"] { cursor: grab; }
 .photo-caption-editor > summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font-size: 13px; color: #53674b; list-style: none; }
 .photo-caption-editor > summary::-webkit-details-marker { display: none; }
+.photo-caption-editor > summary { justify-content: space-between; gap: 6px; }
+.photo-caption-editor > summary svg { flex-shrink: 0; }
+.photo-caption-editor[open] > summary svg { transform: rotate(180deg); }
+.photo-caption-editor .photo-caption-input { min-height: 44px; }
+.photo-caption-hint { margin: 6px 0 0; font-size: 12px; color: var(--visual-muted, #65715a); }
+.photo-caption-done { min-height: 44px; }
 .photo-caption-preview { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; white-space: pre-wrap; font-size: 13px; color: #65715a; margin-top: 0; }
 .photo-caption-editor[open] + .photo-caption-preview { display: none; }
 .photo-drag-handle { width: 44px; height: 44px; }

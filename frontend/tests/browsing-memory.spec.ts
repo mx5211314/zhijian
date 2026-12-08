@@ -102,8 +102,8 @@ test('相册返回定位主图与补充图，并保留相册筛选和阅读滚�
     await detail.getByRole('button', { name: '关闭', exact: true }).click()
   }
   await expect(page.getByLabel('事情发生月份', { exact: true })).toHaveValue('2018-08')
-  await page.getByRole('button', { name: '所有小事', exact: true }).click()
-  await page.getByRole('button', { name: '相册', exact: true }).click()
+  await page.getByRole('button', { name: '日常', exact: true }).click()
+  await page.getByRole('group', { name: '圈子主要内容' }).getByRole('button', { name: '照片', exact: true }).click()
   await expect(page.getByLabel('搜索相册故事', { exact: true })).toHaveValue('海边')
   await expect(page.getByLabel('事情发生月份', { exact: true })).toHaveValue('2018-08')
   await page.setViewportSize({ width: 390, height: 844 })

@@ -1,11 +1,12 @@
 <script setup lang="ts">
+import ContentTabs from '../components/ContentTabs.vue'
+import CircleTools from '../components/CircleTools.vue'
 import PullToRefresh from '../components/PullToRefresh.vue'
 import { useOperationFeedback } from '../composables/use-operation-feedback'
 const reportFailure = useOperationFeedback()
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import {
   ArrowLeft,
-  ArrowUpRight,
   Check,
   Copy,
   LoaderCircle,
@@ -61,7 +62,6 @@ const route = useRoute(),
   space = useSpaceStore()
 const confirmation = useConfirmationStore()
 const managerMenu = useDetailsMenu()
-const toolsMenu = useDetailsMenu()
 const circle = ref<Circle>(),
   posts = ref<Post[]>([]),
   members = ref<Member[]>([]),
@@ -88,6 +88,8 @@ const tab = computed<CircleTab>({
     void router.replace({ query: { ...route.query, tab: value === 'all' ? undefined : value } })
   },
 })
+const memoryRecords = computed(() => participatedOnly.value || tab.value === 'memories')
+const recordHeading = computed(() => participatedOnly.value ? '我参与过的共同回忆' : tab.value === 'memories' ? '共同回忆' : recordSort.value === 'newest' ? '最新记录' : '圈内记录')
 const inviteOpen = ref(false),
   memberOpen = ref(false),
   editOpen = ref(false),
@@ -138,11 +140,6 @@ const visibleDescription = computed(() => hasLongDescription.value && !descripti
   ? descriptionCharacters.value.slice(0, 80).join('') + '…'
   : circle.value?.description ?? '')
 watch(id, () => { descriptionExpanded.value = false })
-const circleToolTabs = ['memories', 'checklists', 'ledgers', 'polls', 'anniversaries', 'footprints', 'files', 'items', 'mood-journals'] as const
-const circleToolLabel = computed(() => ({
-  memories: '共同回忆', checklists: '共同清单', ledgers: '账本', polls: '圈内投票',
-  anniversaries: '纪念日', footprints: '足迹地图', files: '文件资料', items: '共享物品', 'mood-journals': '心情手记',
-}[tab.value as (typeof circleToolTabs)[number]] ?? '') )
 const copying = ref(false)
 const {
   state: inviteState,
@@ -251,6 +248,7 @@ function homeAccessLost() {
   error.value = '圈子访问权限已变化，请重新加载圈子。'
 }
 let pendingChanges: Map<number, Post | null> | undefined
+let recordQuery = ''
 useBrowsingMemory({
   key: () => 'circle:' + id.value + ':' + tab.value,
   state: () => ({ recordSort: recordSort.value, participated: participatedOnly.value }),
@@ -273,6 +271,12 @@ async function load(more = false) {
   pendingChanges = changes
   const circleId = id.value
   const currentTab = tab.value
+  const query = JSON.stringify([circleId, currentTab, participatedOnly.value ? 'participated' : recordSort.value])
+  // 分类或筛选变化后立即撤下旧记录，同一查询刷新时保留原列表。
+  if (query !== recordQuery) {
+    posts.value = []
+    recordQuery = query
+  }
   if (!more) {
     cursor.value = undefined
     sortCursor.value = undefined
@@ -657,6 +661,7 @@ function deleted(postId: number) {
     ><section class="circle-personality circle-reading-header" :class="{ 'circle-custom-cover': !!circle.coverMediaId }" aria-label="圈子封面和简介" data-circle-home-section="about" :style="circleThemeStyle(circle.theme)">
       <div class="circle-cover">
         <ResponsiveImage
+          fallback="cover" class="size-full"
           :src="circleCoverUrl(circle)"
           sizes="(max-width: 767px) 100vw, 900px"
           priority
@@ -703,16 +708,22 @@ function deleted(postId: number) {
             <h2 class="text-[12px] text-[#587247]">圈内公告</h2>
             <button
               v-if="isManager && circle.status === 'ACTIVE' && !editingAnnouncement"
-              class="text-link"
+              class="text-link min-h-11"
               @click="editingAnnouncement = true"
             >
               编辑公告
             </button>
           </div>
-          <p v-if="!editingAnnouncement" class="post-text mt-2">
-            {{ circle.announcement || '这个圈子还没有公告。' }}
-          </p>
-          <form :aria-busy="announcementBusy" v-else class="mt-3 space-y-3" @submit.prevent="saveAnnouncement">
+          <details
+            v-if="editingAnnouncement || (circle.announcement?.length ?? 0) > 240"
+            class="circle-announcement-details"
+            :open="editingAnnouncement"
+          >
+            <summary>{{ editingAnnouncement ? '正在编辑公告' : '展开完整公告' }}</summary>
+            <p v-if="!editingAnnouncement" class="post-text mt-2">
+              {{ circle.announcement }}
+            </p>
+            <form :aria-busy="announcementBusy" v-else class="mt-3 space-y-3" @submit.prevent="saveAnnouncement">
             <textarea
               v-model="announcementText"
               aria-label="圈内公告内容"
@@ -735,72 +746,26 @@ function deleted(postId: number) {
                 保存公告
               </button>
             </div>
-          </form>
+            </form>
+          </details>
+          <p v-else-if="!editingAnnouncement" class="post-text mt-2">
+            {{ circle.announcement || '这个圈子还没有公告。' }}
+          </p>
         </section>
 
     <CircleHomeAttention v-if="tab === 'all'" :key="circle.id" :circle="circle" :refresh-key="space.refreshKey + homeRefreshKey" @access-lost="homeAccessLost" />
-    <section :aria-label="['all', 'memories'].includes(tab) ? '最新记录' : '圈子内容'" class="circle-home-records" data-circle-home-section="records">
+    <section :aria-label="['all', 'memories'].includes(tab) ? recordHeading : '圈子内容'" class="circle-home-records" data-circle-home-section="records">
     <div class="feed-tabs circle-tabs">
-      <div class="tabs circle-primary-tabs" role="group" aria-label="圈子主要内容">
-        <button
-          class="tab"
-          type="button"
-          :class="{ selected: tab === 'all' }"
-          :aria-pressed="tab === 'all'"
-          @click="tab = 'all'"
-        >
-          记录</button
-        ><button
-          class="tab"
-          type="button"
-          :class="{ selected: tab === 'activities' }"
-          :aria-pressed="tab === 'activities'"
-          @click="tab = 'activities'"
-        >
-          活动</button
-        ><button
-          class="tab"
-          :class="{ selected: tab === 'photos' }"
-          :aria-pressed="tab === 'photos'"
-          @click="tab = 'photos'"
-        >
-          相册</button>
-      </div>
-      <details
-        :ref="toolsMenu.bind"
-        class="circle-tools-menu"
-        @keydown="toolsMenu.onKeydown"
-        @click="toolsMenu.onClick"
-      >
-        <summary>圈子工具<span v-if="circleToolLabel" class="circle-tool-current">{{ circleToolLabel }}</span></summary>
-        <div class="circle-tool-groups">
-          <section aria-label="回忆与陪伴"><h3>回忆与陪伴</h3><div class="tabs circle-tool-tabs">
-            <button type="button" class="tab" :class="{ selected: tab === 'memories' }" :aria-pressed="tab === 'memories'" @click="tab = 'memories'">共同回忆</button>
-            <RouterLink :to="'/circles/' + circle.id + '/habits'" class="tab circle-tool-link">共同习惯<ArrowUpRight :size="13" aria-hidden="true" /></RouterLink>
-            <RouterLink :to="{ path: '/capsules', query: { circle: String(circle.id) } }" class="tab circle-tool-link">时间胶囊<ArrowUpRight :size="13" aria-hidden="true" /></RouterLink>
-            <RouterLink :to="'/circles/' + circle.id + '/memory-calls'" class="tab circle-tool-link">回忆征集<ArrowUpRight :size="13" aria-hidden="true" /></RouterLink>
-            <RouterLink :to="'/circles/' + circle.id + '/memory-games'" class="tab circle-tool-link">回忆小游戏<ArrowUpRight :size="13" aria-hidden="true" /></RouterLink>
-            <button type="button" class="tab" :class="{ selected: tab === 'mood-journals' }" :aria-pressed="tab === 'mood-journals'" @click="tab = 'mood-journals'">心情手记</button>
-          </div></section>
-          <section aria-label="一起办事"><h3>一起办事</h3><div class="tabs circle-tool-tabs">
-            <button type="button" class="tab" :class="{ selected: tab === 'checklists' }" :aria-pressed="tab === 'checklists'" @click="tab = 'checklists'">共同清单</button>
-            <button type="button" class="tab" :class="{ selected: tab === 'ledgers' }" :aria-pressed="tab === 'ledgers'" @click="tab = 'ledgers'">账本</button>
-            <button type="button" class="tab" :class="{ selected: tab === 'polls' }" :aria-pressed="tab === 'polls'" @click="tab = 'polls'">圈内投票</button>
-            <button type="button" class="tab" :class="{ selected: tab === 'anniversaries' }" :aria-pressed="tab === 'anniversaries'" @click="tab = 'anniversaries'">纪念日</button>
-          </div></section>
-          <section aria-label="资料与足迹"><h3>资料与足迹</h3><div class="tabs circle-tool-tabs">
-            <button type="button" class="tab" :class="{ selected: tab === 'footprints' }" :aria-pressed="tab === 'footprints'" @click="tab = 'footprints'">足迹地图</button>
-            <button type="button" class="tab" :class="{ selected: tab === 'files' }" :aria-pressed="tab === 'files'" @click="tab = 'files'">文件资料</button>
-            <button type="button" class="tab" :class="{ selected: tab === 'items' }" :aria-pressed="tab === 'items'" @click="tab = 'items'">共享物品</button>
-          </div></section>
-        </div>
-      </details>
-      <span v-if="tab === 'all' || tab === 'memories'" class="text-[11px] text-[#656e5c] circle-post-count">{{ circle.postCount }} 件小事</span>
+      <ContentTabs :model-value="tab" class="tabs circle-primary-tabs" label="圈子主要内容"
+        :items="[{ value: 'all', label: '日常' }, { value: 'activities', label: '活动' }, { value: 'photos', label: '照片' }]"
+        @update:model-value="tab = $event as CircleTab" />
+      <CircleTools :circle-id="circle.id" :model-value="tab" @update:model-value="tab = $event as CircleTab" />
+      <span v-if="tab === 'all' && !participatedOnly" class="text-[11px] text-[#656e5c] circle-post-count">{{ circle.postCount }} 件小事</span>
     </div>
       <div v-if="tab === 'all' || tab === 'memories'" class="circle-home-heading">
-        <h2>最新记录</h2>
+        <h2>{{ recordHeading }}</h2>
         <RecordSort v-if="!participatedOnly" v-model="recordSort" />
-        <button type="button" class="button button-primary button-small" :disabled="circle.status === 'ARCHIVED'" @click="space.openComposer('NOTE', circle.id)"><Plus :size="13" />记一下</button>
+        <button type="button" class="button button-primary button-small" :disabled="circle.status === 'ARCHIVED'" @click="space.openComposer(memoryRecords ? 'MEMORY' : 'NOTE', circle.id)"><Plus :size="13" />{{ memoryRecords ? '发起共同回忆' : '记一件小事' }}</button>
       </div>
       <label v-if="tab === 'all' || tab === 'memories'" class="content-photo-filter circle-participation-filter">
         <input type="checkbox" v-model="participatedOnly" />我参与过的共同回忆
@@ -822,7 +787,7 @@ function deleted(postId: number) {
     <CircleAnniversaries v-else-if="tab === 'anniversaries'" :key="circle.id" :circle-id="circle.id" :archived="circle.status === 'ARCHIVED'" :initial-id="Number(route.query.anniversary) || undefined" />
     <CircleFootprints v-else-if="tab === 'footprints'" :key="circle.id" :circle-id="circle.id" :archived="circle.status === 'ARCHIVED'" />
     <template v-else>
-      <CirclePins v-if="pinsReady" :circle-id="circle.id" :kind="tab === 'memories' ? 'MEMORY' : undefined" />
+      <CirclePins v-if="pinsReady && !participatedOnly" :circle-id="circle.id" :kind="tab === 'memories' ? 'MEMORY' : undefined" />
       <CircleWeeklyQuestion v-if="tab === 'all'" :key="'weekly-' + circle.id" :circle-id="circle.id" :archived="circle.status === 'ARCHIVED'" :refresh-key="space.refreshKey + homeRefreshKey" @access-lost="homeAccessLost" />
       <PostCard
         v-for="(post, index) in posts"
@@ -837,21 +802,21 @@ function deleted(postId: number) {
       </div>
       <EmptyState
         v-if="!loading && !error && !posts.length"
-        :title="participatedOnly ? '还没有你参与过的共同回忆' : '这本故事，还没开始写'"
-        :text="participatedOnly ? '自己发起或补充过的共同回忆会出现在这里。' : '记下一次见面、一张照片，或者一句只有你们懂的话。'"
+        :title="participatedOnly ? '还没有你参与过的共同回忆' : tab === 'memories' ? '还没有共同回忆' : '这本故事，还没开始写'"
+        :text="participatedOnly ? '自己发起或补充过的共同回忆会出现在这里。' : tab === 'memories' ? '发起一段回忆，邀请圈友补上各自记得的片段。' : '记下一次见面、一张照片，或者一句只有你们懂的话。'"
       >
         <button
           v-if="participatedOnly"
           class="button mt-3"
           @click="participatedOnly = false"
-        >查看全部记录</button>
+        >{{ tab === 'memories' ? '查看全部共同回忆' : '查看全部记录' }}</button>
         <button
           v-else
           class="button button-primary mt-3"
           :disabled="circle.status === 'ARCHIVED'"
-          @click="space.openComposer('MEMORY', circle.id)"
+          @click="space.openComposer(tab === 'memories' ? 'MEMORY' : 'NOTE', circle.id)"
         >
-          <Plus :size="13" />留下第一段回忆
+          <Plus :size="13" />{{ tab === 'memories' ? '留下第一段回忆' : '留下第一件小事' }}
         </button>
       </EmptyState>
       <p :aria-busy="loading" v-if="loading && posts.length" class="field-hint" role="status">正在更新记录…</p>
@@ -1116,9 +1081,6 @@ function deleted(postId: number) {
 .circle-home-records .circle-tabs { margin-block: 0 10px; gap: 8px; }
 .circle-home-records .circle-primary-tabs { flex: 0 1 auto; width: auto; gap: clamp(8px, 2vw, 24px) !important; }
 .circle-home-records .circle-primary-tabs > .tab { justify-content: center; min-width: 44px; }
-.circle-home-records .circle-tools-menu { margin-left: auto; }
-.circle-home-records .circle-tools-menu > summary { padding-inline: 8px; }
-.circle-home-records .circle-tools-menu[open] { flex-basis: 100%; }
 :root[data-accessibility-large-text] .circle-home-records > .circle-home-heading { flex-wrap: wrap; }
 :root[data-accessibility-large-text] .circle-home-heading > .record-sort { width: min(100%, 240px); }
 :root[data-accessibility-large-text] .circle-title-row { flex-wrap: wrap; }

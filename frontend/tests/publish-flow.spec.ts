@@ -19,9 +19,7 @@ async function openComposer(page: Page) {
     )
     .toBe(200)
   await page.goto('/')
-  const opener = page.getByRole('button', { name: '记一件小事', exact: true })
-  if (await opener.isVisible()) await opener.click()
-  else await page.getByRole('button', { name: '写下今天的故事', exact: true }).click()
+  await page.locator('.quick-composer').getByRole('button', { name: '记一件小事', exact: true }).click()
   const editor = page.getByRole('dialog', { name: '记一件小事', exact: true })
   await expect(editor.getByRole('textbox', { name: '今天有什么想留住的？' })).toBeEnabled()
   await editor.locator('.composer-options summary').click()
@@ -215,7 +213,7 @@ test('慢上传期间继续编辑标题正文，发布及刷新后保留最新�
     await gate
     await route.continue()
   })
-  await editor.getByRole('button', { name: '发布记录', exact: true }).click()
+  await editor.getByRole('button', { name: '发布', exact: true }).click()
   await uploadStarted
   try {
     await expect(titleInput).toBeEnabled()

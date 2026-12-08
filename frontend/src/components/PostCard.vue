@@ -58,6 +58,7 @@ const excerpt = computed(() => searchExcerpt(props.post.body, props.keyword))
 const bodyElement = ref<HTMLElement>()
 const bodyOverflow = useTextOverflow(bodyElement, () => [excerpt.value, props.keyword])
 const showFullStory = computed(() => bodyOverflow.value || excerpt.value !== props.post.body)
+const needsDetailEntry = computed(() => showFullStory.value || !props.post.title.trim() || props.post.images.length > 6)
 function openPost() {
   space.postId = props.post.id
 }
@@ -176,7 +177,7 @@ async function blockAuthor() {
         <div class="post-identity-line">
           <span class="post-name">{{ post.author.displayName }}</span
           ><span v-if="post.kind === 'MEMORY'" class="memory-tag"
-            ><Users :size="12" aria-hidden="true" />共同记录</span
+            ><Users :size="12" aria-hidden="true" />共同回忆</span
           >
           <span v-if="post.pinPosition != null" class="pin-badge">置顶</span>
         </div>
@@ -260,14 +261,14 @@ async function blockAuthor() {
       </div>
     </div>
     <div class="post-body">
-      <button v-if="post.title" class="post-title" @click="openPost">
+      <button v-if="post.title.trim()" type="button" class="post-title" @click="openPost">
         <HighlightedText :text="post.title" :keyword="keyword" />
       </button>
       <p ref="bodyElement" class="post-text clamped">
         <HighlightedText :text="excerpt" :keyword="keyword" />
       </p>
       <MentionTags :mentions="post.mentions" />
-      <button type="button" class="text-link post-detail-entry mt-2" @click="openPost">
+      <button v-if="needsDetailEntry" type="button" class="text-link post-detail-entry" @click="openPost">
         {{ showFullStory ? '阅读全文' : '查看详情' }}<BookOpen :size="14" aria-hidden="true" />
       </button>
     </div>
@@ -289,6 +290,7 @@ async function blockAuthor() {
         @click="space.openPhotos(photoRefs, image.id)"
       >
         <ResponsiveImage
+          fallback="photo" retry-on-parent
           :src="image.url"
           :alt="image.caption?.trim() || (post.title || '朋友分享') + ' · 照片 ' + (index + 1)"
           :priority="priority && index === 0"
@@ -377,6 +379,44 @@ async function blockAuthor() {
 </template>
 
 <style scoped>
+#app .post-card { margin-bottom: 20px; padding: 22px 24px 0; border-color: #e4e7de; box-shadow: none; }
+#app .post-card .post-name { font-size: 14px; font-weight: 600; color: var(--visual-ink); }
+#app .post-card .post-meta { margin-top: 2px; font-size: 13px; line-height: 1.5; gap: 3px 10px; }
+#app .post-card .memory-tag { font-size: 12px; color: #64715e; }
+#app .post-card .post-body { padding: 10px 0 12px; }
+#app .post-card .post-title { display: block; width: fit-content; max-width: 100%; min-height: 44px; margin-bottom: 4px; padding-block: 5px; font-family: var(--font-sans); font-size: 18px; line-height: 1.6; font-weight: 600; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+#app .post-card .post-title:hover { color: var(--visual-evergreen); }
+#app .post-card .post-title:focus-visible { outline: 2px solid var(--visual-evergreen); outline-offset: 3px; border-radius: 4px; }
+#app .post-card .post-text { font-family: var(--font-sans); font-size: 15px; line-height: 1.85; color: #38413b; }
+#app .post-card .post-detail-entry { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 2px; font-size: 13px; }
+#app .post-card .post-images { margin: 0 0 12px; gap: 8px; }
+#app .post-card .post-images.multiple { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#app .post-card .post-images > button { position: relative; overflow: hidden; border: 0; border-radius: 8px; background: #eef0e8; }
+#app .post-card .post-images :deep(.responsive-image) { position: absolute; inset: 0; width: 100%; height: 100%; }
+#app .post-card .post-images :deep(img) { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; max-height: none; border: 0; transform: none; object-fit: inherit; }
+#app .post-card .post-images.single > button { width: 100%; aspect-ratio: var(--single-photo-ratio, 1.5); max-height: 400px; }
+#app .post-card .post-images.single :deep(.responsive-image) { object-fit: contain; }
+#app .post-card .post-images:not(.single) > button { aspect-ratio: 4 / 3; }
+#app .post-card .post-location { margin-block: 6px 10px; gap: 6px 14px; font-size: 13px; line-height: 1.7; }
+#app .post-card .post-location > span { margin-left: 0; }
+#app .post-card .post-actions { display: flex; align-items: center; gap: 4px 10px; min-height: 58px; margin-top: 0; padding-block: 6px; }
+#app .post-card .post-action { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px; gap: 6px; border-radius: 6px; font-size: 13px; }
+#app .post-card .bookmark-action { margin-left: auto; }
+#app .post-card .post-contribute { flex-basis: 100%; justify-content: flex-start; margin: 0; padding: 8px 0; border-top: 1px solid var(--visual-line); }
+#app .homepage-large .post-card .post-text { font-size: 16px; }
+#app .homepage-large .post-card .post-images.single > button { max-height: 560px; aspect-ratio: min(var(--single-photo-ratio, 1.5), 1); }
+@media (max-width: 640px) {
+  #app .post-card { padding: 16px 14px 0; margin-bottom: 16px; }
+  #app .post-card .post-title { font-size: 17px; }
+  #app .post-card .post-body { padding: 8px 0 10px; }
+  #app .post-card .post-images.single > button { max-height: 300px; }
+  #app .homepage-large .post-card .post-images.single > button { max-height: 440px; }
+  #app .post-card .post-actions { gap: 4px; }
+  #app .post-card .post-action { padding-inline: 6px; }
+}
+:root[data-accessibility-large-text] #app .post-card :is(.post-text, .post-title) { font-size: max(1.125rem, 18px); }
+:root[data-accessibility-large-text] #app .post-card :is(.post-meta, .post-action, .post-location, .post-detail-entry) { font-size: max(1rem, 16px); }
+:root[data-accessibility-high-contrast] #app .post-card :is(.post-meta, .post-text, .post-location) { color: #1e3024; }
 .post-card .post-title:hover {
   text-decoration: underline;
   text-underline-offset: 4px;

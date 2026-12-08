@@ -134,7 +134,7 @@ test('主页直接回答，默认私密、刷新保留、失败重试与离开�
   await card.getByLabel('我的本周回答', { exact: true }).fill('今天又想起了一起走过的小路')
   await page
     .locator('.circle-primary-tabs')
-    .getByRole('button', { name: '相册', exact: true })
+    .getByRole('button', { name: '照片', exact: true })
     .click()
   await page
     .getByRole('alertdialog', { name: '离开前还有未保存的内容' })

@@ -48,7 +48,7 @@ async function ready(page: Page) {
   })
 }
 async function composer(page: Page): Promise<Locator> {
-  await page.getByRole('button', { name: '写一件小事', exact: true }).click()
+  await page.locator('.main-column').getByRole('button', { name: '记一件小事', exact: true }).click()
   const editor = page.getByRole('dialog', { name: '记一件小事', exact: true })
   await expect(editor.getByRole('textbox', { name: '今天有什么想留住的？' })).toBeEnabled()
   return editor
@@ -206,7 +206,7 @@ test('发布响应丢失后重开锁定正文，沿用原标识确认且只有�
     if (keys.length === 1) await route.abort('connectionreset')
     else await route.fulfill({ response })
   })
-  await editor.getByRole('button', { name: '发布记录', exact: true }).click()
+  await editor.getByRole('button', { name: '发布', exact: true }).click()
   await expect(editor.getByRole('button', { name: '确认上次发布', exact: true })).toBeEnabled()
   await expect(editor.getByRole('textbox', { name: '今天有什么想留住的？' })).toBeDisabled()
   await expect(editor.getByRole('button', { name: '保存草稿', exact: true })).toBeDisabled()

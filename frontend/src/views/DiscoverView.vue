@@ -3,7 +3,6 @@ import ResponsiveImage from '../components/ResponsiveImage.vue'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import {
-  Compass,
   Search,
   SlidersHorizontal,
   Plus,
@@ -15,6 +14,7 @@ import {
   UserPlus,
   Check,
   Flag,
+  Compass,
 } from '@lucide/vue'
 import {
   socialApi,
@@ -29,6 +29,7 @@ import { fullDate } from '../lib/format'
 import { useSpaceStore } from '../stores/space'
 import { useConfirmationStore } from '../stores/confirmation'
 import Avatar from '../components/Avatar.vue'
+import PageHeader from '../components/PageHeader.vue'
 import BaseModal from '../components/BaseModal.vue'
 import PublicPostBody from '../components/PublicPostBody.vue'
 import PublicActivityEditor from '../components/PublicActivityEditor.vue'
@@ -310,14 +311,12 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <header class="social-page-heading discover-heading">
-    <div>
-      <p class="social-eyebrow">因为喜欢，遇见同频的人</p>
-      <h1 class="page-title">{{ author ? author.displayName + '的公开空间' : '去发现' }}</h1>
-      <p class="page-description">每一篇日常、每一场活动，都由作者主动选择公开。</p>
-    </div>
-    <Compass :size="35" class="text-[#78836b] shrink-0" />
-  </header>
+  <PageHeader
+    class="social-page-heading discover-heading"
+    eyebrow="因为喜欢，遇见同频的人"
+    :title="author ? author.displayName + '的公开空间' : '去发现'"
+    description="每一篇日常、每一场活动，都由作者主动选择公开。"
+  />
   <section v-if="author" class="paper-panel p-5 mb-5 flex flex-wrap gap-3 items-center">
     <Avatar :user="author" :size="42" />
     <div class="flex-1">

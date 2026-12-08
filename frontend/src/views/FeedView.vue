@@ -8,6 +8,7 @@ import {
   LockKeyhole,
   PenLine,
   Plus,
+  SlidersHorizontal,
 } from '@lucide/vue'
 import { useRoute } from 'vue-router'
 import { prefersReducedMotion } from '../lib/reduced-motion'
@@ -30,6 +31,9 @@ import ListPlaceholder from '../components/ListPlaceholder.vue'
 import HomepagePersonalization from '../components/HomepagePersonalization.vue'
 import PullToRefresh from '../components/PullToRefresh.vue'
 import RecordSort from '../components/RecordSort.vue'
+import ContentTabs from '../components/ContentTabs.vue'
+import ToolDisclosure from '../components/ToolDisclosure.vue'
+import PageHeader from '../components/PageHeader.vue'
 import { restoredRecordSort, type RecordSort as RecordSortMode } from '../lib/record-sorting'
 const route = useRoute(),
   auth = useAuthStore(),
@@ -159,7 +163,7 @@ const emptyTitle = computed(() =>
       : tab.value === 'photos'
         ? '还没有照片记录'
         : memories.value || tab.value === 'memories'
-          ? '还没有共同记录'
+          ? '还没有共同回忆'
           : '这一页，还等着你们来写',
 )
 const emptyText = computed(() =>
@@ -315,34 +319,27 @@ function deleted(id: number) {
         @click="space.openComposer()"
       >
         <span class="home-easy-icon" aria-hidden="true"><Plus :size="24" /></span>
-        <span class="home-easy-label">记下新记录</span>
+        <span class="home-easy-label">记一件小事</span>
         <span class="home-easy-hint">写句话或分享照片</span>
       </button>
     </div>
   </section>
-  <header v-if="memories || saved || space.search" class="mb-6 pt-2">
-    <h1 class="page-title mt-3">
-      {{ saved ? '想再看一遍的小事' : memories ? '有些回忆，我们一起写' : '找到了哪些回忆？' }}
-    </h1>
-    <p class="page-description">
-      {{
-        saved
-          ? '收藏的不是内容，是当时让你停下来的一瞬间。'
-          : memories
-            ? '一件事，不止一个视角。把每个人记得的那一段，放在一起。'
-            : '只搜索你有权限看到的记录，不会窥见其他人的圈子。'
-      }}
-    </p>
-    <div v-if="memories" class="memory-entry-actions">
+  <PageHeader
+    v-if="memories || saved || space.search"
+    :eyebrow="saved ? '个人收藏' : memories ? '共同回忆' : '有权限查看的记录'"
+    :title="saved ? '想再看一遍的小事' : memories ? '有些回忆，我们一起写' : '找到了哪些回忆？'"
+    :description="saved ? '收藏的不是内容，是当时让你停下来的一瞬间。' : memories ? '一件事，不止一个视角。把每个人记得的那一段，放在一起。' : '只搜索你有权限看到的记录，不会窥见其他人的圈子。'"
+  >
+    <template #actions v-if="memories">
       <button class="button" @click="space.openComposer('MEMORY', 'self')">自己先记</button>
       <button class="button button-primary" @click="space.openComposer('MEMORY')">
         <PenLine :size="14" />邀请圈友一起写
       </button>
-      <RouterLink to="/memories/timeline" class="button memory-timeline-link"
-        ><CalendarDays :size="16" /><span>按时间回看 · 那年今天</span><ArrowUpRight :size="14"
-      /></RouterLink>
-    </div>
-  </header>
+      <RouterLink to="/memories/timeline" class="button memory-timeline-link">
+        <CalendarDays :size="16" /><span>按时间回看 · 那年今天</span><ArrowUpRight :size="14" />
+      </RouterLink>
+    </template>
+  </PageHeader>
   <section
     v-if="!memories && !saved && !space.search && !accessibility.preferences.simpleHome"
     class="paper-panel quick-composer"
@@ -352,8 +349,8 @@ function deleted(id: number) {
       <h1 id="home-record-heading">最近动态</h1>
       <p>看看朋友的近况，记下自己的生活。</p>
     </div>
-    <button class="compose-prompt" aria-label="写下今天的故事" @click="space.openComposer()">
-      <span class="compose-prompt-action"><Plus :size="17" aria-hidden="true" />写记录</span>
+    <button class="compose-prompt" aria-label="记一件小事" @click="space.openComposer()">
+      <span class="compose-prompt-action"><Plus :size="17" aria-hidden="true" />记一件小事</span>
     </button>
   </section>
   <BookmarkFolders
@@ -363,6 +360,7 @@ function deleted(id: number) {
     @loaded="folders = $event"
     @changed="load()"
   />
+  <section class="record-browser-tools" aria-label="记录浏览工具">
   <ContentSearchFilters
     :class="{ 'homepage-search': route.path === '/' && !space.search && !accessibility.preferences.simpleHome }"
     :model-value="effectiveFilters"
@@ -379,30 +377,8 @@ function deleted(id: number) {
     class="feed-tabs"
     :class="{ 'home-feed-tabs': route.path === '/' && !space.search }"
   >
-    <div class="tabs" v-if="!memories && !saved">
-      <button
-        class="tab"
-        :class="{ selected: tab === 'all' }"
-        :aria-pressed="tab === 'all'"
-        @click="tab = 'all'"
-      >
-        全部动态</button
-      ><button
-        class="tab"
-        :class="{ selected: tab === 'memories' }"
-        :aria-pressed="tab === 'memories'"
-        @click="tab = 'memories'"
-      >
-        共同记录</button
-      ><button
-        class="tab"
-        :class="{ selected: tab === 'photos' }"
-        :aria-pressed="tab === 'photos'"
-        @click="tab = 'photos'"
-      >
-        照片
-      </button>
-    </div>
+    <ContentTabs v-if="!memories && !saved" v-model="tab" class="tabs" label="日常记录类型"
+      :items="[{ value: 'all', label: '全部' }, { value: 'memories', label: '共同回忆' }, { value: 'photos', label: '照片' }]" />
     <span v-else class="text-[12px] text-[#607150]">{{
       memories ? '我们一起留下的' : '好好收起来的'
     }}</span>
@@ -413,6 +389,7 @@ function deleted(id: number) {
     v-model="recordSort"
     class="mb-4"
   />
+  </section>
   <div
     id="home-record-list"
     :aria-busy="loading"
@@ -459,10 +436,10 @@ function deleted(id: number) {
           tab === 'photos'
             ? '分享第一张照片'
             : memories || tab === 'memories'
-              ? '发起共同记录'
+              ? '发起共同回忆'
               : '写下第一件'
         }}
-      </button></EmptyState>
+      </button><RouterLink v-else to="/" class="button mt-3">去看看最近动态</RouterLink></EmptyState>
     <p :aria-busy="loading" v-if="loading && posts.length" class="field-hint" role="status">正在更新记录，已加载的内容仍可查看…</p>
     <ListContinuation :enabled="!!(cursor || sortCursor) && !error && resultKey === filterKey" :loading="loading && !!posts.length" label="再往前翻翻" @more="load(true)" />
     <p
@@ -475,12 +452,15 @@ function deleted(id: number) {
   <div class="flex justify-center items-center gap-1.5 text-[11px] text-[#6a6e62] mt-6">
     <LockKeyhole :size="10" />在这里，熟悉的人才能看见熟悉的故事。
   </div>
-  <details
+  <ToolDisclosure
     v-if="!memories && !saved && auth.user && !auth.contentHidden"
     class="homepage-preferences"
+    title="首页偏好与常用圈子"
+    description="调整首页内容、标记常用圈子、找回最近浏览"
+    :icon="SlidersHorizontal"
+    collapse-label="收起首页偏好"
   >
-    <summary>首页偏好与常用圈子</summary>
     <HomepagePersonalization class="homepage-preferences-content" />
-  </details>
+  </ToolDisclosure>
   </PullToRefresh>
 </template>

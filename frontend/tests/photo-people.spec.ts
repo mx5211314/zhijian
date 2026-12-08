@@ -36,7 +36,7 @@ async function upload(request: APIRequestContext) {
 }
 async function openAlbum(page: Page, circleId: number) {
   await page.goto('/circles/' + circleId)
-  await page.getByRole('button', { name: '相册', exact: true }).click()
+  await page.getByRole('group', { name: '圈子主要内容' }).getByRole('button', { name: '照片', exact: true }).click()
   return page.getByRole('list', { name: '圈内照片', exact: true })
 }
 const viewer = (page: Page) => page.getByRole('dialog', { name: '照片大图', exact: true })

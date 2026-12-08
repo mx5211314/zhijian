@@ -14,7 +14,7 @@ async function write(page: Page, path: string, data: unknown) {
 async function editor(page: Page) {
   await page.goto('/')
   await expect(page.locator('html')).toHaveAttribute('data-between-ready', 'true')
-  await page.getByRole('button', { name: '写下今天的故事', exact: true }).click()
+  await page.locator('.quick-composer').getByRole('button', { name: '记一件小事', exact: true }).click()
   const modal = page.getByRole('dialog', { name: '记一件小事', exact: true })
   await expect(modal.getByRole('textbox', { name: '今天有什么想留住的？' })).toBeEnabled()
   return modal
@@ -54,7 +54,7 @@ test('冷启动圈子列表迟到不阻塞无标题私密发布', async ({ page 
     const body = '圈子尚未载入-' + randomUUID()
     await modal.getByRole('textbox', { name: '今天有什么想留住的？' }).fill(body)
     await expect(modal.locator('.composer-options')).not.toHaveAttribute('open')
-    await modal.getByRole('button', { name: '发布记录', exact: true }).click()
+    await modal.getByRole('button', { name: '发布', exact: true }).click()
     await expect(modal).not.toBeVisible()
     const posts = await (
       await page.request.get('/api/posts?scope=mine&search=' + encodeURIComponent(body))
@@ -78,7 +78,7 @@ test('无标题一次发布不受其他草稿查询失败影响，也不改动�
   })
   const body = '没有标题也能直接发布-' + randomUUID()
   await modal.getByRole('textbox', { name: '今天有什么想留住的？' }).fill(body)
-  await modal.getByRole('button', { name: '发布记录', exact: true }).click()
+  await modal.getByRole('button', { name: '发布', exact: true }).click()
   await expect(modal).not.toBeVisible()
   const untouched = await (await page.request.get('/api/drafts/' + other.id)).json()
   expect(untouched).toMatchObject({
@@ -93,16 +93,17 @@ test('无标题一次发布不受其他草稿查询失败影响，也不改动�
 })
 
 test('共同回忆仍校验标题与正文，补全后同次点击即可发布', async ({ page }) => {
-  const modal = await editor(page)
+  await editor(page)
+  const modal = page.locator('.composer-modal')
   await modal.locator('.composer-options summary').click()
   await modal.getByRole('button', { name: '邀请圈友一起写', exact: true }).click()
-  await modal.getByRole('button', { name: '发布记录', exact: true }).click()
+  await modal.getByRole('button', { name: '发布', exact: true }).click()
   const review = modal.getByRole('region', { name: '发布前检查', exact: true })
   await expect(review).toContainText('共同记录需要标题')
   await expect(review).toContainText('正文还没有填写')
   await modal.getByLabel('给这件事起个名字').fill('共同回忆校验-' + randomUUID().slice(0, 8))
   await modal.getByLabel('从你的视角开始，朋友可以接着补充').fill('补齐正文后继续。')
-  await modal.getByRole('button', { name: '发布记录', exact: true }).click()
+  await modal.getByRole('button', { name: '发布', exact: true }).click()
   await expect(modal).not.toBeVisible()
 })
 
@@ -118,13 +119,13 @@ test('私密草稿扩大到圈内必须确认，改回私密可重新检查并�
     .click()
   const modal = page.getByRole('dialog', { name: '继续写草稿', exact: true })
   await selectOption(modal.getByLabel('发到哪里'), String(circle.id))
-  await modal.getByRole('button', { name: '发布记录', exact: true }).click()
+  await modal.getByRole('button', { name: '发布', exact: true }).click()
   const review = modal.getByRole('region', { name: '发布前检查', exact: true })
   await expect(review).toContainText(circle.name)
   await expect(review.getByRole('checkbox')).toBeVisible()
   await expect(modal.getByRole('button', { name: '确认发布', exact: true })).toBeDisabled()
   await review.getByRole('button', { name: '改为仅自己可见', exact: true }).click()
-  await modal.getByRole('button', { name: '发布记录', exact: true }).click()
+  await modal.getByRole('button', { name: '发布', exact: true }).click()
   await expect(modal).not.toBeVisible()
   const posts = await (
     await page.request.get('/api/posts?scope=mine&search=' + encodeURIComponent(draft.title))
@@ -151,12 +152,12 @@ test('超大原图仍拒绝，身份检查失败可重试且不会发布', async
   await page.route('**/api/auth/me', (route) =>
     route.fulfill({ status: 503, json: { message: '身份服务暂不可用' } }),
   )
-  await modal.getByRole('button', { name: '发布记录', exact: true }).click()
+  await modal.getByRole('button', { name: '发布', exact: true }).click()
   const review = modal.getByRole('region', { name: '发布前检查', exact: true })
   await expect(review).toContainText('发布前检查未完成')
   await expect(modal).toBeVisible()
   await page.unroute('**/api/auth/me')
-  await modal.getByRole('button', { name: '发布记录', exact: true }).click()
+  await modal.getByRole('button', { name: '发布', exact: true }).click()
   await expect(modal).not.toBeVisible()
 })
 
@@ -175,6 +176,6 @@ test('草稿列表仍先打开最新草稿，原范围圈内发布无需二次�
     .click()
   const modal = page.getByRole('dialog', { name: '继续写草稿', exact: true })
   await expect(modal.getByLabel('今天有什么想留住的？')).toHaveValue(draft.body)
-  await modal.getByRole('button', { name: '发布记录', exact: true }).click()
+  await modal.getByRole('button', { name: '发布', exact: true }).click()
   await expect(modal).not.toBeVisible()
 })

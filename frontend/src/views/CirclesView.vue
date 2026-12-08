@@ -12,6 +12,8 @@ import PullToRefresh from '../components/PullToRefresh.vue'
 import ResponsiveImage from '../components/ResponsiveImage.vue'
 import CircleOrganizationPanel from '../components/CircleOrganizationPanel.vue'
 import { circleOrganization } from '../lib/circle-organization'
+import { circleRecency } from '../lib/circle-recency'
+import PageHeader from '../components/PageHeader.vue'
 const space = useSpaceStore()
 const showArchived = ref(false)
 const circles = ref<Circle[]>([]), cursor = ref<string>(), loading = ref(false), error = ref('')
@@ -59,21 +61,18 @@ onBeforeUnmount(() => { disposed = true; active?.abort() })
 </script>
 <template>
   <PullToRefresh :refresh="() => load()" :disabled="loading">
-  <header class="pt-2">
-    <div class="flex items-start justify-between gap-4 flex-wrap">
-      <div>
-        <h1 class="page-title">不同的我们，都有一席之地。</h1>
-        <p class="page-description">圈子不必按人生阶段分。可以是共同爱好，也可以只是“我们几个”。</p>
-      </div>
-    </div>
-    <div class="flex items-center justify-between mt-4 gap-3">
-      <span class="text-[11px] text-[#666f5a] flex gap-1.5 items-center"
-        ><LockKeyhole :size="12" />只属于你和受邀的朋友</span
-      ><button class="button button-primary circle-create-button" @click="space.createCircleOpen = true">
+  <PageHeader
+    eyebrow="我的圈子"
+    title="不同的我们，都有一席之地。"
+    description="圈子不必按人生阶段分。可以是共同爱好，也可以只是“我们几个”。"
+  >
+    <template #actions>
+      <span class="page-header-privacy"><LockKeyhole :size="13" />只属于你和受邀的朋友</span>
+      <button class="button button-primary circle-create-button" @click="space.createCircleOpen = true">
         <Plus :size="14" />新建圈子
       </button>
-    </div>
-  </header>
+    </template>
+  </PageHeader>
   <div class="circle-page-shortcuts">
     <RouterLink to="/circle-todos" class="button"
       ><CheckCheck :size="16" />圈子待办<ArrowUpRight :size="14" />
@@ -83,6 +82,7 @@ onBeforeUnmount(() => { disposed = true; active?.abort() })
     /></RouterLink>
     <CircleOrganizationPanel />
   </div>
+  <div class="circle-list-heading"><h2>我加入的圈子</h2><span v-if="circles.length">{{ circles.length }} 个{{ cursor ? '，继续翻看可查看更多' : '' }}</span></div>
   <p class="mt-2 text-[12px] text-[#666f5a]">置顶在前，按你的习惯排列。</p>
   <p v-if="loading && !circles.length" class="loading" role="status">正在查看圈子…</p>
   <p v-else-if="!loading && !error && !circles.length" class="circle-list-empty">还没有圈子。点上方“新建圈子”，给你们留个地方。</p>
@@ -93,6 +93,7 @@ onBeforeUnmount(() => { disposed = true; active?.abort() })
       class="paper-panel circle-card circle-personality"
       :style="circleThemeStyle(circle.theme)"
       ><ResponsiveImage
+        fallback="cover" retry-on-parent
         :src="circleCoverUrl(circle)"
         :priority="index === 0"
         sizes="(max-width: 639px) 90vw, (max-width: 1023px) 45vw, 360px"
@@ -105,7 +106,9 @@ onBeforeUnmount(() => { disposed = true; active?.abort() })
           <h2>{{ circle.name }}<span v-if="circle.pinned" class="memory-tag ml-2">置顶</span></h2>
           <ArrowUpRight :size="15" class="text-[#686f5c] shrink-0" />
         </div>
-        <p>{{ circle.description || '不用很热闹，是我们就好。' }}</p>
+        <time v-if="circleRecency(circle).datetime" class="circle-card-recency" :datetime="circleRecency(circle).datetime">{{ circleRecency(circle).label }}</time>
+        <span v-else class="circle-card-recency">{{ circleRecency(circle).label }}</span>
+        <p class="circle-card-description">{{ circle.description || '不用很热闹，是我们就好。' }}</p>
         <div class="circle-card-footer">
           <div class="avatar-stack">
             <Avatar
@@ -141,6 +144,7 @@ onBeforeUnmount(() => { disposed = true; active?.abort() })
         :style="circleThemeStyle(circle.theme)"
       >
         <ResponsiveImage
+          fallback="cover" retry-on-parent
           :src="circleCoverUrl(circle)"
           sizes="(max-width: 639px) 90vw, (max-width: 1023px) 45vw, 360px"
           :style="{ objectPosition: '50% ' + (circle.coverPosition ?? 50) + '%' }"
@@ -173,3 +177,12 @@ onBeforeUnmount(() => { disposed = true; active?.abort() })
   </div>
   </PullToRefresh>
 </template>
+
+<style scoped>
+#app .circle-card .circle-card-recency { display: block; margin-top: 8px; color: var(--circle-color, #355941); font-size: 13px; font-weight: 500; line-height: 1.6; }
+#app .circle-card .circle-card-description { min-height: 0; margin-top: 5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 13px; line-height: 1.7; }
+#app .circle-card .circle-card-footer { margin-top: 14px; }
+:root[data-accessibility-large-text] #app .circle-card .circle-card-recency,
+:root[data-accessibility-large-text] #app .circle-card .circle-card-description { font-size: var(--ui-hint-size); }
+:root[data-accessibility-high-contrast] #app .circle-card .circle-card-recency { color: #123d20; }
+</style>

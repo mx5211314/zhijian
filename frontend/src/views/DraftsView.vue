@@ -14,6 +14,7 @@ import EmptyState from '../components/EmptyState.vue'
 import ResponsiveImage from '../components/ResponsiveImage.vue'
 import LocalDraftList from '../components/LocalDraftList.vue'
 import InstallAppButton from '../components/InstallAppButton.vue'
+import PageHeader from '../components/PageHeader.vue'
 const props = defineProps<{ localOnly?: boolean }>()
 const space = useSpaceStore(),
   drafts = ref<Draft[]>([]),
@@ -100,19 +101,15 @@ async function remove(draft: Draft) {
   <RouterLink v-if="!localOnly" to="/profile" class="workspace-back-link"
     ><ArrowLeft :size="16" />回到我的空间</RouterLink
   >
-  <header class="mb-6">
-    <h1 class="page-title">没写完的，也先留住。</h1>
-    <p class="page-description">
-      停止输入后自动保存，草稿按最近编辑排序。断网内容先留在本机，退出账号会清理本机草稿。
-    </p>
-    <div class="draft-page-actions">
+  <PageHeader eyebrow="继续写作" title="没写完的，也先留住。" description="停止输入后自动保存，草稿按最近编辑排序。断网内容先留在本机，退出账号会清理本机草稿。">
+    <template #actions>
       <button class="button button-primary" @click="space.openComposer()">
-        <Plus :size="14" />写一件小事
+        <Plus :size="14" />记一件小事
       </button>
       <RouterLink v-if="!localOnly" to="/draft-collaborations" class="button">共同回忆协作</RouterLink>
       <InstallAppButton />
-    </div>
-  </header>
+    </template>
+  </PageHeader>
   <LocalDraftList />
   <div v-if="error" class="mb-4">
     <p role="alert" class="error-text">{{ error }}</p>

@@ -8,6 +8,8 @@ import { dataMigration, importGroups, manifest, markPreviewDuplicates, MAX_IMPOR
   type ExportScope, type MigrationCounts, type MigrationJob, type PreviewItem } from '../lib/data-migration'
 import { randomUuid } from '../lib/crypto'
 import type { Circle } from '../types'
+import PageHeader from '../components/PageHeader.vue'
+import PageSteps from '../components/PageSteps.vue'
 
 const circles = ref<Circle[]>([]), items = ref<PreviewItem[]>([]), jobs = ref<MigrationJob[]>([])
 const job = ref<MigrationJob>(), cursor = ref<string>(), circle = ref(''), pane = ref<'import' | 'export'>('import')
@@ -161,11 +163,23 @@ async function moreJobs() { try { await loadJobs(true) } catch (cause) { error.v
 <template>
   <main class="migration-page">
     <RouterLink class="migration-back" to="/profile"><ArrowLeft :size="16" />我的空间</RouterLink>
-    <header class="migration-heading"><span class="migration-kicker">让散落的片刻，有处安放</span><h1>批量导入与迁移</h1><p>把旧照片和文字带进来，也随时带走自己的记录。</p></header>
+    <PageHeader eyebrow="让散落的片刻，有处安放" title="批量导入与迁移" description="把旧照片和文字带进来，也随时带走自己的记录。" />
     <div class="migration-tabs" aria-label="导入与导出">
       <button :aria-pressed="pane === 'import'" :disabled="running || reading" @click="pane = 'import'"><FolderInput :size="18" />导入内容</button>
       <button :aria-pressed="pane === 'export'" :disabled="running || reading" @click="pane = 'export'"><Download :size="18" />导出数据</button>
     </div>
+    <PageSteps
+      v-if="pane === 'import'"
+      label="导入进度"
+      :steps="['选择内容', '检查预览', '导入完成']"
+      :current="job ? (job.report.remaining ? 2 : 3) : items.length ? 2 : 1"
+    />
+    <PageSteps
+      v-else
+      label="导出进度"
+      :steps="['设置范围', '核对并下载']"
+      :current="exportPreview ? 2 : 1"
+    />
     <p v-if="error" class="migration-error" role="alert">{{ error }}<button v-if="loading" @click="load">重试</button></p>
     <p v-if="feedback" class="migration-feedback" role="status">{{ feedback }}</p>
     <p v-if="loading" role="status">正在加载圈子与导入任务…</p>

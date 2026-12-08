@@ -149,9 +149,9 @@ test('320/390/430/640/720/1440px 响应式衔接：中间宽度底栏纵向居�
         await page.screenshot({ path: info.outputPath('home-640.png') })
       }
     } else {
-      // 桌面侧栏快捷「写新记录」入口可直接打开发布弹窗
+      // 桌面侧栏快捷「记一件小事」入口可直接打开发布弹窗
       await ready(page, '/notifications')
-      await page.getByRole('button', { name: '写新记录', exact: true }).click()
+      await page.locator('.sidebar').getByRole('button', { name: '记一件小事', exact: true }).click()
       await expect(page.getByRole('dialog', { name: '记一件小事', exact: true })).toBeVisible()
       await page.keyboard.press('Escape')
     }
@@ -263,10 +263,10 @@ test('第二轮用户视角体验优化：通知首屏内容、手机按需搜�
 }, info) => {
   await login(page)
 
-  // 1. 桌面端侧栏「写新记录」改为柔和次主按钮（避免与页面深绿主按钮冲突）
+  // 1. 桌面端侧栏「记一件小事」改为柔和次主按钮（避免与页面深绿主按钮冲突）
   await page.setViewportSize({ width: 1440, height: 900 })
   await ready(page, '/')
-  const sidebarCompose = page.getByRole('button', { name: '写新记录', exact: true })
+  const sidebarCompose = page.locator('.sidebar').getByRole('button', { name: '记一件小事', exact: true })
   await expect(sidebarCompose).toBeVisible()
   await expect(sidebarCompose).not.toHaveClass(/button-primary/)
   await page.screenshot({ path: info.outputPath('home-1440-polish.png') })
@@ -397,7 +397,7 @@ test('第二轮用户视角体验优化：通知首屏内容、手机按需搜�
   await page.screenshot({ path: info.outputPath('circle-home-390.png') })
 
   // 5. 手机端发布弹窗：2 个拍照/相册入口、照片计数并入相册按钮（去重）、隐藏底栏重复可见范围提示
-  await page.locator('.circle-home-heading').getByRole('button', { name: '记一下', exact: true }).click()
+  await page.locator('.circle-home-heading').getByRole('button', { name: '记一件小事', exact: true }).click()
   const dialog = page.getByRole('dialog', { name: '记一件小事', exact: true })
   await expect(dialog).toBeVisible()
   await expect(dialog.locator('.composer-entry-points button')).toHaveCount(2)

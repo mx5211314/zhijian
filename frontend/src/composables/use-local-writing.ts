@@ -199,14 +199,22 @@ export function useLocalWriting(read: () => { content: CreatePost; images: Local
     await queueSave(value)
     if (generation === session) storageError.value = ''
   }
-  async function addPhoto(file: File, captureDate?: string, fingerprint?: string,
-    metadata?: { capturedAt?: string; coordinates?: { latitude: number; longitude: number }; perceptualHash?: string }) {
+  async function addPhoto(
+    file: File,
+    captureDate?: string,
+    fingerprint?: string,
+    metadata?: {
+      capturedAt?: string
+      coordinates?: { latitude: number; longitude: number }
+      perceptualHash?: string
+    },
+  ) {
     const generation = session
     const prepared = await prepareImageUpload(file)
     if (generation !== session) return
     const value = capture()
     const photo = {
-        id: randomUuid(),
+      id: randomUuid(),
       name: prepared.name,
       file: prepared,
       caption: '',
@@ -237,7 +245,7 @@ export function useLocalWriting(read: () => { content: CreatePost; images: Local
     const image = value.images.find((item) => item.id === id)
     if (!previous && !image) throw new Error('原照片已经移除，请重新选择后编辑。')
     const replacement = {
-        id: randomUuid(),
+      id: randomUuid(),
       name: prepared.name,
       file: prepared,
       caption: previous?.caption ?? image?.caption ?? '',
@@ -267,8 +275,29 @@ export function useLocalWriting(read: () => { content: CreatePost; images: Local
       photoReviewSignature: undefined,
       dirty: true,
     }
-    await flush()
-    assertSession(generation)
+    try {
+      await flush()
+      assertSession(generation)
+    } catch (cause) {
+      if (generation === session && local.value) {
+        // 暂存失败恢复原附件；文字可能已继续输入，保留最新正文。
+        local.value = {
+          ...capture(),
+          images: value.images,
+          photos: value.photos,
+          photoOrder: value.photoOrder,
+          captureDates: value.captureDates,
+          photoReviewSignature: value.photoReviewSignature,
+        }
+        // 等待期间可能已有新快照排队，最后再写恢复结果，避免刷新读到失败的替换。
+        try {
+          await flush()
+        } catch (recoveryCause) {
+          if (generation === session) storageError.value = errorMessage(recoveryCause)
+        }
+      }
+      throw cause
+    }
     status.value = '编辑结果已暂存在本机，保存时上传'
     return replacement.id
   }

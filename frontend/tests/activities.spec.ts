@@ -252,7 +252,7 @@ test('过去活动与提前结束能真正打开预填共同回忆并发布，�
     .fill('我们聊到深夜，路灯把影子拉得很长。')
   await page.setViewportSize({ width: 390, height: 844 })
   await composer.screenshot({ path: testInfo.outputPath('activity-memory-prefill.png') })
-  await composer.getByRole('button', { name: '发布记录', exact: true }).click()
+  await composer.getByRole('button', { name: '发布', exact: true }).click()
   await expect(composer).not.toBeVisible()
   const memories = await (await page.request.get('/api/memories?circleId=' + group.id)).json()
   expect(memories.items).toEqual(
