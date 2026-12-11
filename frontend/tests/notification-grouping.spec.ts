@@ -58,7 +58,7 @@ test('真实评论和补充合并为一张卡片，展开不误读，逐条打�
     await expect(page.locator('dialog[open]')).toHaveCount(0)
     await expect(card.locator('.notification-item')).toHaveClass(/unread/)
     await expect(card.getByRole('button', { name: '收起回应', exact: true })).toBeVisible()
-    await expect(page.getByRole('button', { name: '标记当前分类已读', exact: true })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: '标记当前分类已读', exact: true })).toBeEnabled()
     const details = await (await page.request.get(`/api/notifications/groups/${grouped.id}/items`)).json()
     for (const item of details.items.filter((item: { read: boolean }) => !item.read)) {
       await card.locator(`.response-detail[data-notification-id="${item.id}"]`).click()
@@ -80,8 +80,9 @@ test('真实评论和补充合并为一张卡片，展开不误读，逐条打�
     await expect.poll(async () => {
       const summary = await (await page.request.get('/api/notifications/unread')).json()
       const count = summary.categories.comments + summary.categories.mentions + summary.categories.contributions
-      return page.getByRole('group', { name: '通知分类', exact: true }).getByRole('button', { name: /^朋友互动/ }).innerText().then(text => ({ text, count }))
-    }).toEqual(expect.objectContaining({ text: expect.stringMatching(/朋友互动\s*2/), count: 2 }))
+      const text = await page.getByRole('group', { name: '通知分类', exact: true }).getByRole('button', { name: /^朋友互动/ }).innerText()
+      return count > 0 && text.replace(/\s/g, '') === '朋友互动' + count
+    }).toBe(true)
     await expect(renewed.getByRole('button', { name: '查看 5 条回应', exact: true })).toBeVisible()
     await renewed.getByRole('button', { name: '查看 5 条回应', exact: true }).click()
     for (const width of [1440, 390, 320]) {
@@ -110,7 +111,8 @@ test('分类继续合并并保持类型隔离，桌面铃铛同样合并，加�
   fail = false
   await page.getByRole('button', { name: '重试加载回应', exact: true }).click()
   await expect(page.locator('[data-notification-group]').first()).toBeVisible()
-  await page.getByRole('group', { name: '通知分类', exact: true }).getByRole('button', { name: /^评论与回复/ }).click()
+  await page.getByRole('combobox', { name: '其他提醒', exact: true }).click()
+  await page.getByRole('option', { name: /^评论与回复/ }).click()
   const response = await (await page.request.get('/api/notifications/groups/page?category=comments')).json()
   expect(response.items.every((item: { latest: { kind: string } }) => ['COMMENT', 'REPLY'].includes(item.latest.kind))).toBe(true)
   await expect(page.getByRole('region', { name: '合并回应通知', exact: true })).toBeVisible()

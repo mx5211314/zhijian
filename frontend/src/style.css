@@ -728,7 +728,7 @@ img {
 .mood-shared-entry time { color: #626f5c; font-size: 12px; }
 .mood-shared-label { margin-left: auto; color: #63745d; font-size: 13px; }
 .mood-shared-entry > p { margin: 12px 0 0; line-height: 1.7; white-space: pre-wrap; }
-.mood-shared-entry ul { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 11px 0 0; padding: 0; color: #677462; font-size: 13px; list-style: none; }
+.mood-shared-entry ul { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 11px 0 0; padding: 0; color: #58674f; font-size: 13px; list-style: none; }
 .mood-empty { padding: 22px; border-radius: 14px; background: #f5f7f0; color: #626f5c; text-align: center; }
 .mood-loading { display: flex; align-items: center; justify-content: center; gap: 8px; color: #626f5c; font-size: 12px; }
 .mood-error { padding: 12px; border-radius: 10px; background: #fff2ee; color: #8a4539; }

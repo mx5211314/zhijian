@@ -17,6 +17,7 @@ import PageHeader from '../components/PageHeader.vue'
 const space = useSpaceStore()
 const showArchived = ref(false)
 const circles = ref<Circle[]>([]), cursor = ref<string>(), loading = ref(false), error = ref('')
+const retryMore = ref(false)
 const snoozing = ref<number>()
 let disposed = false
 async function snooze(circle: Circle) {
@@ -36,6 +37,7 @@ async function load(more = false) {
   active?.abort()
   const controller = new AbortController()
   active = controller
+  retryMore.value = more
   loading.value = true
   error.value = ''
   try {
@@ -129,7 +131,7 @@ onBeforeUnmount(() => { disposed = true; active?.abort() })
       </aside>
     </article>
   </div>
-  <p v-if="error" role="alert" class="error-text">{{ error }}<button type="button" class="text-link" @click="load(!!cursor)">重试加载圈子</button></p>
+  <p v-if="error" role="alert" class="error-text">{{ error }}<button type="button" class="text-link" :disabled="loading" @click="load(retryMore)">重试加载圈子</button></p>
   <ListContinuation :enabled="!!cursor && !error" :loading="loading" label="加载更多圈子" @more="load(true)" />
   <section class="mt-8">
     <button class="text-link" :aria-expanded="showArchived" @click="showArchived = !showArchived">
@@ -165,7 +167,7 @@ onBeforeUnmount(() => { disposed = true; active?.abort() })
     </div>
     <template v-if="showArchived">
       <p v-if="!space.archivedCircles.length && !space.archivedLoading && !space.archivedError" class="text-[12px] text-[#666f5a] mt-4">还没有已归档的圈子。归档后，当前圈友仍可在这里只读查看。</p>
-      <p v-if="space.archivedError" role="alert" class="error-text">{{ space.archivedError }}<button type="button" class="text-link" @click="loadArchived(!!space.archivedCursor)">重试</button></p>
+      <p v-if="space.archivedError" role="alert" class="error-text">{{ space.archivedError }}<button type="button" class="text-link min-h-11 min-w-11 justify-center ml-2" :disabled="space.archivedLoading" @click="loadArchived(space.archivedRetryMore)">重试</button></p>
       <ListContinuation :enabled="!!space.archivedCursor && !space.archivedError" :loading="space.archivedLoading" label="加载更多归档圈子" @more="loadArchived(true)" />
     </template>
   </section>

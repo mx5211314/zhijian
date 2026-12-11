@@ -29,6 +29,7 @@ export const useSpaceStore = defineStore('space', () => {
   const responsesLoading = ref(false), responsesLoaded = ref(false)
   const responsesCursor = ref<number>()
   const archivedCursor = ref<string>(), archivedLoading = ref(false)
+  const archivedRetryMore = ref(false)
   const unreadTotal = ref<number>()
   const refreshKey = ref(0)
   const postChange = ref<{ post: Post }>()
@@ -127,6 +128,7 @@ export const useSpaceStore = defineStore('space', () => {
     archivedController?.abort()
     const controller = new AbortController()
     archivedController = controller
+    archivedRetryMore.value = more
     archivedLoading.value = true
     archivedError.value = ''
     try {
@@ -265,6 +267,7 @@ export const useSpaceStore = defineStore('space', () => {
     responseController?.abort()
     archivedController?.abort()
     responsesLoading.value = archivedLoading.value = responsesLoaded.value = false
+    archivedRetryMore.value = false
     responsesCursor.value = archivedCursor.value = unreadTotal.value = undefined
     locallyRead.clear()
     responseReadVersion = 0
@@ -313,6 +316,7 @@ export const useSpaceStore = defineStore('space', () => {
     responsesCursor,
     archivedCursor,
     archivedLoading,
+    archivedRetryMore,
     loadResponses,
     loadArchived,
     cancelResponses,

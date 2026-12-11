@@ -28,6 +28,7 @@ import { useSpaceStore } from './stores/space'
 import { useConfirmationStore } from './stores/confirmation'
 import { circleCoverUrl } from './lib/circle-appearance'
 import Avatar from './components/Avatar.vue'
+import BrandMark from './components/BrandMark.vue'
 import ResponsiveImage from './components/ResponsiveImage.vue'
 import { lazyFeature } from './lib/lazy-feature'
 import { flushLocalEditors } from './lib/local-drafts'
@@ -76,8 +77,20 @@ const topbarSearchInput = ref<HTMLInputElement>()
 const space = useSpaceStore()
 // 首次打开后保留组件实例，关闭时仍执行原有草稿保存和清理流程。
 const opened = ref([false, false, false, false, false, false])
-watch(() => [space.composer, space.createCircleOpen, space.postId, space.photoViewer, space.safetyReport, space.publicationPostId],
-  values => { values.forEach((value, index) => { if (value) opened.value[index] = true }) },
+watch(
+  () => [
+    space.composer,
+    space.createCircleOpen,
+    space.postId,
+    space.photoViewer,
+    space.safetyReport,
+    space.publicationPostId,
+  ],
+  (values) => {
+    values.forEach((value, index) => {
+      if (value) opened.value[index] = true
+    })
+  },
   { immediate: true, flush: 'sync' },
 )
 const reportFailure = useOperationFeedback()
@@ -92,7 +105,11 @@ const sharedItemNotices = useSharedItemNoticeStore()
 const homepage = useHomepageStore()
 const accessibility = useAccessibilityStore()
 watch(
-  () => [accessibility.preferences.largeText, accessibility.preferences.highContrast, accessibility.preferences.reducedMotion],
+  () => [
+    accessibility.preferences.largeText,
+    accessibility.preferences.highContrast,
+    accessibility.preferences.reducedMotion,
+  ],
   ([largeText, highContrast, reducedMotion]) => {
     const root = document.documentElement
     root.toggleAttribute('data-accessibility-large-text', largeText)
@@ -109,8 +126,11 @@ watch(
 )
 const sidebarCircles = computed(() =>
   [...space.circles].sort(
-    (a, b) => Number(!!b.pinned) - Number(!!a.pinned) ||
-      (a.pinned && b.pinned ? 0 : Number(homepage.favorites.has(b.id)) - Number(homepage.favorites.has(a.id))),
+    (a, b) =>
+      Number(!!b.pinned) - Number(!!a.pinned) ||
+      (a.pinned && b.pinned
+        ? 0
+        : Number(homepage.favorites.has(b.id)) - Number(homepage.favorites.has(a.id))),
   ),
 )
 let notificationRefresh: ReturnType<typeof setInterval> | undefined
@@ -133,14 +153,17 @@ watch(
 watch(
   [() => space.notifications, () => notice.unread, () => occasions.unread],
   () => {
-    if (auth.user && !auth.contentHidden && businessActivityEnabled.value) void notificationAlerts.refresh()
-    if (auth.user && !auth.contentHidden && businessActivityEnabled.value) void notificationUnread.refresh()
+    if (auth.user && !auth.contentHidden && businessActivityEnabled.value)
+      void notificationAlerts.refresh()
+    if (auth.user && !auth.contentHidden && businessActivityEnabled.value)
+      void notificationUnread.refresh()
   },
   { deep: true },
 )
 onBeforeUnmount(() => clearInterval(notificationRefresh))
 function refreshUnread() {
-  if (auth.user && !auth.contentHidden && !document.hidden && businessActivityEnabled.value) void notificationUnread.refresh()
+  if (auth.user && !auth.contentHidden && !document.hidden && businessActivityEnabled.value)
+    void notificationUnread.refresh()
 }
 window.addEventListener('focus', refreshUnread)
 document.addEventListener('visibilitychange', refreshUnread)
@@ -153,18 +176,34 @@ onBeforeUnmount(() => {
   window.removeEventListener('between:security-updated', refreshUnread)
 })
 watch([() => capsuleNotices.unread, () => sharedItemNotices.unread, () => joins.total], () => {
-  if (auth.user && !auth.contentHidden && businessActivityEnabled.value) void notificationUnread.refresh()
+  if (auth.user && !auth.contentHidden && businessActivityEnabled.value)
+    void notificationUnread.refresh()
 })
-watch(() => notificationUnread.lastRead, result => {
-  if (!result) return
-  const ids = new Set(result.ids)
-  if (['responses', 'comments', 'mentions', 'contributions'].includes(result.category)) space.markResponsesRead(result.ids)
-  if (result.category === 'announcements') result.announcements.forEach(item => notice.markRead(item.id, item.revision))
-  if (result.category === 'occasions' || result.category === 'activities') occasions.items = occasions.items.map(item => ids.has(item.id) ? { ...item, read: true } : item)
-  if (result.category === 'capsules') capsuleNotices.items = capsuleNotices.items.map(item => ids.has(item.id) ? { ...item, read: true } : item)
-  if (result.category === 'items') sharedItemNotices.items = sharedItemNotices.items.map(item => ids.has(item.id) ? { ...item, read: true } : item)
-  if (result.category === 'requests') void joins.load()
-}, { flush: 'sync' })
+watch(
+  () => notificationUnread.lastRead,
+  (result) => {
+    if (!result) return
+    const ids = new Set(result.ids)
+    if (['responses', 'comments', 'mentions', 'contributions'].includes(result.category))
+      space.markResponsesRead(result.ids)
+    if (result.category === 'announcements')
+      result.announcements.forEach((item) => notice.markRead(item.id, item.revision))
+    if (result.category === 'occasions' || result.category === 'activities')
+      occasions.items = occasions.items.map((item) =>
+        ids.has(item.id) ? { ...item, read: true } : item,
+      )
+    if (result.category === 'capsules')
+      capsuleNotices.items = capsuleNotices.items.map((item) =>
+        ids.has(item.id) ? { ...item, read: true } : item,
+      )
+    if (result.category === 'items')
+      sharedItemNotices.items = sharedItemNotices.items.map((item) =>
+        ids.has(item.id) ? { ...item, read: true } : item,
+      )
+    if (result.category === 'requests') void joins.load()
+  },
+  { flush: 'sync' },
+)
 let occasionTimer: ReturnType<typeof setInterval> | undefined
 watch(
   [() => auth.user?.id, () => auth.contentHidden, () => businessActivityEnabled.value],
@@ -200,18 +239,26 @@ function focusMain() {
   target.tabIndex = -1
   target.focus({ preventScroll: true })
 }
-watch(() => route.path, async () => {
-  await nextTick()
-  // 同页筛选不移动焦点，打开中的模态弹窗也继续保有焦点。
-  if (!document.querySelector('dialog[open]')) focusMain()
-}, { flush: 'post' })
+watch(
+  () => route.path,
+  async () => {
+    await nextTick()
+    // 同页筛选不移动焦点，打开中的模态弹窗也继续保有焦点。
+    if (!document.querySelector('dialog[open]')) focusMain()
+  },
+  { flush: 'post' },
+)
 const routeLoadError = ref(false)
 function navigationFailed() {
   routeLoadError.value = true
 }
 async function reloadPage() {
-  try { await flushLocalEditors(); window.location.reload() }
-  catch { space.message('本机草稿暂时未能保存，请先保留输入内容后重试。', true) }
+  try {
+    await flushLocalEditors()
+    window.location.reload()
+  } catch {
+    space.message('本机草稿暂时未能保存，请先保留输入内容后重试。', true)
+  }
 }
 window.addEventListener('between:route-load-error', navigationFailed)
 onBeforeUnmount(() => window.removeEventListener('between:route-load-error', navigationFailed))
@@ -254,9 +301,20 @@ watch(
   },
   { flush: 'sync' },
 )
-const { text: searchValue, input: searchInput, submit: submitSearch, choose: chooseSearch,
-  cancel: cancelSearch, compositionStart: searchCompositionStart, compositionEnd: searchCompositionEnd,
-} = useSearchInput(() => space.search, value => { void search(value) })
+const {
+  text: searchValue,
+  input: searchInput,
+  submit: submitSearch,
+  choose: chooseSearch,
+  cancel: cancelSearch,
+  compositionStart: searchCompositionStart,
+  compositionEnd: searchCompositionEnd,
+} = useSearchInput(
+  () => space.search,
+  (value) => {
+    void search(value)
+  },
+)
 watch(() => [route.path, auth.user?.id, auth.contentHidden], cancelSearch, { flush: 'sync' })
 const hasTopbarSearch = computed(
   () =>
@@ -265,9 +323,12 @@ const hasTopbarSearch = computed(
     !route.path.startsWith('/help'),
 )
 const mobileSearchExpanded = computed(() => mobileSearchOpen.value || Boolean(searchValue.value))
-watch(() => route.path, () => {
-  if (!searchValue.value) mobileSearchOpen.value = false
-})
+watch(
+  () => route.path,
+  () => {
+    if (!searchValue.value) mobileSearchOpen.value = false
+  },
+)
 async function toggleMobileSearch() {
   if (mobileSearchExpanded.value && !searchValue.value) {
     mobileSearchOpen.value = false
@@ -284,49 +345,61 @@ const navigation = computed(() => [
   { path: '/memories', label: '共同回忆', icon: BookOpen },
 ])
 const secondaryNavigation = computed(() => [
-  { label: '我的记录', items: [
-    { path: '/drafts', label: '我的草稿', icon: FilePenLine },
-    { path: '/saved', label: '我的收藏', icon: Bookmark },
-  ] },
-  { label: '更多工具', items: [
-    { path: '/circle-todos', label: '圈子待办', icon: CheckCheck },
-    { path: '/relationships', label: '关系档案', icon: Heart },
-  ] },
-  { label: '发现与帮助', items: [
-    { path: '/discover', label: '去发现', icon: Compass },
-    { path: '/help', label: '反馈与帮助', icon: MessageSquareText },
-    ...(notice.canManage ? [{ path: '/admin', label: '站点管理', icon: ShieldCheck }] : []),
-  ] },
+  {
+    label: '我的记录',
+    items: [
+      { path: '/drafts', label: '我的草稿', icon: FilePenLine },
+      { path: '/saved', label: '我的收藏', icon: Bookmark },
+    ],
+  },
+  {
+    label: '更多工具',
+    items: [
+      { path: '/circle-todos', label: '圈子待办', icon: CheckCheck },
+      { path: '/relationships', label: '关系档案', icon: Heart },
+    ],
+  },
+  {
+    label: '发现与帮助',
+    items: [
+      { path: '/discover', label: '去发现', icon: Compass },
+      { path: '/help', label: '反馈与帮助', icon: MessageSquareText },
+      ...(notice.canManage ? [{ path: '/admin', label: '站点管理', icon: ShieldCheck }] : []),
+    ],
+  },
 ])
 const active = (path: string) => (path === '/' ? route.path === '/' : route.path.startsWith(path))
-const personalSection = computed(() =>
-  [
-    '/profile',
-    '/security',
-    '/community-safety',
-    '/drafts',
-    '/saved',
-    '/relationships',
-    '/mood-journals',
-    '/circle-todos',
-    '/preservation',
-    '/data-migration',
-    '/data-export',
-    '/trash',
-    '/capsules',
-    '/draft-collaborations',
-    '/admin',
-  ].some(
-    (path) => route.path === path || route.path.startsWith(path + '/'),
-  ),
+const personalSection = computed(
+  () =>
+    !circleSection.value &&
+    !memorySection.value &&
+    [
+      '/profile',
+      '/security',
+      '/community-safety',
+      '/drafts',
+      '/saved',
+      '/relationships',
+      '/mood-journals',
+      '/circle-todos',
+      '/preservation',
+      '/data-migration',
+      '/data-export',
+      '/trash',
+      '/capsules',
+      '/draft-collaborations',
+      '/admin',
+    ].some((path) => route.path === path || route.path.startsWith(path + '/')),
 )
-const circleSection = computed(() =>
-  route.path === '/circle-todos' ||
-  (route.path === '/capsules' && typeof route.query.circle === 'string'),
+const circleSection = computed(
+  () =>
+    route.path === '/circle-todos' ||
+    (route.path === '/capsules' && typeof route.query.circle === 'string'),
 )
-const memorySection = computed(() =>
-  route.path.startsWith('/draft-collaborations') ||
-  (route.path === '/capsules' && typeof route.query.circle !== 'string'),
+const memorySection = computed(
+  () =>
+    route.path.startsWith('/draft-collaborations') ||
+    (route.path === '/capsules' && typeof route.query.circle !== 'string'),
 )
 const readingPage = computed(() => ['/', '/memories', '/saved'].includes(route.path))
 const sectionTitle = computed(() => route.meta.title ?? '我们的日常')
@@ -418,14 +491,7 @@ watch(
   <div v-else class="app-shell">
     <aside class="sidebar">
       <RouterLink to="/" class="brand"
-        ><img
-          class="brand-symbol"
-          src="/brand-mark.svg"
-          alt="之间 · 共同空间标志"
-          width="40"
-          height="40"
-          style="width: 40px; height: 40px"
-        />
+        ><BrandMark />
         <div class="brand-text">
           <span class="brand-name">之间</span><span class="brand-caption">BETWEEN US</span>
         </div></RouterLink
@@ -437,7 +503,9 @@ watch(
         title="记一件小事"
         @click="space.openComposer()"
       >
-        <PenLine :size="15" aria-hidden="true" /><span class="nav-label sidebar-compose-label">记一件小事</span>
+        <PenLine :size="15" aria-hidden="true" /><span class="nav-label sidebar-compose-label"
+          >记一件小事</span
+        >
       </button>
       <nav aria-label="主导航">
         <RouterLink
@@ -451,66 +519,90 @@ watch(
             item.label
           }}</span
           ><span
-            v-if="
-              item.path === '/notifications' &&
-              notificationUnread.total
-            "
+            v-if="item.path === '/notifications' && notificationUnread.total"
             class="badge"
             role="img"
             :aria-label="notificationUnread.total + ' 条未读通知'"
             >{{ notificationUnread.total > 99 ? '99+' : notificationUnread.total }}</span
           ></RouterLink
         >
-      <div class="sidebar-label">
-        <span>常用圈子</span
-        ><button
-          class="icon-button sidebar-create-circle"
-          aria-label="创建圈子"
-          @click="space.createCircleOpen = true"
+        <div class="sidebar-label">
+          <span>常用圈子</span
+          ><button
+            class="icon-button sidebar-create-circle"
+            aria-label="创建圈子"
+            @click="space.createCircleOpen = true"
+          >
+            <Plus :size="14" />
+          </button>
+        </div>
+        <div class="sidebar-circles">
+          <RouterLink
+            v-for="circle in sidebarCircles.slice(0, 4)"
+            :key="circle.id"
+            :to="'/circles/' + circle.id"
+            class="sidebar-circle"
+            :class="{ archived: circle.status === 'ARCHIVED' }"
+            ><ResponsiveImage
+              :src="circleCoverUrl(circle)"
+              sizes="28px"
+              alt=""
+              fallback="cover"
+              class="sidebar-circle-cover"
+            /><span class="truncate">{{ circle.name }}</span></RouterLink
+          >
+        </div>
+        <RouterLink v-if="space.archivedCircles.length" to="/circles" class="sidebar-circle mt-1"
+          ><span class="size-6 rounded-md bg-[#ecefe6] grid place-items-center text-[11px]">归</span
+          ><span class="text-[11px]">已归档 · {{ space.archivedCircles.length }}</span></RouterLink
         >
-          <Plus :size="14" />
-        </button>
-      </div>
-      <div class="sidebar-circles">
-        <RouterLink
-          v-for="circle in sidebarCircles.slice(0, 4)"
-          :key="circle.id"
-          :to="'/circles/' + circle.id"
-          class="sidebar-circle"
-          :class="{ archived: circle.status === 'ARCHIVED' }"
-          ><ResponsiveImage :src="circleCoverUrl(circle)" sizes="28px" alt="" fallback="quiet" class="sidebar-circle-cover" /><span class="truncate">{{
-            circle.name
-          }}</span></RouterLink
+        <details
+          v-for="group in secondaryNavigation"
+          :key="group.label"
+          class="sidebar-nav-group"
+          :open="group.items.some((item) => active(item.path))"
         >
-      </div>
-      <RouterLink v-if="space.archivedCircles.length" to="/circles" class="sidebar-circle mt-1"
-        ><span class="size-6 rounded-md bg-[#ecefe6] grid place-items-center text-[11px]">归</span
-        ><span class="text-[11px]">已归档 · {{ space.archivedCircles.length }}</span></RouterLink
-      >
-      <details v-for="group in secondaryNavigation" :key="group.label" class="sidebar-nav-group" :open="group.items.some(item => active(item.path))">
-        <summary>{{ group.label }}</summary>
-        <RouterLink v-for="item in group.items" :key="item.path" :to="item.path" class="nav-link"
-          :class="{ active: active(item.path) }" :aria-current="active(item.path) ? 'page' : undefined">
-          <component :is="item.icon" :size="18" aria-hidden="true" /><span class="nav-label">{{ item.label }}</span>
-        </RouterLink>
-      </details>
-      <details v-if="homepage.recent.length" class="sidebar-nav-group sidebar-recent">
-        <summary>最近浏览</summary>
-        <p class="sidebar-recent-note">仅自己可见</p>
-        <button v-for="post in homepage.recent.slice(0, 5)" :key="post.postId"
-          type="button" class="sidebar-recent-item"
-          :aria-label="'打开最近浏览：' + (post.title || post.snippet || '一条日常记录')"
-          @click="space.postId = post.postId">
-          {{ post.title || post.snippet || '一条日常记录' }}
-        </button>
-      </details>
+          <summary>{{ group.label }}</summary>
+          <RouterLink
+            v-for="item in group.items"
+            :key="item.path"
+            :to="item.path"
+            class="nav-link"
+            :class="{ active: active(item.path) }"
+            :aria-current="active(item.path) ? 'page' : undefined"
+          >
+            <component :is="item.icon" :size="18" aria-hidden="true" /><span class="nav-label">{{
+              item.label
+            }}</span>
+          </RouterLink>
+        </details>
+        <details v-if="homepage.recent.length" class="sidebar-nav-group sidebar-recent">
+          <summary>最近浏览</summary>
+          <p class="sidebar-recent-note">仅自己可见</p>
+          <button
+            v-for="post in homepage.recent.slice(0, 5)"
+            :key="post.postId"
+            type="button"
+            class="sidebar-recent-item"
+            :aria-label="'打开最近浏览：' + (post.title || post.snippet || '一条日常记录')"
+            @click="space.postId = post.postId"
+          >
+            {{ post.title || post.snippet || '一条日常记录' }}
+          </button>
+        </details>
       </nav>
       <div class="sidebar-account" v-if="auth.user">
         <RouterLink to="/profile"><Avatar :user="auth.user" :size="35" /></RouterLink
         ><RouterLink to="/profile" class="account-name flex-1 min-w-0"
           ><div class="text-[12px] text-[#4e5f42] truncate">{{ auth.user.displayName }}</div>
           <div class="text-[11px] text-[#6b6e5e] mt-0.5">去我的小空间</div></RouterLink
-        ><button type="button" class="sidebar-logout" aria-label="退出登录" title="退出登录" @click="logout">
+        ><button
+          type="button"
+          class="sidebar-logout"
+          aria-label="退出登录"
+          title="退出登录"
+          @click="logout"
+        >
           <LogOut :size="17" /><span>退出登录</span>
         </button>
       </div>
@@ -559,7 +651,8 @@ watch(
           </form>
           <nav class="social-header-links" aria-label="社交入口">
             <RouterLink to="/messages" class="icon-button" aria-label="打开私信"
-              ><MessageCircle :size="19" aria-hidden="true" /><span>私信</span></RouterLink>
+              ><MessageCircle :size="19" aria-hidden="true" /><span>私信</span></RouterLink
+            >
           </nav>
           <NotificationPreview />
           <AppUtilities />
@@ -572,8 +665,17 @@ watch(
           /></RouterLink>
         </div>
       </header>
-      <div class="content-layout content-layout-single" :class="{ 'content-layout-reading': readingPage }">
-        <main id="main-content" ref="mainContent" tabindex="-1" class="main-column" :class="{ 'main-column-compact': route.path === '/' }">
+      <div
+        class="content-layout content-layout-single"
+        :class="{ 'content-layout-reading': readingPage }"
+      >
+        <main
+          id="main-content"
+          ref="mainContent"
+          tabindex="-1"
+          class="main-column"
+          :class="{ 'main-column-compact': route.path === '/' }"
+        >
           <AccountSecurityNotice :key="auth.user.id" />
           <WritingStatus inline />
           <div v-if="routeLoadError" class="paper-panel p-4 mb-4" role="alert">
@@ -581,7 +683,11 @@ watch(
             <button type="button" class="button mt-3" @click="reloadPage">重新加载页面</button>
           </div>
           <div
-            v-if="!space.refreshNotice && (space.circlesError || space.archivedError) && route.path !== '/notifications'"
+            v-if="
+              !space.refreshNotice &&
+              (space.circlesError || space.archivedError) &&
+              route.path !== '/notifications'
+            "
             class="paper-panel p-4 mb-4"
           >
             <p class="error-text" role="alert">
@@ -602,35 +708,53 @@ watch(
         to="/"
         :class="{ active: route.path === '/' }"
         :aria-current="route.path === '/' ? 'page' : undefined"
-        ><span class="mobile-nav-icon" aria-hidden="true"><House :size="20" /></span><span class="mobile-nav-label">日常</span></RouterLink
+        ><span class="mobile-nav-icon" aria-hidden="true"><House :size="20" /></span
+        ><span class="mobile-nav-label">日常</span></RouterLink
       ><RouterLink
         to="/circles"
         :class="{ active: active('/circles') || active('/join-requests') || circleSection }"
-        :aria-current="active('/circles') || active('/join-requests') || circleSection ? 'page' : undefined"
-        ><span class="mobile-nav-icon" aria-hidden="true"><Users :size="20" /></span><span class="mobile-nav-label">圈子</span></RouterLink
+        :aria-current="
+          active('/circles') || active('/join-requests') || circleSection ? 'page' : undefined
+        "
+        ><span class="mobile-nav-icon" aria-hidden="true"><Users :size="20" /></span
+        ><span class="mobile-nav-label">圈子</span></RouterLink
       ><button class="publish-mobile" aria-label="记一件小事" @click="space.openComposer()">
-        <span class="mobile-nav-icon" aria-hidden="true"><Plus :size="23" /></span><span class="mobile-nav-label">发布</span></button
+        <span class="mobile-nav-icon" aria-hidden="true"><Plus :size="23" /></span
+        ><span class="mobile-nav-label">发布</span></button
       ><RouterLink
         to="/memories"
         :class="{ active: active('/memories') || memorySection }"
         :aria-current="active('/memories') || memorySection ? 'page' : undefined"
-        ><span class="mobile-nav-icon" aria-hidden="true"><BookOpen :size="20" /></span><span class="mobile-nav-label">回忆</span></RouterLink
+        ><span class="mobile-nav-icon" aria-hidden="true"><BookOpen :size="20" /></span
+        ><span class="mobile-nav-label">回忆</span></RouterLink
       ><RouterLink
         to="/profile"
         :class="{ active: personalSection }"
         :aria-current="personalSection ? 'page' : undefined"
-        ><span class="mobile-nav-icon" aria-hidden="true"><UserRound :size="20" /></span><span class="mobile-nav-label">我的</span></RouterLink
+        ><span class="mobile-nav-icon" aria-hidden="true"><UserRound :size="20" /></span
+        ><span class="mobile-nav-label">我的</span></RouterLink
       >
     </nav>
   </div>
   <WritingStatus v-if="simple && !auth.contentHidden && !accountRestricted" />
-  <ComposerModal v-if="opened[0] && !auth.contentHidden && !accountRestricted && (auth.user || route.path === '/offline')" />
+  <ComposerModal
+    v-if="
+      opened[0] &&
+      !auth.contentHidden &&
+      !accountRestricted &&
+      (auth.user || route.path === '/offline')
+    "
+  />
   <CreateCircleModal v-if="opened[1] && auth.user && !auth.contentHidden && !accountRestricted" />
   <PostDetailModal v-if="opened[2] && auth.user && !auth.contentHidden && !accountRestricted" />
-  <NotificationDestination v-if="auth.user && !auth.contentHidden && !accountRestricted && !simple" />
+  <NotificationDestination
+    v-if="auth.user && !auth.contentHidden && !accountRestricted && !simple"
+  />
   <PhotoViewer v-if="opened[3] && auth.user && !auth.contentHidden && !accountRestricted" />
   <SafetyReportModal v-if="opened[4] && auth.user && !auth.contentHidden && !accountRestricted" />
-  <PublicationModal v-if="opened[5] && auth.user && !auth.contentHidden && !accountRestricted && !simple" />
+  <PublicationModal
+    v-if="opened[5] && auth.user && !auth.contentHidden && !accountRestricted && !simple"
+  />
   <ConfirmationDialog />
   <UndoNotices v-if="auth.user && !auth.contentHidden && !accountRestricted && !space.postId" />
   <div

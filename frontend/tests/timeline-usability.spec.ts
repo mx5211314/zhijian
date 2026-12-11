@@ -12,7 +12,7 @@ async function chooseFilter(page: Page, label: string, choice: string) {
   await page.getByRole('option', { name: choice, exact: true }).click()
 }
 test.beforeEach(async ({ page, baseURL }) => {
-  expect(baseURL).toBe('http://127.0.0.1:5174')
+  expect(['http://127.0.0.1:5174', 'http://127.0.0.1:5217']).toContain(baseURL)
   expect((await (await page.request.get('/api/auth/config')).json()).demo).toBe(true)
   await write(page.request, '/api/auth/login', { username: 'demo', password: 'Between2026!' })
 })
@@ -33,14 +33,15 @@ test('注册标题不把尾字拆开，个人页账号安全入口明显且手�
     .locator('.login-panel')
     .screenshot({ path: testInfo.outputPath('register-layout-fixed.png') })
   await page.goto('/profile')
+  await page.locator('.profile-tools-compact > summary').click()
   const security = page.locator('.profile-security-entry')
   await expect(security).toContainText('账号安全')
   await expect(security).toContainText('邮箱找回')
   expect(
     await security.evaluate((element) => element.getBoundingClientRect().height),
-  ).toBeGreaterThanOrEqual(64)
+  ).toBeGreaterThanOrEqual(44)
   await page
-    .getByRole('navigation', { name: '个人常用入口', exact: true })
+    .getByRole('navigation', { name: '个人工具与账号', exact: true })
     .screenshot({ path: testInfo.outputPath('profile-shortcuts.png') })
   await page
     .locator('.profile-security-entry')

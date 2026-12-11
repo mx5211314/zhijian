@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import AppSelect from '../components/AppSelect.vue'
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { ArrowLeft, LoaderCircle, RefreshCw } from '@lucide/vue'
 import { api, errorMessage } from '../lib/api'
 import { relativeDate } from '../lib/format'
@@ -14,27 +14,54 @@ const filter = ref<'all' | FeedbackStatus>('PENDING'), items = ref<FeedbackItem[
 const selectedId = ref<number>(), detail = ref<FeedbackDetail>(), reply = ref('')
 const loading = ref(false), busy = ref(false), error = ref('')
 const statusOptions = computed(() => Object.entries(statuses) as [FeedbackStatus, string][])
+let listRequest = 0, detailRequest = 0, alive = true
 async function load(more = false) {
+  const current = ++listRequest, scope = filter.value
   loading.value = true; error.value = ''
-  try { const page: FeedbackPage = await api.managedFeedback(filter.value, more ? cursor.value : undefined); items.value = more ? [...items.value, ...page.items] : page.items; cursor.value = page.nextCursor ?? undefined }
-  catch (cause) { error.value = errorMessage(cause) }
-  finally { loading.value = false }
+  try {
+    const page: FeedbackPage = await api.managedFeedback(scope, more ? cursor.value : undefined)
+    if (!alive || current !== listRequest || scope !== filter.value) return
+    items.value = more ? [...new Map([...items.value, ...page.items].map(row => [row.id, row])).values()] : page.items
+    cursor.value = page.nextCursor ?? undefined
+  } catch (cause) { if (alive && current === listRequest) error.value = errorMessage(cause) }
+  finally { if (alive && current === listRequest) loading.value = false }
 }
-async function open(id: number) { selectedId.value = id; detail.value = undefined; error.value = ''; try { detail.value = await api.feedbackDetail(id) } catch (cause) { error.value = errorMessage(cause) } }
+async function open(id: number) {
+  const current = ++detailRequest
+  const changed = selectedId.value !== id
+  selectedId.value = id; detail.value = undefined; error.value = ''
+  if (changed) reply.value = ''
+  try {
+    const result = await api.feedbackDetail(id)
+    if (alive && current === detailRequest && selectedId.value === id) detail.value = result
+  } catch (cause) { if (alive && current === detailRequest) error.value = errorMessage(cause) }
+}
 async function updateStatus(item: FeedbackItem, status: FeedbackStatus) {
   busy.value = true; error.value = ''
-  try { const updated = await api.updateFeedbackStatus(item.id, status); items.value = items.value.map(row => row.id === updated.id ? updated : row); if (detail.value?.feedback.id === item.id) detail.value.feedback = updated; if (filter.value !== 'all' && updated.status !== filter.value) items.value = items.value.filter(row => row.id !== item.id) }
-  catch (cause) { error.value = errorMessage(cause); await load() }
-  finally { busy.value = false }
+  try {
+    const updated = await api.updateFeedbackStatus(item.id, status)
+    if (!alive) return
+    listRequest++; loading.value = false
+    items.value = items.value.map(row => row.id === updated.id ? updated : row)
+    if (detail.value?.feedback.id === item.id) detail.value.feedback = updated
+    if (filter.value !== 'all' && updated.status !== filter.value) items.value = items.value.filter(row => row.id !== item.id)
+  } catch (cause) { if (alive) error.value = errorMessage(cause) }
+  finally { if (alive) busy.value = false }
 }
 async function submitReply() {
   if (!detail.value || !reply.value.trim() || busy.value) return
+  const id = detail.value.feedback.id, current = detailRequest, body = reply.value.trim()
   busy.value = true; error.value = ''
-  try { await api.replyToFeedback(detail.value.feedback.id, reply.value.trim()); reply.value = ''; detail.value = await api.feedbackDetail(detail.value.feedback.id); await load() }
-  catch (cause) { error.value = errorMessage(cause) }
-  finally { busy.value = false }
+  try {
+    await api.replyToFeedback(id, body)
+    if (!alive) return
+    if (current === detailRequest && selectedId.value === id) { reply.value = ''; await open(id) }
+    if (alive) await load()
+  } catch (cause) { if (alive && current === detailRequest) error.value = errorMessage(cause) }
+  finally { if (alive) busy.value = false }
 }
 onMounted(() => void load())
+onBeforeUnmount(() => { alive = false; listRequest++; detailRequest++ })
 </script>
 <template>
   <main class="admin-feedback-page"><RouterLink to="/admin" class="text-link mb-5"><ArrowLeft :size="15" />回到站点管理</RouterLink><PageHeader eyebrow="站点管理" title="意见反馈跟进" description="查看用户反馈，在同一条会话中说明处理结果。" /><p v-if="error" class="admin-feedback-error" role="alert">{{ error }}</p><nav class="admin-feedback-filters" aria-label="反馈状态筛选"><button v-for="entry in ([['PENDING','待处理'],['PROCESSING','处理中'],['RESOLVED','已解决'],['all','全部']] as const)" :key="entry[0]" type="button" :aria-pressed="filter === entry[0]" :class="{ selected: filter === entry[0] }" @click="filter = entry[0]; items = []; void load()">{{ entry[1] }}</button></nav><button type="button" class="button admin-feedback-refresh" :disabled="loading" @click="load()"><RefreshCw :size="16" />刷新</button><p :aria-busy="loading" v-if="loading && !items.length" role="status">正在读取反馈…</p><p v-else-if="!items.length" class="paper-panel admin-feedback-empty">当前筛选没有待跟进反馈。</p><div class="admin-feedback-layout"><section class="admin-feedback-list" aria-label="站点反馈列表"><article v-for="item in items" :key="item.id" class="paper-panel admin-feedback-item"><button type="button" class="admin-feedback-open" @click="open(item.id)"><strong>#{{ item.id }} · {{ categories[item.category] }}</strong><span class="admin-feedback-excerpt">{{ item.description }}</span><small>{{ item.pagePath || '未注明页面' }} · 用户 #{{ item.userId }} · {{ relativeDate(item.updatedAt) }}</small></button><div class="admin-feedback-controls"><label :for="`feedback-status-${item.id}`">处理状态</label><AppSelect :id="`feedback-status-${item.id}`" class="input" :value="item.status" :disabled="busy" @change="updateStatus(item, ($event.target as HTMLSelectElement).value as FeedbackStatus)"><option v-for="[key, label] in statusOptions" :key="key" :value="key">{{ label }}</option></AppSelect></div></article><button v-if="cursor" type="button" class="button" :disabled="loading" @click="load(true)">加载更早的反馈</button></section><aside v-if="detail" class="paper-panel admin-feedback-detail"><div class="admin-feedback-detail-title"><div><div class="section-kicker">反馈 #{{ detail.feedback.id }}</div><h2>{{ categories[detail.feedback.category] }}</h2></div><span>{{ statuses[detail.feedback.status] }}</span></div><p class="admin-feedback-path">用户 #{{ detail.feedback.userId }} · {{ detail.feedback.pagePath || '未注明页面' }} · {{ relativeDate(detail.feedback.createdAt) }}</p><FeedbackDiagnostics v-bind="detail.feedback" /><p class="admin-feedback-description">{{ detail.feedback.description }}</p><img v-if="detail.feedback.hasScreenshot" :src="`/api/feedback/${detail.feedback.id}/screenshot`" alt="用户反馈截图" class="admin-feedback-image" /><h3>沟通记录</h3><article v-for="message in detail.messages" :key="message.id" class="admin-feedback-message"><strong>{{ message.authorRole === 'ADMIN' ? '站长' : message.displayName }}</strong><small>{{ relativeDate(message.createdAt) }}</small><p>{{ message.body }}</p></article><form :aria-busy="busy" class="admin-feedback-reply" @submit.prevent="submitReply"><label for="admin-feedback-reply">站长回复</label><textarea id="admin-feedback-reply" v-model="reply" class="input" maxlength="4000" rows="4" placeholder="向用户说明处理进展或结果"></textarea><button class="button button-primary" :disabled="busy || !reply.trim()"><LoaderCircle v-if="busy" :size="16" class="spin" />发送回复</button></form></aside></div></main>

@@ -11,6 +11,26 @@ function group(id: number, postId = id, unreadCount = 3): NotificationGroup {
 function pending<T>() { let resolve!: (value: T) => void; const promise = new Promise<T>(done => { resolve = done }); return { promise, resolve } }
 beforeEach(() => vi.clearAllMocks())
 describe('合并通知列表状态', () => {
+  it('刷新失败重试第一页，分页失败重试同一游标，不用旧游标猜测', async () => {
+    const state = createNotificationGroupState()
+    mocks.page.mockResolvedValueOnce({ items: [group(10)], nextCursor: 10, unreadCount: 3 })
+    await state.load()
+    mocks.page.mockRejectedValueOnce(new Error('刷新失败'))
+    await expect(state.load()).rejects.toThrow('刷新失败')
+    expect(state.retryMore.value).toBe(false)
+    mocks.page.mockResolvedValueOnce({ items: [group(12)], nextCursor: 12, unreadCount: 3 })
+    await state.load(state.retryMore.value)
+    expect(mocks.page).toHaveBeenLastCalledWith(undefined, expect.any(AbortSignal), undefined)
+    expect(state.items.value.map(item => item.id)).toEqual([12])
+    mocks.page.mockRejectedValueOnce(new Error('后续页失败'))
+    await expect(state.load(true)).rejects.toThrow('后续页失败')
+    expect(state.retryMore.value).toBe(true)
+    mocks.page.mockResolvedValueOnce({ items: [group(11)], unreadCount: 3 })
+    await state.load(state.retryMore.value)
+    expect(mocks.page).toHaveBeenLastCalledWith(12, expect.any(AbortSignal), undefined)
+    expect(state.items.value.map(item => item.id)).toEqual([12, 11])
+  })
+
   it('先按组分页，追加保留内容和语义去重', async () => {
     const state = createNotificationGroupState()
     mocks.page.mockResolvedValueOnce({ items: [group(10, 1)], nextCursor: 10, unreadCount: 9 })

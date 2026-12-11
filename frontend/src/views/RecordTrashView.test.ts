@@ -95,6 +95,25 @@ afterEach(() => {
 })
 
 describe('删除保护回收站', () => {
+  it.each(['restore', 'purge'] as const)(
+    '%s 成功保留已翻开的条目和下一页位置',
+    async (operation) => {
+      mocks.trash.mockResolvedValueOnce(page([item(1)], 1))
+      const { state } = setup()
+      await flush()
+      mocks.trash.mockResolvedValueOnce(page([item(2), item(3)], 3))
+      await state.load(true)
+      const before = mocks.trash.mock.calls.length
+      await state[operation](state.items.value.find((row) => row.id === 2)!)
+      expect(state.items.value.map((row) => row.id)).toEqual([1, 3])
+      expect(mocks.trash).toHaveBeenCalledTimes(before)
+      mocks.trash.mockResolvedValueOnce(page([item(4)]))
+      await state.load(true)
+      expect(mocks.trash).toHaveBeenLastCalledWith(3)
+      expect(state.items.value.map((row) => row.id)).toEqual([1, 3, 4])
+    },
+  )
+
   it('取消二次确认不发送永久删除请求', async () => {
     const { state } = setup()
     await flush()

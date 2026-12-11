@@ -4,7 +4,7 @@ import reading from './playwright.reading.config'
 export default defineConfig({
   ...reading,
   testMatch:
-    /(?:circle-tools|circle-home-hierarchy|publish-preflight|interaction-design|interaction-followup|interaction-review2)[.]spec[.]ts/,
+    /(?:circle-tools|circle-home-hierarchy|publish-preflight|interaction-design|interaction-followup|interaction-review2|interaction-review3|module-review)[.]spec[.]ts/,
   outputDir: '../runtime/circle-tools-20261207/browser-results',
   reporter: [
     ['list'],

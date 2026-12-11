@@ -46,11 +46,46 @@ async function ready(page: Page) {
         })
       })
   })
+  // 测试先完成真实 worker 的离线准备，不依赖浏览器何时调度空闲预加载。
+  await page.evaluate(async () => {
+    const registration = await navigator.serviceWorker.ready
+    await new Promise<void>((done, fail) => {
+      const channel = new MessageChannel()
+      const timer = setTimeout(() => {
+        channel.port1.close()
+        fail(new Error('离线准备未完成'))
+      }, 30000)
+      channel.port1.onmessage = (event) => {
+        clearTimeout(timer)
+        channel.port1.close()
+        if (event.data?.type === 'OFFLINE_READY') done()
+        else fail(new Error('离线资源准备失败'))
+      }
+      registration.active!.postMessage({ type: 'PREPARE_OFFLINE' }, [channel.port2])
+    })
+  })
+  const offlineAssets = await page.evaluate(async () => {
+    const source = await (await fetch('/sw.js')).text()
+    return JSON.parse(source.match(/^const OFFLINE = (.*)$/m)![1]!) as string[]
+  })
+  expect(offlineAssets.length).toBeGreaterThan(0)
+  await expect
+    .poll(
+      () =>
+        page.evaluate(
+          async (paths) =>
+            (await Promise.all(paths.map((path) => caches.match(path)))).every(Boolean),
+          offlineAssets,
+        ),
+      { timeout: 30000 },
+    )
+    .toBe(true)
 }
 async function composer(page: Page): Promise<Locator> {
-  await page.locator('.main-column').getByRole('button', { name: '记一件小事', exact: true }).click()
+  await page.getByRole('button', { name: '记一件小事', exact: true }).last().click()
   const editor = page.getByRole('dialog', { name: '记一件小事', exact: true })
   await expect(editor.getByRole('textbox', { name: '今天有什么想留住的？' })).toBeEnabled()
+  await editor.getByText('更多选项 · 标题、一起写与整理', { exact: true }).click()
   return editor
 }
 async function recover(page: Page): Promise<Locator> {
@@ -134,18 +169,22 @@ test('断网重开恢复最后文字、照片顺序与说明，联网后由用�
     { name: '秋日.png', mimeType: 'image/png', buffer: second },
   ])
   await expect(editor.locator('[data-organizer-photo]')).toHaveCount(2)
-  for (const summary of await editor.locator('.photo-caption-editor > summary').all()) await summary.click()
+  for (const summary of await editor.locator('.photo-caption-editor > summary').all())
+    await summary.click()
   await editor.getByRole('button', { name: '调整顺序', exact: true }).click()
   await editor.getByLabel('第1张照片说明', { exact: true }).fill('绿叶说明')
   await editor.getByLabel('第2张照片说明', { exact: true }).fill('秋日说明')
   await editor.getByRole('button', { name: '前移第2张照片' }).click()
   await editor.getByRole('button', { name: '关闭', exact: true }).click()
+  await page.getByRole('button', { name: '留在本机并关闭', exact: true }).click()
   await page.reload()
   await expect(page).toHaveURL(/[/]offline$/)
   const restored = await recover(page)
   await expect(restored.getByRole('textbox', { name: '今天有什么想留住的？' })).toHaveValue(
     '断网时的最后一句文字。',
   )
+  for (const summary of await restored.locator('.photo-caption-editor > summary').all())
+    await summary.click()
   await expect(restored.getByLabel('第1张照片说明', { exact: true })).toHaveValue('秋日说明')
   await expect(restored.getByLabel('第2张照片说明', { exact: true })).toHaveValue('绿叶说明')
   await expect(restored.locator('[data-organizer-photo] img')).toHaveCount(2)
@@ -193,7 +232,7 @@ test('发布响应丢失后重开锁定正文，沿用原标识确认且只有�
   await ready(page)
   const title = unique('发布响应丢失')
   const editor = await composer(page)
-  await selectOption(editor.getByLabel('留在哪里'), 'self')
+  await selectOption(editor.getByLabel('发到哪里'), 'self')
   await editor.getByRole('textbox', { name: '标题（可以不写）' }).fill(title)
   await editor
     .getByRole('textbox', { name: '今天有什么想留住的？' })
@@ -209,7 +248,8 @@ test('发布响应丢失后重开锁定正文，沿用原标识确认且只有�
   await editor.getByRole('button', { name: '发布', exact: true }).click()
   await expect(editor.getByRole('button', { name: '确认上次发布', exact: true })).toBeEnabled()
   await expect(editor.getByRole('textbox', { name: '今天有什么想留住的？' })).toBeDisabled()
-  await expect(editor.getByRole('button', { name: '保存草稿', exact: true })).toBeDisabled()
+  // 失败后的保存按钮会显示重试文案，仍须验证该独立保存操作不可用。
+  await expect(editor.locator('.composer-action-buttons > button[type="button"]')).toBeDisabled()
   await page.reload()
   const restored = await recover(page)
   await expect(restored.getByRole('textbox', { name: '今天有什么想留住的？' })).toBeDisabled()
@@ -353,7 +393,6 @@ test('手机入口可打开安装说明，版本更新等待确认并在刷新�
     expect(await page.evaluate(() => performance.timeOrigin)).toBe(origin)
     const editor = await composer(page)
     await context.setOffline(true)
-    await editor.getByText('更多选项 · 标题、一起写与整理', { exact: true }).click()
     await editor.getByRole('textbox', { name: '标题（可以不写）' }).fill('更新前最后输入')
     await editor
       .getByRole('textbox', { name: '今天有什么想留住的？' })

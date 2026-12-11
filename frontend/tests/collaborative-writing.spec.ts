@@ -4,7 +4,6 @@ import { randomUUID } from 'node:crypto'
 import { mkdir } from 'node:fs/promises'
 import type { Draft, DraftCollaboration } from '../src/types'
 
-const baseURL = 'http://127.0.0.1:5193'
 const resultDirectory = '../runtime/collaborative-writing-validation-20261126'
 async function write(
   request: APIRequestContext,
@@ -21,7 +20,7 @@ async function login(request: APIRequestContext, username = 'demo') {
   ).toBeOK()
 }
 async function friend(browser: Browser, username = 'xiaolin') {
-  const context = await browser.newContext({ baseURL })
+  const context = await browser.newContext({ baseURL: test.info().project.use.baseURL })
   await login(context.request, username)
   return context
 }

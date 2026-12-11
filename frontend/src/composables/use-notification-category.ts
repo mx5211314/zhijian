@@ -25,6 +25,7 @@ export function useNotificationCategory(category: Ref<NotificationCategory>) {
     loaded = ref(false),
     reading = ref(false),
     error = ref('')
+  const retryMore = ref(false)
   let controller: AbortController | undefined,
     generation = 0,
     disposed = false
@@ -35,6 +36,7 @@ export function useNotificationCategory(category: Ref<NotificationCategory>) {
     const request = new AbortController(),
       version = generation
     controller = request
+    retryMore.value = more
     loading.value = true
     error.value = ''
     try {
@@ -104,6 +106,7 @@ export function useNotificationCategory(category: Ref<NotificationCategory>) {
       cursor.value = undefined
       unread.value = 0
       loading.value = loaded.value = reading.value = false
+      retryMore.value = false
       void load()
     },
     { immediate: true, flush: 'sync' },
@@ -113,5 +116,5 @@ export function useNotificationCategory(category: Ref<NotificationCategory>) {
     generation++
     controller?.abort()
   })
-  return { items, cursor, unread, loading, loaded, reading, error, load, read }
+  return { items, cursor, unread, loading, loaded, reading, error, retryMore, load, read }
 }

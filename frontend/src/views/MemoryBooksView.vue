@@ -382,9 +382,15 @@ onMounted(async () => {
 
 <template>
   <main class="memory-workspace" :aria-busy="busy || loading">
-    <PageHeader eyebrow="把日子，装订成册" title="回顾与回忆册" description="从真实留下的记录开始，慢慢整理成你想记住的样子。">
+    <PageHeader
+      eyebrow="把日子，装订成册"
+      title="回顾与回忆册"
+      description="从真实留下的记录开始，慢慢整理成你想记住的样子。"
+    >
       <template #actions>
-        <RouterLink to="/data-export" class="button"><Download :size="16" />个人数据导出</RouterLink>
+        <RouterLink to="/data-export" class="button"
+          ><Download :size="16" />个人数据导出</RouterLink
+        >
       </template>
     </PageHeader>
     <PageSteps
@@ -446,7 +452,9 @@ onMounted(async () => {
         class="memory-editor paper-panel"
         :class="'memory-theme-' + editor.coverTheme.toLowerCase()"
       >
-        <div v-if="cover" class="memory-cover"><img :src="cover.url" alt="回忆册封面" /></div>
+        <div v-if="cover" class="memory-cover">
+          <ResponsiveImage :src="cover.url" alt="回忆册封面" fallback="cover" priority />
+        </div>
         <template v-if="detail.canEdit && !preview">
           <label class="memory-field"
             >回忆册标题<input
@@ -651,12 +659,15 @@ onMounted(async () => {
             </p>
             <p class="memory-prose">{{ entry.body }}</p>
             <div class="memory-preview-photos">
-              <img
-                v-for="id in entry.mediaIds"
-                :key="id"
-                :src="entryMap.get(entry.id)?.availableImages.find((m) => m.id === id)?.url"
+              <ResponsiveImage
+                v-for="photo in entryMap.get(entry.id)?.availableImages.filter((image) =>
+                  entry.mediaIds.includes(image.id),
+                ) ?? []"
+                :key="photo.id"
+                :src="photo.url"
                 alt="回忆册照片"
                 loading="lazy"
+                fallback="photo"
               /></div
           ></template>
         </article>
@@ -762,12 +773,13 @@ onMounted(async () => {
           </p>
           <p class="memory-prose">{{ submission.source?.body }}</p>
           <div class="memory-photo-grid">
-            <img
+            <ResponsiveImage
               v-for="photo in submission.source?.images"
               :key="photo.id"
               :src="photo.url"
               alt="补充照片"
               loading="lazy"
+              fallback="photo"
             />
           </div>
           <div class="memory-actions">

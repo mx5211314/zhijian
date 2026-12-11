@@ -87,12 +87,20 @@ export function useLocalWriting(read: () => { content: CreatePost; images: Local
       await saveLocalDraft(fork, owner)
       if (generation !== session) throw new Error('草稿已关闭。')
       local.value = fork
-      await removeLocalDraft(recovered.id, owner)
+      let originalRetained = false
+      try {
+        await removeLocalDraft(recovered.id, owner)
+      } catch {
+        // 独立副本已经完整保存，旧副本清理失败不应阻断继续写作。
+        originalRetained = true
+      }
       if (generation !== session) throw new Error('草稿已关闭。')
       lastLocalSavedAt.value = Date.now()
       hasWritten = true
       remote.value = undefined
-      status.value = '已恢复本机未完成内容'
+      status.value = originalRetained
+        ? '已恢复本机未完成内容；原副本清理未完成，仍保留在草稿列表中。'
+        : '已恢复本机未完成内容'
     } else {
       const { content, images } = read()
       local.value = {
@@ -232,8 +240,31 @@ export function useLocalWriting(read: () => { content: CreatePost; images: Local
         : value.captureDates,
       photoReviewSignature: undefined,
     }
-    await flush()
-    assertSession(generation)
+    try {
+      await flush()
+      assertSession(generation)
+    } catch (cause) {
+      if (generation === session && local.value) {
+        // 只撤回这次未保存的照片，保留等待期间继续输入的文字和其余附件。
+        const active = capture()
+        const captureDates = { ...active.captureDates }
+        delete captureDates[photo.id]
+        local.value = {
+          ...active,
+          photos: active.photos.filter((item) => item.id !== photo.id),
+          photoOrder: active.photoOrder?.filter((id) => id !== photo.id),
+          captureDates,
+          photoReviewSignature: undefined,
+        }
+        // 旧快照可能还在排队，最后保存撤回结果，防止刷新恢复失败的导入。
+        try {
+          await flush()
+        } catch (recoveryCause) {
+          if (generation === session) storageError.value = errorMessage(recoveryCause)
+        }
+      }
+      throw cause
+    }
     status.value = online.value ? '照片已暂存在本机，保存时上传' : '照片已暂存在本机，联网后可同步'
   }
   async function replacePhoto(id: string, file: File) {
@@ -591,10 +622,14 @@ export function useLocalWriting(read: () => { content: CreatePost; images: Local
   async function discard() {
     const value = local.value
     const credential = owner
-    ++session
-    local.value = undefined
+    const generation = session
     await writes.catch(() => {})
     if (value && credential) await removeLocalDraft(value.id, credential)
+    // 清理成功后才结束会话；失败时保留内容与幂等键，迟到结果也不能清空新草稿。
+    if (generation === session) {
+      ++session
+      local.value = undefined
+    }
   }
   function pause() {
     ++session

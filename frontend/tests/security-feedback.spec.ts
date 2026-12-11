@@ -26,7 +26,7 @@ async function expectFieldError(field: Locator, message: string) {
 }
 
 test.beforeEach(async ({ page, baseURL }) => {
-  expect(baseURL).toBe('http://127.0.0.1:5174')
+  expect(['http://127.0.0.1:5174', 'http://127.0.0.1:5217']).toContain(baseURL)
   expect((await (await page.request.get('/api/auth/config')).json()).demo).toBe(true)
   await page.goto('/security')
   await expect(page.getByRole('region', { name: '一次性恢复码', exact: true })).toBeVisible()

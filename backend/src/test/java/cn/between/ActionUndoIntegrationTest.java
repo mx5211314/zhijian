@@ -61,7 +61,7 @@ class ActionUndoIntegrationTest {
   private MemberPrincipal principal(AppUser user) { return new MemberPrincipal(user.id, user.username, "", 0L); }
   private void expire(Long id) {
     deletions.update(null, new UpdateWrapper<RecordDeletion>().eq("id", id)
-        .set("deleted_at", LocalDateTime.now(Clock.systemUTC()).minusSeconds(RecordTrashService.UNDO_SECONDS)));
+        .set("deleted_at", LocalDateTime.now(Clock.systemUTC()).minusSeconds(RecordTrashService.UNDO_SECONDS + 1)));
   }
   private void fails(org.assertj.core.api.ThrowableAssert.ThrowingCallable action, int status) {
     assertThat(catchThrowableOfType(action, ApiException.class).status.value()).isEqualTo(status);

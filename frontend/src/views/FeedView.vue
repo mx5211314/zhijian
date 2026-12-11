@@ -159,7 +159,7 @@ const emptyTitle = computed(() =>
     : participatingOnly.value
       ? '还没有你参与过的共同回忆'
     : saved.value
-      ? '还没有收藏的小事'
+      ? folder.value === 'all' ? '还没有收藏的小事' : '这个收藏夹还是空的'
       : tab.value === 'photos'
         ? '还没有照片记录'
         : memories.value || tab.value === 'memories'
@@ -172,7 +172,9 @@ const emptyText = computed(() =>
     : participatingOnly.value
       ? '自己发起或补充过的共同回忆会出现在这里，去看看朋友们的故事吧。'
     : saved.value
-      ? '遇到喜欢的内容，点一下收藏，就能在这里找到。'
+      ? folder.value === 'all'
+        ? '遇到喜欢的内容，点一下收藏，就能在这里找到。'
+        : '其他收藏可能在别的收藏夹里，可以查看全部收藏，再将记录移入这里。'
       : tab.value === 'photos'
         ? '分享一张照片，把值得记住的瞬间留下来。'
         : memories.value || tab.value === 'memories'
@@ -423,10 +425,12 @@ function deleted(id: number) {
       />
     </div>
     <EmptyState v-if="!loading && !error && !filtered.length" :title="emptyTitle" :text="emptyText"
-      ><button v-if="participatingOnly" class="button mt-3" @click="clearParticipation">
-        查看全部记录</button
-      ><button v-else-if="hasFilters" class="button button-primary mt-3" @click="clearSearchFilters">
+      ><button v-if="hasFilters" class="button button-primary mt-3" @click="clearSearchFilters">
         {{ space.search ? '清除搜索' : '清除筛选' }}</button
+      ><button v-else-if="participatingOnly" class="button mt-3" @click="clearParticipation">
+        查看全部记录</button
+      ><button v-else-if="saved && folder !== 'all'" class="button mt-3" @click="folder = 'all'">
+        查看全部收藏</button
       ><button
         v-else-if="!saved"
         class="button button-primary mt-3"
@@ -443,7 +447,7 @@ function deleted(id: number) {
     <p :aria-busy="loading" v-if="loading && posts.length" class="field-hint" role="status">正在更新记录，已加载的内容仍可查看…</p>
     <ListContinuation :enabled="!!(cursor || sortCursor) && !error && resultKey === filterKey" :loading="loading && !!posts.length" label="再往前翻翻" @more="load(true)" />
     <p
-      v-if="!cursor && posts.length && !loading && !error"
+      v-if="!cursor && !sortCursor && posts.length && !loading && !error"
       class="flex items-center justify-center gap-2 text-[11px] text-[#686c5f] mt-8"
     >
       <Leaf :size="13" />暂时翻到这里，新的故事还在发生。

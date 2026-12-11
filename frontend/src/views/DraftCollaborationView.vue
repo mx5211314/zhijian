@@ -22,6 +22,7 @@ const data = ref<DraftCollaboration>()
 const loading = ref(true)
 const busy = ref(false)
 const error = ref('')
+const accessDenied = ref(false)
 const sectionTitle = ref('')
 const note = ref<Record<number, string>>({})
 const suggestionText = ref<Record<number, string>>({})
@@ -56,13 +57,22 @@ function apply(item: DraftCollaboration, savedSection?: number) {
 }
 function showError(cause: unknown) {
   error.value = errorMessage(cause)
-  if (isAxiosError(cause) && [403, 404].includes(cause.response?.status ?? 0))
+  accessDenied.value = isAxiosError(cause) && [401, 403, 404].includes(cause.response?.status ?? 0)
+  if (accessDenied.value) {
     data.value = undefined
+    savedBody.value = {}
+    baseBody.value = {}
+    baseRevision.value = {}
+    suggestionText.value = {}
+    note.value = {}
+    sectionTitle.value = ''
+  }
 }
 async function load() {
   const serial = ++requestSerial
   loading.value = true
   error.value = ''
+  accessDenied.value = false
   try {
     const [item, me] = await Promise.all([api.draftCollaboration(id.value), api.me()])
     if (serial !== requestSerial) return
@@ -81,16 +91,19 @@ async function run(
   after?: () => void,
 ) {
   if (busy.value || loading.value) return
+  const request = requestSerial
   busy.value = true
   error.value = ''
   notice.value = ''
   try {
-    apply(await action(), savedSection)
+    const result = await action()
+    if (request !== requestSerial) return
+    apply(result, savedSection)
     after?.()
   } catch (e) {
-    showError(e)
+    if (request === requestSerial) showError(e)
   } finally {
-    busy.value = false
+    if (request === requestSerial) busy.value = false
   }
 }
 async function addSection() {
@@ -441,6 +454,10 @@ onBeforeUnmount(() => {
     </section>
   </fieldset>
   <p v-else-if="error" role="alert" class="error-text">
-    {{ error }}<br />若你已退出圈子、被屏蔽或不在邀请名单中，将无法继续访问。
+    {{ error }}
+    <span v-if="accessDenied" class="block mt-2">请确认你仍是圈子成员并在协作邀请名单中。</span>
+    <button type="button" class="button mt-3" :disabled="busy || loading" @click="load">
+      重新加载协作内容
+    </button>
   </p>
 </template>

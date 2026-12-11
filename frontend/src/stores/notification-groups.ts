@@ -14,6 +14,7 @@ export function createNotificationGroupState(category: () => InteractionCategory
   const unread = ref(0), loading = ref(false), loaded = ref(false), error = ref('')
   const reading = ref(false)
   const hasMore = computed(() => !!cursor.value)
+  const retryMore = ref(false)
   let controller: AbortController | undefined
   let generation = 0
   let readRevision = 0, owner = 0
@@ -46,6 +47,7 @@ export function createNotificationGroupState(category: () => InteractionCategory
     cancel()
     const current = new AbortController()
     controller = current
+    retryMore.value = more
     const request = generation, revision = readRevision
     loading.value = true; error.value = ''
     try {
@@ -89,8 +91,8 @@ export function createNotificationGroupState(category: () => InteractionCategory
     } finally { if (request === owner) reading.value = false }
   }
 
-  function reset() { cancel(); owner++; readRevision++; individuallyRead.clear(); reading.value = false; items.value = []; cursor.value = undefined; unread.value = 0; loaded.value = false; error.value = '' }
-  return { items, cursor, unread, loading, loaded, error, reading, hasMore, load, cancel, read, reset, markSingle }
+  function reset() { cancel(); owner++; readRevision++; individuallyRead.clear(); reading.value = false; items.value = []; cursor.value = undefined; unread.value = 0; loaded.value = false; error.value = ''; retryMore.value = false }
+  return { items, cursor, unread, loading, loaded, error, reading, hasMore, retryMore, load, cancel, read, reset, markSingle }
 }
 export const useNotificationGroupStore = defineStore('notification-groups', () => {
   const state = createNotificationGroupState(), auth = useAuthStore()

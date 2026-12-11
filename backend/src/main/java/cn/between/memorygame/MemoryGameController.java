@@ -59,6 +59,15 @@ public class MemoryGameController {
     return service.update(circleId, id, principal.id(), input);
   }
 
+  @GetMapping("/{id}/editing")
+  public MemoryGameService.Detail editing(
+    @PathVariable Long circleId,
+    @PathVariable Long id,
+    @AuthenticationPrincipal MemberPrincipal principal
+  ) {
+    return service.editing(circleId, id, principal.id());
+  }
+
   @PutMapping("/{id}/submission")
   public MemoryGameService.Detail submit(
     @PathVariable Long circleId,

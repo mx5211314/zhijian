@@ -1,7 +1,11 @@
-.memory-games-page {
+.memory-games-page,
+.memory-game-editor {
   --game-ink: #354239;
-  --game-muted: #717b6d;
+  --game-muted: #5e6b56;
   --game-line: #e1e8dc;
+}
+
+.memory-games-page {
   padding-bottom: 3rem;
 }
 
@@ -125,7 +129,7 @@
 .memory-game-material__summary {
   display: -webkit-box;
   overflow: hidden;
-  color: #717b6d;
+  color: #5e6b56;
   font-size: .72rem;
   line-height: 1.55;
   -webkit-box-orient: vertical;

@@ -15,6 +15,7 @@ const props = defineProps<{ group: NotificationGroup; busy: boolean; preview?: b
 const emit = defineEmits<{ open: [item: Notification, groupId?: number] }>()
 const expanded = ref(false), loading = ref(false), error = ref('')
 const items = ref<Notification[]>([]), cursor = ref<number>()
+const retryMore = ref(false)
 const space = useSpaceStore()
 watch(() => space.responseRead, item => {
   if (item) items.value = items.value.map(row => row.id === item.id ? { ...row, read: true } : row)
@@ -24,6 +25,7 @@ async function load(more = false) {
   if (loading.value) return
   controller?.abort(); controller = new AbortController()
   const current = controller
+  retryMore.value = more
   loading.value = true; error.value = ''
   try {
     const page = await notificationGroups.items(props.group.id, more ? cursor.value : undefined, current.signal, props.category)
@@ -70,7 +72,7 @@ onBeforeUnmount(() => controller?.abort())
         </button>
         <p :aria-busy="loading" v-if="loading" role="status"><LoaderCircle :size="14" class="spinner" />正在取回回应…</p>
         <p v-if="error" class="error-text" role="alert">{{ error }}</p>
-        <button v-if="error || cursor" type="button" class="button button-small" :disabled="loading" @click="load(!!items.length)">{{ error ? '重试加载回应' : '加载更早回应' }}</button>
+        <button v-if="error || cursor" type="button" class="button button-small" :disabled="loading" @click="load(error ? retryMore : true)">{{ error ? '重试加载回应' : '加载更早回应' }}</button>
       </section>
     </template>
   </article>

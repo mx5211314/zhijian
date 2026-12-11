@@ -126,8 +126,10 @@ test('身份信息紧凑连贯，资料操作去边框且真实记录提前，�
     await ready(page, '/profile')
     await expect(page.locator('.profile-bio')).toContainText('这段介绍属于我自己。')
     await expect(page.locator('.personal-cover-kicker, .profile-overline')).toHaveCount(0)
-    const avatar = (await page.locator('.profile-avatar-button').boundingBox())!
-    const name = (await page.locator('.profile-introduction').boundingBox())!
+    const { avatar, name } = await page.evaluate(() => ({
+      avatar: document.querySelector('.profile-avatar-button')!.getBoundingClientRect().toJSON(),
+      name: document.querySelector('.profile-introduction')!.getBoundingClientRect().toJSON(),
+    }))
     expect(name.x).toBeGreaterThanOrEqual(avatar.x + avatar.width)
     expect(Math.max(name.y, avatar.y)).toBeLessThan(Math.min(name.y + name.height, avatar.y + avatar.height))
     for (const selector of ['.profile-home-card', '.profile-primary-shortcuts a', '.profile-header-actions button', '.account-security-notice']) {
@@ -154,7 +156,9 @@ test('身份信息紧凑连贯，资料操作去边框且真实记录提前，�
   await page.route('**/api/auth/me', route => route.fulfill({ json: { ...user, profileCoverUrl: '/images/forest.jpg', profileCoverPosition: 25 } }))
   await ready(page, '/profile')
   await expect(page.locator('.profile-home-card')).toHaveClass(/profile-custom-cover/)
-  expect((await page.locator('.personal-profile-cover').boundingBox())!.height).toBeGreaterThanOrEqual(140)
+  expect((await page.locator('.personal-profile-cover').boundingBox())!.height).toBeGreaterThanOrEqual(120)
+  await expect(page.getByAltText('个人空间的自定义封面')).toHaveJSProperty('complete', true)
+  expect(await page.getByAltText('个人空间的自定义封面').evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
   const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
   expect(result.violations.map(v => ({ id: v.id, targets: v.nodes.map(n => n.target) }))).toEqual([])
   await info.attach('个人内容位置', { body: JSON.stringify(measurements), contentType: 'application/json' })

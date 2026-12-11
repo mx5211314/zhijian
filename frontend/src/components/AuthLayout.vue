@@ -1,22 +1,21 @@
 <script setup lang="ts">
 import { Leaf } from '@lucide/vue'
 import ResponsiveImage from './ResponsiveImage.vue'
+import BrandMark from './BrandMark.vue'
 import AccessibilitySettings from './AccessibilitySettings.vue'
 </script>
 <template>
   <div class="login-layout">
     <section class="login-cover">
-      <ResponsiveImage class="login-cover-photo" src="/images/mountain.jpg" alt="宁静的山间湖泊" sizes="(max-width: 767px) 100vw, 50vw" priority /><RouterLink
-        to="/"
-        class="login-brand"
-        ><img
-          class="brand-symbol"
-          src="/brand-mark.svg"
-          alt="之间 · 共同空间标志"
-          width="44"
-          height="44"
-          style="width: 44px; height: 44px"
-        /><span
+      <ResponsiveImage
+        class="login-cover-photo"
+        src="/images/mountain.jpg"
+        alt="宁静的山间湖泊"
+        sizes="(max-width: 767px) 100vw, 50vw"
+        priority
+        fallback="quiet"
+      /><RouterLink to="/" class="login-brand"
+        ><BrandMark :size="44" /><span
           ><span class="block text-[25px] tracking-[5px]">之间</span
           ><span class="block text-[11px] tracking-[2px] text-white/80">BETWEEN US</span></span
         ></RouterLink

@@ -268,8 +268,14 @@ export async function listLocalDrafts(ownerId: number): Promise<LocalDraft[]> {
 }
 export async function removeLocalDraft(id: string, owner: WritingOwner): Promise<void> {
   if (!permitted(owner)) return
+  try {
+    await transaction('readwrite', (store) => store.delete(id))
+  } catch {
+    throw new Error('本机草稿清理未完成，请重试。')
+  }
+  // 照片事务成功后再移除文字日志；清理失败时仍可刷新恢复最新内容。
+  if (!permitted(owner)) return
   localStorage.removeItem(JOURNAL + id)
-  await transaction('readwrite', (store) => store.delete(id))
   announce()
 }
 export async function clearLocalWriting(): Promise<void> {

@@ -22,6 +22,7 @@ async function stubApplication(page: Page) {
     if (path === '/auth/config') data = { demo: false }
     else if (path === '/auth/csrf') data = { token: 'feedback-test', headerName: 'X-CSRF-TOKEN' }
     else if (path === '/auth/me') data = user
+    else if (path === '/preservation/status') data = { state: 'ACTIVE' }
     else if (path === '/admin/capabilities') data = { canManage: false }
     else if (path === '/homepage/preferences') data = { favoriteCircleIds: [], circleId: null, kind: 'ALL', density: 'COMPACT' }
     else if (path === '/notifications/attention') data = { responseIds: [], occasionIds: [], announcementCount: 0 }
@@ -79,7 +80,7 @@ test('权限、不存在、冲突有不同反馈，弹窗读取失败可直接�
   const card = page.locator('[data-post-id="101"]')
   await card.getByRole('button', { name: '收藏记录', exact: true }).click()
   await expect(page.locator('[data-error-category="permission"]')).toContainText('权限不足')
-  await card.getByRole('button', { name: '聊聊，查看评论，0 条' }).click()
+  await card.getByRole('button', { name: '评论，查看评论，0 条' }).click()
   const dialog = page.getByRole('dialog', { name: '小小日常' })
   await expect(dialog.getByRole('alert')).toContainText('内容不存在')
   status = 409
@@ -153,11 +154,12 @@ test('关闭弹窗再打开后，上一轮迟到失败不会重新显示', async
 
 test('删除失败重试仍需确认，取消不写入并保留恢复入口', async ({ page }) => {
   let writes = 0
+  await page.route('**/api/posts?**', route => route.fulfill({ json: { items: writes >= 2 ? [] : [post], nextCursor: null } }))
   await page.route('**/api/posts/101', async route => {
     if (route.request().method() !== 'DELETE') return route.fulfill({ json: { post, comments: [], contributions: [] } })
     writes++
     if (writes === 1) return route.fulfill({ status: 500, json: { message: '删除暂时失败' } })
-    return route.fulfill({ json: { deletionId: 'feedback-delete', undoUntil: '2026-11-27T01:00:00Z' } })
+    return route.fulfill({ json: { deletionId: 901, targetType: 'POST', targetId: post.id, undoUntil: new Date(Date.now() + 10000).toISOString() } })
   })
   await page.goto('/')
   const card = page.locator('[data-post-id="101"]')

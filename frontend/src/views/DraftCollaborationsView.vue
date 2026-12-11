@@ -12,7 +12,8 @@ const circles = ref<Circle[]>([])
 const members = ref<Member[]>([])
 const currentUserId = ref<number>()
 const membersLoading = ref(false)
-let memberRequest = 0
+const membersError = ref('')
+let memberRequest = 0, loadRequest = 0, alive = true
 const draftId = ref<number>()
 const invited = ref<number[]>([])
 const busy = ref(false)
@@ -21,6 +22,7 @@ const error = ref('')
 const notice = ref('')
 const router = useRouter()
 async function load() {
+  const current = ++loadRequest
   loading.value = true
   error.value = ''
   try {
@@ -30,6 +32,7 @@ async function load() {
       api.circles(),
       api.me(),
     ])
+    if (!alive || current !== loadRequest) return
     items.value = collaborations
     circles.value = allCircles
     currentUserId.value = me.id
@@ -45,15 +48,18 @@ async function load() {
         activeCircles.has(d.circleId) &&
         !existing.has(d.id),
     )
+    if (draftId.value && !drafts.value.some(item => item.id === draftId.value)) {
+      memberRequest++; draftId.value = undefined; members.value = []; invited.value = []; membersError.value = ''; membersLoading.value = false
+    }
   } catch (e) {
-    error.value = errorMessage(e)
+    if (alive && current === loadRequest) error.value = errorMessage(e)
   } finally {
-    loading.value = false
+    if (alive && current === loadRequest) loading.value = false
   }
 }
 async function chooseDraft() {
   const serial = ++memberRequest
-  error.value = ''
+  membersError.value = ''
   members.value = []
   invited.value = []
   notice.value = ''
@@ -65,12 +71,12 @@ async function chooseDraft() {
   membersLoading.value = true
   try {
     const result = await api.members(draft.circleId)
-    if (serial === memberRequest)
+    if (alive && serial === memberRequest)
       members.value = result.filter((member) => member.user.id !== currentUserId.value)
   } catch (e) {
-    if (serial === memberRequest) error.value = errorMessage(e)
+    if (alive && serial === memberRequest) membersError.value = errorMessage(e)
   } finally {
-    if (serial === memberRequest) membersLoading.value = false
+    if (alive && serial === memberRequest) membersLoading.value = false
   }
 }
 async function create() {
@@ -87,19 +93,19 @@ async function create() {
   error.value = ''
   try {
     const result = await api.createDraftCollaboration(draft.id, invited.value)
+    if (!alive) return
     notice.value = '协作空间已创建，受邀圈友现在可以参与。'
-    await load()
     draftId.value = undefined
     invited.value = []
     await router.push('/draft-collaborations/' + result.id)
   } catch (e) {
-    error.value = errorMessage(e)
+    if (alive) error.value = errorMessage(e)
   } finally {
-    busy.value = false
+    if (alive) busy.value = false
   }
 }
 onMounted(load)
-onBeforeUnmount(() => memberRequest++)
+onBeforeUnmount(() => { alive = false; memberRequest++; loadRequest++ })
 function circleName(id: number) {
   return circles.value.find((c) => c.id === id)?.name ?? '已归档圈子'
 }
@@ -136,6 +142,7 @@ function circleName(id: number) {
     <div v-if="draftId" class="mt-4">
       <p class="field-label">邀请同圈成员（1 至 20 位）</p>
       <p :aria-busy="membersLoading" v-if="membersLoading" role="status" class="field-hint mt-2">正在加载圈友…</p>
+      <div v-else-if="membersError" class="mt-2"><p class="error-text" role="alert">{{ membersError }}</p><button type="button" class="button mt-2" :disabled="busy || loading" @click="chooseDraft">重试加载圈友</button></div>
       <p v-else-if="!members.length" class="field-hint mt-2">当前没有可邀请的其他圈友。</p>
       <label v-for="member in members" :key="member.user.id" class="flex items-center gap-3 py-2">
         <input

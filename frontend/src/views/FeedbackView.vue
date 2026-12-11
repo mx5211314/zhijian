@@ -29,32 +29,51 @@ const selected = ref<FeedbackDetail>()
 const detailDialog = ref<HTMLDialogElement>()
 const detailPanel = ref<HTMLElement>()
 const reply = ref(''), sendingReply = ref(false)
+const detailLoading = ref(false)
 let detailOpener: HTMLElement | null = null
-let screenshotRequest = 0
+let screenshotRequest = 0, listRequest = 0, detailRequest = 0, alive = true
 const detailId = computed(() => { const id = Number(route.query.id); return Number.isSafeInteger(id) && id > 0 ? id : undefined })
 function statusLabel(status: FeedbackItem['status']) { return statusLabels[status] ?? statusLabels.PENDING }
 function statusClass(status: FeedbackItem['status']) { return 'feedback-status feedback-status-' + status.toLowerCase() }
 async function load() {
+  const current = ++listRequest
   loading.value = true; error.value = ''
-  try { const page: FeedbackPage = await api.feedback(); items.value = [...page.items]; cursor.value = page.nextCursor ?? undefined }
-  catch (cause) { error.value = errorMessage(cause) }
-  finally { loading.value = false }
+  try {
+    const page: FeedbackPage = await api.feedback()
+    if (alive && current === listRequest) { items.value = [...page.items]; cursor.value = page.nextCursor ?? undefined }
+  } catch (cause) { if (alive && current === listRequest) error.value = errorMessage(cause) }
+  finally { if (alive && current === listRequest) loading.value = false }
 }
 async function loadMore() {
   if (!cursor.value || loading.value) return
+  const current = ++listRequest
   loading.value = true; error.value = ''
-  try { const page: FeedbackPage = await api.feedback(cursor.value); items.value = [...items.value, ...page.items]; cursor.value = page.nextCursor ?? undefined }
-  catch (cause) { error.value = errorMessage(cause) }
-  finally { loading.value = false }
+  try {
+    const page: FeedbackPage = await api.feedback(cursor.value)
+    if (alive && current === listRequest) {
+      items.value = [...new Map([...items.value, ...page.items].map(row => [row.id, row])).values()]
+      cursor.value = page.nextCursor ?? undefined
+    }
+  } catch (cause) { if (alive && current === listRequest) error.value = errorMessage(cause) }
+  finally { if (alive && current === listRequest) loading.value = false }
 }
 async function openDetail(id: number) {
+  const current = ++detailRequest
   if (!(document.activeElement instanceof HTMLElement && detailPanel.value?.contains(document.activeElement)))
     detailOpener = document.activeElement instanceof HTMLElement ? document.activeElement : null
   error.value = ''
-  try { selected.value = await api.feedbackDetail(id); reply.value = '' }
-  catch (cause) { selected.value = undefined; error.value = errorMessage(cause) }
+  detailLoading.value = true
+  try {
+    const result = await api.feedbackDetail(id)
+    if (alive && current === detailRequest && detailId.value === id) selected.value = result
+  } catch (cause) {
+    if (alive && current === detailRequest && detailId.value === id) { selected.value = undefined; error.value = errorMessage(cause) }
+  } finally { if (alive && current === detailRequest) detailLoading.value = false }
 }
-watch(detailId, (id) => { selected.value = undefined; if (id) void openDetail(id) }, { immediate: true })
+watch(detailId, (id) => {
+  detailRequest++; selected.value = undefined; detailLoading.value = false; reply.value = ''; error.value = ''
+  if (id) void openDetail(id)
+}, { immediate: true })
 watch(selected, async (value) => {
   if (!value) { detailDialog.value?.close(); return }
   await nextTick()
@@ -64,6 +83,7 @@ watch(selected, async (value) => {
   detailDialog.value?.focus({ preventScroll: true })
 })
 onBeforeUnmount(() => {
+  alive = false; detailRequest++; listRequest++; screenshotRequest++
   detailDialog.value?.close()
   if (detailOpener?.isConnected) detailOpener.focus({ preventScroll: true })
   if (screenshotPreview.value) URL.revokeObjectURL(screenshotPreview.value)
@@ -108,19 +128,26 @@ async function submit() {
   try {
     const screenshotDataUrl = await compressedScreenshot()
     const item = await api.createFeedback({ category: selectedCategory.value, description: description.value.trim(), ...diagnostics.value, ...(screenshotDataUrl ? { screenshotDataUrl } : {}) })
+    if (!alive) return
     description.value = ''; screenshotFile.value = undefined
     if (screenshotPreview.value) URL.revokeObjectURL(screenshotPreview.value)
     screenshotPreview.value = ''; sent.value = '反馈已提交，可在下方查看处理进度。'
-    await load(); await router.replace({ path: '/feedback', query: { id: String(item.id) } })
-  } catch (cause) { error.value = errorMessage(cause) }
-  finally { sending.value = false }
+    await load()
+    if (alive) await router.replace({ path: '/feedback', query: { id: String(item.id) } })
+  } catch (cause) { if (alive) error.value = errorMessage(cause) }
+  finally { if (alive) sending.value = false }
 }
 async function submitReply() {
   if (!selected.value || !reply.value.trim() || sendingReply.value) return
+  const id = selected.value.feedback.id, current = detailRequest, body = reply.value.trim()
   sendingReply.value = true; error.value = ''
-  try { await api.replyToFeedback(selected.value.feedback.id, reply.value.trim()); reply.value = ''; await openDetail(selected.value.feedback.id); await load() }
-  catch (cause) { error.value = errorMessage(cause) }
-  finally { sendingReply.value = false }
+  try {
+    await api.replyToFeedback(id, body)
+    if (!alive) return
+    if (current === detailRequest && detailId.value === id) { reply.value = ''; await openDetail(id) }
+    if (alive) await load()
+  } catch (cause) { if (alive && current === detailRequest && detailId.value === id) error.value = errorMessage(cause) }
+  finally { if (alive) sendingReply.value = false }
 }
 async function loadScreenshot() {
   const id = selected.value?.feedback.id
@@ -166,6 +193,11 @@ function handleDetailKeys(event: KeyboardEvent) {
     <RouterLink to="/help" class="paper-panel feedback-help-entry"><span><strong>反馈与帮助中心</strong><small>先看看常见问题和操作说明，也许马上就能找到答案。</small></span><ArrowLeft :size="18" style="transform:rotate(180deg)" /></RouterLink>
     <p v-if="error" class="feedback-error" role="alert">{{ error }}</p>
     <p v-if="sent" class="feedback-success" role="status">{{ sent }}</p>
+    <div v-if="detailId && !selected" class="paper-panel p-4 mb-4">
+      <button type="button" class="text-link" @click="closeDetail"><ArrowLeft :size="16" />返回反馈列表</button>
+      <p v-if="detailLoading" role="status" aria-busy="true">正在读取这条反馈…</p>
+      <button v-else-if="error" type="button" class="button mt-3" @click="openDetail(detailId)">重新读取反馈</button>
+    </div>
     <section v-if="!detailId" class="paper-panel feedback-composer" aria-label="提交新反馈">
       <h2>说说你遇到的情况</h2>
       <label class="feedback-field"><span>反馈类别</span><AppSelect v-model="selectedCategory" class="input"><option v-for="key in (['DISPLAY_ISSUE','UPLOAD_FAILURE','PERMISSION_ISSUE','FEATURE_SUGGESTION'] as const)" :key="key" :value="key">{{ categoryLabels[key] }}</option></AppSelect></label>

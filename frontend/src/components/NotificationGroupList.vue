@@ -17,7 +17,7 @@ import EmptyState from './EmptyState.vue'
 const props = defineProps<{ category?: InteractionCategory; preview?: boolean }>()
 const emit = defineEmits<{ read: []; navigate: [] }>()
 const state = createNotificationGroupState(() => props.category)
-const { items, unread, loading, loaded, error, reading, hasMore } = state
+const { items, unread, loading, loaded, error, reading, hasMore, retryMore } = state
 const route = useRoute(), router = useRouter(), space = useSpaceStore(), auth = useAuthStore()
 const unreadState = useNotificationUnreadStore()
 const opening = ref(false)
@@ -52,7 +52,7 @@ async function open(item: Notification) {
       <span class="field-hint">打开具体内容后自动已读</span>
     </div>
     <p v-if="!preview" class="field-hint mb-4">同一记录当天的回应合并展示，展开可查看每条回应。</p>
-    <p v-if="error" class="error-text mb-4" role="alert">{{ error }} <button type="button" class="text-link" :disabled="loading || reading" @click="load(hasMore)">重试加载回应</button></p>
+    <p v-if="error" class="error-text mb-4" role="alert">{{ error }} <button type="button" class="text-link" :disabled="loading || reading" @click="load(retryMore)">重试加载回应</button></p>
     <p :aria-busy="loading" v-if="loading && !items.length" class="loading" role="status"><LoaderCircle :size="18" class="spinner" />正在取回回应…</p>
     <div v-if="items.length" class="paper-panel overflow-hidden">
       <NotificationGroupItem v-for="group in (preview ? items.slice(0, 3) : items)" :key="group.id" :group="group" :category="category" :busy="opening || reading" :preview="preview" @open="open" />

@@ -140,6 +140,33 @@ class MemoryGameIntegrationTest {
     assertThat(next.mySubmission().answers()).containsExactly("海边");
   }
 
+  @Test void editingAnswersAreOnlyAvailableToCurrentCreatorWhileEditable() throws Exception {
+    var id = create().game().id();
+    var editing = service.editing(circleId, id, owner.id);
+    assertThat(editing.items().getFirst().answer()).isEqualTo("海边");
+    assertThat(editing.items().getFirst().story()).isEqualTo("答案背后的故事");
+    assertThat(service.detail(circleId, id, owner.id, null).items().getFirst().answer()).isNull();
+    assertThat(service.detail(circleId, id, friend.id, null).items().getFirst().answer()).isNull();
+    expect(() -> service.editing(circleId, id, friend.id), HttpStatus.FORBIDDEN);
+    expect(() -> service.editing(circleId, id, outsider.id), HttpStatus.NOT_FOUND);
+    String path = "/api/circles/" + circleId + "/memory-games/" + id + "/editing";
+    mvc.perform(get(path).with(user(principal(owner)))).andExpect(status().isOk())
+      .andExpect(jsonPath("$.items[0].answer").value("海边"));
+    mvc.perform(get(path).with(user(principal(friend)))).andExpect(status().isForbidden());
+    service.submit(circleId, id, friend.id, new Submission(0L, List.of("山上")));
+    assertThat(service.detail(circleId, id, owner.id, null).game().canEdit()).isFalse();
+    expect(() -> service.editing(circleId, id, owner.id), HttpStatus.BAD_REQUEST);
+  }
+
+  @Test void editingAnswersRequireMembershipAndActiveCircle() {
+    var id = create().game().id();
+    circleRows.update(null, new UpdateWrapper<Circle>().eq("id", circleId).set("status", "ARCHIVED"));
+    expect(() -> service.editing(circleId, id, owner.id), HttpStatus.BAD_REQUEST);
+    circleRows.update(null, new UpdateWrapper<Circle>().eq("id", circleId).set("status", "ACTIVE"));
+    members.delete(new QueryWrapper<CircleMember>().eq("circle_id", circleId).eq("user_id", owner.id));
+    expect(() -> service.editing(circleId, id, owner.id), HttpStatus.NOT_FOUND);
+  }
+
   @Test void revealRequiresDeadlineCreatorConfirmationAndScoresPersistently() {
     var id = create().game().id();
     service.submit(circleId, id, friend.id, new Submission(0L, List.of(" 海边 ")));

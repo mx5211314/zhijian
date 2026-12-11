@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import AppSelect from '../components/AppSelect.vue'
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { ArrowLeft, Archive, Bell, Check, Download, LoaderCircle, LockKeyhole, ShieldCheck, Trash2, UserPlus } from '@lucide/vue'
 import { useRouter } from 'vue-router'
 import { api, errorMessage } from '../lib/api'
@@ -21,22 +21,30 @@ const username = ref(''), deleteUsername = ref(''), password = ref(''), confirmS
 const exportReceipt = ref(''), busy = ref(false), loading = ref(true), error = ref(''), message = ref('')
 const circlesNeedTransfer = computed(() => circles.value.filter(circle => circle.otherMembers > 0))
 const deletable = computed(() => !!settings.value && circlesNeedTransfer.value.length === 0 && settings.value.state !== 'DELETED')
+const recordsLoading = ref(false)
+let alive = true, loadRequest = 0, recordRequest = 0
+onBeforeUnmount(() => { alive = false; loadRequest++; recordRequest++ })
 
 onMounted(() => void load())
 async function load() {
-  loading.value = true; error.value = ''
+  const current = ++loadRequest, recordsCurrent = ++recordRequest, scope = recordFilter.value
+  loading.value = true; recordsLoading.value = false; error.value = ''
   try {
-    settings.value = await api.preservationSettings()
+    const settingsResult = await api.preservationSettings()
+    if (!alive || current !== loadRequest) return
+    settings.value = settingsResult
     accountRestricted.value = settings.value.state !== 'ACTIVE'
     if (settings.value.state !== 'ACTIVE') return
     const [c, own, incoming, n, page] = await Promise.all([
       api.preservationCircles(), api.preservationContacts(),
-      api.preservationContactRequests(), api.preservationNotices(), api.preservationRecords(recordFilter.value),
+      api.preservationContactRequests(), api.preservationNotices(), api.preservationRecords(scope),
     ])
+    if (!alive || current !== loadRequest) return
     circles.value = c; contacts.value = own; requests.value = incoming
     notices.value = n.items; noticeCursor.value = n.nextCursor ?? undefined
-    records.value = page.items; recordCursor.value = page.nextCursor ?? undefined
-  } catch (cause) { error.value = errorMessage(cause) } finally { loading.value = false }
+    if (recordsCurrent === recordRequest && scope === recordFilter.value) { records.value = page.items; recordCursor.value = page.nextCursor ?? undefined }
+  } catch (cause) { if (alive && current === loadRequest) error.value = errorMessage(cause) }
+  finally { if (alive && current === loadRequest) loading.value = false }
 }
 async function saveSettings() {
   if (!settings.value || busy.value) return
@@ -51,18 +59,31 @@ async function saveSettings() {
   } catch (cause) { const reason = errorMessage(cause); await load(); error.value = reason } finally { busy.value = false }
 }
 async function loadMoreRecords() {
-  if (!recordCursor.value || busy.value) return
-  busy.value = true
-  try { const page = await api.preservationRecords(recordFilter.value, recordCursor.value); records.value.push(...page.items); recordCursor.value = page.nextCursor ?? undefined }
-  catch (cause) { error.value = errorMessage(cause) } finally { busy.value = false }
+  if (!recordCursor.value || busy.value || recordsLoading.value) return
+  const current = ++recordRequest, scope = recordFilter.value
+  recordsLoading.value = true; error.value = ''
+  try {
+    const page = await api.preservationRecords(scope, recordCursor.value)
+    if (!alive || current !== recordRequest || scope !== recordFilter.value) return
+    records.value = [...new Map([...records.value, ...page.items].map(row => [row.id, row])).values()]
+    recordCursor.value = page.nextCursor ?? undefined
+  } catch (cause) { if (alive && current === recordRequest) error.value = errorMessage(cause) }
+  finally { if (alive && current === recordRequest) recordsLoading.value = false }
 }
 async function switchFilter(value: 'all' | 'saved') {
+  if (busy.value) return
+  const current = ++recordRequest
   recordFilter.value = value; recordCursor.value = undefined; records.value = []
-  try { const page = await api.preservationRecords(value); records.value = page.items; recordCursor.value = page.nextCursor ?? undefined }
-  catch (cause) { error.value = errorMessage(cause) }
+  recordsLoading.value = true; error.value = ''
+  try {
+    const page = await api.preservationRecords(value)
+    if (!alive || current !== recordRequest || value !== recordFilter.value) return
+    records.value = page.items; recordCursor.value = page.nextCursor ?? undefined
+  } catch (cause) { if (alive && current === recordRequest) error.value = errorMessage(cause) }
+  finally { if (alive && current === recordRequest) recordsLoading.value = false }
 }
 async function toggleRecord(record: PreservationRecord) {
-  if (busy.value) return
+  if (busy.value || recordsLoading.value) return
   busy.value = true
   try { const updated = await api.savePreservationRecord(record.id, !record.saved); Object.assign(record, updated); if (recordFilter.value === 'saved' && !updated.saved) records.value = records.value.filter(item => item.id !== record.id) }
   catch (cause) { error.value = errorMessage(cause) } finally { busy.value = false }
@@ -178,10 +199,11 @@ async function leaveSession() {
       </section>
       <section v-if="settings.state === 'ACTIVE'" class="paper-panel preservation-panel" aria-labelledby="preserved-records">
         <div class="preservation-title"><span class="preservation-icon"><Archive :size="21" /></span><div><h2 id="preserved-records">长期保存的记录</h2><p>标记只阻止自动清理，不会公开记录或授予额外读取权限。</p></div></div>
-        <div class="preservation-tabs"><button class="button" :aria-pressed="recordFilter === 'all'" @click="switchFilter('all')">本人可读记录</button><button class="button" :aria-pressed="recordFilter === 'saved'" @click="switchFilter('saved')">已标记保存</button></div>
-        <p v-if="!records.length" class="preservation-muted">{{ recordFilter === 'saved' ? '还没有标记保存的记录。' : '暂时没有可显示的本人记录。' }}</p>
+        <div class="preservation-tabs"><button class="button" :disabled="busy" :aria-pressed="recordFilter === 'all'" @click="switchFilter('all')">本人可读记录</button><button class="button" :disabled="busy" :aria-pressed="recordFilter === 'saved'" @click="switchFilter('saved')">已标记保存</button></div>
+        <p v-if="recordsLoading" class="preservation-muted" role="status" aria-busy="true">正在读取当前范围的记录…</p>
+        <p v-else-if="!records.length && !error" class="preservation-muted">{{ recordFilter === 'saved' ? '还没有标记保存的记录。' : '暂时没有可显示的本人记录。' }}</p>
         <article v-for="record in records" :key="record.id" class="preservation-record"><div><strong>{{ record.title || '未命名记录' }}</strong><p>{{ record.preview }}</p><small>{{ record.circleName }} · {{ fullDate(record.updatedAt) }}</small></div><button class="button" :aria-pressed="record.saved" @click="toggleRecord(record)">{{ record.saved ? '取消保护标记' : '标记长期保存' }}</button></article>
-        <button v-if="recordCursor" class="button" :disabled="busy" @click="loadMoreRecords">继续加载</button>
+        <button v-if="recordCursor" class="button" :disabled="busy || recordsLoading" @click="loadMoreRecords">继续加载</button>
       </section>
       <section v-if="settings.state === 'ACTIVE'" class="paper-panel preservation-panel" aria-labelledby="circle-archives">
         <div class="preservation-title"><span class="preservation-icon"><Archive :size="21" /></span><div><h2 id="circle-archives">圈子只读档案</h2><p>由圈主归档，当前圈友可回看。恢复后可继续记录。</p></div></div>

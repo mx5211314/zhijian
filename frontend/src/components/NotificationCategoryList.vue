@@ -30,7 +30,7 @@ const emit = defineEmits<{ read: [] }>()
 const router = useRouter(), route = useRoute(),
   space = useSpaceStore()
 const unreadStore = useNotificationUnreadStore()
-const { items, cursor, unread, loading, loaded, reading, error, load, read } =
+const { items, cursor, unread, loading, loaded, reading, error, retryMore, load, read } =
   useNotificationCategory(toRef(props, 'category'))
 const opening = ref(false)
 let active = true
@@ -126,7 +126,7 @@ async function readAll() {
         type="button"
         class="text-link"
         :disabled="loading || reading"
-        @click="load(!!items.length && !!cursor)"
+        @click="load(retryMore)"
       >
         重新加载通知
       </button>

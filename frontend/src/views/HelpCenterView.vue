@@ -37,19 +37,26 @@ async function load() {
   error.value = ''
   article.value = undefined
   try {
-    if (slug.value) article.value = await helpApi.detail(slug.value, controller.signal)
-    else
-      items.value = await helpApi.list(
+    if (slug.value) {
+      const next = await helpApi.detail(slug.value, controller.signal)
+      if (request === version) article.value = next
+    } else {
+      const next = await helpApi.list(
         { query: query.value.trim(), kind: kind.value, category: category.value },
         controller.signal,
       )
+      if (request === version) items.value = next
+    }
   } catch (cause) {
     if (request === version && !axios.isCancel(cause)) error.value = errorMessage(cause)
   } finally {
     if (request === version) loading.value = false
   }
 }
-watch(slug, () => void load(), { immediate: true })
+watch([slug, () => route.query.query], () => {
+  query.value = typeof route.query.query === 'string' ? route.query.query.slice(0, 100) : ''
+  void load()
+}, { immediate: true })
 watch([kind, category], () => {
   if (!slug.value) void load()
 })
@@ -57,12 +64,14 @@ onBeforeUnmount(() => {
   version++
   controller?.abort()
 })
-function search() {
-  void router.replace({
+async function search() {
+  const next = query.value.trim().slice(0, 100)
+  const current = typeof route.query.query === 'string' ? route.query.query : ''
+  if (!slug.value && next === current) { void load(); return }
+  await router.replace({
     path: '/help',
-    query: query.value.trim() ? { query: query.value.trim() } : {},
+    query: next ? { query: next } : {},
   })
-  void load()
 }
 </script>
 <template>

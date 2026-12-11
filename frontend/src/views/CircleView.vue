@@ -676,7 +676,7 @@ function deleted(postId: number) {
             <span class="circle-visibility"><LockKeyhole :size="12" aria-hidden="true" />{{ circle.status === 'ARCHIVED' ? '已归档' : '私密圈子' }}</span>
           </div>
         <div v-if="isManager" class="circle-heading-actions">
-          <RouterLink v-if="isManager && tab !== 'all'" :to="'/circles/' + circle.id + '/requests'" class="button button-small">入圈申请<span v-if="circle.pendingJoinCount" class="join-count">{{ circle.pendingJoinCount }}</span></RouterLink>
+          <RouterLink :to="'/circles/' + circle.id + '/requests'" class="button button-small">入圈申请<span v-if="circle.pendingJoinCount" class="join-count">{{ circle.pendingJoinCount }}</span></RouterLink>
             <details
               v-if="isManager"
               :ref="managerMenu.bind"
@@ -1090,7 +1090,10 @@ function deleted(postId: number) {
   .circle-reading-header .circle-cover { height: 48px; }
   .circle-reading-header.circle-custom-cover .circle-cover { height: 128px; }
   .circle-reading-header .circle-about { padding: 8px 12px; }
+  .circle-title-row { flex-wrap: wrap; row-gap: 8px; }
+  .circle-title-copy { flex-basis: 100%; }
   .circle-title-copy h1 { font-size: 20px; }
+  .circle-heading-actions { margin-left: 0; justify-content: flex-start; }
   .circle-home-records .circle-primary-tabs { gap: 4px !important; }
 }
 </style>

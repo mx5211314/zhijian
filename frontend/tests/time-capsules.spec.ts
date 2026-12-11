@@ -3,7 +3,6 @@ import { randomUUID } from 'node:crypto'
 import { resolve } from 'node:path'
 import { capsuleTomorrow, type Capsule, type CapsuleInput, type CapsuleNotice } from '../src/lib/capsules'
 
-const baseURL = 'http://127.0.0.1:5193'
 async function write(request: APIRequestContext, method: 'post' | 'put' | 'delete', path: string, data?: unknown) {
   const csrf = await (await request.get('/api/auth/csrf')).json()
   return request[method](path, { headers: { [csrf.headerName]: csrf.token }, data })
@@ -12,7 +11,7 @@ async function login(request: APIRequestContext, username = 'demo') {
   await expect(await write(request, 'post', '/api/auth/login', { username, password: 'Between2026!' })).toBeOK()
 }
 async function friend(browser: Browser, username = 'xiaolin') {
-  const context = await browser.newContext({ baseURL })
+  const context = await browser.newContext({ baseURL: test.info().project.use.baseURL })
   await login(context.request, username)
   return context
 }
@@ -48,7 +47,7 @@ async function noOverflow(page: Page) {
 }
 
 test.beforeEach(async ({ page, baseURL: current }) => {
-  expect(current).toBe(baseURL)
+  expect(['http://127.0.0.1:5193', 'http://127.0.0.1:5217']).toContain(current)
   expect((await (await page.request.get('/api/auth/config')).json()).demo).toBe(true)
   await login(page.request)
 })

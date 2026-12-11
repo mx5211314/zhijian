@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useAttrs, watch } from 'vue'
 import { ImageOff, RotateCw } from '@lucide/vue'
 import { imageSources, imageVariant } from '../lib/image-delivery'
 defineOptions({ inheritAttrs: false })
@@ -11,27 +11,58 @@ const props = withDefaults(
     height?: number
     sizes?: string
     priority?: boolean
+    original?: boolean
     fallback?: 'photo' | 'cover' | 'quiet'
     retryOnParent?: boolean
   }>(),
   { sizes: '(max-width: 639px) 50vw, (max-width: 1023px) 33vw, 320px', priority: false },
 )
 const emit = defineEmits<{ load: [event: Event]; error: [event: Event] }>()
-const sources = computed(() => imageSources(props.src, props.width))
+const attrs = useAttrs()
+// 布局属性保留在占位容器；图片策略和拖动属性必须作用于真实 img。
+const imageAttributes = () =>
+  Object.fromEntries(
+    Object.entries(attrs).filter(([key]) =>
+      ['referrerpolicy', 'crossorigin', 'draggable'].includes(key.toLowerCase()),
+    ),
+  )
+const usingOriginal = ref(false)
+const source = computed(() =>
+  props.original || usingOriginal.value ? props.src : imageVariant(props.src),
+)
+const sources = computed(() =>
+  props.original || usingOriginal.value ? undefined : imageSources(props.src, props.width),
+)
 const state = ref<'loading' | 'ready' | 'error'>('loading')
 const revision = ref(0)
 const root = ref<HTMLElement>()
+const photo = ref<HTMLImageElement>()
 let parentControl: HTMLElement | null = null
+function current(event: Event) {
+  return (
+    event.target === photo.value && photo.value?.dataset.imageRevision === String(revision.value)
+  )
+}
 function loaded(event: Event) {
+  if (!current(event)) return
   state.value = 'ready'
   emit('load', event)
 }
 function failed(event: Event) {
+  if (!current(event)) return
+  // 缩略图可能尚未生成或未随更新发布；原地址仍走相同鉴权，只补试一次。
+  if (source.value !== props.src && !usingOriginal.value) {
+    usingOriginal.value = true
+    state.value = 'loading'
+    revision.value++
+    return
+  }
   state.value = 'error'
   emit('error', event)
 }
 function retry() {
   state.value = 'loading'
+  usingOriginal.value = false
   revision.value++
 }
 function retryFromParent(event: Event) {
@@ -56,11 +87,13 @@ function bindParent() {
   parentControl?.addEventListener('click', retryFromParent, true)
 }
 watch(
-  () => [props.src, props.width],
+  () => [props.src, props.width, props.original],
   () => {
     state.value = 'loading'
+    usingOriginal.value = false
     revision.value++
   },
+  { flush: 'sync' },
 )
 watch(
   () => [props.retryOnParent, props.fallback],
@@ -84,8 +117,11 @@ onBeforeUnmount(() => parentControl?.removeEventListener('click', retryFromParen
   >
     <img
       :key="revision"
+      ref="photo"
+      v-bind="imageAttributes()"
       class="responsive-image-content"
-      :src="imageVariant(src)"
+      :data-image-revision="revision"
+      :src="source"
       :srcset="sources"
       :sizes="sources ? sizes : undefined"
       :alt="alt"
@@ -128,8 +164,11 @@ onBeforeUnmount(() => parentControl?.removeEventListener('click', retryFromParen
   </span>
   <img
     v-else
+    :key="revision"
+    ref="photo"
     v-bind="$attrs"
-    :src="imageVariant(src)"
+    :data-image-revision="revision"
+    :src="source"
     :srcset="sources"
     :sizes="sources ? sizes : undefined"
     :alt="alt"

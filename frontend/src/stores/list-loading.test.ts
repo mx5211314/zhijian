@@ -20,6 +20,28 @@ beforeEach(() => {
   api.archivedCirclesPage.mockResolvedValue({ items: [] })
 })
 describe('分页列表的独立加载与并发已读', () => {
+  it('归档列表的首屏和分页失败分别重试，退出后清除重试状态', async () => {
+    const space = useSpaceStore()
+    api.archivedCirclesPage.mockResolvedValueOnce({ items: [{ id: 10 }], nextCursor: 'page-2' })
+    await space.loadArchived()
+    api.archivedCirclesPage.mockRejectedValueOnce(new Error('刷新失败'))
+    await expect(space.loadArchived()).rejects.toThrow('刷新失败')
+    expect(space.archivedRetryMore).toBe(false)
+    api.archivedCirclesPage.mockResolvedValueOnce({ items: [{ id: 12 }], nextCursor: 'new-page-2' })
+    await space.loadArchived(space.archivedRetryMore)
+    expect(api.archivedCirclesPage).toHaveBeenLastCalledWith(undefined, expect.any(AbortSignal))
+    expect(space.archivedCircles.map(item => item.id)).toEqual([12])
+    api.archivedCirclesPage.mockRejectedValueOnce(new Error('续页失败'))
+    await expect(space.loadArchived(true)).rejects.toThrow('续页失败')
+    expect(space.archivedRetryMore).toBe(true)
+    api.archivedCirclesPage.mockResolvedValueOnce({ items: [{ id: 11 }] })
+    await space.loadArchived(space.archivedRetryMore)
+    expect(api.archivedCirclesPage).toHaveBeenLastCalledWith('new-page-2', expect.any(AbortSignal))
+    expect(space.archivedCircles.map(item => item.id)).toEqual([12, 11])
+    space.reset()
+    expect(space.archivedRetryMore).toBe(false)
+  })
+
   it('后续页使用服务端总数，不能重复扣减首屏已读', async () => {
     const space = useSpaceStore()
     api.notificationsPage.mockResolvedValueOnce({ items: [notice(9), notice(8)], nextCursor: 8, unreadCount: 4 })

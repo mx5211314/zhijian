@@ -43,6 +43,26 @@ beforeEach(() => {
 })
 afterEach(() => scopes.splice(0).forEach((scope) => scope.stop()))
 describe('通知分类独立分页', () => {
+  it('保留失败读取的方式，刷新重试不误用旧游标', async () => {
+    mocks.page.mockResolvedValueOnce(page([30], 30))
+    const state = mount('activities')
+    await flush()
+    mocks.page.mockRejectedValueOnce(new Error('首屏刷新失败'))
+    await state.load()
+    expect(state.retryMore.value).toBe(false)
+    mocks.page.mockResolvedValueOnce(page([35], 35))
+    await state.load(state.retryMore.value)
+    expect(mocks.page).toHaveBeenLastCalledWith('activities', undefined, expect.any(AbortSignal))
+    expect(state.items.value.map(item => item.id)).toEqual([35])
+    mocks.page.mockRejectedValueOnce(new Error('分页失败'))
+    await state.load(true)
+    expect(state.retryMore.value).toBe(true)
+    mocks.page.mockResolvedValueOnce(page([34]))
+    await state.load(state.retryMore.value)
+    expect(mocks.page).toHaveBeenLastCalledWith('activities', 35, expect.any(AbortSignal))
+    expect(state.items.value.map(item => item.id)).toEqual([35, 34])
+  })
+
   it('切换分类清空旧结果，迟到响应不覆盖新分类', async () => {
     const old = deferred<CategoryPage>()
     mocks.page.mockReturnValueOnce(old.promise).mockResolvedValueOnce(page([2]))

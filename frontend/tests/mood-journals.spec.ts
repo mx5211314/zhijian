@@ -32,6 +32,7 @@ function today() {
 test('个人入口、默认私密、逐字段分享、圈内浏览与撤回', async ({ page, browser, baseURL }) => {
   await signIn(page.request)
   await page.goto('/profile')
+  await page.locator('.profile-tools-compact > summary').click()
   await page.getByRole('link', { name: /心情与生活手记/ }).click()
   await expect(page.getByRole('heading', { name: '心情与生活手记', exact: true })).toBeVisible()
   const editor = page.locator('.mood-editor')

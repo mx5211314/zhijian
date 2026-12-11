@@ -23,14 +23,16 @@ const space = useSpaceStore(),
   busy = ref<number>()
 const confirmation = useConfirmationStore()
 let request = 0
+let active = true
+const deletedDraftIds = new Set<number>()
 async function load() {
-  if (props.localOnly || !navigator.onLine) return
+  if (!active || props.localOnly || !navigator.onLine) return
   const serial = ++request
   loading.value = true
   error.value = ''
   try {
     const data = await api.drafts()
-    if (serial === request) drafts.value = recentDrafts(data)
+    if (serial === request) drafts.value = recentDrafts(data.filter(item => !deletedDraftIds.has(item.id)))
   } catch (e) {
     if (serial === request) error.value = errorMessage(e)
   } finally {
@@ -50,21 +52,24 @@ function revisionChanged(event: StorageEvent) {
 window.addEventListener('storage', revisionChanged)
 window.addEventListener('online', load)
 onBeforeUnmount(() => {
+  active = false
   request++
   window.removeEventListener('storage', revisionChanged)
   window.removeEventListener('online', load)
 })
 async function open(draft: Draft) {
   const report = reportFailure.capture()
-  if (busy.value !== undefined || loading.value) return false
+  if (!active || busy.value !== undefined || loading.value) return false
   busy.value = draft.id
   try {
-    space.openDraft(await api.draft(draft.id))
+    const latest = await api.draft(draft.id)
+    if (!active) return false
+    space.openDraft(latest)
     reportFailure.clear('重试打开草稿')
   } catch (e) {
     report(e, () => open(drafts.value.find(item => item.id === draft.id) ?? draft), '重试打开草稿')
   } finally {
-    busy.value = undefined
+    if (active) busy.value = undefined
   }
 }
 async function publish(draft: Draft) {
@@ -73,7 +78,7 @@ async function publish(draft: Draft) {
 }
 async function remove(draft: Draft) {
   const report = reportFailure.capture()
-  if (busy.value !== undefined || loading.value) return false
+  if (!active || busy.value !== undefined || loading.value) return false
   if (
     !(await confirmation.ask({
       title: '删除这份草稿？',
@@ -83,17 +88,25 @@ async function remove(draft: Draft) {
     }))
   )
     return false
-  if (busy.value !== undefined || loading.value) return false
+  if (!active || busy.value !== undefined || loading.value) return false
+  const current = drafts.value.find(item => item.id === draft.id)
+  if (!current) return false
+  if (current.revision !== draft.revision) {
+    space.message('草稿已更新，请查看最新内容后重新确认删除。')
+    return false
+  }
   busy.value = draft.id
   try {
     await api.deleteDraft(draft.id, draft.revision)
+    if (!active) return false
+    deletedDraftIds.add(draft.id)
     drafts.value = drafts.value.filter((item) => item.id !== draft.id)
     space.message('草稿已删除')
     reportFailure.clear('重试删除草稿')
   } catch (e) {
     report(e, () => remove(drafts.value.find(item => item.id === draft.id) ?? draft), '重试删除草稿')
   } finally {
-    busy.value = undefined
+    if (active) busy.value = undefined
   }
 }
 </script>

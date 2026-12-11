@@ -34,6 +34,7 @@ onBeforeUnmount(() => {
   serial++
 })
 async function load(more = false) {
+  if (!active || busy.value !== undefined || (more && loading.value)) return
   const request = ++serial
   loading.value = true
   error.value = ''
@@ -79,15 +80,14 @@ async function restore(item: TrashItem) {
   itemErrors.value[item.id] = ''
   try {
     await recordProtection.restoreDeleted(item.targetType, item.targetId)
+    if (!active) return
     items.value = items.value.filter((row) => row.id !== item.id)
     await space.changed()
-    await load()
-    space.message('已恢复，回到原来的记录位置。')
+    if (active) space.message('已恢复，回到原来的记录位置。')
   } catch (cause) {
-    itemErrors.value[item.id] = errorMessage(cause)
+    if (active) itemErrors.value[item.id] = errorMessage(cause)
   } finally {
-    busy.value = undefined
-    action.value = undefined
+    if (active) { busy.value = undefined; action.value = undefined }
   }
 }
 async function purge(item: TrashItem) {
@@ -116,15 +116,14 @@ async function purge(item: TrashItem) {
   itemErrors.value[item.id] = ''
   try {
     await recordProtection.purgeDeleted(item.targetType, item.targetId, item.id)
+    if (!active) return
     items.value = items.value.filter((row) => row.id !== item.id)
     await space.changed()
-    if (active) await load()
-    space.message('已永久删除，无法恢复。')
+    if (active) space.message('已永久删除，无法恢复。')
   } catch (cause) {
-    itemErrors.value[item.id] = errorMessage(cause)
+    if (active) itemErrors.value[item.id] = errorMessage(cause)
   } finally {
-    busy.value = undefined
-    action.value = undefined
+    if (active) { busy.value = undefined; action.value = undefined }
   }
 }
 watch(
@@ -222,7 +221,7 @@ watch(
         </p>
       </li>
     </ol>
-    <button v-if="cursor && !error" class="button w-full" :disabled="loading" @click="load(true)">
+    <button v-if="cursor && !error" class="button w-full" :disabled="loading || busy !== undefined" @click="load(true)">
       {{ loading ? '正在加载…' : '继续查看' }}
     </button>
   </section>

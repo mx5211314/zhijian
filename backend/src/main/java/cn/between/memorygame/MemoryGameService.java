@@ -176,6 +176,16 @@ public class MemoryGameService {
     );
   }
 
+  @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+  public Detail editing(Long circleId, Long id, Long userId) {
+    var game = readable(circleId, id, userId);
+    requireCreator(game, userId);
+    var view = gameView(game, userId);
+    if (!view.canEdit()) throw ApiException.bad("当前小游戏已经不能修改题目");
+    return new Detail(view, itemRows(id).stream().map(item -> itemView(item, userId, true)).toList(),
+      null, List.of(), null);
+  }
+
   @Transactional(isolation = Isolation.READ_COMMITTED)
   public Detail create(Long circleId, Long userId, MemoryGameInputs.Create input) {
     access.requireActive(circleId, userId);
@@ -356,7 +366,8 @@ public class MemoryGameService {
     return new GameView(game.id, game.circleId, userView(game.creatorId, userId), game.kind, game.title, game.prompt,
       game.revealAt.toInstant(ZoneOffset.UTC), status, game.revision,
       (long) itemRows(game.id).size(), game.revealedAt,
-      owner && !archived && game.revealedAt == null && now().isBefore(game.revealAt),
+      owner && !archived && game.revealedAt == null && now().isBefore(game.revealAt)
+        && submissions.selectCount(new QueryWrapper<MemoryGameSubmission>().eq("game_id", game.id)) == 0,
       !archived && game.revealedAt == null && now().isBefore(game.revealAt),
       owner && !archived && game.revealedAt == null && !now().isBefore(game.revealAt));
   }

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import ResponsiveImage from '../components/ResponsiveImage.vue'
-import { onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { isAxiosError } from 'axios'
 import { ArrowRight, LoaderCircle, LockKeyhole, Users } from '@lucide/vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -18,18 +18,29 @@ const invitation = ref<InvitePreview>(),
   error = ref(''),
   loading = ref(true),
   busy = ref(false)
-const token = String(route.params.token)
+const token = computed(() => String(route.params.token))
 const message = ref(''),
   completed = ref(false)
-onMounted(async () => {
+let request = 0
+async function load() {
+  const current = ++request, target = token.value
+  loading.value = true
+  invitation.value = undefined
+  error.value = ''
   try {
-    invitation.value = await api.invitation(token)
+    const result = await api.invitation(target)
+    if (current === request) invitation.value = result
   } catch (e) {
-    error.value = errorMessage(e)
+    if (current === request) error.value = errorMessage(e)
   } finally {
-    loading.value = false
+    if (current === request) loading.value = false
   }
-})
+}
+watch(token, () => {
+  message.value = ''; completed.value = false; busy.value = false
+  void load()
+}, { immediate: true })
+onBeforeUnmount(() => request++)
 async function join() {
   if (busy.value || completed.value || !invitation.value) return
   if (!message.value.trim()) {
@@ -38,11 +49,14 @@ async function join() {
   }
   busy.value = true
   error.value = ''
+  const current = request, target = token.value
   try {
-    const result = await api.accept(token, message.value.trim())
+    const result = await api.accept(target, message.value.trim())
+    if (current !== request) return
     completed.value = true
     invitation.value = undefined
     await space.changed()
+    if (current !== request) return
     await router.replace(
       result.currentMember ? '/circles/' + result.circleId : '/join-requests?request=' + result.id,
     )
@@ -50,12 +64,13 @@ async function join() {
       result.currentMember ? '你已经在圈子里了。' : '申请已提交，等待圈主或管理员确认。',
     )
   } catch (e) {
+    if (current !== request) return
     if (isAxiosError(e) && e.response?.status === 410) invitation.value = undefined
     error.value = completed.value
       ? '申请已经提交，请从“我的入圈申请”查看进度，不用再次申请。'
       : errorMessage(e)
   } finally {
-    busy.value = false
+    if (current === request) busy.value = false
   }
 }
 </script>
@@ -86,7 +101,7 @@ async function join() {
             class="button button-primary w-full"
             >查看我的申请<ArrowRight :size="14"
           /></RouterLink>
-          <RegisterForm v-else-if="!auth.user" :token="token" />
+          <RegisterForm v-else-if="!auth.user" :key="token" :token="token" />
           <form :aria-busy="busy" v-else @submit.prevent="join">
             <p class="text-[12px] mt-5 text-[#5d784b]">
               以 {{ auth.user.displayName }} 的身份提交申请
@@ -123,6 +138,7 @@ async function join() {
           </p></template
         >
         <p v-if="error" role="alert" class="error-text mt-4">{{ error }}</p>
+        <button v-if="error && !invitation && !completed" type="button" class="button mt-5" :disabled="loading" @click="load">重新读取邀请</button>
         <RouterLink v-if="completed" to="/join-requests" class="button mt-5"
           >我的入圈申请</RouterLink
         >

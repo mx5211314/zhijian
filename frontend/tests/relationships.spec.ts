@@ -28,6 +28,7 @@ async function noOverflow(page: Page) {
 test('个人入口、新建初识、共同经历和朋友偏好、回忆列表、编辑及删除', async ({ page }) => {
   await login(page.request)
   await page.goto('/profile')
+  await page.locator('.profile-tools-compact > summary').click()
   await page.locator('main').getByRole('link', { name: /关系档案/ }).click()
   await expect(page.getByRole('heading', { name: '关系档案', exact: true })).toBeVisible()
   await page.getByRole('button', { name: '新建朋友档案' }).click()

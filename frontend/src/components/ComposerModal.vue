@@ -76,6 +76,7 @@ const reviewPrivacy = ref(false)
 const reviewDate = ref(false)
 const reviewOrder = ref(false)
 const confirmedPhotoSignature = ref('')
+let photoReviewRequest = 0
 const seenPhotoFingerprints = new Set<string>()
 watch(
   scope,
@@ -172,13 +173,24 @@ const photoReviewConfirmed = computed(
       reviewOrder.value),
 )
 watch(photoReviewSignature, () => {
+  ++photoReviewRequest
   reviewPrivacy.value = reviewDate.value = reviewOrder.value = false
   confirmedPhotoSignature.value = ''
 })
 function confirmPhotoReview() {
   if (!reviewPrivacy.value || !reviewDate.value || !reviewOrder.value) return
-  confirmedPhotoSignature.value = photoReviewSignature.value
-  void writing.confirmPhotoReview(confirmedPhotoSignature.value).catch((cause) => {
+  error.value = ''
+  const generation = editorGeneration
+  const request = ++photoReviewRequest
+  const signature = photoReviewSignature.value
+  confirmedPhotoSignature.value = signature
+  void writing.confirmPhotoReview(signature).catch((cause) => {
+    if (
+      !currentEditor(generation) ||
+      request !== photoReviewRequest ||
+      signature !== photoReviewSignature.value
+    )
+      return
     confirmedPhotoSignature.value = ''
     error.value = errorMessage(cause)
   })
@@ -510,9 +522,11 @@ async function upload(event: Event) {
           failures.push(`已跳过完全相同的照片：${file.name}`)
           continue
         }
-        if (inspected.fingerprint) batchFingerprints.add(inspected.fingerprint)
         await writing.addPhoto(file, inspected.captureDate, inspected.fingerprint, inspected)
-        if (inspected.fingerprint) seenPhotoFingerprints.add(inspected.fingerprint)
+        if (inspected.fingerprint) {
+          batchFingerprints.add(inspected.fingerprint)
+          seenPhotoFingerprints.add(inspected.fingerprint)
+        }
       } catch (cause) {
         if (!currentEditor(generation)) return
         failures.push(`无法导入「${file.name}」：${errorMessage(cause)}`)

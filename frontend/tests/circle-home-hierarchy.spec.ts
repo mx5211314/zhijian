@@ -59,6 +59,32 @@ async function stub(page: Page, options: { role?: Circle['myRole']; empty?: bool
   return group
 }
 
+for (const role of ['OWNER', 'ADMIN', 'MEMBER'] as const) {
+  test(role + ' 有活动但无待审时仍按权限显示固定申请入口', async ({ page }) => {
+    await stub(page, { role, group: { ownerId: role === 'OWNER' ? user.id : 99, pendingJoinCount: 0 } })
+    await page.goto('/circles/1', { waitUntil: 'domcontentloaded' })
+    const entry = page.locator('.circle-heading-actions').getByRole('link', { name: /^入圈申请/ })
+    await expect(entry).toHaveCount(role === 'MEMBER' ? 0 : 1)
+    if (role === 'MEMBER') return
+    for (const width of [320, 390, 430, 1440]) {
+      await page.setViewportSize({ width, height: 820 })
+      await expect(entry).toBeVisible()
+      await expect(entry).toHaveAttribute('href', '/circles/1/requests')
+      const box = (await entry.boundingBox())!
+      expect(box.width).toBeGreaterThanOrEqual(44)
+      expect(box.height).toBeGreaterThanOrEqual(44)
+      const title = await page.getByRole('heading', { level: 1, name: circle.name }).evaluate(element => ({
+        height: element.getBoundingClientRect().height,
+        lineHeight: parseFloat(getComputedStyle(element).lineHeight),
+      }))
+      expect(title.height).toBeLessThanOrEqual(title.lineHeight + 1)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true)
+    }
+    await entry.click()
+    await expect(page).toHaveURL('/circles/1/requests')
+  })
+}
+
 test('安静圈子四档宽度首屏读到记录正文，排序及主要入口可触摸', async ({ page }, info) => {
   await stub(page, { empty: true, posts: [post] })
   await page.goto('/circles/1', { waitUntil: 'domcontentloaded' })

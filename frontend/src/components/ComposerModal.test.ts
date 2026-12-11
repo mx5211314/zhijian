@@ -89,6 +89,7 @@ type State = {
   reviewDate: Ref<boolean>
   reviewOrder: Ref<boolean>
   confirmPhotoReview: () => void
+  photoReviewConfirmed: Ref<boolean>
 }
 const renderer = createRenderer<object, object>({
   patchProp: () => {},
@@ -191,6 +192,48 @@ afterEach(() => {
 })
 
 describe('写作请求跨草稿会话隔离', () => {
+  it('云端发布成功但本机清理失败时保留会话，同一个幂等键可继续确认', async () => {
+    const { state, space, open } = setup()
+    vi.spyOn(space, 'changed').mockResolvedValue(undefined)
+    await open(draft(1))
+    mocks.publishDraft.mockResolvedValue({ id: 91 })
+    mocks.removeLocalDraft.mockRejectedValueOnce(new Error('本机清理被中断'))
+
+    await state.publish()
+
+    expect(state.error.value).toBe('本机清理被中断')
+    expect(space.composer).toBe(true)
+    expect(state.writing.local.value?.pendingPublish).toMatchObject({ draftId: 1, revision: 0 })
+    const pending = { ...state.writing.local.value!.pendingPublish! }
+    expect(mocks.publishDraft).toHaveBeenCalledWith(1, 0, pending.key)
+
+    await state.publish()
+
+    expect(mocks.publishDraft.mock.calls).toEqual([
+      [1, 0, pending.key],
+      [1, 0, pending.key],
+    ])
+    expect(mocks.removeLocalDraft).toHaveBeenCalledTimes(2)
+    expect(state.writing.local.value).toBeUndefined()
+    expect(space.composer).toBe(false)
+  })
+
+  it('旧草稿清理完成不能清空期间打开的新草稿', async () => {
+    const { state, open } = setup()
+    await open(draft(1))
+    const removed = deferred<void>()
+    mocks.removeLocalDraft.mockImplementationOnce(() => removed.promise)
+    const clearing = state.writing.discard()
+    await settle()
+    await open(draft(2, '清理期间打开的新草稿'))
+    const currentId = state.writing.local.value!.id
+    removed.resolve()
+    await clearing
+    expect(state.writing.local.value?.id).toBe(currentId)
+    expect(state.writing.local.value?.remoteId).toBe(2)
+    expect(state.body.value).toBe('清理期间打开的新草稿')
+  })
+
   it('无圈子上下文的普通记录默认私密，无标题一次点击发布', async () => {
     const { state, space } = setup()
     vi.spyOn(space, 'changed').mockResolvedValue(undefined)
@@ -588,6 +631,85 @@ describe('写作请求跨草稿会话隔离', () => {
     expect(state.body.value).toBe('这份草稿的正文')
   })
 
+  it('恢复副本已暂存时，旧副本清理失败仍能继续编辑和保存', async () => {
+    const { state, space, open } = setup()
+    await open(draft(1))
+    state.body.value = '已经保存到本机的恢复内容'
+    await state.writing.flush()
+    const recovered = { ...state.writing.local.value!, id: 'recover-cleanup-failure' }
+    mocks.listLocalDrafts.mockResolvedValueOnce([recovered])
+    mocks.removeLocalDraft.mockRejectedValueOnce(new Error('本机草稿清理未完成，请重试。'))
+
+    space.openDraft({ ...draft(1), localDraftId: recovered.id })
+    await settle()
+
+    expect(state.ready.value).toBe(true)
+    expect(state.body.value).toBe('已经保存到本机的恢复内容')
+    expect(state.writing.local.value?.id).not.toBe(recovered.id)
+    state.body.value = '恢复完成后继续输入的内容'
+    await state.writing.flush()
+    expect((mocks.saveLocalDraft.mock.calls.at(-1)![0] as LocalDraft).content.body).toBe(
+      '恢复完成后继续输入的内容',
+    )
+  })
+
+  it('旧照片检查暂存失败不能覆盖新草稿的错误和检查状态', async () => {
+    const { state, open } = setup()
+    await open(draft(1))
+    const pending = deferred<void>()
+    vi.spyOn(state.writing, 'confirmPhotoReview').mockImplementationOnce(() => pending.promise)
+    state.reviewPrivacy.value = state.reviewDate.value = state.reviewOrder.value = true
+    state.confirmPhotoReview()
+    await open(draft(2, '新打开的草稿'))
+
+    pending.reject(new Error('上一份草稿的存储失败'))
+    await settle()
+
+    expect(state.error.value).toBe('')
+    expect(state.ready.value).toBe(true)
+    expect(state.body.value).toBe('新打开的草稿')
+  })
+
+  it('同一草稿再次确认成功后，旧照片检查失败不会撤销新确认', async () => {
+    const { state, open } = setup()
+    await open(draft(1))
+    await state.writing.addPhoto(new File(['photo'], '检查照片.png', { type: 'image/png' }))
+    await settle()
+    const pending = deferred<void>()
+    vi.spyOn(state.writing, 'confirmPhotoReview').mockImplementationOnce(() => pending.promise)
+    state.reviewPrivacy.value = state.reviewDate.value = state.reviewOrder.value = true
+    state.confirmPhotoReview()
+    state.confirmPhotoReview()
+    await settle()
+    expect(state.photoReviewConfirmed.value).toBe(true)
+
+    pending.reject(new Error('旧检查暂存失败'))
+    await settle()
+
+    expect(state.error.value).toBe('')
+    expect(state.photoReviewConfirmed.value).toBe(true)
+  })
+
+  it('当前照片检查暂存失败仍提示错误，并允许重新确认', async () => {
+    const { state, open } = setup()
+    await open(draft(1))
+    await state.writing.addPhoto(new File(['photo'], '检查失败.png', { type: 'image/png' }))
+    await settle()
+    vi.spyOn(state.writing, 'confirmPhotoReview').mockRejectedValueOnce(
+      new Error('当前检查暂存失败'),
+    )
+    state.reviewPrivacy.value = state.reviewDate.value = state.reviewOrder.value = true
+    state.confirmPhotoReview()
+    await settle()
+    expect(state.error.value).toBe('当前检查暂存失败')
+    expect(state.photoReviewConfirmed.value).toBe(false)
+
+    state.confirmPhotoReview()
+    await settle()
+    expect(state.photoReviewConfirmed.value).toBe(true)
+    expect(state.error.value).toBe('')
+  })
+
   it('移除后恢复本机照片，保留 Blob、说明、拍摄日期和原顺序', async () => {
     const { state, open } = setup()
     await open(draft(1))
@@ -838,6 +960,93 @@ describe('写作请求跨草稿会话隔离', () => {
     expect(state.writing.photos.value).toHaveLength(1)
     expect(state.images.value).toHaveLength(0)
     expect(mocks.upload).not.toHaveBeenCalled()
+  })
+
+  it('新照片暂存失败撤回未保存预览，保留已有照片和期间文字，并可重新导入', async () => {
+    const { state, open } = setup()
+    const remote: Media = {
+      id: 'cloud-photo',
+      url: '/api/media/cloud-photo',
+      width: 80,
+      height: 60,
+    }
+    await open({ ...draft(1), images: [remote] })
+    await state.writing.addPhoto(
+      new File(['kept'], '已有照片.png', { type: 'image/png' }),
+      '2026-12-08',
+      'kept-fingerprint',
+    )
+    const kept = state.organizedPhotos.value.find((photo) => photo.id !== remote.id)!
+    state.organizePhotos([{ ...kept, caption: '已有说明' }, remote])
+    await settle()
+    const previous = state.writing.local.value!
+    const imported = new File(['retry'], '待重试照片.png', { type: 'image/png' })
+    mocks.inspectPhoto.mockResolvedValue({
+      fingerprint: 'retry-fingerprint',
+      captureDate: '2026-12-09',
+    })
+    const stored = deferred<void>()
+    mocks.saveLocalDraft.mockImplementationOnce(() => stored.promise)
+    const importing = state.upload(files(imported))
+    await settle()
+    expect(state.writing.photos.value).toHaveLength(2)
+    state.body.value = '照片暂存等待时继续输入的正文'
+    await settle()
+    stored.reject(new Error('本机保存被中断'))
+    await importing
+    await settle()
+
+    expect(state.error.value).toContain('无法导入「待重试照片.png」：本机保存被中断')
+    expect(state.writing.photos.value).toEqual(previous.photos)
+    expect(state.images.value).toEqual([remote])
+    expect(state.writing.local.value?.photoOrder).toEqual(previous.photoOrder)
+    expect(state.writing.local.value?.captureDates).toEqual(previous.captureDates)
+    expect(state.body.value).toBe('照片暂存等待时继续输入的正文')
+    const persisted = mocks.saveLocalDraft.mock.calls.at(-1)![0] as LocalDraft
+    expect(persisted.photos).toEqual(previous.photos)
+    expect(persisted.content.body).toBe(state.body.value)
+    expect(state.uploading.value).toBe(false)
+
+    await state.upload(files(imported))
+    expect(state.error.value).toBe('')
+    expect(state.writing.photos.value).toHaveLength(2)
+    expect(state.writing.photos.value[1]?.name).toBe(imported.name)
+    expect(state.writing.status.value).toContain('照片已暂存在本机')
+  })
+
+  it('批量导入的第一次暂存失败不能将同批后续文件误判为重复', async () => {
+    const { state, open } = setup()
+    await open(draft(1))
+    const imported = new File(['retry'], '同一张照片.png', { type: 'image/png' })
+    mocks.inspectPhoto.mockResolvedValue({ fingerprint: 'same-photo' })
+    mocks.saveLocalDraft.mockRejectedValueOnce(new Error('本机保存被中断'))
+
+    await state.upload(files(imported, imported))
+
+    expect(mocks.prepare).toHaveBeenCalledTimes(2)
+    expect(state.writing.photos.value).toHaveLength(1)
+    expect(state.error.value).toContain('本机保存被中断')
+    expect(state.error.value).not.toContain('已跳过完全相同的照片')
+  })
+
+  it('旧照片导入暂存失败不能回退新草稿或覆盖其错误', async () => {
+    const { state, space, open } = setup()
+    await open(draft(1))
+    const stored = deferred<void>()
+    mocks.saveLocalDraft.mockImplementationOnce(() => stored.promise)
+    const importing = state.upload(files(new File(['old'], '旧导入.png', { type: 'image/png' })))
+    await settle()
+    space.openDraft(draft(2, '新草稿正文'))
+    await settle()
+    stored.reject(new Error('旧照片保存被中断'))
+    await importing
+    await settle()
+    expect(state.ready.value).toBe(true)
+    expect(state.writing.local.value?.remoteId).toBe(2)
+    expect(state.writing.photos.value).toEqual([])
+    expect(state.body.value).toBe('新草稿正文')
+    expect(state.error.value).toBe('')
+    expect(state.uploading.value).toBe(false)
   })
 
   it('旧上传返回后不能把照片或错误带进新草稿', async () => {
