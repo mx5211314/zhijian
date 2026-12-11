@@ -109,12 +109,17 @@ watch(
     accessibility.preferences.largeText,
     accessibility.preferences.highContrast,
     accessibility.preferences.reducedMotion,
+    accessibility.preferences.darkMode,
   ],
-  ([largeText, highContrast, reducedMotion]) => {
+  ([largeText, highContrast, reducedMotion, darkMode]) => {
     const root = document.documentElement
     root.toggleAttribute('data-accessibility-large-text', largeText)
     root.toggleAttribute('data-accessibility-high-contrast', highContrast)
     root.toggleAttribute('data-accessibility-reduced-motion', reducedMotion)
+    root.toggleAttribute('data-between-dark', darkMode)
+    document
+      .querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+      ?.setAttribute('content', darkMode ? '#101715' : '#f5f5f0')
   },
   { immediate: true },
 )

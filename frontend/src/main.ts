@@ -20,9 +20,16 @@ import './styles/notification-readability.css'
 import './styles/quick-participation.css'
 import './styles/desktop-clarity.css'
 import './styles/ui-ux-20261208.css'
+import './styles/dark-mode.css'
 import { waitForAppStyles } from './lib/app-styles'
 import { initializePwa } from './lib/pwa'
 import { initializeRoutePreloading } from './lib/route-preloading'
+import { readAccessibilityPreferences } from './stores/accessibility'
+
+// 在 Vue 挂载前恢复深色模式，避免刷新时先闪过浅色页面。
+if (readAccessibilityPreferences().darkMode) {
+  document.documentElement.setAttribute('data-between-dark', '')
+}
 initializePwa()
 
 const app = createApp(App).use(createPinia()).use(router)

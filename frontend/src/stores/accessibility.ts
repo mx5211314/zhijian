@@ -8,6 +8,7 @@ export interface AccessibilityPreferences {
   simpleHome: boolean
   highContrast: boolean
   reducedMotion: boolean
+  darkMode: boolean
 }
 
 export interface PreferenceStorage {
@@ -20,6 +21,7 @@ export const defaultAccessibilityPreferences: AccessibilityPreferences = {
   simpleHome: false,
   highContrast: false,
   reducedMotion: false,
+  darkMode: false,
 }
 
 export function readAccessibilityPreferences(
@@ -37,6 +39,7 @@ export function readAccessibilityPreferences(
       simpleHome: preferences.simpleHome === true,
       highContrast: preferences.highContrast === true,
       reducedMotion: preferences.reducedMotion === true,
+      darkMode: preferences.darkMode === true,
     }
   } catch {
     // 偏好损坏、隐私模式禁用本地存储时，回退默认外观且不影响内容访问。

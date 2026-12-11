@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { Accessibility, Check, Type, Pause } from '@lucide/vue'
+import { Accessibility, Check, Moon, Pause, Sun, Type } from '@lucide/vue'
 import { useAccessibilityStore } from '../stores/accessibility'
 
 const accessibility = useAccessibilityStore()
@@ -75,7 +75,22 @@ function persist() {
           <Pause :size="19" aria-hidden="true" />
           <span><strong>减少动态效果</strong><small>关闭非必要动画，始终尊重系统设置</small></span>
         </span>
-        <input v-model="accessibility.preferences.reducedMotion" type="checkbox" @change="persist" />
+        <input
+          v-model="accessibility.preferences.reducedMotion"
+          type="checkbox"
+          @change="persist"
+        />
+      </label>
+
+      <label class="accessibility-setting">
+        <span class="accessibility-setting-copy">
+          <Sun v-if="accessibility.preferences.darkMode" :size="19" aria-hidden="true" />
+          <Moon v-else :size="19" aria-hidden="true" />
+          <span
+            ><strong>深色模式</strong><small>降低夜间亮度，页面内容和照片仍保持清晰</small></span
+          >
+        </span>
+        <input v-model="accessibility.preferences.darkMode" type="checkbox" @change="persist" />
       </label>
 
       <p class="accessibility-settings-status" role="status" aria-live="polite">

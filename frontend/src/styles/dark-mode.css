@@ -1,0 +1,421 @@
+/* 深色模式：集中覆盖主题层，保留照片、品牌图标和状态颜色的原有辨识度。 */
+:root[data-between-dark] {
+  color-scheme: dark;
+  --color-paper: #101715;
+  --color-ink: #e5eee7;
+  --color-forest: #9dccaa;
+  --color-soft: #1d2c24;
+  --color-line: #304238;
+  --color-subtle: #aab9ae;
+  --color-rust: #e0a47c;
+  --visual-page: #101715;
+  --visual-paper: #17221d;
+  --visual-paper-soft: #1d2b24;
+  --visual-line: #304238;
+  --visual-ink: #e5eee7;
+  --visual-muted: #adbbb0;
+  --visual-evergreen: #8fbd9b;
+  --visual-wash: #23372b;
+  --visual-focus: #b8e0c1;
+  --ui-page: #101715;
+  --ui-surface: #17221d;
+  --ui-surface-soft: #1d2b24;
+  --ui-border: #304238;
+  --ui-shadow: 0 14px 34px rgb(0 0 0 / 22%);
+  --ui-shadow-hover: 0 18px 42px rgb(0 0 0 / 32%);
+  --ux-page: #101715;
+  --ux-surface: #17221d;
+  --ux-surface-soft: #1d2b24;
+  --ux-line: #304238;
+  --ux-line-strong: #45614f;
+  --ux-ink: #e5eee7;
+  --ux-muted: #adbbb0;
+  --ux-evergreen: #8fbd9b;
+  --ux-danger: #f0a494;
+  --ux-shadow: 0 8px 24px rgb(0 0 0 / 22%);
+}
+
+html[data-between-dark],
+html[data-between-dark] body {
+  background: var(--visual-page);
+  color: var(--visual-ink);
+}
+
+html[data-between-dark] body {
+  background:
+    radial-gradient(circle at 12% -5%, rgb(49 84 61 / 22%), transparent 31rem),
+    radial-gradient(circle at 92% 8%, rgb(90 66 40 / 16%), transparent 27rem), var(--visual-page);
+}
+
+html[data-between-dark]
+  :where(
+    .sidebar,
+    .paper-panel,
+    .post-card,
+    .modal,
+    .login-panel,
+    .accessibility-settings-panel,
+    .app-utilities-panel,
+    .filter-select-panel
+  ) {
+  color: var(--visual-ink);
+}
+
+html[data-between-dark] .sidebar {
+  background: rgb(23 34 29 / 96%);
+  border-right-color: var(--visual-line);
+  box-shadow: 10px 0 30px rgb(0 0 0 / 16%);
+}
+
+html[data-between-dark] .topbar {
+  background: rgb(16 23 21 / 88%);
+  border-bottom-color: var(--visual-line);
+  box-shadow: 0 5px 18px rgb(0 0 0 / 16%);
+}
+
+html[data-between-dark] .nav-link,
+html[data-between-dark] .sidebar-circle,
+html[data-between-dark] .sidebar-nav-group > summary,
+html[data-between-dark] .topbar-title,
+html[data-between-dark] .text-link,
+html[data-between-dark] .icon-button {
+  color: #c5d3c8;
+}
+
+html[data-between-dark] .nav-link:hover,
+html[data-between-dark] .sidebar-circle:hover,
+html[data-between-dark] .sidebar-nav-group > summary:hover,
+html[data-between-dark] .icon-button:hover {
+  color: #e5f1e7;
+  background: #23372b;
+}
+
+html[data-between-dark] .nav-link.active {
+  color: #dff2e2;
+  background: #294634;
+  border-color: #3c5c46;
+}
+
+html[data-between-dark] .nav-link.active::before {
+  background: #a7d5b0;
+}
+
+html[data-between-dark] .sidebar-label,
+html[data-between-dark] .sidebar-note,
+html[data-between-dark] .brand-caption,
+html[data-between-dark] .topbar-greeting,
+html[data-between-dark] .section-kicker,
+html[data-between-dark] .field-hint,
+html[data-between-dark] .post-meta,
+html[data-between-dark] .post-location,
+html[data-between-dark] .page-description,
+html[data-between-dark] .rail-footer,
+html[data-between-dark] .rail-empty-note,
+html[data-between-dark] .rail-friend-note {
+  color: #aab9ae;
+}
+
+html[data-between-dark] .paper-panel,
+html[data-between-dark] .post-card,
+html[data-between-dark] .circle-card,
+html[data-between-dark] .profile-home-card,
+html[data-between-dark] .rail-panel,
+html[data-between-dark] .quick-composer,
+html[data-between-dark] .content-search {
+  background: var(--visual-paper);
+  border-color: var(--visual-line);
+  box-shadow: var(--ui-shadow);
+}
+
+html[data-between-dark] .section-heading h2,
+html[data-between-dark] .page-title,
+html[data-between-dark] .post-title,
+html[data-between-dark] .circle-card h2,
+html[data-between-dark] .profile-introduction h1,
+html[data-between-dark] .profile-posts-heading h2,
+html[data-between-dark] .home-easy-entry h1,
+html[data-between-dark] .home-easy-record-heading,
+html[data-between-dark] .mood-header h1,
+html[data-between-dark] .mood-month h2,
+html[data-between-dark] .mood-history h2,
+html[data-between-dark] .mood-shared-list h2 {
+  color: #e5eee7;
+}
+
+html[data-between-dark] .post-text,
+html[data-between-dark] .circle-card p,
+html[data-between-dark] .profile-bio,
+html[data-between-dark] .home-easy-description {
+  color: #c5d3c8;
+}
+
+html[data-between-dark] .button,
+html[data-between-dark] .input,
+html[data-between-dark] input:not([type='checkbox']):not([type='radio']):not([type='range']),
+html[data-between-dark] select,
+html[data-between-dark] textarea,
+html[data-between-dark] .search-box,
+html[data-between-dark] .accessibility-settings > summary,
+html[data-between-dark] .app-utilities > summary {
+  color: #dbe9de;
+  background: #1c2a23;
+  border-color: #3a5142;
+}
+
+html[data-between-dark] .button:hover,
+html[data-between-dark] .accessibility-settings > summary:hover,
+html[data-between-dark] .app-utilities > summary:hover,
+html[data-between-dark] .search-box:focus-within {
+  background: #263b2e;
+  border-color: #63856d;
+}
+
+html[data-between-dark] .button-primary,
+html[data-between-dark] .button-primary:hover,
+html[data-between-dark] .publish-mobile {
+  color: #102016;
+  background: #9dccaa;
+  border-color: #9dccaa;
+}
+
+html[data-between-dark] .button-danger {
+  color: #ffc4b4;
+  background: #3a2420;
+  border-color: #805047;
+}
+
+html[data-between-dark] .search-box input,
+html[data-between-dark] .input,
+html[data-between-dark] input,
+html[data-between-dark] textarea,
+html[data-between-dark] select {
+  color: #e5eee7;
+}
+
+html[data-between-dark] ::placeholder,
+html[data-between-dark] .search-box input::placeholder {
+  color: #91a397;
+  opacity: 1;
+}
+
+html[data-between-dark] :focus-visible {
+  outline-color: #b8e0c1;
+}
+
+html[data-between-dark] .modal::backdrop {
+  background: rgb(0 0 0 / 72%);
+}
+
+html[data-between-dark] .mobile-nav {
+  background: rgb(23 34 29 / 96%);
+  border-top-color: var(--visual-line);
+  box-shadow: 0 -5px 18px rgb(0 0 0 / 20%);
+}
+
+html[data-between-dark] .mobile-nav a,
+html[data-between-dark] .mobile-nav .mobile-nav-label {
+  color: #adbbb0;
+}
+
+html[data-between-dark] .mobile-nav a.active,
+html[data-between-dark] .mobile-nav a.active svg {
+  color: #dff2e2;
+}
+
+html[data-between-dark] .mobile-nav a.active::before {
+  background: #a7d5b0;
+}
+
+html[data-between-dark] .home-easy-action,
+html[data-between-dark] .rail-recent-item,
+html[data-between-dark] .empty-state,
+html[data-between-dark] .mood-empty,
+html[data-between-dark] .mood-share-box,
+html[data-between-dark] .mood-choices button,
+html[data-between-dark] .mood-day.is-outside {
+  color: #d3e3d5;
+  background: #1d2d25;
+  border-color: #3c5946;
+}
+
+html[data-between-dark] .home-easy-action:hover,
+html[data-between-dark] .rail-recent-item:hover,
+html[data-between-dark] .mood-day:hover:not(:disabled),
+html[data-between-dark] .mood-choices button.selected {
+  background: #294634;
+  border-color: #699276;
+}
+
+html[data-between-dark] .home-easy-icon {
+  color: #b6dfbd;
+  background: #294634;
+}
+
+html[data-between-dark] .post-actions,
+html[data-between-dark] .rail-panel .section-heading,
+html[data-between-dark] .accessibility-setting,
+html[data-between-dark] .sidebar-account,
+html[data-between-dark] .mood-share-row {
+  border-color: #304238;
+}
+
+html[data-between-dark] .tabs .tab,
+html[data-between-dark] .content-tab,
+html[data-between-dark] .memory-mode-picker > button {
+  color: #adbbb0;
+}
+
+html[data-between-dark] .tabs .tab.selected,
+html[data-between-dark] .content-tab.selected,
+html[data-between-dark] .memory-mode-picker > button.selected {
+  color: #e5f2e7;
+  background: #294634;
+  border-color: #5f8668;
+}
+
+html[data-between-dark] .accessibility-settings-panel,
+html[data-between-dark] .app-utilities-panel,
+html[data-between-dark] .filter-select-panel {
+  background: #17221d;
+  border-color: #3a5142;
+  box-shadow: 0 14px 40px rgb(0 0 0 / 36%);
+}
+
+html[data-between-dark] .accessibility-settings-panel h2,
+html[data-between-dark] .accessibility-setting-copy,
+html[data-between-dark] .accessibility-setting-copy strong,
+html[data-between-dark] .home-easy-label {
+  color: #e5eee7;
+}
+
+html[data-between-dark] .accessibility-setting-copy small,
+html[data-between-dark] .accessibility-settings-intro,
+html[data-between-dark] .accessibility-settings-status,
+html[data-between-dark] .home-easy-hint {
+  color: #aab9ae;
+}
+
+html[data-between-dark] .toast {
+  color: #e5eee7;
+  background: #203329;
+  border-color: #4d7057;
+}
+
+html[data-between-dark] .feedback-error,
+html[data-between-dark] .mood-error {
+  color: #ffc4b4;
+  background: #3a2420;
+  border-color: #805047;
+}
+
+html[data-between-dark] .image-placeholder,
+html[data-between-dark] .image-failure {
+  color: #c5d3c8;
+  background: #1d2b24;
+}
+
+html[data-between-dark] .login-panel {
+  background: #101715;
+}
+
+html[data-between-dark] .login-form h1,
+html[data-between-dark] .login-form h2,
+html[data-between-dark] .login-form label {
+  color: #e5eee7;
+}
+
+html[data-between-dark] .login-form .text-link {
+  color: #b9d5bf;
+}
+
+html[data-between-dark] ::selection {
+  color: #102016;
+  background: #a7d5b0;
+}
+
+/* 同时启用高对比度时保留深色外观，并提升文字、边界与焦点的区分度。 */
+html[data-between-dark][data-accessibility-high-contrast] {
+  --visual-page: #080c0a;
+  --visual-paper: #111a15;
+  --visual-paper-soft: #17241b;
+  --visual-line: #718b77;
+  --visual-ink: #ffffff;
+  --visual-muted: #e2eee4;
+  --visual-evergreen: #c7f3cf;
+  --visual-wash: #263d2c;
+  --visual-focus: #fff29b;
+  --color-paper: #080c0a;
+  --color-ink: #ffffff;
+  --color-forest: #c7f3cf;
+  --color-soft: #17241b;
+  --color-line: #718b77;
+  --color-subtle: #e2eee4;
+  --ux-ink: #ffffff;
+  --ux-muted: #e2eee4;
+  --ux-line: #718b77;
+  color: #fff;
+  background: #080c0a;
+}
+
+html[data-between-dark][data-accessibility-high-contrast]
+  :where(
+    .sidebar-label,
+    .sidebar-note,
+    .brand-caption,
+    .topbar-greeting,
+    .section-kicker,
+    .field-hint,
+    .post-meta,
+    .post-location,
+    .page-description,
+    .rail-footer,
+    .rail-empty-note,
+    .rail-friend-note,
+    .post-text,
+    .circle-card p,
+    .profile-bio,
+    .accessibility-setting-copy small,
+    .accessibility-settings-intro,
+    .accessibility-settings-status,
+    .home-easy-hint
+  ) {
+  color: #e2eee4;
+}
+
+html[data-between-dark][data-accessibility-high-contrast] :focus-visible {
+  outline: 3px solid #fff29b;
+  outline-offset: 3px;
+}
+
+html[data-between-dark][data-accessibility-high-contrast]
+  :where(
+    .sidebar,
+    .topbar,
+    .paper-panel,
+    .post-card,
+    .circle-card,
+    .profile-home-card,
+    .rail-panel,
+    .modal,
+    .login-panel,
+    .accessibility-settings-panel,
+    .app-utilities-panel,
+    .filter-select-panel,
+    .button,
+    .input,
+    select,
+    textarea
+  ) {
+  border-color: #718b77;
+}
+
+html[data-between-dark][data-accessibility-high-contrast] input[type='checkbox'],
+html[data-between-dark][data-accessibility-high-contrast] input[type='radio'] {
+  accent-color: #c7f3cf;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-between-dark]) {
+    color-scheme: light;
+  }
+}

@@ -33,12 +33,19 @@ describe('易用模式本地偏好', () => {
       simpleHome: false,
       highContrast: true,
       reducedMotion: false,
+      darkMode: false,
     })
   })
 
   it('保留选择供同设备重新打开页面时恢复', () => {
     const storage = memoryStorage()
-    const preferences = { largeText: true, simpleHome: true, highContrast: false, reducedMotion: true }
+    const preferences = {
+      largeText: true,
+      simpleHome: true,
+      highContrast: false,
+      reducedMotion: true,
+      darkMode: true,
+    }
     expect(writeAccessibilityPreferences(preferences, storage)).toBe(true)
     expect(readAccessibilityPreferences(storage)).toEqual(preferences)
   })

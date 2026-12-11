@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const state = vi.hoisted(() => ({ mount: vi.fn(), ready: vi.fn(), styles: vi.fn() }))
+const state = vi.hoisted(() => ({ mount: vi.fn(), ready: vi.fn(), styles: vi.fn(), darkMode: false }))
 vi.mock('vue', () => ({
   createApp: () => {
     const app = { use: () => app, mount: state.mount }
@@ -13,6 +13,9 @@ vi.mock('./router', () => ({ router: { isReady: state.ready } }))
 vi.mock('./lib/pwa', () => ({ initializePwa: vi.fn() }))
 vi.mock('./lib/route-preloading', () => ({ initializeRoutePreloading: vi.fn() }))
 vi.mock('./lib/app-styles', () => ({ waitForAppStyles: state.styles }))
+vi.mock('./stores/accessibility', () => ({
+  readAccessibilityPreferences: () => ({ darkMode: state.darkMode }),
+}))
 // 启动时序测试不编译样式；样式就绪由下方 getComputedStyle 桩明确控制。
 vi.mock('./style.css', () => ({}))
 vi.mock('./styles/content-organization.css', () => ({}))
@@ -21,6 +24,7 @@ vi.mock('./styles/occasions.css', () => ({}))
 vi.mock('./styles/homepage-personalization.css', () => ({}))
 vi.mock('./styles/accessibility.css', () => ({}))
 vi.mock('./styles/touch.css', () => ({}))
+vi.mock('./styles/dark-mode.css', () => ({}))
 
 describe('首次路由准备后才挂载页面', () => {
   const startup = { hidden: true, remove: vi.fn() }
@@ -32,6 +36,7 @@ describe('首次路由准备后才挂载页面', () => {
     vi.clearAllMocks()
     startup.hidden = true
     retry.hidden = true
+    state.darkMode = false
     vi.stubGlobal('document', {
       documentElement: { setAttribute: vi.fn() },
       getElementById: (id: string) =>
@@ -44,6 +49,14 @@ describe('首次路由准备后才挂载页面', () => {
     vi.clearAllTimers()
     vi.useRealTimers()
     vi.unstubAllGlobals()
+  })
+  it('恢复深色偏好时先设置主题，再等待路由挂载', async () => {
+    state.darkMode = true
+    state.styles.mockResolvedValue(undefined)
+    state.ready.mockReturnValue(new Promise<void>(() => {}))
+    await import('./main')
+    expect(document.documentElement.setAttribute).toHaveBeenCalledWith('data-between-dark', '')
+    expect(state.mount).not.toHaveBeenCalled()
   })
   it('慢加载只显示中性状态，不挂载业务页面', async () => {
     state.styles.mockResolvedValue(undefined)
