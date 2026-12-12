@@ -257,7 +257,7 @@ test('相册按照片分页，加载更多失败重试保留旧页且不重复',
   await page.goto('/circles')
   // 等路由登录初始化完成，避免 API 造数与 demo 登录轮换 Session 的时机重叠。
   await expect(
-    page.getByRole('heading', { name: '不同的我们，都有一席之地。', exact: true }),
+    page.getByRole('heading', { name: '我们几个，自成一册。', exact: true }),
   ).toBeVisible()
   const created = await write(page.request, 'post', '/api/circles', {
     name: '照片分页测试',

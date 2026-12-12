@@ -199,8 +199,8 @@ async function search() {
 .help-upload-specs p { margin-top: 12px; }
 .help-page {
   min-height: 100dvh;
-  background: #f4f6ed;
-  color: #33452f;
+  background: var(--theme-surface-soft);
+  color: var(--theme-ink);
   padding: 24px max(18px, calc((100vw - 960px) / 2)) 26px;
   overflow-wrap: anywhere;
 }
@@ -221,11 +221,11 @@ async function search() {
   width: 54px;
   height: 54px;
   border-radius: 17px;
-  background: #e5ebda;
+  background: var(--theme-surface-soft);
   display: grid;
   place-items: center;
   margin-bottom: 20px;
-  color: #55714a;
+  color: var(--theme-ink);
 }
 .help-hero h1 {
   font-size: clamp(26px, 4vw, 38px);
@@ -234,7 +234,7 @@ async function search() {
   margin: 10px 0;
 }
 .help-hero > p:last-child {
-  color: #62705a;
+  color: var(--theme-ink);
   line-height: 1.8;
   font-size: 15px;
 }
@@ -242,11 +242,11 @@ async function search() {
   display: flex;
   align-items: center;
   gap: 12px;
-  background: #fff;
+  background: var(--theme-surface);
   padding: 10px 12px 10px 18px;
-  border: 1px solid #ccd6c1;
+  border: 1px solid var(--theme-line);
   border-radius: 16px;
-  box-shadow: 0 4px 14px #3c573408;
+  box-shadow: 0 4px 14px rgb(174 55 43 / 3%);
 }
 .help-search input {
   min-width: 0;
@@ -258,7 +258,7 @@ async function search() {
   font-size: 14px;
 }
 .help-search:focus-within {
-  outline: 2px solid #6b845e;
+  outline: 2px solid var(--theme-focus);
   outline-offset: 2px;
 }
 .help-search button {
@@ -281,13 +281,13 @@ async function search() {
   min-height: 44px;
   padding: 8px 14px;
   border-radius: 24px;
-  color: #5b6952;
+  color: var(--theme-ink);
   border: 1px solid transparent;
 }
 .help-toolbar nav button[aria-pressed='true'] {
-  background: #e3ead9;
-  border-color: #c7d4bb;
-  color: #354c2f;
+  background: var(--theme-surface-soft);
+  border-color: var(--theme-line);
+  color: var(--theme-ink);
   font-weight: 600;
 }
 .help-category {
@@ -299,7 +299,7 @@ async function search() {
 }
 .help-result-count {
   font-size: 12px;
-  color: #606d58;
+  color: var(--theme-ink);
   margin-bottom: 14px;
 }
 .help-grid {
@@ -313,13 +313,13 @@ async function search() {
   min-width: 0;
   gap: 10px;
   padding: 24px;
-  background: #fdfef9;
+  background: var(--theme-surface);
   transition:
     transform 0.15s,
     border-color 0.15s;
 }
 .help-card:hover {
-  border-color: #95ab81;
+  border-color: var(--theme-line);
   transform: translateY(-2px);
 }
 .help-card-meta {
@@ -329,7 +329,7 @@ async function search() {
   flex-wrap: wrap;
   gap: 8px;
   font-size: 11px;
-  color: #616f57;
+  color: var(--theme-ink);
 }
 .help-card-meta > span:first-child {
   display: inline-flex;
@@ -343,7 +343,7 @@ async function search() {
 }
 .help-card p {
   font-size: 13px;
-  color: #606c59;
+  color: var(--theme-ink);
   line-height: 1.8;
   margin: 0;
 }
@@ -352,7 +352,7 @@ async function search() {
   gap: 6px;
   align-items: center;
   font-size: 12px;
-  color: #48663b;
+  color: var(--theme-ink);
   padding-top: 8px;
   margin-top: auto;
 }
@@ -363,8 +363,8 @@ async function search() {
   align-items: center;
   margin: 32px 0 20px;
   padding: 25px;
-  background: #e8eddc;
-  border: 1px solid #d5dfc7;
+  background: var(--theme-surface-soft);
+  border: 1px solid var(--theme-line);
   border-radius: 18px;
 }
 .help-contact h2 {
@@ -373,7 +373,7 @@ async function search() {
 }
 .help-contact p {
   font-size: 13px;
-  color: #5c6951;
+  color: var(--theme-ink);
   line-height: 1.8;
   margin: 0;
 }
@@ -386,7 +386,7 @@ async function search() {
   justify-content: space-between;
   gap: 18px;
   flex-wrap: wrap;
-  color: #626f59;
+  color: var(--theme-ink);
   font-size: 11px;
   padding: 12px 0;
 }
@@ -397,7 +397,7 @@ async function search() {
 }
 .help-article {
   padding: 28px clamp(18px, 4vw, 44px);
-  background: #fdfef9;
+  background: var(--theme-surface);
 }
 .help-article-meta {
   display: flex;
@@ -405,8 +405,8 @@ async function search() {
   gap: 12px;
   flex-wrap: wrap;
   font-size: 12px;
-  color: #64715a;
-  border-bottom: 1px solid #e1e6d9;
+  color: var(--theme-ink);
+  border-bottom: 1px solid var(--theme-line);
   padding-bottom: 18px;
 }
 .help-article-body {

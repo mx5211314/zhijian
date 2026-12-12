@@ -119,7 +119,7 @@ watch(
     root.toggleAttribute('data-between-dark', darkMode)
     document
       .querySelector<HTMLMetaElement>('meta[name="theme-color"]')
-      ?.setAttribute('content', darkMode ? '#101715' : '#f5f5f0')
+      ?.setAttribute('content', darkMode ? '#1b1c1a' : '#f7f5f0')
   },
   { immediate: true },
 )
@@ -493,7 +493,7 @@ watch(
     <RouterLink to="/preservation" class="button">打开保存设置</RouterLink>
   </main>
   <SignedOutScreen v-else-if="!auth.user || auth.contentHidden" />
-  <div v-else class="app-shell">
+  <div v-else class="app-shell" :data-page="route.path.split('/')[1] || 'home'">
     <aside class="sidebar">
       <RouterLink to="/" class="brand"
         ><BrandMark />
@@ -520,6 +520,8 @@ watch(
           class="nav-link"
           :class="{ active: active(item.path) }"
           :aria-current="active(item.path) ? 'page' : undefined"
+          :aria-label="item.label"
+          :title="item.label"
           ><component :is="item.icon" :size="19" aria-hidden="true" /><span class="nav-label">{{
             item.label
           }}</span
@@ -558,7 +560,7 @@ watch(
           >
         </div>
         <RouterLink v-if="space.archivedCircles.length" to="/circles" class="sidebar-circle mt-1"
-          ><span class="size-6 rounded-md bg-[#ecefe6] grid place-items-center text-[11px]">归</span
+          ><span class="size-6 rounded-md bg-[var(--theme-surface-soft)] grid place-items-center text-[11px]">归</span
           ><span class="text-[11px]">已归档 · {{ space.archivedCircles.length }}</span></RouterLink
         >
         <details
@@ -599,8 +601,8 @@ watch(
       <div class="sidebar-account" v-if="auth.user">
         <RouterLink to="/profile"><Avatar :user="auth.user" :size="35" /></RouterLink
         ><RouterLink to="/profile" class="account-name flex-1 min-w-0"
-          ><div class="text-[12px] text-[#4e5f42] truncate">{{ auth.user.displayName }}</div>
-          <div class="text-[11px] text-[#6b6e5e] mt-0.5">去我的小空间</div></RouterLink
+          ><div class="text-[12px] text-[var(--theme-ink)] truncate">{{ auth.user.displayName }}</div>
+          <div class="text-[11px] text-[var(--theme-ink)] mt-0.5">去我的小空间</div></RouterLink
         ><button
           type="button"
           class="sidebar-logout"
@@ -614,7 +616,11 @@ watch(
     </aside>
     <div class="workspace">
       <header class="topbar">
-        <div class="min-w-0">
+        <div class="topbar-location min-w-0">
+          <RouterLink to="/" class="journal-mobile-brand" aria-label="之间首页">
+            <BrandMark :size="28" /><span>之间</span>
+          </RouterLink>
+          <span class="topbar-edition">朋友的生活存档</span>
           <div class="topbar-title">{{ sectionTitle }}</div>
         </div>
         <div class="topbar-actions flex items-center gap-4 max-sm:gap-2">
@@ -650,7 +656,7 @@ watch(
               maxlength="100"
             /><button v-if="searchValue" type="button" aria-label="清除搜索" @click="clearSearch">
               <X :size="13" /></button
-            ><span v-else class="text-[11px] border border-[#dce2d2] rounded px-1 max-sm:hidden"
+            ><span v-else class="text-[11px] border border-[var(--theme-line)] rounded px-1 max-sm:hidden"
               >↵</span
             >
           </form>

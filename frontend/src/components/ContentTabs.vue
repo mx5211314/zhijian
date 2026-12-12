@@ -77,10 +77,10 @@ const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
   outline-offset: 2px;
 }
 :root[data-accessibility-high-contrast] #app .content-tab {
-  color: #26352a;
+  color: var(--theme-ink);
 }
 :root[data-accessibility-high-contrast] #app .content-tab.selected {
-  color: #123d20;
+  color: var(--theme-accent);
 }
 :root[data-accessibility-large-text] .content-tabs {
   gap: 8px 16px;

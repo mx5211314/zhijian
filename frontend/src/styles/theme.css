@@ -1,0 +1,63 @@
+/* 全站语义颜色。功能组件只使用用途，不再各自定义品牌色。 */
+html:root {
+  --theme-page: #f8f6f3;
+  --theme-surface: #fffdfa;
+  --theme-surface-soft: #f1eeea;
+  --theme-ink: #302b29;
+  --theme-muted: #71635e;
+  --theme-line: #e5dcd5;
+  --theme-line-strong: #beaaa0;
+  --theme-accent: #ae372b;
+  --theme-accent-hover: #8e291f;
+  --theme-accent-soft: #f9ece7;
+  --theme-accent-line: #dab4a7;
+  --theme-on-accent: #fffaf7;
+  --theme-focus: #ba4938;
+  --theme-focus-ring: rgb(174 55 43 / 18%);
+  --theme-shadow: 0 8px 28px rgb(64 35 25 / 5%);
+  --theme-shadow-raised: 0 18px 56px rgb(64 35 25 / 12%);
+  --theme-success: #315e48;
+  --theme-success-soft: #edf5ee;
+  --theme-warning: #83551e;
+  --theme-warning-soft: #faf1df;
+  --theme-danger: #b1312c;
+  --theme-danger-soft: #fcebe7;
+}
+html:root[data-between-dark] {
+  --theme-page: #1b1817;
+  --theme-surface: #25201e;
+  --theme-surface-soft: #302826;
+  --theme-ink: #f5eae3;
+  --theme-muted: #c4b2a9;
+  --theme-line: #4c3e38;
+  --theme-line-strong: #8b7368;
+  --theme-accent: #f1a08c;
+  --theme-accent-hover: #ffc2b0;
+  --theme-accent-soft: #3e2824;
+  --theme-accent-line: #87574b;
+  --theme-on-accent: #261512;
+  --theme-focus: #ffc2b0;
+  --theme-focus-ring: rgb(241 160 140 / 25%);
+  --theme-shadow: 0 8px 28px rgb(0 0 0 / 16%);
+  --theme-shadow-raised: 0 18px 56px rgb(0 0 0 / 35%);
+  --theme-success: #b4d7bc;
+  --theme-success-soft: #27352b;
+  --theme-warning: #eec68f;
+  --theme-warning-soft: #3a2c1b;
+  --theme-danger: #ffb6a5;
+  --theme-danger-soft: #442622;
+}
+html:root[data-accessibility-high-contrast] {
+  --theme-ink: #211915;
+  --theme-muted: #4d3830;
+  --theme-line: #94786b;
+  --theme-accent: #922b20;
+  --theme-accent-line: #922b20;
+}
+html:root[data-between-dark][data-accessibility-high-contrast] {
+  --theme-ink: #fffaf7;
+  --theme-muted: #f1dfd4;
+  --theme-line: #b89a8b;
+  --theme-accent: #ffbdab;
+  --theme-accent-line: #ffbdab;
+}

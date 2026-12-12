@@ -19,7 +19,7 @@
   line-height: 1.4;
   letter-spacing: 0;
   margin-block: 6px 8px;
-  color: #35473a;
+  color: var(--theme-ink);
   overflow-wrap: anywhere;
 }
 .empty-state.empty-state-quiet {
@@ -38,11 +38,11 @@
   gap: 4px 8px;
 }
 .empty-state.empty-state-message h3 { font-size: 14px; font-weight: 500; }
-.circle-list-empty { color: #626f5a; font-size: 14px; line-height: 1.8; padding-block: 28px; }
+.circle-list-empty { color: var(--theme-ink); font-size: 14px; line-height: 1.8; padding-block: 28px; }
 .circle-page-shortcuts + .loading + .circle-list-empty { padding-top: 12px; }
 .button.min-h-11, .circle-create-button { min-height: 46px; }
 .cover-position-range { min-height: 44px; cursor: pointer; }
-.cover-position-directions { display: flex; justify-content: space-between; gap: 16px; font-size: 12px; color: #626f5a; }
+.cover-position-directions { display: flex; justify-content: space-between; gap: 16px; font-size: 12px; color: var(--theme-ink); }
 /* 这些功能沿用各自容器布局，仅让导航标题使用同一套排版。 */
 #app :is(.memory-heading, .habits-header, .migration-heading, .mood-header, .trash-heading, .admin-header, .feature-page-heading) h1 {
   font-family: var(--font-sans);

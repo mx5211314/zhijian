@@ -1,0 +1,1701 @@
+/* 生活刊物主题：版心、照片与文字承担层次；变量兼容现有功能页。 */
+html:root[data-between-design='editorial'] {
+  --journal-page: #f7f5f0;
+  --journal-paper: #fffdf8;
+  --journal-side: #eeece5;
+  --journal-ink: var(--theme-ink);
+  --journal-muted: #646258;
+  --journal-line: #d9d6cc;
+  --journal-accent: #b34332;
+  --journal-wash: #efe6dc;
+  --journal-note: #ece9d9;
+  --journal-serif: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
+  --color-paper: var(--journal-page);
+  --color-ink: var(--journal-ink);
+  --color-forest: var(--journal-accent);
+  --color-line: var(--journal-line);
+  --color-soft: var(--journal-wash);
+  --color-subtle: var(--journal-muted);
+  --color-rust: var(--journal-accent);
+  --visual-page: var(--journal-page);
+  --visual-paper: var(--journal-paper);
+  --visual-paper-soft: var(--journal-page);
+  --visual-line: var(--journal-line);
+  --visual-ink: var(--journal-ink);
+  --visual-muted: var(--journal-muted);
+  --visual-evergreen: var(--journal-accent);
+  --visual-wash: var(--journal-wash);
+  --visual-focus: var(--journal-accent);
+  --ui-page: var(--journal-page);
+  --ui-surface: var(--journal-paper);
+  --ui-surface-soft: var(--journal-page);
+  --ui-border: var(--journal-line);
+  --ui-shadow: none;
+  --ui-shadow-hover: none;
+  --ux-page: var(--journal-page);
+  --ux-surface: var(--journal-paper);
+  --ux-surface-soft: var(--journal-page);
+  --ux-line: var(--journal-line);
+  --ux-line-strong: #a4a093;
+  --ux-ink: var(--journal-ink);
+  --ux-muted: var(--journal-muted);
+  --ux-evergreen: var(--journal-accent);
+  --ux-shadow: none;
+  --ux-radius: 4px;
+  background: var(--journal-page);
+  color: var(--journal-ink);
+}
+
+html:root[data-between-design='editorial'] body {
+  background: var(--journal-page);
+  color: var(--journal-ink);
+}
+html:root[data-between-design='editorial'] ::selection {
+  background: #e9c9bc;
+  color: var(--theme-ink);
+}
+html:root[data-between-design='editorial']
+  #app
+  :is(button, a, summary, input, textarea, select, [tabindex]):focus-visible {
+  outline-color: var(--journal-accent);
+}
+html:root[data-between-design='editorial'] #app .app-shell {
+  --sidebar-width: 216px;
+}
+html:root[data-between-design='editorial'] #app .sidebar {
+  width: var(--sidebar-width);
+  padding: 33px 20px 18px;
+  border-right: 1px solid var(--journal-line);
+  background: var(--journal-side);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+html:root[data-between-design='editorial'] #app .workspace {
+  margin-left: var(--sidebar-width);
+}
+html:root[data-between-design='editorial'] #app .brand {
+  gap: 11px;
+  padding: 0 9px;
+  margin: 0 0 34px;
+  border-radius: 0;
+}
+html:root[data-between-design='editorial'] #app .brand-symbol {
+  border-radius: 3px;
+  box-shadow: none;
+}
+html:root[data-between-design='editorial'] #app .brand-name {
+  font: 600 29px/1.2 var(--journal-serif);
+  color: var(--journal-ink);
+  letter-spacing: 0.12em;
+}
+html:root[data-between-design='editorial'] #app .brand-caption {
+  font-size: 9px;
+  letter-spacing: 0.19em;
+  color: var(--journal-muted);
+}
+html:root[data-between-design='editorial'] #app .sidebar-compose {
+  min-height: 46px;
+  justify-content: space-between;
+  margin: 0 0 24px;
+  padding: 10px 14px;
+  border: 1px solid var(--journal-ink);
+  border-radius: 3px;
+  background: var(--journal-ink);
+  color: var(--journal-paper);
+  font-size: 13px;
+  box-shadow: none;
+}
+html:root[data-between-design='editorial'] #app .sidebar-compose:hover {
+  background: var(--journal-accent);
+  border-color: var(--journal-accent);
+}
+html:root[data-between-design='editorial'] #app .sidebar-compose .nav-label {
+  flex: 1;
+  text-align: left;
+}
+html:root[data-between-design='editorial'] #app .sidebar > nav {
+  counter-reset: journal-nav;
+}
+html:root[data-between-design='editorial'] #app .sidebar > nav > .nav-link {
+  counter-increment: journal-nav;
+}
+html:root[data-between-design='editorial'] #app .sidebar > nav > .nav-link::after {
+  content: '0' counter(journal-nav);
+  margin-left: auto;
+  font: 11px/1 monospace;
+  opacity: 0.6;
+}
+html:root[data-between-design='editorial'] #app .sidebar .nav-link {
+  min-height: 46px;
+  gap: 11px;
+  margin: 2px 0;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 0;
+  color: var(--journal-muted);
+  background: transparent;
+  font-size: 13px;
+  box-shadow: none;
+}
+html:root[data-between-design='editorial'] #app .sidebar .nav-link.active {
+  color: var(--journal-accent);
+  background: var(--journal-wash);
+  font-weight: 600;
+}
+html:root[data-between-design='editorial'] #app .sidebar .nav-link.active::before {
+  top: 11px;
+  bottom: 11px;
+  width: 2px;
+  background: var(--journal-accent);
+  border-radius: 0;
+}
+html:root[data-between-design='editorial'] #app .sidebar .nav-link:hover {
+  color: var(--journal-ink);
+  background: var(--journal-wash);
+}
+html:root[data-between-design='editorial'] #app .sidebar-label {
+  margin: 22px 10px 6px;
+  color: var(--journal-muted);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+}
+html:root[data-between-design='editorial'] #app .sidebar-circle {
+  min-height: 44px;
+  padding: 8px 10px;
+  gap: 10px;
+  border-radius: 2px;
+  color: var(--journal-ink);
+  font-size: 12px;
+}
+html:root[data-between-design='editorial'] #app .sidebar-circle:hover {
+  background: var(--journal-wash);
+}
+html:root[data-between-design='editorial'] #app .sidebar-circle .sidebar-circle-cover {
+  width: 26px;
+  height: 26px;
+  flex-basis: 26px;
+  border-radius: 2px;
+}
+html:root[data-between-design='editorial'] #app .sidebar-nav-group {
+  margin-top: 7px;
+}
+html:root[data-between-design='editorial'] #app .sidebar-nav-group > summary {
+  color: var(--journal-muted);
+  font-size: 12px;
+  border-radius: 0;
+  padding-inline: 12px;
+  font-weight: 400;
+}
+html:root[data-between-design='editorial'] #app .sidebar-nav-group > summary:hover {
+  background: var(--journal-wash);
+}
+html:root[data-between-design='editorial'] #app .sidebar-account {
+  border-color: var(--journal-line);
+  padding-top: 16px;
+}
+html:root[data-between-design='editorial'] #app .sidebar-account .account-name > div {
+  color: var(--journal-ink);
+}
+html:root[data-between-design='editorial'] #app .sidebar-account .account-name > div + div {
+  color: var(--journal-muted);
+}
+html:root[data-between-design='editorial'] #app .sidebar-logout {
+  background: transparent;
+  border: 0;
+  color: var(--journal-muted);
+}
+html:root[data-between-design='editorial'] #app .topbar {
+  height: auto;
+  min-height: 66px;
+  padding: 10px 42px;
+  gap: 16px;
+  background: var(--journal-page);
+  border-bottom: 1px solid var(--journal-line);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+html:root[data-between-design='editorial'] #app .topbar-location {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+html:root[data-between-design='editorial'] #app .topbar-edition {
+  color: var(--journal-muted);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+}
+html:root[data-between-design='editorial'] #app .topbar-title {
+  color: var(--journal-ink);
+  font-size: 13px;
+  font-weight: 400;
+}
+html:root[data-between-design='editorial'] #app .topbar-title::before {
+  content: '/';
+  margin-right: 18px;
+  color: #a5a092;
+}
+html:root[data-between-design='editorial'] #app .journal-mobile-brand {
+  display: none;
+}
+html:root[data-between-design='editorial'] #app .icon-button {
+  color: var(--journal-muted);
+  border-radius: 3px;
+}
+html:root[data-between-design='editorial'] #app .icon-button:hover {
+  color: var(--journal-accent);
+  background: var(--journal-wash);
+}
+html:root[data-between-design='editorial'] #app .content-layout.content-layout-single {
+  max-width: 1240px;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 36px 42px 64px;
+  gap: 0;
+}
+html:root[data-between-design='editorial'] #app .content-layout.content-layout-reading {
+  max-width: 1240px;
+}
+html:root[data-between-design='editorial'] #app .paper-panel {
+  border-color: var(--journal-line);
+  border-radius: 4px;
+  background: var(--journal-paper);
+  box-shadow: none;
+}
+html:root[data-between-design='editorial'] #app .button {
+  min-height: 44px;
+  border-radius: 3px;
+  border-color: var(--journal-line);
+  background: var(--journal-paper);
+  color: var(--journal-ink);
+  box-shadow: none;
+}
+html:root[data-between-design='editorial'] #app .button:hover {
+  border-color: var(--journal-ink);
+  background: var(--journal-side);
+  transform: none;
+}
+html:root[data-between-design='editorial'] #app .button-primary {
+  background: var(--journal-accent);
+  border-color: var(--journal-accent);
+  color: #fffaf2;
+}
+html:root[data-between-design='editorial'] #app .button-primary:hover {
+  background: #933828;
+  border-color: #933828;
+  color: #fffaf2;
+}
+html:root[data-between-design='editorial'] #app .button-danger {
+  color: #a8392b;
+  border-color: #d3aaa0;
+  background: var(--journal-paper);
+}
+html:root[data-between-design='editorial'] #app .sidebar .sidebar-compose {
+  background: var(--journal-ink);
+  border-color: var(--journal-ink);
+  color: var(--journal-paper);
+}
+html:root[data-between-design='editorial'] #app .sidebar .sidebar-compose:hover {
+  background: var(--journal-accent);
+  border-color: var(--journal-accent);
+}
+html:root[data-between-design='editorial'] #app .text-link {
+  color: var(--journal-accent);
+}
+html:root[data-between-design='editorial'] #app :is(.input, .search-box) {
+  color: var(--journal-ink);
+  border-color: var(--journal-line);
+  border-radius: 3px;
+  background: var(--journal-paper);
+  box-shadow: none;
+}
+html:root[data-between-design='editorial'] #app .input:focus {
+  border-color: var(--journal-accent);
+  box-shadow: 0 0 0 2px rgb(179 67 50 / 10%);
+}
+html:root[data-between-design='editorial'] #app .filter-select-trigger {
+  border-color: var(--journal-line);
+  border-radius: 3px;
+  color: var(--journal-ink);
+  background: var(--journal-paper);
+}
+html:root[data-between-design='editorial'] #app .filter-select-trigger > svg {
+  color: var(--journal-muted);
+}
+html:root[data-between-design='editorial'] #app .filter-select-menu {
+  background: var(--journal-paper);
+  border-color: var(--journal-line);
+  border-radius: 4px;
+  color: var(--journal-ink);
+}
+html:root[data-between-design='editorial'] #app .filter-select-option {
+  color: var(--journal-ink);
+  border-radius: 2px;
+}
+html:root[data-between-design='editorial']
+  #app
+  .filter-select-option:is(:hover, .selected, [aria-selected='true']) {
+  color: var(--journal-accent);
+  background: var(--journal-wash);
+}
+html:root[data-between-design='editorial'] #app .topbar .notification-trigger .notification-count {
+  background: var(--journal-accent);
+  color: var(--journal-paper);
+}
+html:root[data-between-design='editorial']
+  #app
+  :is(.field-label, .field-hint, .post-meta, .post-location) {
+  color: var(--journal-muted);
+}
+html:root[data-between-design='editorial']
+  #app
+  :is(
+    .modal,
+    .notification-popover,
+    .app-utilities-panel,
+    .filter-select-panel,
+    .accessibility-settings-panel
+  ) {
+  border: 1px solid var(--journal-line);
+  border-radius: 5px;
+  background: var(--journal-paper);
+  color: var(--journal-ink);
+  box-shadow: 0 16px 60px rgb(33 29 20 / 14%);
+}
+html:root[data-between-design='editorial'] #app .modal-header {
+  border-color: var(--journal-line);
+  background: var(--journal-paper);
+}
+html:root[data-between-design='editorial'] #app .modal-header h2 {
+  color: var(--journal-ink);
+  font-family: var(--journal-serif);
+}
+html:root[data-between-design='editorial'] #app .account-security-notice {
+  border: 1px solid var(--journal-line);
+  border-left: 2px solid #a48b50;
+  padding: 10px 14px;
+  background: var(--journal-paper);
+}
+
+/* 首页：刊头、照片选页、便笺与目录。 */
+html:root[data-between-design='editorial'] #app .journal-home {
+  margin-bottom: 32px;
+}
+html:root[data-between-design='editorial'] #app .journal-masthead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--journal-ink);
+  color: var(--journal-ink);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+}
+html:root[data-between-design='editorial'] #app .journal-masthead > span {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+html:root[data-between-design='editorial'] #app .journal-masthead i {
+  width: 6px;
+  height: 6px;
+  background: var(--journal-accent);
+  border-radius: 50%;
+}
+html:root[data-between-design='editorial'] #app .journal-english {
+  font-family: Georgia, serif;
+  font-size: 10px;
+  color: var(--journal-muted);
+  letter-spacing: 0.12em;
+}
+html:root[data-between-design='editorial'] #app .journal-date {
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  color: var(--journal-muted);
+}
+html:root[data-between-design='editorial'] #app .journal-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 26px 0 27px;
+}
+html:root[data-between-design='editorial'] #app .journal-heading h1 {
+  margin: 0;
+  color: var(--journal-ink);
+  font: 500 clamp(32px, 3.8vw, 55px)/1.4 var(--journal-serif);
+  letter-spacing: -0.035em;
+}
+html:root[data-between-design='editorial'] #app .journal-heading h1 > span {
+  color: var(--journal-accent);
+  white-space: nowrap;
+}
+html:root[data-between-design='editorial'] #app .journal-heading p {
+  margin: 12px 0 0;
+  color: var(--journal-muted);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+}
+html:root[data-between-design='editorial'] #app .journal-seal {
+  display: grid;
+  place-content: center;
+  flex: 0 0 54px;
+  width: 54px;
+  height: 56px;
+  transform: rotate(5deg);
+  border: 1px solid var(--journal-accent);
+  box-shadow:
+    inset 0 0 0 3px var(--journal-page),
+    inset 0 0 0 4px var(--journal-accent);
+  color: var(--journal-accent);
+  font: 18px/1.1 var(--journal-serif);
+  letter-spacing: 0.12em;
+  text-align: center;
+}
+html:root[data-between-design='editorial'] #app .journal-feature-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(220px, 1fr);
+  gap: 26px;
+  align-items: stretch;
+}
+html:root[data-between-design='editorial'] #app .journal-feature {
+  margin: 0;
+  min-width: 0;
+}
+html:root[data-between-design='editorial'] #app .journal-photo {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 268px;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: var(--journal-side);
+  text-align: left;
+}
+html:root[data-between-design='editorial'] #app .journal-photo > .responsive-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+html:root[data-between-design='editorial'] #app .journal-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 500ms ease;
+}
+@media (hover: hover) {
+  html:root[data-between-design='editorial'] #app button.journal-photo:hover img {
+    transform: scale(1.025);
+  }
+}
+html:root[data-between-design='editorial'] #app .journal-photo-label {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  padding: 5px 10px;
+  background: var(--theme-surface);
+  color: #39382f;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+}
+html:root[data-between-design='editorial'] #app .journal-photo-arrow {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  right: 14px;
+  bottom: 14px;
+  background: var(--journal-page);
+  color: var(--journal-ink);
+  border-radius: 50%;
+}
+html:root[data-between-design='editorial'] #app .journal-caption {
+  display: flex;
+  gap: 15px;
+  align-items: start;
+  padding: 16px 0 0;
+}
+html:root[data-between-design='editorial'] #app .journal-caption-number {
+  flex-shrink: 0;
+  padding-top: 3px;
+  color: var(--journal-accent);
+  font:
+    12px/1.8 Georgia,
+    serif;
+}
+html:root[data-between-design='editorial'] #app .journal-caption h2 {
+  margin: 0;
+  color: var(--journal-ink);
+  font: 600 19px/1.5 var(--journal-serif);
+  overflow-wrap: anywhere;
+}
+html:root[data-between-design='editorial'] #app .journal-caption p {
+  margin: 4px 0 0;
+  color: var(--journal-muted);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+html:root[data-between-design='editorial'] #app .journal-writing {
+  align-items: stretch;
+  gap: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  padding: 23px 25px;
+  border-top: 2px solid var(--journal-ink);
+  background: var(--journal-note);
+  min-width: 0;
+}
+html:root[data-between-design='editorial'] #app .journal-note-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  color: var(--journal-muted);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+}
+html:root[data-between-design='editorial'] #app .journal-note-title {
+  margin: 26px 0 12px;
+  color: var(--journal-ink);
+  font: 500 clamp(24px, 2.3vw, 32px)/1.55 var(--journal-serif);
+  letter-spacing: 0.025em;
+}
+html:root[data-between-design='editorial'] #app .journal-note-copy {
+  margin: 0 0 22px;
+  color: var(--journal-muted);
+  font-size: 12px;
+  line-height: 1.9;
+}
+html:root[data-between-design='editorial'] #app .journal-write-button {
+  display: flex;
+  width: 100%;
+  min-height: 46px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding: 11px 0;
+  border: 0;
+  border-top: 1px solid #bdb9a7;
+  border-radius: 0;
+  color: var(--journal-ink);
+  background: transparent;
+  font-size: 14px;
+  font-weight: 500;
+}
+html:root[data-between-design='editorial'] #app .journal-write-button:hover {
+  color: var(--journal-accent);
+}
+html:root[data-between-design='editorial'] #app .journal-note-foot {
+  margin-top: 8px;
+  color: var(--journal-muted);
+  font-size: 10px;
+}
+html:root[data-between-design='editorial'] #app .journal-circle-directory {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 22px;
+  margin-top: 26px;
+  padding: 8px 0;
+  border-top: 1px solid var(--journal-line);
+  border-bottom: 1px solid var(--journal-line);
+}
+html:root[data-between-design='editorial'] #app .journal-directory-label {
+  display: inline-flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 44px;
+  color: var(--journal-muted);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+html:root[data-between-design='editorial'] #app .journal-circle-directory > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 44px;
+  color: var(--journal-ink);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+html:root[data-between-design='editorial'] #app .journal-circle-directory > a:hover {
+  color: var(--journal-accent);
+}
+html:root[data-between-design='editorial'] #app .journal-directory-number {
+  color: var(--journal-accent);
+  font:
+    11px/1.5 Georgia,
+    serif;
+}
+html:root[data-between-design='editorial'] #app .journal-circle-directory .journal-directory-all {
+  margin-left: auto;
+  color: var(--journal-muted);
+}
+html:root[data-between-design='editorial'] #app .journal-record-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 19px;
+}
+html:root[data-between-design='editorial'] #app .journal-record-heading h2 {
+  margin: 0;
+  color: var(--journal-ink);
+  font: 600 25px/1.5 var(--journal-serif);
+}
+html:root[data-between-design='editorial'] #app .journal-record-heading > span {
+  font-size: 10px;
+  color: var(--journal-muted);
+  letter-spacing: 0.08em;
+}
+html:root[data-between-design='editorial'] #app .record-browser-tools {
+  margin-bottom: 22px;
+}
+html:root[data-between-design='editorial'] #app .content-search.paper-panel {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+html:root[data-between-design='editorial'] #app .content-search .content-search-row {
+  padding: 1px;
+  border-color: var(--journal-line);
+  border-radius: 3px;
+  background: var(--journal-paper);
+}
+html:root[data-between-design='editorial'] #app .content-search .content-search-input {
+  background: transparent;
+  color: var(--journal-muted);
+  border: 0;
+}
+html:root[data-between-design='editorial'] #app .content-search .content-search-input input {
+  color: var(--journal-ink);
+  font-size: 13px;
+}
+html:root[data-between-design='editorial'] #app .content-search .content-search-submit {
+  color: var(--journal-accent);
+  background: var(--journal-page);
+  border-radius: 2px;
+}
+html:root[data-between-design='editorial'] #app .content-search .content-filter-toggle {
+  border-color: var(--journal-line);
+  border-radius: 3px;
+  color: var(--journal-ink);
+  background: var(--journal-paper);
+}
+html:root[data-between-design='editorial'] #app .feed-tabs {
+  border-bottom: 1px solid var(--journal-line);
+  padding: 0;
+  margin-bottom: 0;
+}
+html:root[data-between-design='editorial'] #app .content-tabs > .content-tab {
+  color: var(--journal-muted);
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: 0;
+}
+html:root[data-between-design='editorial'] #app .content-tabs > .content-tab.selected {
+  color: var(--journal-accent);
+}
+html:root[data-between-design='editorial'] #app .content-tab.selected::after {
+  bottom: -1px;
+  width: 100%;
+  height: 2px;
+  border-radius: 0;
+}
+
+/* 记录像刊物短文排列，内容和所有原有操作保持完整。 */
+html:root[data-between-design='editorial'] #app .journal-records {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 28px;
+  align-items: start;
+}
+html:root[data-between-design='editorial'] #app .journal-records > :not(.organized-record) {
+  grid-column: 1 / -1;
+}
+html:root[data-between-design='editorial'] #app .organized-record {
+  min-width: 0;
+}
+html:root[data-between-design='editorial'] #app .post-card.paper-panel {
+  padding: 23px 0 0;
+  margin: 0 0 14px;
+  border: 0;
+  border-top: 1px solid var(--journal-line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+html:root[data-between-design='editorial'] #app .post-card .post-name {
+  color: var(--journal-ink);
+  font-size: 13px;
+  font-weight: 500;
+}
+html:root[data-between-design='editorial'] #app .post-card .post-meta {
+  color: var(--journal-muted);
+  font-size: 11px;
+  gap: 2px 8px;
+}
+html:root[data-between-design='editorial'] #app .post-card .post-circle-context {
+  color: var(--journal-muted);
+}
+html:root[data-between-design='editorial'] #app .post-card .post-title {
+  color: var(--journal-ink);
+  font: 600 22px/1.55 var(--journal-serif);
+  margin: 6px 0;
+}
+html:root[data-between-design='editorial'] #app .post-card .post-title:hover {
+  color: var(--journal-accent);
+}
+html:root[data-between-design='editorial'] #app .post-card .post-text {
+  color: var(--journal-ink);
+  font-size: 14px;
+  line-height: 1.9;
+}
+html:root[data-between-design='editorial'] #app .post-card .post-images > button {
+  border-radius: 2px;
+  background: var(--journal-side);
+}
+html:root[data-between-design='editorial'] #app .post-card .post-images.single > button {
+  max-height: 320px;
+}
+html:root[data-between-design='editorial'] #app .post-card .post-actions {
+  border-top-color: var(--journal-line);
+  min-height: 54px;
+}
+html:root[data-between-design='editorial'] #app .post-card .post-action {
+  color: var(--journal-muted);
+  font-size: 12px;
+  padding-inline: 5px;
+  border-radius: 2px;
+}
+html:root[data-between-design='editorial'] #app .post-card .post-action.on {
+  color: var(--journal-accent);
+  background: var(--journal-wash);
+}
+html:root[data-between-design='editorial'] #app .memory-tag {
+  border-radius: 2px;
+  background: var(--journal-wash);
+  color: var(--journal-accent);
+  font-size: 11px;
+}
+html:root[data-between-design='editorial'] #app .homepage-large.journal-records {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 800px;
+  margin-inline: auto;
+}
+html:root[data-between-design='editorial']
+  #app
+  .homepage-large
+  .post-card
+  .post-images.single
+  > button {
+  max-height: 560px;
+}
+html:root[data-between-design='editorial'] #app .homepage-preferences {
+  margin-top: 30px;
+  border: 0;
+  border-top: 1px solid var(--journal-line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* 圈子是相册封面，个人空间是作者页。 */
+html:root[data-between-design='editorial'] #app .page-header-shell {
+  gap: 22px;
+  padding: 8px 0 25px;
+  border-bottom: 1px solid var(--journal-ink);
+  margin-bottom: 25px;
+}
+html:root[data-between-design='editorial'] #app .page-header-eyebrow {
+  color: var(--journal-accent);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.15em;
+  margin-bottom: 12px;
+}
+html:root[data-between-design='editorial']
+  #app
+  :is(
+    .page-header-shell .page-title,
+    .page-title,
+    .memory-heading h1,
+    .habits-header h1,
+    .migration-heading h1,
+    .mood-header h1,
+    .trash-heading h1,
+    .admin-header h1,
+    .feature-page-heading h1
+  ) {
+  color: var(--journal-ink);
+  font: 500 clamp(26px, 3vw, 40px)/1.5 var(--journal-serif);
+  letter-spacing: 0;
+  margin: 0;
+}
+html:root[data-between-design='editorial'] #app .page-header-shell .page-description {
+  color: var(--journal-muted);
+  font-size: 13px;
+}
+html:root[data-between-design='editorial'] #app .page-header-actions {
+  max-width: 280px;
+}
+html:root[data-between-design='editorial'] #app .circle-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 30px;
+}
+html:root[data-between-design='editorial'] #app .circle-card.paper-panel {
+  border: 0;
+  border-bottom: 1px solid var(--journal-line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+  transition: none;
+}
+html:root[data-between-design='editorial'] #app .circle-card:hover {
+  transform: none;
+}
+html:root[data-between-design='editorial'] #app .circle-card-cover {
+  height: 230px;
+  border-radius: 2px;
+  overflow: hidden;
+}
+html:root[data-between-design='editorial'] #app .circle-card .circle-card-content {
+  padding: 19px 0 22px;
+}
+html:root[data-between-design='editorial'] #app .journal-circle-index {
+  display: block;
+  color: var(--journal-accent);
+  font:
+    10px/1.5 Georgia,
+    serif;
+  letter-spacing: 0.12em;
+  margin-bottom: 10px;
+}
+html:root[data-between-design='editorial'] #app .circle-card h2 {
+  font: 600 25px/1.5 var(--journal-serif);
+  color: var(--journal-ink);
+}
+html:root[data-between-design='editorial'] #app .circle-card .circle-card-description {
+  color: var(--journal-muted);
+  font-size: 13px;
+}
+html:root[data-between-design='editorial'] #app .circle-list-heading h2 {
+  font: 600 19px/1.5 var(--journal-serif);
+}
+html:root[data-between-design='editorial'] #app .circle-page-shortcuts .button {
+  background: transparent;
+  border-color: var(--journal-line);
+}
+html:root[data-between-design='editorial'] #app .circle-reading-header {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+html:root[data-between-design='editorial'] #app .circle-reading-header .circle-cover {
+  height: 248px;
+  border-radius: 2px;
+}
+html:root[data-between-design='editorial'] #app .circle-reading-header .circle-about {
+  padding: 24px 0;
+  border-bottom: 1px solid var(--journal-line);
+}
+html:root[data-between-design='editorial'] #app .circle-reading-header .circle-title-copy h1 {
+  font: 600 34px/1.5 var(--journal-serif);
+  color: var(--journal-ink);
+}
+html:root[data-between-design='editorial'] #app .circle-home-records {
+  margin-top: 24px;
+}
+html:root[data-between-design='editorial'] #app .profile-home-card {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+html:root[data-between-design='editorial'] #app .journal-profile-kicker {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-bottom: 22px;
+  padding: 0 0 12px;
+  border-bottom: 1px solid var(--journal-ink);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--journal-muted);
+}
+html:root[data-between-design='editorial'] #app .profile-home-card .personal-profile-cover {
+  height: 220px;
+  border-radius: 2px;
+  overflow: hidden;
+}
+html:root[data-between-design='editorial'] #app .profile-home-card .profile-identity {
+  padding: 22px 0;
+  border-bottom: 1px solid var(--journal-line);
+}
+html:root[data-between-design='editorial'] #app .profile-introduction h1 {
+  color: var(--journal-ink);
+  font: 600 32px/1.4 var(--journal-serif);
+}
+html:root[data-between-design='editorial'] #app .profile-stats {
+  border-color: var(--journal-line);
+}
+html:root[data-between-design='editorial'] #app .profile-stats strong {
+  color: var(--journal-accent);
+  font-family: Georgia, serif;
+  font-weight: 400;
+}
+html:root[data-between-design='editorial'] #app .profile-primary-shortcuts {
+  border: 0;
+  padding-top: 0;
+}
+html:root[data-between-design='editorial'] #app .profile-primary-shortcuts > a {
+  padding: 16px;
+  border: 1px solid var(--journal-line);
+  border-radius: 3px;
+  background: var(--journal-paper);
+  color: var(--journal-ink);
+  box-shadow: none;
+}
+html:root[data-between-design='editorial'] #app .profile-primary-shortcuts > a:hover {
+  border-color: var(--journal-accent);
+  transform: none;
+}
+
+/* 登录与注册沿用同一套刊物封面语言。 */
+html:root[data-between-design='editorial'] #app .login-layout {
+  background: var(--journal-page);
+  grid-template-columns: 1.08fr 1fr;
+}
+html:root[data-between-design='editorial'] #app .login-cover {
+  padding: 44px 52px 36px;
+  color: #fff9ef;
+  background: var(--theme-accent);
+}
+html:root[data-between-design='editorial'] #app .login-cover::after {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--theme-accent) 18%, transparent) 5%,
+    color-mix(in srgb, var(--theme-accent) 45%, transparent) 50%,
+    color-mix(in srgb, var(--theme-accent) 70%, transparent)
+  );
+}
+html:root[data-between-design='editorial'] #app .login-cover-photo img {
+  object-position: 50% 50%;
+}
+html:root[data-between-design='editorial'] #app .login-brand {
+  padding: 0 0 24px;
+  width: 100%;
+  border-bottom: 1px solid rgb(255 249 239 / 45%);
+  gap: 12px;
+}
+html:root[data-between-design='editorial'] #app .login-brand > span > span:first-child {
+  font-family: var(--journal-serif);
+  font-weight: 600;
+}
+html:root[data-between-design='editorial'] #app .auth-cover-story {
+  margin: 64px 0;
+}
+html:root[data-between-design='editorial'] #app .auth-cover-kicker {
+  display: block;
+  font-size: 12px;
+  letter-spacing: 0.15em;
+  margin-bottom: 23px;
+}
+html:root[data-between-design='editorial'] #app .auth-cover-story h2 {
+  color: #fff9ef;
+  font: 500 clamp(32px, 3.8vw, 57px)/1.6 var(--journal-serif);
+  margin: 0;
+  letter-spacing: -0.03em;
+}
+html:root[data-between-design='editorial'] #app .auth-cover-story p {
+  font-size: 13px;
+  line-height: 2;
+  margin-top: 25px;
+  color: #f5eee2;
+}
+html:root[data-between-design='editorial'] #app .auth-cover-caption {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 18px;
+  border-top: 1px solid rgb(255 249 239 / 40%);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+}
+html:root[data-between-design='editorial'] #app .login-panel {
+  background: var(--journal-page);
+  padding: 44px;
+}
+html:root[data-between-design='editorial'] #app .login-form {
+  width: min(370px, 100%);
+}
+html:root[data-between-design='editorial'] #app .auth-form-kicker {
+  color: var(--journal-accent);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  margin-bottom: 20px;
+}
+html:root[data-between-design='editorial'] #app .login-form h1 {
+  color: var(--journal-ink);
+  font: 500 29px/1.6 var(--journal-serif);
+}
+html:root[data-between-design='editorial'] #app .login-form > p {
+  color: var(--journal-muted);
+}
+html:root[data-between-design='editorial'] #app .login-form .auth-form-kicker {
+  color: var(--journal-accent);
+}
+html:root[data-between-design='editorial'] #app .login-form .register-title {
+  font-size: 29px;
+}
+html:root[data-between-design='editorial'] #app .auth-accessibility {
+  margin-bottom: 32px;
+}
+html:root[data-between-design='editorial'] #app .accessibility-settings > summary {
+  border-radius: 3px;
+  border-color: var(--journal-line);
+  color: var(--journal-muted);
+  background: var(--journal-paper);
+}
+
+@media (min-width: 768px) and (max-width: 1100px) {
+  html:root[data-between-design='editorial'] #app .app-shell {
+    --sidebar-width: 80px;
+  }
+  html:root[data-between-design='editorial'] #app .sidebar {
+    padding: 24px 10px 14px;
+  }
+  html:root[data-between-design='editorial'] #app .sidebar .brand {
+    justify-content: center;
+    margin-bottom: 26px;
+    padding: 0;
+  }
+  html:root[data-between-design='editorial']
+    #app
+    .sidebar
+    :is(
+      .brand-text,
+      .nav-label,
+      .sidebar-label,
+      .sidebar-circles,
+      .sidebar-nav-group,
+      .sidebar-note,
+      .account-name,
+      .sidebar-logout
+    ) {
+    display: none;
+  }
+  html:root[data-between-design='editorial'] #app .sidebar .nav-link {
+    justify-content: center;
+    min-height: 50px;
+    padding: 12px;
+  }
+  html:root[data-between-design='editorial'] #app .sidebar .nav-link::after {
+    display: none;
+  }
+  html:root[data-between-design='editorial'] #app .sidebar-compose {
+    justify-content: center;
+    width: 44px;
+    margin-inline: auto;
+    padding: 10px;
+  }
+  html:root[data-between-design='editorial'] #app .sidebar-account {
+    justify-content: center;
+  }
+  html:root[data-between-design='editorial'] #app .topbar {
+    padding-inline: 28px;
+  }
+  html:root[data-between-design='editorial'] #app .content-layout.content-layout-single {
+    padding: 28px 28px 60px;
+  }
+  html:root[data-between-design='editorial'] #app .journal-feature-grid {
+    gap: 20px;
+    grid-template-columns: minmax(0, 1.7fr) minmax(205px, 1fr);
+  }
+  html:root[data-between-design='editorial'] #app .journal-writing {
+    padding-inline: 20px;
+  }
+  html:root[data-between-design='editorial'] #app .journal-seal {
+    flex-basis: 46px;
+    width: 46px;
+    height: 49px;
+    font-size: 16px;
+  }
+}
+@media (max-width: 800px) {
+  html:root[data-between-design='editorial'] #app .journal-records {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html:root[data-between-design='editorial'] #app .journal-feature-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  html:root[data-between-design='editorial'] #app .journal-writing {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 5px 14px;
+    padding: 17px 20px;
+    border-top: 0;
+    border-left: 2px solid var(--journal-accent);
+  }
+  html:root[data-between-design='editorial'] #app .journal-note-heading {
+    grid-column: 1;
+    font-size: 10px;
+  }
+  html:root[data-between-design='editorial'] #app .journal-note-heading > svg {
+    display: none;
+  }
+  html:root[data-between-design='editorial'] #app .journal-note-title {
+    grid-column: 1;
+    margin: 0;
+    font-size: 21px;
+    line-height: 1.6;
+  }
+  html:root[data-between-design='editorial'] #app .journal-note-title br {
+    display: none;
+  }
+  html:root[data-between-design='editorial'] #app :is(.journal-note-copy, .journal-note-foot) {
+    display: none;
+  }
+  html:root[data-between-design='editorial'] #app .journal-write-button {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    width: auto;
+    align-self: center;
+    margin: 0;
+    padding: 9px 0 9px 12px;
+    border: 0;
+    border-left: 1px solid var(--journal-line);
+    font-size: 12px;
+    gap: 9px;
+  }
+  html:root[data-between-design='editorial'] #app .page-header-shell {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  html:root[data-between-design='editorial'] #app .page-header-actions {
+    max-width: 100%;
+    justify-content: flex-start;
+  }
+  html:root[data-between-design='editorial'] #app .login-layout {
+    grid-template-columns: 1fr;
+  }
+  html:root[data-between-design='editorial'] #app .login-cover {
+    min-height: 0;
+    padding: 24px 28px;
+  }
+  html:root[data-between-design='editorial'] #app .login-brand {
+    padding-bottom: 16px;
+  }
+  html:root[data-between-design='editorial'] #app .auth-cover-story {
+    margin: 28px 0 12px;
+  }
+  html:root[data-between-design='editorial'] #app .auth-cover-story h2 {
+    font-size: 32px;
+    line-height: 1.5;
+  }
+  html:root[data-between-design='editorial']
+    #app
+    :is(.auth-cover-kicker, .auth-cover-story p, .auth-cover-caption) {
+    display: none;
+  }
+  html:root[data-between-design='editorial'] #app .login-panel {
+    padding: 30px 24px 44px;
+  }
+  html:root[data-between-design='editorial'] #app .auth-accessibility {
+    margin-bottom: 18px;
+  }
+}
+@media (max-width: 767px) {
+  html:root[data-between-design='editorial'] #app .app-shell {
+    --sidebar-width: 0px;
+  }
+  html:root[data-between-design='editorial'] #app .sidebar {
+    display: none;
+  }
+  html:root[data-between-design='editorial'] #app .workspace {
+    margin-left: 0;
+  }
+  html:root[data-between-design='editorial'] #app .topbar {
+    min-height: 60px;
+    padding: 8px 17px;
+    gap: 10px;
+  }
+  html:root[data-between-design='editorial'] #app .journal-mobile-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font: 600 21px/1.3 var(--journal-serif);
+    color: var(--journal-ink);
+    letter-spacing: 0.08em;
+  }
+  html:root[data-between-design='editorial']
+    #app
+    :is(.topbar-edition, .topbar-location > .topbar-title) {
+    display: none;
+  }
+  html:root[data-between-design='editorial'] #app .topbar .topbar-actions {
+    gap: 4px;
+  }
+  html:root[data-between-design='editorial'] #app .content-layout.content-layout-single {
+    padding: 23px 18px calc(108px + env(safe-area-inset-bottom));
+  }
+  html:root[data-between-design='editorial'] #app .journal-home {
+    margin-bottom: 27px;
+  }
+  html:root[data-between-design='editorial'] #app .journal-masthead {
+    padding-bottom: 10px;
+    gap: 6px 8px;
+    letter-spacing: 0.02em;
+  }
+  html:root[data-between-design='editorial'] #app .journal-masthead > span {
+    gap: 7px;
+  }
+  html:root[data-between-design='editorial'] #app .journal-english {
+    display: none;
+  }
+  html:root[data-between-design='editorial'] #app .journal-date {
+    font-size: 10px;
+  }
+  html:root[data-between-design='editorial'] #app .journal-date > span {
+    display: none;
+  }
+  html:root[data-between-design='editorial'] #app .journal-heading {
+    padding: 23px 0 21px;
+    gap: 10px;
+  }
+  html:root[data-between-design='editorial'] #app .journal-heading h1 {
+    font-size: clamp(29px, 7.4vw, 39px);
+    line-height: 1.45;
+    letter-spacing: -0.04em;
+  }
+  html:root[data-between-design='editorial'] #app .journal-heading h1 > span {
+    display: block;
+  }
+  html:root[data-between-design='editorial'] #app .journal-heading p {
+    font-size: 11px;
+    line-height: 1.8;
+    margin-top: 10px;
+  }
+  html:root[data-between-design='editorial'] #app .journal-seal {
+    width: 43px;
+    height: 46px;
+    flex-basis: 43px;
+    font-size: 15px;
+    margin-right: 4px;
+  }
+  html:root[data-between-design='editorial'] #app .journal-photo {
+    height: clamp(185px, 58vw, 260px);
+  }
+  html:root[data-between-design='editorial'] #app .journal-photo-label {
+    top: 10px;
+    left: 10px;
+    font-size: 10px;
+  }
+  html:root[data-between-design='editorial'] #app .journal-photo-arrow {
+    right: 10px;
+    bottom: 10px;
+  }
+  html:root[data-between-design='editorial'] #app .journal-caption {
+    padding-top: 13px;
+    gap: 12px;
+  }
+  html:root[data-between-design='editorial'] #app .journal-caption h2 {
+    font-size: 19px;
+  }
+  html:root[data-between-design='editorial'] #app .journal-writing {
+    padding: 13px 14px;
+  }
+  html:root[data-between-design='editorial'] #app .journal-note-title {
+    font-size: 19px;
+  }
+  html:root[data-between-design='editorial'] #app .journal-write-button {
+    font-size: 12px;
+    padding-left: 10px;
+    gap: 5px;
+  }
+  html:root[data-between-design='editorial'] #app .journal-circle-directory {
+    margin-top: 21px;
+    gap: 0 15px;
+    padding-block: 5px;
+  }
+  html:root[data-between-design='editorial'] #app .journal-directory-label {
+    flex-basis: 100%;
+    min-height: 30px;
+  }
+  html:root[data-between-design='editorial'] #app .journal-circle-directory > a {
+    font-size: 12px;
+    max-width: 100%;
+  }
+  html:root[data-between-design='editorial'] #app .journal-circle-directory .journal-directory-all {
+    margin-left: 0;
+  }
+  html:root[data-between-design='editorial'] #app .journal-record-heading {
+    margin-bottom: 14px;
+  }
+  html:root[data-between-design='editorial'] #app .journal-record-heading h2 {
+    font-size: 23px;
+  }
+  html:root[data-between-design='editorial'] #app .journal-record-heading > span {
+    font-size: 9px;
+  }
+  html:root[data-between-design='editorial'] #app .content-search .content-search-input input {
+    font-size: 16px;
+  }
+  html:root[data-between-design='editorial'] #app .post-card.paper-panel {
+    padding: 20px 0 0;
+    margin-bottom: 12px;
+  }
+  html:root[data-between-design='editorial'] #app .post-card .post-title {
+    font-size: 23px;
+  }
+  html:root[data-between-design='editorial'] #app .post-card .post-text {
+    font-size: 14px;
+  }
+  html:root[data-between-design='editorial'] #app .post-card .post-images.single > button {
+    max-height: 340px;
+  }
+  html:root[data-between-design='editorial'] #app .circle-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 27px;
+  }
+  html:root[data-between-design='editorial'] #app .circle-card-cover {
+    height: 215px;
+  }
+  html:root[data-between-design='editorial'] #app .circle-card h2 {
+    font-size: 25px;
+  }
+  html:root[data-between-design='editorial'] #app .circle-reading-header .circle-cover {
+    height: 168px;
+  }
+  html:root[data-between-design='editorial'] #app .circle-reading-header .circle-about {
+    padding: 16px 0;
+  }
+  html:root[data-between-design='editorial'] #app .circle-home-records {
+    margin-top: 16px;
+  }
+  html:root[data-between-design='editorial'] #app .circle-reading-header .circle-title-copy h1 {
+    font-size: 28px;
+  }
+  html:root[data-between-design='editorial'] #app .journal-profile-kicker {
+    font-size: 10px;
+    margin-bottom: 16px;
+  }
+  html:root[data-between-design='editorial'] #app .profile-home-card .personal-profile-cover {
+    height: 175px;
+  }
+  html:root[data-between-design='editorial'] #app .profile-home-card .profile-identity {
+    padding: 18px 0;
+  }
+  html:root[data-between-design='editorial'] #app .profile-introduction h1 {
+    font-size: 28px;
+  }
+  html:root[data-between-design='editorial'] #app .mobile-nav {
+    display: flex;
+    min-height: 68px;
+    padding: 6px 8px max(7px, env(safe-area-inset-bottom));
+    background: var(--journal-paper);
+    border-top: 1px solid var(--journal-line);
+    border-radius: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  html:root[data-between-design='editorial'] #app .mobile-nav > :is(a, button) {
+    color: var(--journal-muted);
+    min-height: 50px;
+    border-radius: 0;
+  }
+  html:root[data-between-design='editorial'] #app .mobile-nav > a.active {
+    color: var(--journal-accent);
+  }
+  html:root[data-between-design='editorial'] #app .mobile-nav .mobile-nav-icon {
+    background: transparent;
+    box-shadow: none;
+  }
+  html:root[data-between-design='editorial'] #app .mobile-nav > .publish-mobile {
+    color: var(--journal-accent);
+    background: transparent;
+    transform: none;
+    box-shadow: none;
+    border: 0;
+  }
+  html:root[data-between-design='editorial'] #app .publish-mobile .mobile-nav-icon {
+    width: 34px;
+    height: 30px;
+    color: #fff9ef;
+    background: var(--journal-accent);
+    border-radius: 3px;
+  }
+}
+@media (max-width: 360px) {
+  html:root[data-between-design='editorial'] #app .content-layout.content-layout-single {
+    padding-inline: 14px;
+  }
+  html:root[data-between-design='editorial'] #app .journal-note-title {
+    font-size: 17px;
+  }
+  html:root[data-between-design='editorial'] #app .journal-write-button {
+    font-size: 11px;
+  }
+  html:root[data-between-design='editorial'] #app .journal-record-heading > span {
+    display: none;
+  }
+  html:root[data-between-design='editorial'] #app .journal-record-heading h2 {
+    font-size: 22px;
+  }
+}
+
+/* 深色、大字与高对比度是同一套版式的阅读偏好。 */
+html:root[data-between-design='editorial'][data-between-dark] {
+  --journal-page: #1b1c1a;
+  --journal-paper: var(--theme-surface);
+  --journal-side: var(--theme-accent);
+  --journal-ink: #eee9dc;
+  --journal-muted: #b7b3a7;
+  --journal-line: var(--theme-line);
+  --journal-accent: #ee9c80;
+  --journal-wash: #39302a;
+  --journal-note: var(--theme-accent);
+  --visual-ink: var(--journal-ink);
+  --visual-muted: var(--journal-muted);
+  --visual-line: var(--journal-line);
+  --visual-evergreen: var(--journal-accent);
+  --color-ink: var(--journal-ink);
+  --color-subtle: var(--journal-muted);
+}
+html:root[data-between-design='editorial'][data-between-dark] #app .button-danger {
+  color: #f0a494;
+  border-color: #a36d60;
+}
+html:root[data-between-design='editorial'][data-between-dark] #app .button-primary {
+  background: #a34430;
+  border-color: #a34430;
+  color: #fff9ef;
+}
+html:root[data-between-design='editorial'][data-between-dark] #app .journal-photo-label {
+  color: var(--theme-muted);
+}
+html:root[data-between-design='editorial'][data-accessibility-large-text]
+  #app
+  :is(.post-card .post-text, .journal-heading p, .journal-caption p, .circle-card-description) {
+  font-size: max(18px, 1.125rem);
+}
+html:root[data-between-design='editorial'][data-accessibility-large-text]
+  #app
+  :is(
+    .post-meta,
+    .post-action,
+    .post-location,
+    .content-tab,
+    .journal-circle-directory a,
+    .journal-write-button,
+    .sidebar .nav-link
+  ) {
+  font-size: max(16px, 1rem);
+}
+html:root[data-between-design='editorial'][data-accessibility-large-text] #app .journal-records {
+  grid-template-columns: minmax(0, 1fr);
+}
+html:root[data-between-design='editorial'][data-accessibility-large-text] #app .journal-writing {
+  display: flex;
+}
+html:root[data-between-design='editorial'][data-accessibility-large-text]
+  #app
+  .journal-write-button {
+  width: 100%;
+  border-left: 0;
+  margin-top: 12px;
+  padding-left: 0;
+}
+html:root[data-between-design='editorial'][data-accessibility-high-contrast] {
+  --journal-ink: var(--theme-ink);
+  --journal-muted: var(--theme-muted);
+  --journal-line: #77796f;
+  --journal-accent: #92301f;
+}
+html:root[data-between-design='editorial'][data-between-dark][data-accessibility-high-contrast] {
+  --journal-ink: #fffdf5;
+  --journal-muted: #e0dbcc;
+  --journal-line: #a29c88;
+  --journal-accent: #ffc1a5;
+}
+html:root[data-between-design='editorial'][data-accessibility-high-contrast]
+  #app
+  .post-card
+  :is(.post-meta, .post-text, .post-location),
+html:root[data-between-design='editorial'][data-between-dark][data-accessibility-high-contrast]
+  #app
+  .post-card
+  :is(.post-meta, .post-text, .post-location) {
+  color: var(--journal-ink);
+}
+html:root[data-between-design='editorial']
+  #app
+  :is(
+    .profile-bio,
+    .profile-handle,
+    .post-location,
+    .accessibility-settings-intro,
+    .accessibility-settings-status
+  ) {
+  color: var(--journal-muted);
+}
+html:root[data-between-design='editorial'] #app .app-shell {
+  color: var(--journal-ink);
+  background: var(--journal-page);
+}
+
+/* 通知、发现和私信沿用相同的纸面与朱红状态标记。 */
+html:root[data-between-design='editorial']
+  #app
+  :is(
+    .notification-preview-shortcuts > button,
+    .notification-preview-heading > h3,
+    .notification-preview-all,
+    .response-group-title,
+    .notification-item-title
+  ) {
+  color: var(--journal-ink);
+}
+html:root[data-between-design='editorial'] #app .notification-preview-shortcuts > button.selected {
+  color: var(--journal-accent);
+  border-bottom-color: currentColor;
+}
+html:root[data-between-design='editorial']
+  #app
+  :is(
+    .response-group-body,
+    .response-group-meta,
+    .notice-preview-item small,
+    .notice-preview-item > span:not(.avatar) > span,
+    .notification-item-body,
+    .notification-item-meta
+  ) {
+  color: var(--journal-muted);
+}
+html:root[data-between-design='editorial']
+  #app
+  :is(
+    .notice-preview-item,
+    .notification-item,
+    .occasion-notice-item,
+    .capsule-notice-item
+  ).unread {
+  border-inline-start-color: var(--journal-accent);
+  background: var(--journal-wash);
+}
+html:root[data-between-design='editorial']
+  #app
+  :is(.response-group-dot, .notification-unread-dot, .notice-preview-item > i) {
+  background: var(--journal-accent);
+}
+html:root[data-between-design='editorial'] #app .notification-preview-body {
+  background: var(--journal-paper);
+}
+html:root[data-between-design='editorial'] #app .social-tabs {
+  border-color: var(--journal-line);
+}
+html:root[data-between-design='editorial'] #app .social-tabs button {
+  color: var(--journal-muted);
+}
+html:root[data-between-design='editorial'] #app .social-tabs button.active {
+  color: var(--journal-accent);
+  border-bottom-color: var(--journal-accent);
+}
+html:root[data-between-design='editorial'] #app .social-search {
+  border-color: var(--journal-line);
+  border-radius: 3px;
+  background: var(--journal-paper);
+  color: var(--journal-muted);
+}
+html:root[data-between-design='editorial'] #app .social-search input {
+  color: var(--journal-ink);
+}
+html:root[data-between-design='editorial'] #app .social-filter {
+  min-height: 44px;
+  border-radius: 2px;
+  color: var(--journal-muted);
+}
+html:root[data-between-design='editorial'] #app .social-filter.active {
+  background: var(--journal-wash);
+  color: var(--journal-accent);
+}
+html:root[data-between-design='editorial'] #app .discovery-post {
+  border-radius: 0;
+  border: 0;
+  border-bottom: 1px solid var(--journal-line);
+  background: transparent;
+  color: var(--journal-ink);
+  padding-inline: 0;
+}
+html:root[data-between-design='editorial'] #app .discovery-cover {
+  border-radius: 2px;
+}
+html:root[data-between-design='editorial'] #app .discovery-excerpt {
+  color: var(--journal-muted);
+}
+html:root[data-between-design='editorial']
+  #app
+  :is(.messages-layout, .conversation-list, .message-panel) {
+  border-color: var(--journal-line);
+  border-radius: 3px;
+  background: var(--journal-paper);
+  color: var(--journal-ink);
+}
+html:root[data-between-design='editorial'] #app .conversation-item {
+  color: var(--journal-ink);
+  border-radius: 0;
+}
+html:root[data-between-design='editorial'] #app .conversation-item.active {
+  background: var(--journal-wash);
+  border-color: var(--journal-accent);
+}
+html:root[data-between-design='editorial'] #app .filter-select-menu {
+  background: var(--journal-paper);
+  border-color: var(--journal-line);
+  border-radius: 4px;
+}
+html:root[data-between-design='editorial'] .filter-select-menu {
+  background: var(--journal-paper);
+  border-color: var(--journal-line);
+  color: var(--journal-ink);
+  border-radius: 4px;
+}
+html:root[data-between-design='editorial'] .filter-select-menu .filter-select-option {
+  color: var(--journal-ink);
+  border-radius: 2px;
+}
+html:root[data-between-design='editorial']
+  .filter-select-menu
+  .filter-select-option:is(.active, .selected, :hover) {
+  background: var(--journal-wash);
+  color: var(--journal-accent);
+}
+@media (forced-colors: active) {
+  html:root[data-between-design='editorial'] #app .journal-seal {
+    border: 2px solid CanvasText;
+  }
+  html:root[data-between-design='editorial'] #app .journal-writing {
+    border: 1px solid CanvasText;
+  }
+  html:root[data-between-design='editorial'] #app .journal-photo-label {
+    background: Canvas;
+    color: CanvasText;
+  }
+}

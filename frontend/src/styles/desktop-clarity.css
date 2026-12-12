@@ -35,14 +35,14 @@
   border: 1px solid var(--visual-evergreen);
   border-radius: 8px;
   background: var(--visual-evergreen);
-  color: #fff;
+  color: var(--theme-on-accent);
 }
 #app .quick-composer .compose-prompt-action {
   display: inline-flex; align-items: center; gap: 7px;
   min-height: 0; padding: 0; background: transparent; color: inherit; font-size: var(--ui-control-size); font-weight: 600;
 }
 #app .quick-composer .compose-prompt-action > svg { color: inherit; }
-#app .quick-composer .compose-prompt:hover { background: #284932; }
+#app .quick-composer .compose-prompt:hover { background: var(--theme-accent); }
 
 /* 搜索栏先给操作，范围解释与搜索历史在需要时出现。 */
 #app .content-search.paper-panel {
@@ -63,7 +63,7 @@
 }
 #app .content-search .content-search-input { flex: 1; min-width: 0; padding-inline: 9px; background: transparent; border: 0; }
 #app .content-search .content-search-input input { min-height: 38px; font-size: 14px; }
-#app .content-search .content-search-submit { min-height: 44px; min-width: 56px; padding: 8px 10px; color: var(--visual-evergreen); background: #eff3eb; border: 0; box-shadow: none; }
+#app .content-search .content-search-submit { min-height: 44px; min-width: 56px; padding: 8px 10px; color: var(--visual-evergreen); background: var(--theme-surface-soft); border: 0; box-shadow: none; }
 #app .content-search .content-search-toolbar { display: contents; }
 #app .content-search .content-filter-toggle {
   grid-column: 2; grid-row: 1; align-self: center;
@@ -98,7 +98,7 @@
   #app .sidebar .brand { margin-bottom: 24px; }
   #app .sidebar .brand-name { font-size: 24px; }
   #app .sidebar .brand-caption { font-size: 10px; }
-  #app .sidebar-compose { background: var(--visual-evergreen); color: #fff; border-color: var(--visual-evergreen); margin-bottom: 18px; }
+  #app .sidebar-compose { background: var(--visual-evergreen); color: var(--theme-on-accent); border-color: var(--visual-evergreen); margin-bottom: 18px; }
   #app .sidebar .nav-link { min-height: 46px; font-size: 14px; gap: 12px; padding-inline: 12px; }
   #app .sidebar-label { margin-top: 24px; font-size: 12px; }
   #app .sidebar-circle { min-height: 42px; padding: 7px 10px; font-size: 13px; }
@@ -125,7 +125,7 @@
 :root[data-accessibility-large-text] #app .home-intro h1 { font-size: 28px; }
 :root[data-accessibility-large-text] #app :is(.home-intro p, .content-search-input input, .sidebar .nav-link) { font-size: max(1.125rem, 18px); }
 :root[data-accessibility-large-text] #app :is(.sidebar-circle, .sidebar-nav-group > summary) { font-size: max(1rem, 16px); }
-:root[data-accessibility-high-contrast] #app :is(.home-intro p, .content-search-scope, .tab) { color: #1e3024; }
+:root[data-accessibility-high-contrast] #app :is(.home-intro p, .content-search-scope, .tab) { color: var(--theme-ink); }
 @media (forced-colors: active) {
   #app .quick-composer .compose-prompt { border-color: ButtonText; }
 }

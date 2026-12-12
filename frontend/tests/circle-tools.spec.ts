@@ -26,9 +26,9 @@ async function ready(page: Page, query = '') {
   await expect(page.locator('.circle-tools-menu')).toBeVisible()
 }
 async function fits(page: Page) {
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
-    true,
-  )
+  const dimensions = await page.evaluate(() => ({ width: innerWidth, scroll: document.documentElement.scrollWidth,
+    overflowing: [...document.querySelectorAll('#app *')].filter(node => { const r = node.getBoundingClientRect(); return r.width > 0 && r.right > innerWidth + 1 }).slice(0, 12).map(node => ({ tag: node.tagName, cls: String(node.className), width: node.getBoundingClientRect().width, right: node.getBoundingClientRect().right })) }))
+  expect(dimensions.scroll, JSON.stringify(dimensions)).toBeLessThanOrEqual(dimensions.width + 1)
 }
 test.beforeAll(async ({ request, baseURL }) => {
   expect(baseURL).toBe('http://127.0.0.1:5217')

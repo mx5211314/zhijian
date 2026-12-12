@@ -326,7 +326,7 @@ const saveState = useSaveState({
     class="profile-welcome"
     aria-labelledby="welcome-title"
   >
-    <h2 id="welcome-title" class="text-lg font-medium text-[#3d5634]">
+    <h2 id="welcome-title" class="text-lg font-medium text-[var(--theme-ink)]">
       账号创建成功，欢迎来到之间。
     </h2>
     <p class="page-description mt-2">
@@ -347,6 +347,7 @@ const saveState = useSaveState({
     </div>
   </section>
   <section v-if="auth.user" class="profile-home-card" :class="{ 'profile-custom-cover': auth.user.profileCoverUrl }">
+    <div class="journal-profile-kicker"><span>个人存档 / MY JOURNAL</span><span>每一页，都是我。</span></div>
     <div class="personal-profile-cover">
       <ResponsiveImage
         fallback="cover"

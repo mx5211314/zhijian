@@ -97,23 +97,20 @@ test('手机粗指针卡片资料不被按钮挤竖排，长圈子名与我的�
       ).toBeGreaterThan(175)
       expect(
         await card
-          .locator('.post-tag')
+          .locator('.post-circle-context')
           .evaluate((element) => element.getBoundingClientRect().height),
-      ).toBeLessThan(32)
+      ).toBeLessThan(60)
       expect(
         await card
           .locator('.post-meta')
           .evaluate((element) => element.getBoundingClientRect().height),
       ).toBeLessThan(60)
-      expect(
-        await card
-          .locator('.post-card-controls')
-          .evaluate((element) => element.getBoundingClientRect().top),
-      ).toBeGreaterThan(
-        await card
-          .locator('.post-identity')
-          .evaluate((element) => element.getBoundingClientRect().top),
-      )
+      const regions = await card.evaluate(element => {
+        const identity = element.querySelector('.post-identity')!.getBoundingClientRect()
+        const controls = element.querySelector('.post-card-controls')!.getBoundingClientRect()
+        return { identityRight: identity.right, identityBottom: identity.bottom, controlsLeft: controls.left, controlsTop: controls.top }
+      })
+      expect(regions.identityRight <= regions.controlsLeft + 1 || regions.identityBottom <= regions.controlsTop + 1).toBe(true)
       await expect(card.locator('.memory-tag')).toHaveCSS('white-space', 'nowrap')
     }
     await friend.setViewportSize({ width: 390, height: 844 })
@@ -164,7 +161,7 @@ test('发布图片按钮与正文有独立间距，预览和窄屏触摸目标�
     for (const width of [390, 320]) {
       await page.setViewportSize({ width, height: 740 })
       const top = await modal
-        .locator('.composer-attachments')
+        .locator('.composer-entry-points')
         .evaluate((element) => element.getBoundingClientRect().top)
       const bottom = await modal
         .locator('textarea')
@@ -183,19 +180,20 @@ test('发布图片按钮与正文有独立间距，预览和窄屏触摸目标�
     await page.setViewportSize({ width: 390, height: 844 })
     await modal.screenshot({ path: testInfo.outputPath('composer-image-spacing.png') })
     await saving
-    // 缩短视口，先确认存在实际溢出，再检查方向键滚动。
+    // 编辑器使用独立内容区滚动，固定的标题和发布操作始终保留。
     await page.setViewportSize({ width: 390, height: 480 })
+    const content = modal.getByRole('region', { name: '记录编辑区', exact: true })
     await expect
-      .poll(() => modal.evaluate((element) => element.scrollHeight - element.clientHeight))
+      .poll(() => content.evaluate((element) => element.scrollHeight - element.clientHeight))
       .toBeGreaterThan(30)
     await expect(modal).toHaveAttribute('aria-busy', 'true')
-    await page.keyboard.press('Tab')
-    await expect(modal.locator('.modal-inner')).toBeFocused()
-    await modal.evaluate((element) => {
+    await content.focus()
+    await expect(content).toBeFocused()
+    await content.evaluate((element) => {
       element.scrollTop = 0
     })
     await page.keyboard.press('ArrowDown')
-    await expect.poll(() => modal.evaluate((element) => element.scrollTop)).toBeGreaterThan(0)
+    await expect.poll(() => content.evaluate((element) => element.scrollTop)).toBeGreaterThan(0)
     expect(
       (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()).violations,
     ).toEqual([])
@@ -232,6 +230,7 @@ test('管理端草稿、预览、发布、铃铛分类与已读，普通账号�
   const title = '管理端验收 ' + randomUUID().slice(0, 6)
   titles.push(title)
   await page.goto('/profile')
+  await page.locator('.sidebar-nav-group').filter({ has: page.locator('a[href="/admin"]') }).locator('summary').click()
   await expect(
     page
       .getByRole('navigation', { name: '主导航', exact: true })
@@ -266,7 +265,8 @@ test('管理端草稿、预览、发布、铃铛分类与已读，普通账号�
       '第一项：新功能清楚发布。\n第二项：重要消息与朋友回应分开。\n<script>不能作为 HTML 运行</script>',
     )
   await editor.getByRole('button', { name: /^功能/ }).click()
-  await editor.getByRole('gridcell', { name: '2026年11月23日', exact: true }).click()
+  const today = new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString().slice(0, 10)
+  await editor.locator('[data-date="' + today + '"]').click()
   await editor.getByRole('button', { name: '预览效果', exact: true }).click()
   await expect(editor.locator('.announcement-preview-paper')).toContainText('<script>')
   await editor.getByRole('button', { name: '保存草稿', exact: true }).click()
@@ -318,11 +318,16 @@ test('管理端草稿、预览、发布、铃铛分类与已读，普通账号�
 
 test('历史补录按日期从早到晚，来源幂等，邮件缺凭据不假启用', async ({ page }, testInfo) => {
   await page.goto('/admin')
-  await page.getByRole('button', { name: '补录历史更新', exact: true }).click()
-  await page
-    .getByRole('alertdialog', { name: '发布历史更新公告？' })
-    .getByRole('button', { name: '发布历史更新', exact: true })
-    .click()
+  const history = page.locator('.admin-history-import')
+  await expect(history).toContainText(/已存在 \d+ 条，待补录 \d+ 条/)
+  const importButton = history.getByRole('button', { name: '补录历史更新', exact: true })
+  if (await importButton.isVisible()) {
+    await importButton.click()
+    await page.getByRole('alertdialog', { name: '发布历史更新公告？' })
+      .getByRole('button', { name: '发布历史更新', exact: true }).click()
+  } else {
+    await history.getByRole('button', { name: '重新核对', exact: true }).click()
+  }
   await expect(
     page.locator('.admin-announcement-row').filter({ hasText: '记录有了自己的家' }),
   ).toBeVisible()
@@ -374,7 +379,7 @@ test('历史补录按日期从早到晚，来源幂等，邮件缺凭据不假�
     .getByRole('group', { name: '公告排序', exact: true })
     .getByRole('button', { name: '最新在前', exact: true })
     .click()
-  await expect(days.first()).toHaveAttribute('data-announcement-date', '2026-11-25')
+  await expect(days.first()).toHaveAttribute('data-announcement-date', dates.at(-1))
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/admin?section=mail')
   await expect(page.getByRole('heading', { name: '邮箱找回密码', exact: true })).toBeVisible()
@@ -397,7 +402,7 @@ test('历史补录按日期从早到晚，来源幂等，邮件缺凭据不假�
 
 test('短暂 502 读取重试且模块独立，写入只发一次', async ({ page }) => {
   let failures = 0
-  await page.route('**/api/circles', async (route) => {
+  await page.route('**/api/circles/page**', async (route) => {
     if (route.request().method() !== 'GET') {
       await route.continue()
       return
@@ -409,7 +414,7 @@ test('短暂 502 读取重试且模块独立，写入只发一次', async ({ pag
   })
   await page.goto('/circles')
   await expect(
-    page.getByRole('heading', { name: '不同的我们，都有一席之地。', exact: true }),
+    page.getByRole('heading', { name: '我们几个，自成一册。', exact: true }),
   ).toBeVisible()
   await expect(page.locator('.circle-card').first()).toBeVisible()
   expect(failures).toBeGreaterThanOrEqual(3)
@@ -436,8 +441,9 @@ test('短暂 502 读取重试且模块独立，写入只发一次', async ({ pag
       } else await route.continue()
     },
   )
-  await page.locator('.quick-composer').getByRole('button', { name: '记一件小事', exact: true }).click()
+  await page.getByRole('button', { name: '记一件小事', exact: true }).first().click()
   const dialog = page.getByRole('dialog', { name: '记一件小事' })
+  await dialog.locator('.composer-options > summary').click()
   await dialog.getByLabel('标题（可以不写）', { exact: true }).fill('不重试发布')
   await dialog.getByLabel('今天有什么想留住的？', { exact: true }).fill('写操作只提交一次。')
   await dialog.getByRole('button', { name: '发布', exact: true }).click()

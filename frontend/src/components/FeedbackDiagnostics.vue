@@ -25,7 +25,7 @@ defineProps<{ pagePath?: string; browserInfo?: string; errorCode?: string; reque
 .feedback-diagnostics {
   margin: 16px 0;
   padding: 14px;
-  background: #f0f3eb;
+  background: var(--theme-surface-soft);
   border-radius: 12px;
   font-size: 12px;
   line-height: 1.7;
@@ -39,11 +39,11 @@ defineProps<{ pagePath?: string; browserInfo?: string; errorCode?: string; reque
   gap: 10px;
 }
 .feedback-diagnostics dt {
-  color: #58634f;
+  color: var(--theme-ink);
 }
 .feedback-diagnostics dd {
   margin: 0;
-  color: #36452f;
+  color: var(--theme-ink);
   overflow-wrap: anywhere;
   min-width: 0;
 }

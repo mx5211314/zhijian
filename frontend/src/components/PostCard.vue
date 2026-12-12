@@ -309,7 +309,7 @@ async function blockAuthor() {
       :href="url"
       target="_blank"
       rel="noopener noreferrer"
-      class="flex items-center gap-2 text-[11px] bg-[#f1f4ea] p-3 rounded-lg mt-2 text-[#5e724c] overflow-hidden"
+      class="flex items-center gap-2 text-[11px] bg-[var(--theme-surface-soft)] p-3 rounded-lg mt-2 text-[var(--theme-ink)] overflow-hidden"
       ><Link2 :size="13" class="shrink-0" /><span class="truncate">{{ url }}</span
       ><ArrowUpRight :size="12" class="ml-auto shrink-0"
     /></a>
@@ -379,19 +379,19 @@ async function blockAuthor() {
 </template>
 
 <style scoped>
-#app .post-card { margin-bottom: 20px; padding: 22px 24px 0; border-color: #e4e7de; box-shadow: none; }
+#app .post-card { margin-bottom: 20px; padding: 22px 24px 0; border-color: var(--theme-line); box-shadow: none; }
 #app .post-card .post-name { font-size: 14px; font-weight: 600; color: var(--visual-ink); }
 #app .post-card .post-meta { margin-top: 2px; font-size: 13px; line-height: 1.5; gap: 3px 10px; }
-#app .post-card .memory-tag { font-size: 12px; color: #64715e; }
+#app .post-card .memory-tag { font-size: 12px; color: var(--theme-ink); }
 #app .post-card .post-body { padding: 10px 0 12px; }
 #app .post-card .post-title { display: block; width: fit-content; max-width: 100%; min-height: 44px; margin-bottom: 4px; padding-block: 5px; font-family: var(--font-sans); font-size: 18px; line-height: 1.6; font-weight: 600; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
 #app .post-card .post-title:hover { color: var(--visual-evergreen); }
 #app .post-card .post-title:focus-visible { outline: 2px solid var(--visual-evergreen); outline-offset: 3px; border-radius: 4px; }
-#app .post-card .post-text { font-family: var(--font-sans); font-size: 15px; line-height: 1.85; color: #38413b; }
+#app .post-card .post-text { font-family: var(--font-sans); font-size: 15px; line-height: 1.85; color: var(--theme-ink); }
 #app .post-card .post-detail-entry { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 2px; font-size: 13px; }
 #app .post-card .post-images { margin: 0 0 12px; gap: 8px; }
 #app .post-card .post-images.multiple { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-#app .post-card .post-images > button { position: relative; overflow: hidden; border: 0; border-radius: 8px; background: #eef0e8; }
+#app .post-card .post-images > button { position: relative; overflow: hidden; border: 0; border-radius: 8px; background: var(--theme-surface-soft); }
 #app .post-card .post-images :deep(.responsive-image) { position: absolute; inset: 0; width: 100%; height: 100%; }
 #app .post-card .post-images :deep(img) { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; max-height: none; border: 0; transform: none; object-fit: inherit; }
 #app .post-card .post-images.single > button { width: 100%; aspect-ratio: var(--single-photo-ratio, 1.5); max-height: 400px; }
@@ -416,7 +416,7 @@ async function blockAuthor() {
 }
 :root[data-accessibility-large-text] #app .post-card :is(.post-text, .post-title) { font-size: max(1.125rem, 18px); }
 :root[data-accessibility-large-text] #app .post-card :is(.post-meta, .post-action, .post-location, .post-detail-entry) { font-size: max(1rem, 16px); }
-:root[data-accessibility-high-contrast] #app .post-card :is(.post-meta, .post-text, .post-location) { color: #1e3024; }
+:root[data-accessibility-high-contrast] #app .post-card :is(.post-meta, .post-text, .post-location) { color: var(--theme-ink); }
 .post-card .post-title:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -479,6 +479,17 @@ async function blockAuthor() {
 .post-card .memory-tag {
   background: transparent;
   padding: 0;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+@media (max-width: 680px), (pointer: coarse) {
+  .post-card .post-author {
+    grid-template-columns: 36px minmax(0, 1fr);
+  }
+  .post-card .post-card-controls {
+    grid-column: 1 / -1;
+    margin-top: 2px;
+  }
 }
 @media (max-width: 400px) {
   .post-card .post-actions {

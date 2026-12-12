@@ -274,7 +274,7 @@ onBeforeUnmount(() => {
           "
           @click="space.openPhotos(photos, photo.id)"
         >
-          <span class="relative block aspect-square bg-[#e7ebde]">
+          <span class="relative block aspect-square bg-[var(--theme-surface-soft)]">
             <ResponsiveImage :src="photo.url" :width="photo.width" :height="photo.height" :priority="index === 0" alt="" class="size-full object-cover" fallback="photo" retry-on-parent />
             <span class="album-expand" aria-hidden="true"><Expand :size="13" /></span>
           </span>
@@ -342,12 +342,12 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 8px;
   min-height: 44px;
-  color: #40513a;
+  color: var(--theme-ink);
   font-size: 13px;
   cursor: pointer;
 }
 .album-pending-toggle input {
-  accent-color: #48623b;
+  accent-color: var(--theme-focus);
   width: 18px;
   height: 18px;
 }

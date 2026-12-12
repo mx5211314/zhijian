@@ -9,10 +9,10 @@
   top: 8px;
   left: 8px;
   padding: 12px 18px;
-  border: 2px solid #173e24;
+  border: 2px solid var(--theme-line);
   border-radius: 8px;
-  background: #fff;
-  color: #173e24;
+  background: var(--theme-surface);
+  color: var(--theme-ink);
   transform: translateY(-200%);
 }
 .skip-link:focus { transform: translateY(0); }
@@ -25,7 +25,7 @@ body { font-size: max(14px, 0.875rem); }
 }
 
 #app :is(button, a, summary, input, textarea, select, [tabindex]):focus-visible {
-  outline: 3px solid #345940;
+  outline: 3px solid var(--theme-focus);
   outline-offset: 3px;
 }
 /* 这些入口已有圆角焦点提示；高对比度和系统强制配色继续显示轮廓。 */
@@ -43,8 +43,8 @@ body { font-size: max(14px, 0.875rem); }
 .accessibility-settings-panel { max-height: calc(100dvh - 100px); overflow-y: auto; }
 
 /* 浅色说明文字仍保持层级，但不能依赖低对比度来弱化。 */
-:root { --color-subtle: #596451; }
-:is(.post-meta, .post-location, .section-kicker, .topbar-greeting, .field-hint) { color: #596451; }
+:root { --color-subtle: var(--theme-ink); }
+:is(.post-meta, .post-location, .section-kicker, .topbar-greeting, .field-hint) { color: var(--theme-ink); }
 
 :root[data-accessibility-reduced-motion] *,
 :root[data-accessibility-reduced-motion] *::before,
@@ -74,10 +74,10 @@ body { font-size: max(14px, 0.875rem); }
   justify-content: center;
   gap: 7px;
   padding: 0 12px;
-  border: 1px solid #dce3d6;
+  border: 1px solid var(--theme-line);
   border-radius: 12px;
-  background: #fffefa;
-  color: #304b35;
+  background: var(--theme-surface);
+  color: var(--theme-ink);
   cursor: pointer;
   font-size: 13px;
   font-weight: 600;
@@ -90,7 +90,7 @@ body { font-size: max(14px, 0.875rem); }
 }
 
 .accessibility-settings > summary:hover {
-  background: #f0f5e9;
+  background: var(--theme-surface-soft);
 }
 
 .accessibility-settings-panel {
@@ -100,21 +100,21 @@ body { font-size: max(14px, 0.875rem); }
   right: 0;
   width: min(355px, calc(100vw - 28px));
   padding: 20px;
-  border: 1px solid #dce3d6;
+  border: 1px solid var(--theme-line);
   border-radius: 16px;
-  background: #fffefa;
-  box-shadow: 0 14px 40px #24332320;
+  background: var(--theme-surface);
+  box-shadow: 0 14px 40px rgb(174 55 43 / 13%);
 }
 
 .accessibility-settings-panel h2 {
   margin: 0;
-  color: #294832;
+  color: var(--theme-ink);
   font-size: 18px;
 }
 
 .accessibility-settings-intro {
   margin: 6px 0 13px;
-  color: #52624f;
+  color: var(--theme-ink);
   font-size: 13px;
   line-height: 1.65;
 }
@@ -125,7 +125,7 @@ body { font-size: max(14px, 0.875rem); }
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  border-top: 1px solid #e9ede4;
+  border-top: 1px solid var(--theme-line);
   cursor: pointer;
 }
 
@@ -133,7 +133,7 @@ body { font-size: max(14px, 0.875rem); }
   display: flex;
   align-items: center;
   gap: 11px;
-  color: #34533a;
+  color: var(--theme-ink);
 }
 
 .accessibility-setting-copy > svg {
@@ -146,12 +146,12 @@ body { font-size: max(14px, 0.875rem); }
 }
 
 .accessibility-setting-copy strong {
-  color: #2d3930;
+  color: var(--theme-ink);
   font-size: 14px;
 }
 
 .accessibility-setting-copy small {
-  color: #596654;
+  color: var(--theme-ink);
   font-size: 12px;
   line-height: 1.5;
 }
@@ -160,13 +160,13 @@ body { font-size: max(14px, 0.875rem); }
   flex: 0 0 auto;
   width: 22px;
   height: 22px;
-  accent-color: #315c3c;
+  accent-color: var(--theme-focus);
   cursor: pointer;
 }
 
 .accessibility-settings-status {
   margin: 11px 0 0;
-  color: #475847;
+  color: var(--theme-ink);
   font-size: 12px;
 }
 
@@ -178,28 +178,28 @@ body { font-size: max(14px, 0.875rem); }
 
 .home-easy-kicker {
   margin: 0;
-  color: #4d6e48;
+  color: var(--theme-ink);
   font-size: 14px;
   font-weight: 700;
 }
 
 .home-easy-entry h1 {
   margin: 5px 0;
-  color: #2d3930;
+  color: var(--theme-ink);
   font-size: clamp(23px, 4vw, 29px);
   line-height: 1.45;
 }
 
 .home-easy-description {
   margin: 0;
-  color: #4b5949;
+  color: var(--theme-ink);
   font-size: 15px;
   line-height: 1.65;
 }
 
 .home-easy-record-heading {
   margin: 4px 0 12px;
-  color: #2d4935;
+  color: var(--theme-ink);
   font-size: 19px;
   font-weight: 700;
   scroll-margin-top: 20px;
@@ -221,23 +221,23 @@ body { font-size: max(14px, 0.875rem); }
   justify-content: center;
   gap: 4px;
   padding: 15px;
-  border: 1px solid #dce6d4;
+  border: 1px solid var(--theme-line);
   border-radius: 14px;
-  background: #f7f9f1;
-  color: #2d4935;
+  background: var(--theme-surface-soft);
+  color: var(--theme-ink);
   text-align: left;
   text-decoration: none;
 }
 
 .home-easy-action:hover {
-  border-color: #829b76;
-  background: #f0f5e9;
+  border-color: var(--theme-line);
+  background: var(--theme-surface-soft);
 }
 
 .home-easy-action:focus-visible,
 .accessibility-settings > summary:focus-visible,
 .accessibility-setting input:focus-visible {
-  outline: 3px solid #345f3b;
+  outline: 3px solid var(--theme-focus);
   outline-offset: 3px;
 }
 
@@ -247,18 +247,18 @@ body { font-size: max(14px, 0.875rem); }
   height: 40px;
   place-items: center;
   border-radius: 12px;
-  background: #e8f0df;
-  color: #355b3c;
+  background: var(--theme-surface-soft);
+  color: var(--theme-ink);
 }
 
 .home-easy-label {
-  color: #294832;
+  color: var(--theme-ink);
   font-size: 16px;
   font-weight: 700;
 }
 
 .home-easy-hint {
-  color: #566450;
+  color: var(--theme-ink);
   font-size: 12px;
   line-height: 1.5;
 }
@@ -311,32 +311,32 @@ body { font-size: max(14px, 0.875rem); }
 }
 
 :root[data-accessibility-high-contrast] {
-  color: #142219;
-  background: #fff;
-  --color-subtle: #3f4940;
+  color: var(--theme-ink);
+  background: var(--theme-surface);
+  --color-subtle: var(--theme-ink);
   --color-line: #767f75;
 }
 
 :root[data-accessibility-high-contrast] .app-shell {
-  color: #142219;
-  background: #fff;
+  color: var(--theme-ink);
+  background: var(--theme-surface);
 }
 
 :root[data-accessibility-high-contrast] .sidebar,
 :root[data-accessibility-high-contrast] .topbar,
 :root[data-accessibility-high-contrast] .paper-panel,
 :root[data-accessibility-high-contrast] .accessibility-settings-panel {
-  border-color: #667065;
-  background-color: #fff;
+  border-color: var(--theme-line);
+  background-color: var(--theme-surface);
 }
 
 :root[data-accessibility-high-contrast]
   :is(.field-hint, .field-label, .page-description, .text-link, .post-meta, .post-location, .post-tag, .nav-link, .rail-footer, .accessibility-setting-copy small, .accessibility-settings-intro, .accessibility-settings-status) {
-  color: #26352a;
+  color: var(--theme-ink);
 }
 
 :root[data-accessibility-high-contrast] :focus-visible {
-  outline: 3px solid #123d20;
+  outline: 3px solid var(--theme-focus);
   outline-offset: 3px;
 }
 
@@ -344,19 +344,19 @@ body { font-size: max(14px, 0.875rem); }
 :root[data-accessibility-high-contrast] input,
 :root[data-accessibility-high-contrast] textarea,
 :root[data-accessibility-high-contrast] select {
-  border-color: #405343;
+  border-color: var(--theme-line);
 }
 
 :root[data-accessibility-high-contrast] :is(.modal, .login-panel, .input, .button:not(.button-primary), .filter-select-panel) {
-  background-color: #fff;
-  color: #142219;
-  border-color: #405343;
+  background-color: var(--theme-accent-soft);
+  color: var(--theme-accent);
+  border-color: var(--theme-accent-line);
 }
 
 :root[data-accessibility-high-contrast] :is(.button-primary, .publish-mobile) {
-  background-color: #173e24;
-  color: #fff;
-  border-color: #173e24;
+  background-color: var(--theme-accent);
+  color: var(--theme-on-accent);
+  border-color: var(--theme-accent-line);
 }
 
 :root[data-accessibility-high-contrast] :is(.button-primary, .publish-mobile) :is(span, strong, small) {
@@ -368,13 +368,13 @@ body { font-size: max(14px, 0.875rem); }
 }
 
 :root[data-accessibility-high-contrast] ::placeholder {
-  color: #465148;
+  color: var(--theme-ink);
   opacity: 1;
 }
 
 .photo-viewer button:disabled {
-  background: #dfe5da;
-  color: #414e42;
+  background: var(--theme-surface-soft);
+  color: var(--theme-ink);
   cursor: not-allowed;
   opacity: 0.72;
 }

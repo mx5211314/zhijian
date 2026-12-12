@@ -56,7 +56,7 @@ function withoutInvitation() {
       >
       <template v-else>先拥有一个<span class="register-title-phrase">自己的空间。</span></template>
     </h1>
-    <p class="text-[12px] text-[#56684a] mt-3 mb-6">
+    <p class="text-[12px] text-[var(--theme-ink)] mt-3 mb-6">
       {{
         requiresInvitation || useInvitation
           ? '创建账号并说明你是谁，圈主或管理员确认后即可加入。'
@@ -91,8 +91,8 @@ function withoutInvitation() {
       </button>
     </form>
     <template v-else
-      ><div class="rounded-xl bg-[#edf2e4] p-4 mb-6">
-        <p class="text-[13px] text-[#47653a] flex items-center gap-2">
+      ><div class="rounded-xl bg-[var(--theme-surface-soft)] p-4 mb-6">
+        <p class="text-[13px] text-[var(--theme-ink)] flex items-center gap-2">
           <Users :size="16" />{{ preview.circleName }}
         </p>
         <p class="field-hint mt-2">{{ preview.description }}</p>

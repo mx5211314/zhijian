@@ -195,9 +195,9 @@ function closePanel() {
   min-width: 0;
   max-width: 100%;
   margin-left: auto;
-  border: 1px solid #bacab7;
+  border: 1px solid var(--theme-line);
   border-radius: 12px;
-  background: #fffefa;
+  background: var(--theme-surface);
 }
 #app .circle-tools-menu > summary {
   display: flex;
@@ -208,8 +208,8 @@ function closePanel() {
   padding: 10px 14px;
   border: 0;
   border-radius: 11px;
-  background: #f0f4eb;
-  color: #294f37;
+  background: var(--theme-surface-soft);
+  color: var(--theme-ink);
   font-size: var(--ui-control-size);
   line-height: 1.5;
   list-style: none;
@@ -230,7 +230,7 @@ function closePanel() {
 }
 .circle-tools-state {
   margin-left: auto;
-  color: #51644d;
+  color: var(--theme-ink);
   font-size: var(--ui-hint-size);
 }
 .circle-tools-collapse {
@@ -249,19 +249,19 @@ function closePanel() {
   flex-basis: 100%;
   width: 100%;
   margin: 0;
-  border-color: #9cb294;
-  box-shadow: 0 5px 16px #33492c0a;
+  border-color: var(--theme-line);
+  box-shadow: 0 5px 16px rgb(174 55 43 / 4%);
 }
 #app .circle-tools-menu[open] > summary {
   border-radius: 11px 11px 0 0;
-  background: #e9f0e3;
+  background: var(--theme-surface-soft);
 }
 #app .circle-tool-current {
   min-width: 0;
   padding: 2px 7px;
   border-radius: 5px;
-  background: #dce8d5;
-  color: #24452e;
+  background: var(--theme-accent-soft);
+  color: var(--theme-accent);
   font-size: var(--ui-hint-size);
   font-weight: 600;
   overflow-wrap: anywhere;
@@ -271,14 +271,14 @@ function closePanel() {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
   padding: 18px;
-  border-top: 1px solid #cbd7c4;
+  border-top: 1px solid var(--theme-line);
 }
 .circle-tool-groups > section {
   min-width: 0;
 }
 .circle-tool-group-title {
   margin: 0 0 10px;
-  color: #3e5743;
+  color: var(--theme-ink);
   font-size: var(--ui-control-size);
   line-height: 1.5;
   font-weight: 650;
@@ -295,10 +295,10 @@ function closePanel() {
   min-height: 68px;
   width: 100%;
   padding: 11px 12px;
-  border: 1px solid #dde4d7;
+  border: 1px solid var(--theme-line);
   border-radius: 8px;
-  background: #fff;
-  color: #2e3e32;
+  background: var(--theme-surface);
+  color: var(--theme-ink);
   font-family: var(--font-sans);
   line-height: 1.5;
   text-align: left;
@@ -306,19 +306,19 @@ function closePanel() {
   text-decoration: none;
 }
 #app .circle-tool-entry:hover {
-  background: #f1f5ed;
-  border-color: #a7b99d;
+  background: var(--theme-surface-soft);
+  border-color: var(--theme-line);
 }
 #app .circle-tool-entry:active {
-  background: #e5eddf;
+  background: var(--theme-accent-soft);
 }
 #app .circle-tool-entry.selected {
-  border-color: #8fa986;
-  background: #edf3e7;
+  border-color: var(--theme-accent-line);
+  background: var(--theme-accent-soft);
 }
 #app .circle-tool-entry:focus-visible,
 #app .circle-tools-menu > summary:focus-visible {
-  outline: 2px solid #365e3d;
+  outline: 2px solid var(--theme-focus);
   outline-offset: 3px;
 }
 .circle-tool-icon {
@@ -329,8 +329,8 @@ function closePanel() {
   width: 32px;
   height: 32px;
   border-radius: 8px;
-  background: #edf2e7;
-  color: #46653d;
+  background: var(--theme-surface-soft);
+  color: var(--theme-ink);
 }
 .circle-tool-copy {
   display: grid;
@@ -344,13 +344,13 @@ function closePanel() {
   overflow-wrap: anywhere;
 }
 .circle-tool-description {
-  color: #5e685a;
+  color: var(--theme-ink);
   font-size: var(--ui-hint-size);
   overflow-wrap: anywhere;
 }
 .circle-tool-indicator {
   flex: 0 0 auto;
-  color: #5d7453;
+  color: var(--theme-ink);
 }
 #app .circle-tools-close {
   display: none;
@@ -361,10 +361,10 @@ function closePanel() {
   width: 100%;
   padding: 10px 14px;
   border: 0;
-  border-top: 1px solid #cbd7c4;
+  border-top: 1px solid var(--theme-line);
   border-radius: 0 0 11px 11px;
-  background: #f0f4eb;
-  color: #294f37;
+  background: var(--theme-surface-soft);
+  color: var(--theme-ink);
   font-size: var(--ui-control-size);
   cursor: pointer;
 }
@@ -417,12 +417,12 @@ function closePanel() {
 }
 :root[data-accessibility-high-contrast] #app .circle-tools-menu,
 :root[data-accessibility-high-contrast] #app .circle-tool-entry {
-  border-color: #455c3d;
+  border-color: var(--theme-line);
 }
 :root[data-accessibility-high-contrast]
   #app
   :is(.circle-tool-description, .circle-tool-group-title, .circle-tools-state) {
-  color: #253b2b;
+  color: var(--theme-ink);
 }
 @media (forced-colors: active) {
   #app .circle-tools-menu,

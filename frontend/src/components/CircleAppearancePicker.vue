@@ -108,7 +108,7 @@ async function upload(event: Event) {
         :value="modelValue.position"
         :aria-valuetext="coverPositionText(modelValue.position)"
         :disabled="disabled || uploading"
-        class="cover-position-range w-full accent-[#446b43]"
+        class="cover-position-range w-full accent-[var(--theme-focus)]"
         @input="change({ position: Number(($event.target as HTMLInputElement).value) })"
       /><span class="cover-position-directions" aria-hidden="true"><span>照片上部</span><span>照片下部</span></span></label
     >
@@ -135,8 +135,8 @@ async function upload(event: Event) {
         </button>
       </div>
     </fieldset>
-    <details class="rounded-xl border border-[#e5e9de] p-3">
-      <summary class="text-xs text-[#586b4c] cursor-pointer">或从默认风景里挑一张</summary>
+    <details class="rounded-xl border border-[var(--theme-line)] p-3">
+      <summary class="text-xs text-[var(--theme-ink)] cursor-pointer">或从默认风景里挑一张</summary>
       <div class="cover-picker mt-3">
         <button
           v-for="cover in covers"

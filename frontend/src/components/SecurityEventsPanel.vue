@@ -151,7 +151,7 @@ onBeforeUnmount(() => {
             securityDate(item.createdAt)
           }}</time>
         </div>
-        <p class="text-[12px] leading-6 text-[#626e57] mt-2 break-words">{{ item.body }}</p>
+        <p class="text-[12px] leading-6 text-[var(--theme-ink)] mt-2 break-words">{{ item.body }}</p>
         <p v-if="!preview" class="field-hint mt-1">{{ item.deviceName }} · {{ item.addressHint }}</p>
       </li>
     </ol>

@@ -70,7 +70,7 @@ onBeforeUnmount(() => {
     <p v-if="!reports.length" class="field-hint mt-4">
       {{ loading ? '正在读取…' : '还没有私信举报记录。' }}
     </p>
-    <article v-for="report in reports" :key="report.id" class="py-4 border-b border-[#e8eddf]">
+    <article v-for="report in reports" :key="report.id" class="py-4 border-b border-[var(--theme-line)]">
       <span class="post-tag">{{
         report.status === 'ACTIONED'
           ? '已移除'
@@ -90,8 +90,8 @@ onBeforeUnmount(() => {
         只展示被举报的单条消息，不提供完整聊天。本人相关举报不会进入自己的队列。
       </p>
       <p v-if="!queue.length" class="field-hint mt-4">暂无待处理举报。</p>
-      <article v-for="item in queue" :key="item.report.id" class="py-4 border-b border-[#e8eddf]">
-        <blockquote class="bg-[#f2f4ed] p-4 rounded-lg text-sm whitespace-pre-wrap wrap-anywhere">
+      <article v-for="item in queue" :key="item.report.id" class="py-4 border-b border-[var(--theme-line)]">
+        <blockquote class="bg-[var(--theme-surface-soft)] p-4 rounded-lg text-sm whitespace-pre-wrap wrap-anywhere">
           {{ item.body }}
         </blockquote>
         <p class="field-hint mt-3">{{ item.report.reason }} · {{ item.report.details }}</p>

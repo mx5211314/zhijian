@@ -154,10 +154,10 @@ async function copy() {
     <template v-if="status">
       <p v-if="!status.eligible" class="field-hint">{{ status.reason }}</p>
       <template v-else>
-        <p class="text-sm leading-7 text-[#526447]">
+        <p class="text-sm leading-7 text-[var(--theme-ink)]">
           包括圈外的人：持链接者无需账号即可阅读下面的内容和照片。原记录仍按原范围可见；公开链接提供独立的公开版本，不展示圈子、成员和评论。
         </p>
-        <fieldset class="grid gap-3 my-5 text-sm text-[#526447]" :disabled="busy">
+        <fieldset class="grid gap-3 my-5 text-sm text-[var(--theme-ink)]" :disabled="busy">
           <legend class="field-label mb-2">这次还要分享哪些信息？</legend>
           <label class="flex items-center gap-2 min-h-11"
             ><input v-model="options.includeTime" type="checkbox" />发生时间</label
@@ -171,7 +171,7 @@ async function copy() {
         </fieldset>
         <section
           v-if="preview"
-          class="rounded-xl border border-[#dce2d2] p-4 sm:p-6"
+          class="rounded-xl border border-[var(--theme-line)] p-4 sm:p-6"
           aria-label="访客看到的内容"
         >
           <p class="field-hint mb-5">访客预览</p>
@@ -180,7 +180,7 @@ async function copy() {
         <p class="field-hint my-4 leading-6">
           请确认正文、昵称和照片没有泄露朋友隐私。公开内容可能被保存，撤回无法收回已保存的副本。账号屏蔽无法阻止对方退出登录后查看公开链接。编辑记录后链接会撤回，需要重新分享。
         </p>
-        <div v-if="url" class="rounded-xl bg-[#f0f3e8] p-4 my-4">
+        <div v-if="url" class="rounded-xl bg-[var(--theme-surface-soft)] p-4 my-4">
           <label class="field"
             ><span class="field-label">公开链接</span
             ><input
@@ -214,7 +214,7 @@ async function copy() {
           :active="status.active && !changed"
         />
         <template v-if="!status.active || changed">
-          <label class="flex items-start gap-3 text-sm leading-6 text-[#526447] py-3"
+          <label class="flex items-start gap-3 text-sm leading-6 text-[var(--theme-ink)] py-3"
             ><input
               v-model="confirmed"
               type="checkbox"

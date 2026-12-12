@@ -126,7 +126,7 @@ onBeforeUnmount(() => {
       <div>
         <h2 id="login-devices-heading" class="flex gap-2 items-center text-[15px]">
           <Laptop :size="18" aria-hidden="true" />登录设备
-          <span v-if="loaded" class="text-[12px] text-[#626e57]">{{ devices.length }} 台</span>
+          <span v-if="loaded" class="text-[12px] text-[var(--theme-ink)]">{{ devices.length }} 台</span>
         </h2>
         <p class="field-hint mt-2">查看最近活动，随时收回设备的登录权限。</p>
       </div>
@@ -159,7 +159,7 @@ onBeforeUnmount(() => {
             <span class="text-[13px] font-medium break-words">{{ device.name }}</span>
             <span
               v-if="device.current"
-              class="rounded-full bg-[#e9efdf] px-2 py-0.5 text-[10px] text-[#405331]"
+              class="rounded-full bg-[var(--theme-surface-soft)] px-2 py-0.5 text-[10px] text-[var(--theme-ink)]"
               >当前设备</span
             >
           </div>
@@ -190,7 +190,7 @@ onBeforeUnmount(() => {
       </li>
     </ul>
     <p v-else-if="loaded && !loading" class="field-hint mt-4">暂无有效设备，请刷新后重试。</p>
-    <div class="mt-3 border-t border-[#e4e8dd] pt-4">
+    <div class="mt-3 border-t border-[var(--theme-line)] pt-4">
       <button
         type="button"
         class="button"

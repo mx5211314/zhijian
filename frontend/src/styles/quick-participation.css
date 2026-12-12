@@ -72,9 +72,9 @@
     .type-picker > button,
     .activity-response-options > button
   ).selected {
-  color: #284e33;
-  background: #e8efdf;
-  box-shadow: inset 0 0 0 1px #a7bb99;
+  color: var(--theme-accent);
+  background: var(--theme-accent-soft);
+  box-shadow: inset 0 0 0 1px var(--theme-line);
 }
 #app :is(.field-hint, .page-description, .error-text) {
   font-family: var(--font-sans);
@@ -145,7 +145,7 @@
   min-height: 48px;
   padding-block: 10px;
   cursor: pointer;
-  color: #42623e;
+  color: var(--theme-ink);
   font-size: var(--ui-control-size);
 }
 .create-circle-appearance > summary small {
@@ -161,7 +161,7 @@
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  color: #35543d;
+  color: var(--theme-ink);
   font-size: var(--ui-control-size);
 }
 .create-circle-privacy > svg {
@@ -190,8 +190,8 @@
   min-width: 0;
   margin: 0 0 14px;
   padding: 18px;
-  background: #f2f5ec;
-  border: 1px solid #dce5d2;
+  background: var(--theme-surface-soft);
+  border: 1px solid var(--theme-line);
   border-radius: 12px;
 }
 .weekly-heading {
@@ -205,12 +205,12 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  color: #4d6a40;
+  color: var(--theme-ink);
   font-size: var(--ui-hint-size);
 }
 .circle-weekly-question h2 {
   margin: 6px 0 14px;
-  color: #304d36;
+  color: var(--theme-ink);
   font-family: var(--font-sans);
   font-size: max(17px, 1.0625rem);
   font-weight: 600;
@@ -223,7 +223,7 @@
 }
 .weekly-editor textarea {
   min-height: 76px;
-  background: #fffefa;
+  background: var(--theme-surface);
   resize: vertical;
 }
 .weekly-visibility {
@@ -240,11 +240,11 @@
   gap: 6px;
   min-height: 44px;
   font-size: var(--ui-control-size);
-  color: #46583e;
+  color: var(--theme-ink);
   cursor: pointer;
 }
 .weekly-visibility input {
-  accent-color: #345940;
+  accent-color: var(--theme-focus);
   width: 16px;
   height: 16px;
   flex: none;
@@ -281,7 +281,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 12px;
-  color: #536649;
+  color: var(--theme-ink);
 }
 .weekly-answer-meta > span {
   display: inline-flex;
@@ -290,7 +290,7 @@
   font-size: var(--ui-hint-size);
 }
 .weekly-notice {
-  color: #355f3c;
+  color: var(--theme-ink);
   font-size: var(--ui-hint-size);
   margin-top: 10px;
 }
@@ -303,13 +303,13 @@
   gap: 10px;
   margin-top: 16px;
   padding-top: 14px;
-  border-top: 1px solid #d7e1cc;
+  border-top: 1px solid var(--theme-line);
 }
 .weekly-shared article {
   min-width: 0;
 }
 .weekly-shared strong {
-  color: #4d6343;
+  color: var(--theme-ink);
   font-size: var(--ui-hint-size);
   font-weight: 500;
 }
@@ -325,7 +325,7 @@
 .weekly-conflict-preview {
   margin-block: 8px;
   padding: 10px;
-  background: #fffefa;
+  background: var(--theme-surface);
   border-radius: 8px;
 }
 .detail-additions {
@@ -337,7 +337,7 @@
   padding-block: 10px;
   cursor: pointer;
   font-size: var(--ui-control-size);
-  color: #4b6841;
+  color: var(--theme-ink);
 }
 .detail-additions[open] {
   padding-bottom: 12px;
@@ -352,7 +352,7 @@
   min-height: 44px;
   padding-block: 10px;
   cursor: pointer;
-  color: #4b6841;
+  color: var(--theme-ink);
   font-size: var(--ui-control-size);
 }
 .library-empty-actions .field-hint {
@@ -362,12 +362,12 @@
   margin-top: 4px;
 }
 :root[data-accessibility-high-contrast] .circle-weekly-question {
-  background: #fff;
-  border: 2px solid #243b2a;
+  background: var(--theme-surface);
+  border: 2px solid var(--theme-line);
 }
 :root[data-accessibility-high-contrast]
   :is(.weekly-kicker, .weekly-visibility label, .weekly-answer-meta, .weekly-shared strong) {
-  color: #243b2a;
+  color: var(--theme-ink);
 }
 @media (max-width: 640px) {
   :root:not([data-accessibility-large-text]) #app .input {

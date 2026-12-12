@@ -18,9 +18,9 @@
   margin: 0 auto;
   padding: 9px 15px;
   border-radius: 22px;
-  background: #f0f5e9;
-  color: #345940;
-  box-shadow: 0 2px 12px #24332318;
+  background: var(--theme-surface-soft);
+  color: var(--theme-ink);
+  box-shadow: 0 2px 12px rgb(174 55 43 / 9%);
   font-size: 13px;
   pointer-events: none;
   visibility: hidden;

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Settings2 } from '@lucide/vue'
+import { Bell, MessageCircle, Megaphone, ShieldCheck, Settings2 } from '@lucide/vue'
 import AnnouncementTimeline from '../components/AnnouncementTimeline.vue'
 import JoinRequestNotices from '../components/JoinRequestNotices.vue'
 import OccasionNotices from '../components/OccasionNotices.vue'
@@ -62,6 +62,11 @@ const secondaryOptions = computed(() => [{ value: '', label: '选择其他提醒
   return { value, label: label + (count ? ' · ' + count + ' 条未读' : '') }
 })])
 const secondaryTab = computed(() => secondaryTabs.some(value => value === tab.value) ? tab.value : '')
+const primaryTabs = computed(() => [
+  { value: 'responses' as const, label: '朋友互动', description: '评论、提及与共同回忆', icon: MessageCircle, count: unread.responses },
+  { value: 'announcements' as const, label: '系统公告', description: '来自之间的更新与消息', icon: Megaphone, count: unread.counts.announcements },
+  { value: 'security' as const, label: '账号安全', description: '登录设备与账号动态', icon: ShieldCheck, count: unread.counts.security },
+])
 async function setTab(
   value:
     | NotificationCategory
@@ -78,6 +83,7 @@ async function setTab(
 }
 </script>
 <template>
+  <section class="notifications-workspace" aria-label="通知中心">
   <PageHeader class="notification-center-header" eyebrow="消息与提醒" title="通知中心" description="评论、提及、共同回忆和账号动态，按分类查看。">
     <template #actions>
       <button type="button" class="button button-small" @click="showSettings(true)">
@@ -86,32 +92,23 @@ async function setTab(
     </template>
   </PageHeader>
   <NotificationSettingsPanel v-if="settingsOpen" @close="showSettings(false)" />
-  <div class="notification-center-tabs" role="group" aria-label="通知分类">
+  <div class="notification-center-tabs notification-category-cards" role="group" aria-label="通知分类">
     <button
+      v-for="item in primaryTabs"
+      :key="item.value"
       type="button"
-      :aria-pressed="tab === 'responses'"
-      :class="{ selected: tab === 'responses' }"
-      @click="setTab('responses')"
+      :aria-label="item.label + (item.count ? ' · ' + item.count + ' 条未读' : '')"
+      :aria-pressed="tab === item.value"
+      :class="{ selected: tab === item.value }"
+      @click="setTab(item.value)"
     >
-      朋友互动<span v-if="unread.responses">{{ unread.responses }}</span>
+      <component :is="item.icon" :size="19" aria-hidden="true" />
+      <span class="notification-category-copy"><strong>{{ item.label }}</strong><small>{{ item.description }}</small></span>
+      <span v-if="item.count" class="notification-category-count">{{ item.count > 99 ? '99+' : item.count }}</span>
     </button>
-    <button
-      type="button"
-      :aria-pressed="tab === 'announcements'"
-      :class="{ selected: tab === 'announcements' }"
-      @click="setTab('announcements')"
-    >
-      系统公告<span v-if="unread.counts.announcements">{{ unread.counts.announcements }}</span>
-    </button>
-    <button
-      type="button"
-      :aria-pressed="tab === 'security'"
-      :class="{ selected: tab === 'security' }"
-      @click="setTab('security')"
-    >
-      账号安全<span v-if="unread.counts.security">{{ unread.counts.security }}</span>
-    </button>
+    <div class="notification-secondary-filter"><span class="notification-filter-hint"><Bell :size="15" aria-hidden="true" />活动、申请与其他提醒</span>
     <FilterSelect :model-value="secondaryTab" label="其他提醒" :options="secondaryOptions" @update:model-value="setTab($event as Parameters<typeof setTab>[0])" />
+    </div>
   </div>
   <NotificationCategoryRead :category="tab" />
   <NotificationGroupList
@@ -136,4 +133,5 @@ async function setTab(
   <AnnouncementTimeline v-else-if="tab === 'announcements'" />
   <JoinRequestNotices v-else-if="tab === 'requests'" />
   <NotificationGroupList v-else @read="refreshCategories" />
+  </section>
 </template>

@@ -1,7 +1,7 @@
 .memory-journey {
-  --journey-ink: #31553f;
-  --journey-muted: #67735d;
-  --journey-line: #dce3d4;
+  --journey-ink: var(--theme-ink);
+  --journey-muted: var(--theme-muted);
+  --journey-line: var(--theme-line);
   min-width: 0;
 }
 .memory-back {
@@ -18,15 +18,15 @@
   padding: 30px 32px;
   margin-bottom: 26px;
   overflow: hidden;
-  border: 1px solid #e0e5d7;
+  border: 1px solid var(--theme-line);
   border-radius: 20px;
-  background: #eef1e6;
+  background: var(--theme-surface-soft);
 }
 .memory-overline {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: #5e6b4d;
+  color: var(--theme-ink);
   font-size: 11px;
   letter-spacing: 2px;
 }
@@ -34,7 +34,7 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #899769;
+  background: var(--theme-surface-soft);
 }
 .memory-hero-copy {
   position: relative;
@@ -43,7 +43,7 @@
 }
 .memory-hero-copy h1 {
   margin: 14px 0 12px;
-  color: #2f503b;
+  color: var(--theme-ink);
   font-family: Georgia, 'Noto Serif SC', SimSun, serif;
   font-size: clamp(30px, 3.2vw, 43px);
   font-weight: 500;
@@ -51,7 +51,7 @@
   letter-spacing: 2px;
 }
 .memory-hero-copy p {
-  color: #5e6c54;
+  color: var(--theme-ink);
   font-size: 12px;
   line-height: 1.95;
 }
@@ -67,12 +67,12 @@
   align-items: center;
   flex: 0 0 174px;
   padding: 27px 17px 23px;
-  border: 1px solid #d9dfce;
+  border: 1px solid var(--theme-line);
   border-radius: 6px 6px 12px 12px;
-  background: #fffef8;
+  background: var(--theme-surface);
   box-shadow:
-    5px 6px 0 #e4e8d9,
-    8px 11px 0 -1px #dce2cf;
+    5px 6px 0 var(--theme-line),
+    8px 11px 0 -1px var(--theme-line);
   transform: rotate(7deg);
 }
 .memory-hero-calendar::before,
@@ -82,9 +82,9 @@
   top: -7px;
   width: 8px;
   height: 19px;
-  border: 2px solid #86976f;
+  border: 2px solid var(--theme-line);
   border-radius: 5px;
-  background: #eff1e6;
+  background: var(--theme-surface-soft);
 }
 .memory-hero-calendar::before {
   left: 32px;
@@ -94,11 +94,11 @@
 }
 .memory-hero-calendar > span {
   font-size: 10px;
-  color: #60704e;
+  color: var(--theme-ink);
   letter-spacing: 3px;
 }
 .memory-hero-calendar strong {
-  color: #466046;
+  color: var(--theme-ink);
   font:
     52px/1.5 Georgia,
     SimSun,
@@ -109,10 +109,10 @@
   height: 1px;
   width: 90%;
   margin: 5px 0 15px;
-  background: #e5e8dc;
+  background: var(--theme-surface-soft);
 }
 .memory-hero-calendar small {
-  color: #68745a;
+  color: var(--theme-ink);
   font-size: 9px;
   line-height: 1.8;
 }
@@ -127,9 +127,9 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 5px;
   padding: 5px;
-  border: 1px solid #e0e5d9;
+  border: 1px solid var(--theme-line);
   border-radius: 14px;
-  background: #eaeede;
+  background: var(--theme-surface-soft);
 }
 .memory-journey .memory-mode-picker > button {
   display: flex;
@@ -141,7 +141,7 @@
   border: 1px solid transparent;
   border-radius: 10px;
   background: transparent;
-  color: #606f52;
+  color: var(--theme-ink);
   text-align: left;
   font-size: 13px;
   white-space: nowrap;
@@ -156,18 +156,18 @@
 }
 .memory-journey .memory-mode-picker small {
   font-size: 10px;
-  color: #586748;
+  color: var(--theme-ink);
   font-weight: 400;
 }
 .memory-journey .memory-mode-picker > button.selected {
-  border-color: #dfe4d6;
-  background: #fffef9;
-  color: #31553f;
-  box-shadow: 0 2px 5px #3445260c;
+  border-color: var(--theme-accent-line);
+  background: var(--theme-accent-soft);
+  color: var(--theme-accent);
+  box-shadow: 0 2px 5px rgb(174 55 43 / 5%);
   font-weight: 600;
 }
 .memory-journey .memory-mode-picker > button.selected > svg {
-  color: #456848;
+  color: var(--theme-accent);
 }
 .memory-journey .memory-filter-fields {
   grid-template-columns: minmax(0, 1.2fr) minmax(106px, 0.65fr) minmax(0, 1fr);
@@ -178,13 +178,13 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .memory-journey .field-label {
-  color: #617052;
+  color: var(--theme-ink);
   font-size: 11px;
 }
 .memory-journey .memory-search .input {
   min-height: 46px;
-  background: #fffefa;
-  border-color: #dfe5d6;
+  background: var(--theme-surface);
+  border-color: var(--theme-line);
   border-radius: 9px;
   font-size: 12px;
 }
@@ -208,7 +208,7 @@
   padding-left: 10px;
   margin-bottom: 10px;
   font-size: 10px;
-  color: #616e54;
+  color: var(--theme-ink);
   letter-spacing: 2px;
 }
 .memory-year-rail > div {
@@ -224,7 +224,7 @@
   min-height: 44px;
   padding: 10px 9px;
   text-align: left;
-  color: #5f6c51;
+  color: var(--theme-ink);
   border-radius: 7px;
   font:
     15px/1.2 Georgia,
@@ -232,8 +232,8 @@
     serif;
 }
 .memory-year-rail button.selected {
-  background: #e6eddb;
-  color: #345c3d;
+  background: var(--theme-accent-soft);
+  color: var(--theme-accent);
   font-weight: 600;
 }
 .memory-year-rail button.selected::before {
@@ -244,11 +244,11 @@
   bottom: 13px;
   width: 3px;
   border-radius: 2px;
-  background: #5b7d4b;
+  background: var(--theme-accent);
 }
 .memory-year-arrow {
   margin: 16px 0 0 23px;
-  color: #879473;
+  color: var(--theme-muted);
 }
 .memory-journey-content {
   min-width: 0;
@@ -264,22 +264,22 @@
     19px/1.5 Georgia,
     SimSun,
     serif;
-  color: #3b5839;
+  color: var(--theme-ink);
 }
 .memory-journey-caption p {
   margin-top: 6px;
   font-size: 11px;
-  color: #5e6c51;
+  color: var(--theme-ink);
 }
 .memory-journey-caption > span {
   flex-shrink: 0;
   font-size: 10px;
-  color: #5f6c51;
+  color: var(--theme-ink);
 }
 .memory-scope-note {
   margin: 13px 0 22px;
   font-size: 10px;
-  color: #5f6d51;
+  color: var(--theme-ink);
   overflow-wrap: anywhere;
 }
 .memory-chronology {
@@ -292,7 +292,7 @@
   bottom: 0;
   left: 12px;
   width: 1px;
-  background: #cbd7bd;
+  background: var(--theme-surface-soft);
 }
 .memory-year-chapter {
   position: relative;
@@ -311,12 +311,12 @@
   width: 11px;
   height: 11px;
   border-radius: 50%;
-  background: #59794a;
-  border: 3px solid #f6f6f1;
-  box-shadow: 0 0 0 1px #9aaf85;
+  background: var(--theme-accent);
+  border: 3px solid var(--theme-line);
+  box-shadow: 0 0 0 1px var(--theme-line);
 }
 .memory-year-heading h2 {
-  color: #36523b;
+  color: var(--theme-ink);
   font:
     35px/1.1 Georgia,
     SimSun,
@@ -331,7 +331,7 @@
 }
 .memory-year-heading > span:last-child {
   font-size: 10px;
-  color: #5f6b53;
+  color: var(--theme-ink);
   padding-top: 9px;
 }
 .memory-journey .memory-month {
@@ -344,17 +344,17 @@
   gap: 10px;
   flex-wrap: nowrap;
   margin-bottom: 14px;
-  color: #4e6b44;
+  color: var(--theme-ink);
   font-size: 12px;
   font-weight: 600;
 }
 .memory-month-heading i {
   height: 1px;
-  background: #dfe5d6;
+  background: var(--theme-surface-soft);
   flex: 1;
 }
 .memory-month-heading small {
-  color: #5e6b51;
+  color: var(--theme-ink);
   font-size: 10px;
   font-weight: 400;
 }
@@ -371,9 +371,9 @@
   top: 19px;
   width: 7px;
   height: 7px;
-  background: #f6f6f1;
-  border: 1px solid #98ac84;
-  box-shadow: 0 0 0 4px #f6f6f1;
+  background: var(--theme-surface-soft);
+  border: 1px solid var(--theme-line);
+  box-shadow: 0 0 0 4px var(--theme-line);
 }
 .memory-journey .memory-occurrence {
   display: block;
@@ -385,13 +385,13 @@
   flex-direction: column;
   align-items: center;
   gap: 3px;
-  color: #657355;
+  color: var(--theme-ink);
 }
 .memory-occurrence time strong {
   font:
     21px/1 Georgia,
     serif;
-  color: #456140;
+  color: var(--theme-ink);
 }
 .memory-occurrence time span {
   font-size: 9px;
@@ -400,10 +400,10 @@
 .memory-story-card {
   min-width: 0;
   overflow: hidden;
-  border: 1px solid #e0e6d8;
+  border: 1px solid var(--theme-line);
   border-radius: 12px;
-  background: #fffefa;
-  box-shadow: 0 3px 12px #33422204;
+  background: var(--theme-surface);
+  box-shadow: 0 3px 12px rgb(174 55 43 / 2%);
 }
 .memory-story-photo {
   position: relative;
@@ -411,7 +411,7 @@
   width: 100%;
   height: 198px;
   overflow: hidden;
-  background: #e6ebde;
+  background: var(--theme-surface-soft);
 }
 .memory-story-photo img {
   width: 100%;
@@ -430,9 +430,9 @@
   align-items: center;
   gap: 5px;
   padding: 5px 8px;
-  border: 1px solid #ffffff50;
+  border: 1px solid color-mix(in srgb, var(--theme-line) 31%, transparent);
   border-radius: 6px;
-  background: #29452acf;
+  background: color-mix(in srgb, var(--theme-accent) 81%, transparent);
   color: #fffefa;
   font-size: 10px;
 }
@@ -444,7 +444,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 7px 12px;
-  color: #607153;
+  color: var(--theme-ink);
   font-size: 10px;
 }
 .memory-story-eyebrow > span {
@@ -464,14 +464,14 @@
     SimSun,
     serif;
   font-weight: 600;
-  color: #34563b;
+  color: var(--theme-ink);
   overflow-wrap: anywhere;
 }
 .memory-story-copy h3 button {
   text-align: left;
 }
 .memory-story-copy h3 button:hover {
-  color: #657e42;
+  color: var(--theme-ink);
 }
 .memory-story-excerpt {
   display: -webkit-box;
@@ -481,7 +481,7 @@
   white-space: pre-line;
   overflow-wrap: anywhere;
   font-size: 12px;
-  color: #606c56;
+  color: var(--theme-ink);
   line-height: 1.9;
 }
 .memory-story-copy footer {
@@ -491,7 +491,7 @@
   flex-wrap: wrap;
   padding-top: 14px;
   margin-top: 14px;
-  border-top: 1px solid #edf0e5;
+  border-top: 1px solid var(--theme-line);
 }
 .memory-story-author {
   display: inline-flex;
@@ -500,18 +500,18 @@
   gap: 6px;
   min-width: 0;
   font-size: 10px;
-  color: #556949;
+  color: var(--theme-ink);
   overflow-wrap: anywhere;
 }
 .memory-story-author small {
-  color: #5f7050;
+  color: var(--theme-ink);
   font-size: 9px;
 }
 .memory-story-comments {
   display: flex;
   align-items: center;
   gap: 4px;
-  color: #65775a;
+  color: var(--theme-ink);
   font-size: 10px;
 }
 .memory-story-open {
@@ -520,7 +520,7 @@
   align-items: center;
   gap: 4px;
   min-height: 44px;
-  color: #45623e;
+  color: var(--theme-ink);
   font-size: 11px;
   white-space: nowrap;
 }
@@ -542,9 +542,9 @@
   align-items: center;
   gap: 18px;
   padding: 20px 18px;
-  border: 1px solid #dce3cf;
+  border: 1px solid var(--theme-line);
   border-radius: 12px;
-  background: #edf2e5;
+  background: var(--theme-surface-soft);
 }
 .memory-anniversary-stamp {
   display: flex;
@@ -553,8 +553,8 @@
   align-items: center;
   gap: 8px;
   padding-right: 16px;
-  border-right: 1px solid #cbd8bd;
-  color: #526c43;
+  border-right: 1px solid var(--theme-line);
+  color: var(--theme-ink);
 }
 .memory-anniversary-stamp strong {
   font:
@@ -570,22 +570,22 @@
 }
 .memory-anniversary h2 {
   margin: 7px 0 9px;
-  color: #3d5d37;
+  color: var(--theme-ink);
   font:
     18px/1.6 Georgia,
     SimSun,
     serif;
 }
 .memory-anniversary p {
-  color: #5e7150;
+  color: var(--theme-ink);
   font-size: 10px;
   line-height: 1.8;
 }
 .memory-journey-empty {
   padding: 26px 20px 35px;
-  border: 1px solid #e2e7d9;
+  border: 1px solid var(--theme-line);
   border-radius: 13px;
-  background: #fffef8;
+  background: var(--theme-surface);
   text-align: center;
 }
 .memory-empty-illustration {
@@ -594,13 +594,13 @@
   align-items: center;
   gap: 9px;
   padding: 0 0 17px;
-  color: #7b9063;
+  color: var(--theme-muted);
 }
 .memory-empty-illustration span {
   position: relative;
   width: 1px;
   height: 24px;
-  background: #d7dfcb;
+  background: var(--theme-surface-soft);
 }
 .memory-empty-illustration span::before {
   content: '';
@@ -610,20 +610,20 @@
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #b4c09f;
+  background: var(--theme-surface-soft);
 }
 .memory-journey-empty h3 {
   font:
     20px/1.7 Georgia,
     SimSun,
     serif;
-  color: #44603c;
+  color: var(--theme-ink);
 }
 .memory-journey-empty p {
   max-width: 320px;
   margin: 11px auto 19px;
   font-size: 12px;
-  color: #68775b;
+  color: var(--theme-ink);
   line-height: 1.9;
 }
 .memory-journey-empty .button {
@@ -636,7 +636,7 @@
   justify-content: center;
   gap: 10px;
   min-height: 110px;
-  color: #667a54;
+  color: var(--theme-ink);
   font-size: 12px;
 }
 .memory-journey-error {
@@ -660,14 +660,14 @@
   min-height: 100px;
   margin-top: 4px;
   padding: 14px;
-  border: 1px dashed #cbd7bc;
+  border: 1px dashed var(--theme-line);
   border-radius: 11px;
-  background: #eef2e6;
-  color: #4e6e3f;
+  background: var(--theme-surface-soft);
+  color: var(--theme-ink);
   font-size: 12px;
 }
 .memory-journey-more span {
-  color: #68785a;
+  color: var(--theme-ink);
   font-size: 10px;
 }
 .memory-journey-end {
@@ -676,13 +676,13 @@
   justify-content: center;
   gap: 12px;
   padding: 16px 0 25px;
-  color: #5e6e50;
+  color: var(--theme-ink);
   font-size: 10px;
 }
 .memory-journey-end > span {
   width: 25px;
   height: 1px;
-  background: #d8e0ce;
+  background: var(--theme-surface-soft);
 }
 @media (max-width: 1100px) {
   .memory-journey-hero {

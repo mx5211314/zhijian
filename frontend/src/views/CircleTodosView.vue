@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import AppSelect from '../components/AppSelect.vue'
+import PageHeader from '../components/PageHeader.vue'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { ArrowRight, CalendarClock, CheckCheck, CircleAlert, ClipboardList, LoaderCircle, RefreshCw, Users } from '@lucide/vue'
 import { RouterLink } from 'vue-router'
@@ -67,14 +68,11 @@ onBeforeUnmount(() => { serial++; active?.abort() })
 
 <template>
   <section class="circle-todos mx-auto w-full max-w-4xl min-w-0 px-1 pb-8" aria-labelledby="todo-title">
-    <header class="todo-hero paper-panel">
-      <div class="todo-hero-icon" aria-hidden="true"><CheckCheck :size="23" /></div>
-      <div class="min-w-0 flex-1">
-        <h1 id="todo-title" class="page-title">圈子待办中心</h1>
-        <p class="page-description mt-2">把等你回应、整理或确认的事放在一起；每项仍由原来的圈子权限保护。</p>
-      </div>
+    <PageHeader class="todo-page-heading" title-id="todo-title" eyebrow="一起把事情做好" title="圈子待办中心" description="等你回应、整理或确认的事情，都收在这里。">
+      <template #actions>
       <button class="button todo-refresh" type="button" :disabled="loading" @click="load"><RefreshCw :size="15" :class="{ 'animate-spin': loading }" />刷新</button>
-    </header>
+      </template>
+    </PageHeader>
 
     <div class="todo-toolbar">
       <label class="field todo-filter"><span class="field-label">查看范围</span><AppSelect v-model="selectedCircle" class="input"><option value="all">所有圈子与我可管理的站点事项</option><option v-for="circle in circles" :key="circle.id" :value="String(circle.id)">{{ circle.name }}</option></AppSelect></label>
@@ -106,38 +104,38 @@ onBeforeUnmount(() => { serial++; active?.abort() })
 
 <style scoped>
 .circle-todos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
-.todo-hero { display: flex; align-items: center; gap: 16px; padding: clamp(17px, 4vw, 28px); border: 1px solid #e8eae3; border-radius: 20px; background: linear-gradient(120deg, #fff 0%, #f4f6ef 100%); }
-.todo-hero-icon, .todo-empty-icon { display: grid; flex: 0 0 auto; place-items: center; width: 48px; height: 48px; border-radius: 16px; color: #496440; background: #e9efe3; }
+.todo-hero { display: flex; align-items: center; gap: 16px; padding: clamp(17px, 4vw, 28px); border: 1px solid var(--theme-line); border-radius: 20px; background: linear-gradient(120deg, var(--theme-surface) 0%, var(--theme-surface-soft) 100%); }
+.todo-hero-icon, .todo-empty-icon { display: grid; flex: 0 0 auto; place-items: center; width: 48px; height: 48px; border-radius: 16px; color: var(--theme-ink); background: var(--theme-surface-soft); }
 .todo-refresh { flex: 0 0 auto; min-height: 44px; }
 .todo-toolbar { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
 .todo-filter { width: min(100%, 360px); max-width: 100%; flex: 0 1 360px; }
-.todo-count { padding: 0 2px 5px; color: #697361; font-size: 13px; }
+.todo-count { padding: 0 2px 5px; color: var(--theme-ink); font-size: 13px; }
 .todo-groups { display: grid; gap: 20px; }
 .todo-group { min-width: 0; }
-.todo-group-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 3px 9px; color: #526849; }
+.todo-group-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 3px 9px; color: var(--theme-ink); }
 .todo-group-heading h2 { min-width: 0; font-size: 16px; font-weight: 650; overflow-wrap: anywhere; }
-.todo-group-heading > span { color: #626b5c; font-size: 12px; flex-shrink: 0; }
-.todo-list { overflow: hidden; border: 1px solid #e7e9e1; border-radius: 16px; background: #fff; }
-.todo-list li + li { border-top: 1px solid #edf0e9; }
+.todo-group-heading > span { color: var(--theme-ink); font-size: 12px; flex-shrink: 0; }
+.todo-list { overflow: hidden; border: 1px solid var(--theme-line); border-radius: 16px; background: var(--theme-surface); }
+.todo-list li + li { border-top: 1px solid var(--theme-line); }
 .todo-card { display: flex; align-items: center; gap: 13px; min-height: 78px; padding: 14px 16px; color: inherit; text-decoration: none; transition: background .15s ease; }
-.todo-card:hover, .todo-card:focus-visible { background: #f7f8f3; }
-.todo-card:focus-visible { outline: 2px solid #66845a; outline-offset: -2px; }
-.todo-card-icon { display: grid; flex: 0 0 auto; place-items: center; width: 38px; height: 38px; border-radius: 13px; color: #58734e; background: #eff3eb; }
+.todo-card:hover, .todo-card:focus-visible { background: var(--theme-surface-soft); }
+.todo-card:focus-visible { outline: 2px solid var(--theme-focus); outline-offset: -2px; }
+.todo-card-icon { display: grid; flex: 0 0 auto; place-items: center; width: 38px; height: 38px; border-radius: 13px; color: var(--theme-ink); background: var(--theme-surface-soft); }
 .todo-card-copy { display: grid; min-width: 0; flex: 1; gap: 4px; }
 .todo-card-meta { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 5px 12px; }
-.todo-tag { color: #586b4d; font-size: 11px; }
+.todo-tag { color: var(--theme-ink); font-size: 11px; }
 .todo-due { color: #805a35; font-size: 11px; }
-.todo-card-copy > strong { color: #344334; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
-.todo-description { color: #626b5c; font-size: 12px; line-height: 1.55; overflow-wrap: anywhere; }
-.todo-arrow { flex: 0 0 auto; color: #78836e; }
-.todo-state, .todo-empty { display: flex; align-items: center; gap: 13px; padding: 24px; border-radius: 16px; color: #65705e; }
+.todo-card-copy > strong { color: var(--theme-ink); font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.todo-description { color: var(--theme-ink); font-size: 12px; line-height: 1.55; overflow-wrap: anywhere; }
+.todo-arrow { flex: 0 0 auto; color: var(--theme-muted); }
+.todo-state, .todo-empty { display: flex; align-items: center; gap: 13px; padding: 24px; border-radius: 16px; color: var(--theme-ink); }
 .todo-state p { margin-top: 5px; font-size: 13px; overflow-wrap: anywhere; }
 .todo-empty { flex-direction: column; text-align: center; padding: clamp(25px, 7vw, 46px); }
 .todo-empty-icon { width: 52px; height: 52px; border-radius: 17px; }
-.todo-empty h2 { color: #465d40; font-size: 18px; font-weight: 650; }
-.todo-empty p { max-width: 430px; color: #626b5c; font-size: 13px; line-height: 1.7; }
+.todo-empty h2 { color: var(--theme-ink); font-size: 18px; font-weight: 650; }
+.todo-empty p { max-width: 430px; color: var(--theme-ink); font-size: 13px; line-height: 1.7; }
 .todo-empty .button { min-height: 44px; }
-.todo-cap-note { color: #626b5c; font-size: 12px; text-align: center; }
+.todo-cap-note { color: var(--theme-ink); font-size: 12px; text-align: center; }
 @media (max-width: 430px) {
   .circle-todos { gap: 14px; }
   .todo-hero { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: start; gap: 12px; }

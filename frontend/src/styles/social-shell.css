@@ -35,17 +35,17 @@
   justify-content: space-between;
   padding: 0 13px;
   border-radius: 9px;
-  color: #596452;
+  color: var(--theme-ink);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   list-style: none;
 }
 .sidebar-nav-group > summary::-webkit-details-marker { display: none; }
-.sidebar-nav-group > summary::after { content: '⌄'; color: #72796b; font-size: 15px; transition: transform 150ms ease; }
+.sidebar-nav-group > summary::after { content: '⌄'; color: var(--theme-muted); font-size: 15px; transition: transform 150ms ease; }
 .sidebar-nav-group[open] > summary::after { transform: rotate(180deg); }
 .sidebar-nav-group > summary:hover,
-.sidebar-nav-group > summary:focus-visible { background: #f1f4ec; outline: 2px solid #6e926c70; outline-offset: 1px; }
+.sidebar-nav-group > summary:focus-visible { background: var(--theme-surface-soft); outline: 2px solid color-mix(in srgb, var(--theme-focus) 44%, transparent); outline-offset: 1px; }
 .sidebar-nav-group > .nav-link { margin-block: 2px; }
 .sidebar-create-circle {
   display: inline-grid;
@@ -66,7 +66,7 @@
 .rail-privacy-note,
 .rail-empty-note,
 .rail-friend-note {
-  color: #68705f;
+  color: var(--theme-ink);
   font-size: 11px;
   line-height: 1.7;
 }
@@ -83,18 +83,18 @@
   padding: 9px 10px;
   border: 1px solid transparent;
   border-radius: 9px;
-  background: #f7f8f3;
-  color: #344634;
+  background: var(--theme-surface-soft);
+  color: var(--theme-ink);
   text-align: left;
   cursor: pointer;
 }
 .rail-recent-item:hover {
-  border-color: #dce5d5;
-  background: #f0f4eb;
+  border-color: var(--theme-line);
+  background: var(--theme-surface-soft);
 }
 .rail-recent-item:focus-visible,
 .rail-circle-link:focus-visible {
-  outline: 3px solid #345f3b;
+  outline: 3px solid var(--theme-focus);
   outline-offset: 2px;
 }
 .rail-recent-item strong,
@@ -108,7 +108,7 @@
   font-weight: 650;
 }
 .rail-recent-item span {
-  color: #68705f;
+  color: var(--theme-ink);
   font-size: 10px;
 }
 .rail-empty-note {
@@ -129,7 +129,7 @@
 .rail-friend span {
   max-width: 76px;
   overflow-wrap: anywhere;
-  color: #555f50;
+  color: var(--theme-ink);
   font-size: 11px;
 }
 .rail-friend-note {
@@ -144,7 +144,7 @@
 }
 .rail-footer {
   padding: 0 4px;
-  color: #696e62;
+  color: var(--theme-ink);
   font-size: 11px;
   line-height: 1.9;
 }

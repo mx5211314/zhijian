@@ -152,14 +152,14 @@ onMounted(() => void load())
     <div
       v-for="block in blocks"
       :key="block.userId"
-      class="flex items-center gap-3 py-3 border-b border-[#edf0e7] last:border-0"
+      class="flex items-center gap-3 py-3 border-b border-[var(--theme-line)] last:border-0"
     >
       <Avatar
         :user="{ displayName: block.displayName, avatarColor: block.avatarColor }"
         :size="34"
       />
       <div class="flex-1 min-w-0">
-        <p class="text-sm text-[#4a6040] truncate">{{ block.displayName }}</p>
+        <p class="text-sm text-[var(--theme-ink)] truncate">{{ block.displayName }}</p>
         <p class="field-hint">屏蔽于 {{ fullDate(block.createdAt) }}</p>
       </div>
       <button class="button button-small" :disabled="!!busyId || loading" @click="unblock(block)">
@@ -177,14 +177,14 @@ onMounted(() => void load())
     <article
       v-for="report in reports"
       :key="report.id"
-      class="py-4 border-b border-[#edf0e7] last:border-0"
+      class="py-4 border-b border-[var(--theme-line)] last:border-0"
     >
       <div class="flex flex-wrap items-center gap-2 text-sm">
-        <span class="text-[#4c6241]">{{ reportTarget(report) }}</span>
+        <span class="text-[var(--theme-ink)]">{{ reportTarget(report) }}</span>
         <span class="post-tag">{{ reportStatus(report) }}</span>
         <span class="field-hint ml-auto">{{ relativeDate(report.createdAt) }}</span>
       </div>
-      <p class="text-xs text-[#657057] mt-2">
+      <p class="text-xs text-[var(--theme-ink)] mt-2">
         原因：{{ reasonLabel[report.reason]
         }}<span v-if="report.details"> · {{ report.details }}</span>
       </p>
@@ -208,20 +208,20 @@ onMounted(() => void load())
       圈内举报需要原圈子权限；公开分享只展示作者确认过的公开内容。隐藏后，正文和照片均不可继续读取。
     </p>
     <p v-if="!loading && !queue.length" class="field-hint">目前没有待处理举报。</p>
-    <article v-for="item in queue" :key="item.report.id" class="py-4 border-t border-[#edf0e7]">
-      <div class="flex flex-wrap gap-2 items-center text-xs text-[#617153]">
+    <article v-for="item in queue" :key="item.report.id" class="py-4 border-t border-[var(--theme-line)]">
+      <div class="flex flex-wrap gap-2 items-center text-xs text-[var(--theme-ink)]">
         <span>{{ item.circleName }}</span
         ><span>·</span><span>{{ reportTarget(item.report) }}</span>
         <span class="ml-auto">{{ relativeDate(item.report.createdAt) }}</span>
       </div>
-      <div class="rounded-lg bg-[#f3f5ee] p-3 mt-3">
-        <p class="text-xs text-[#526447]">举报原因：{{ reasonLabel[item.report.reason] }}</p>
-        <p v-if="item.report.details" class="text-xs text-[#526447] mt-2">
+      <div class="rounded-lg bg-[var(--theme-surface-soft)] p-3 mt-3">
+        <p class="text-xs text-[var(--theme-ink)]">举报原因：{{ reasonLabel[item.report.reason] }}</p>
+        <p v-if="item.report.details" class="text-xs text-[var(--theme-ink)] mt-2">
           说明：{{ item.report.details }}
         </p>
       </div>
       <blockquote
-        class="border-l-2 border-[#c5cfb8] pl-3 mt-3 text-sm text-[#4f5748] whitespace-pre-wrap wrap-anywhere"
+        class="border-l-2 border-[var(--theme-line)] pl-3 mt-3 text-sm text-[var(--theme-ink)] whitespace-pre-wrap wrap-anywhere"
       >
         <p v-if="item.title" class="font-medium mb-1">{{ item.title }}</p>
         <p>{{ item.body }}</p>

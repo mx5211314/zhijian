@@ -15,7 +15,7 @@
 }
 .composer-options {
   min-width: 0;
-  border: 1px solid var(--visual-line, #e3e8dc);
+  border: 1px solid var(--visual-line, var(--theme-line));
   border-radius: 10px;
 }
 .composer-options > summary {
@@ -26,20 +26,20 @@
   min-height: 44px;
   padding: 12px;
   font-size: 13px;
-  color: var(--visual-evergreen, #465b3c);
+  color: var(--visual-evergreen, var(--theme-ink));
   cursor: pointer;
   list-style: none;
 }
 .composer-options > summary::-webkit-details-marker { display: none; }
 .composer-options > summary::after { content: none; }
-.composer-options[open] > summary { border-bottom: 1px solid var(--visual-line, #e3e8dc); }
+.composer-options[open] > summary { border-bottom: 1px solid var(--visual-line, var(--theme-line)); }
 .composer-option-body { display: grid; gap: 12px; min-width: 0; padding: 12px; }
 .composer-option-state { display: inline-flex; flex-shrink: 0; align-items: center; gap: 6px; font-size: 12px; }
 .composer-option-state svg { flex-shrink: 0; }
 .composer-options[open] > summary .composer-option-state svg,
 .composer-extra-trigger[aria-expanded="true"] .composer-option-state svg { transform: rotate(180deg); }
 .composer-option-close { min-height: 44px; justify-self: start; max-width: 100%; }
-.composer-extra-section { min-width: 0; border: 1px solid var(--visual-line, #e3e8dc); border-radius: 10px; }
+.composer-extra-section { min-width: 0; border: 1px solid var(--visual-line, var(--theme-line)); border-radius: 10px; }
 .composer-extra-trigger {
   display: flex;
   align-items: center;
@@ -49,13 +49,13 @@
   padding: 12px;
   text-align: left;
   font-size: 13px;
-  color: var(--visual-evergreen, #465b3c);
+  color: var(--visual-evergreen, var(--theme-ink));
   cursor: pointer;
 }
 .composer-extra-trigger > svg { flex-shrink: 0; }
 .composer-option-copy { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.composer-option-copy small { display: block; margin-top: 3px; font-size: 12px; color: var(--visual-muted, #65715a); }
-.composer-extra-trigger[aria-expanded="true"] { border-bottom: 1px solid var(--visual-line, #e3e8dc); }
+.composer-option-copy small { display: block; margin-top: 3px; font-size: 12px; color: var(--visual-muted, var(--theme-ink)); }
+.composer-extra-trigger[aria-expanded="true"] { border-bottom: 1px solid var(--visual-line, var(--theme-line)); }
 .composer-extra-fields { padding: 12px; }
 .composer-extra-fields .input { min-width: 0; }
 @media (forced-colors: active) {

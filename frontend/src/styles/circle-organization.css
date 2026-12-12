@@ -1,10 +1,10 @@
 .organization-description {
-  color: #405b40;
+  color: var(--theme-ink);
   font-size: 14px;
   margin: 0;
 }
 .organization-private-note {
-  color: #626e59;
+  color: var(--theme-ink);
   font-size: 12px;
   margin: 6px 0 20px;
 }
@@ -18,12 +18,12 @@
   gap: 7px;
   font-size: 12px;
   font-weight: 600;
-  color: #5c7150;
+  color: var(--theme-ink);
   margin-bottom: 10px;
 }
 .organization-group h3 > span {
   font-weight: 400;
-  color: #637254;
+  color: var(--theme-ink);
   margin-left: auto;
 }
 .organization-list {
@@ -38,13 +38,13 @@
   align-items: center;
   gap: 10px 12px;
   padding: 13px;
-  border: 1px solid #e1e8d9;
+  border: 1px solid var(--theme-line);
   border-radius: 12px;
-  background: #fafbf6;
+  background: var(--theme-surface);
 }
 .organization-row.pinned {
-  border-color: #c2d3b4;
-  background: #f0f5e9;
+  border-color: var(--theme-line);
+  background: var(--theme-surface-soft);
 }
 .organization-cover {
   width: 44px;
@@ -57,7 +57,7 @@
 }
 .organization-name strong {
   display: block;
-  color: #344c37;
+  color: var(--theme-ink);
   font-size: 14px;
   font-weight: 600;
   overflow-wrap: anywhere;
@@ -65,7 +65,7 @@
 .organization-name small {
   display: block;
   font-size: 11px;
-  color: #617154;
+  color: var(--theme-ink);
   margin-top: 3px;
 }
 .organization-actions {
@@ -85,9 +85,9 @@
 .organization-actions .filter-select-trigger,
 .organization-pin {
   min-height: 44px;
-  border: 1px solid #dbe4d1;
+  border: 1px solid var(--theme-line);
   border-radius: 9px;
-  background: #fffefa;
+  background: var(--theme-surface);
   padding: 8px 12px;
   font-size: 12px;
 }
@@ -96,18 +96,18 @@
   align-items: center;
   justify-content: center;
   gap: 7px;
-  color: #617354;
+  color: var(--theme-ink);
 }
 .organization-pin.selected {
   color: #fffefa;
-  background: #426747;
-  border-color: #426747;
+  background: var(--theme-accent);
+  border-color: var(--theme-accent-line);
   font-weight: 600;
 }
 .organization-change {
   min-height: 24px;
   margin-top: 14px;
-  color: #526d46;
+  color: var(--theme-ink);
   font-size: 12px;
   overflow-wrap: anywhere;
 }

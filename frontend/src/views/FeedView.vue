@@ -34,6 +34,7 @@ import RecordSort from '../components/RecordSort.vue'
 import ContentTabs from '../components/ContentTabs.vue'
 import ToolDisclosure from '../components/ToolDisclosure.vue'
 import PageHeader from '../components/PageHeader.vue'
+import EditorialHome from '../components/EditorialHome.vue'
 import { restoredRecordSort, type RecordSort as RecordSortMode } from '../lib/record-sorting'
 const route = useRoute(),
   auth = useAuthStore(),
@@ -342,19 +343,10 @@ function deleted(id: number) {
       </RouterLink>
     </template>
   </PageHeader>
-  <section
+  <EditorialHome
     v-if="!memories && !saved && !space.search && !accessibility.preferences.simpleHome"
-    class="paper-panel quick-composer"
-    aria-label="快捷发布"
-  >
-    <div class="home-intro">
-      <h1 id="home-record-heading">最近动态</h1>
-      <p>看看朋友的近况，记下自己的生活。</p>
-    </div>
-    <button class="compose-prompt" aria-label="记一件小事" @click="space.openComposer()">
-      <span class="compose-prompt-action"><Plus :size="17" aria-hidden="true" />记一件小事</span>
-    </button>
-  </section>
+    :posts="posts" :loading="loading"
+  />
   <BookmarkFolders
     v-if="saved"
     v-model="folder"
@@ -363,6 +355,9 @@ function deleted(id: number) {
     @changed="load()"
   />
   <section class="record-browser-tools" aria-label="记录浏览工具">
+  <div v-if="!memories && !saved && !space.search && !accessibility.preferences.simpleHome" class="journal-record-heading">
+    <h2 id="home-record-heading">日子，一页页地过。</h2><span>最近动态 / THE LATEST</span>
+  </div>
   <ContentSearchFilters
     :class="{ 'homepage-search': route.path === '/' && !space.search && !accessibility.preferences.simpleHome }"
     :model-value="effectiveFilters"
@@ -381,7 +376,7 @@ function deleted(id: number) {
   >
     <ContentTabs v-if="!memories && !saved" v-model="tab" class="tabs" label="日常记录类型"
       :items="[{ value: 'all', label: '全部' }, { value: 'memories', label: '共同回忆' }, { value: 'photos', label: '照片' }]" />
-    <span v-else class="text-[12px] text-[#607150]">{{
+    <span v-else class="text-[12px] text-[var(--theme-ink)]">{{
       memories ? '我们一起留下的' : '好好收起来的'
     }}</span>
     <RecordSort v-if="!saved && !participatingOnly" v-model="recordSort" />
@@ -395,7 +390,7 @@ function deleted(id: number) {
   <div
     id="home-record-list"
     :aria-busy="loading"
-    class="stable-record-list"
+    class="stable-record-list journal-records"
     :class="{
       'homepage-large': homepage.preferences.density === 'LARGE' && !memories && !saved,
       'feed-empty': !loading && !error && !filtered.length,
@@ -448,12 +443,12 @@ function deleted(id: number) {
     <ListContinuation :enabled="!!(cursor || sortCursor) && !error && resultKey === filterKey" :loading="loading && !!posts.length" label="再往前翻翻" @more="load(true)" />
     <p
       v-if="!cursor && !sortCursor && posts.length && !loading && !error"
-      class="flex items-center justify-center gap-2 text-[11px] text-[#686c5f] mt-8"
+      class="flex items-center justify-center gap-2 text-[11px] text-[var(--theme-ink)] mt-8"
     >
       <Leaf :size="13" />暂时翻到这里，新的故事还在发生。
     </p>
   </div>
-  <div class="flex justify-center items-center gap-1.5 text-[11px] text-[#6a6e62] mt-6">
+  <div class="flex justify-center items-center gap-1.5 text-[11px] text-[var(--theme-ink)] mt-6">
     <LockKeyhole :size="10" />在这里，熟悉的人才能看见熟悉的故事。
   </div>
   <ToolDisclosure

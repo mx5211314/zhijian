@@ -445,7 +445,7 @@ const auditOptions = [
   align-items: center;
   gap: 7px;
   font-size: 13px;
-  color: #4c6254;
+  color: var(--theme-ink);
 }
 .dashboard-metric strong {
   font-size: 30px;
@@ -502,7 +502,7 @@ const auditOptions = [
   display: block;
   width: 100%;
   height: 9px;
-  accent-color: #536e59;
+  accent-color: var(--theme-focus);
   border-radius: 6px;
 }
 .dashboard-storage-details {
@@ -538,7 +538,7 @@ const auditOptions = [
   display: flex;
   gap: 5px;
   padding: 10px;
-  border-bottom: 1px solid #e6e7df;
+  border-bottom: 1px solid var(--theme-line);
   flex-wrap: wrap;
 }
 .dashboard-tabs button {
@@ -553,8 +553,8 @@ const auditOptions = [
   font-size: 13px;
 }
 .dashboard-tabs button[aria-pressed='true'] {
-  background: #e9efe8;
-  color: #38513e;
+  background: var(--theme-surface-soft);
+  color: var(--theme-ink);
   font-weight: 600;
 }
 .dashboard-record-body {
@@ -572,7 +572,7 @@ const auditOptions = [
 }
 .dashboard-list li {
   padding: 16px 0;
-  border-bottom: 1px solid #e6e7df;
+  border-bottom: 1px solid var(--theme-line);
   overflow-wrap: anywhere;
   min-width: 0;
 }
@@ -593,7 +593,7 @@ const auditOptions = [
 }
 .dashboard-event-line code {
   padding: 2px 5px;
-  background: #f3f1eb;
+  background: var(--theme-surface-soft);
   border-radius: 4px;
   font-size: 12px;
 }

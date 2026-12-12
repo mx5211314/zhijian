@@ -140,7 +140,7 @@ async function create() {
           />
         </details>
         <div class="create-circle-privacy">
-          <LockKeyhole :size="18" class="text-[#646f53] shrink-0 mt-1" />
+          <LockKeyhole :size="18" class="text-[var(--theme-ink)] shrink-0 mt-1" />
           <div>
             <p>私密圈子 · 仅圈友可见</p>
             <p class="field-hint">加入需要邀请，故事不会公开推荐。</p>

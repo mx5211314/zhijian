@@ -542,7 +542,7 @@ onBeforeUnmount(() => {
     <p v-if="detailError" class="error-text" role="alert">{{ detailError }}</p>
     <template v-if="reader"
       ><PublicPostBody :post="reader.post" />
-      <div class="social-actions mt-6 pt-4 border-t border-[#e0e5d7]">
+      <div class="social-actions mt-6 pt-4 border-t border-[var(--theme-line)]">
         <RouterLink
           class="text-link"
           :to="'/discover/authors/' + reader.item.author.key"

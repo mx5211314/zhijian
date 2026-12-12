@@ -27,10 +27,10 @@
   width: 100%;
   min-height: 46px;
   padding: 10px 12px;
-  border: 1px solid #dfe5d6;
+  border: 1px solid var(--theme-line);
   border-radius: 9px;
-  color: #465e3d;
-  background: #fffefa;
+  color: var(--theme-ink);
+  background: var(--theme-surface);
   text-align: left;
   font-size: max(14px, .875rem);
   cursor: pointer;
@@ -44,14 +44,14 @@
 }
 .filter-select-trigger > svg {
   flex-shrink: 0;
-  color: #718360;
+  color: var(--theme-muted);
   transition: transform 0.15s;
 }
 .filter-select-trigger.expanded {
-  border-color: #839d72;
-  box-shadow: 0 0 0 2px #d9e4d160;
+  border-color: var(--theme-line);
+  box-shadow: 0 0 0 2px rgb(174 55 43 / 38%);
 }
-.filter-select-trigger:hover:not(:disabled) { border-color: #a4b49a; background: #fafbf6; }
+.filter-select-trigger:hover:not(:disabled) { border-color: var(--theme-line); background: var(--theme-surface); }
 .filter-select-trigger.expanded > svg {
   transform: rotate(180deg);
 }
@@ -61,13 +61,13 @@
   padding: 6px;
   overflow-y: auto;
   overscroll-behavior: contain;
-  border: 1px solid #dbe3d1;
+  border: 1px solid var(--theme-line);
   border-radius: 12px;
-  background: #fffefa;
-  color: #3f5837;
+  background: var(--theme-surface);
+  color: var(--theme-ink);
   box-shadow:
-    0 10px 35px #283b2321,
-    0 2px 8px #283b2310;
+    0 10px 35px rgb(174 55 43 / 13%),
+    0 2px 8px rgb(174 55 43 / 6%);
 }
 .filter-select-option {
   display: flex;
@@ -87,19 +87,19 @@
 .filter-select-option small {
   display: block;
   margin-top: 4px;
-  color: #69765e;
+  color: var(--theme-ink);
   font-size: 10px;
 }
 .filter-select-option > svg {
   flex-shrink: 0;
 }
 .filter-select-option.selected {
-  color: #345b39;
-  background: #f0f4e9;
+  color: var(--theme-accent);
+  background: var(--theme-accent-soft);
   font-weight: 600;
 }
 .filter-select-option.active {
-  background: #e8efde;
+  background: var(--theme-accent-soft);
 }
 .filter-select-option.disabled { opacity: .45; cursor: not-allowed; }
 @media (max-width: 540px) {
@@ -107,8 +107,8 @@
   .filter-select-menu { padding: 7px; border-radius: 14px; }
   .filter-select-option { min-height: 48px; padding: 12px; }
 }
-:root[data-accessibility-high-contrast] .filter-select-menu { border-color: #345940; }
-:root[data-accessibility-high-contrast] .filter-select-option.active { outline: 2px solid #345940; outline-offset: -2px; }
+:root[data-accessibility-high-contrast] .filter-select-menu { border-color: var(--theme-line); }
+:root[data-accessibility-high-contrast] .filter-select-option.active { outline: 2px solid var(--theme-focus); outline-offset: -2px; }
 @media (forced-colors: active) {
   .filter-select-menu { border-color: CanvasText; }
   .filter-select-option.active { outline: 2px solid Highlight; outline-offset: -2px; }

@@ -2,18 +2,18 @@
   pointer-events: none;
 }
 .footprint-city-labels circle {
-  fill: #929d88;
+  fill: var(--theme-surface-soft);
 }
 .footprint-city-labels text,
 .footprint-place-label {
-  fill: #77826c;
+  fill: var(--theme-accent);
   stroke: #f6f4e9;
   paint-order: stroke;
   stroke-linejoin: round;
   font-family: system-ui, sans-serif;
 }
 .footprint-place-label {
-  fill: #3e5843;
+  fill: var(--theme-accent);
   font-weight: 600;
   pointer-events: none;
 }
@@ -25,7 +25,7 @@
   flex-direction: column;
   max-height: 180px;
   overflow-y: auto;
-  border: 1px solid #dce1cf;
+  border: 1px solid var(--theme-line);
   border-radius: 8px;
   margin-top: 5px;
 }
@@ -36,29 +36,29 @@
   gap: 10px;
   padding: 10px 12px;
   border: 0;
-  background: #f5f5ed;
-  color: #53634d;
+  background: var(--theme-surface-soft);
+  color: var(--theme-ink);
   font-size: 12px;
   text-align: left;
   cursor: pointer;
 }
 .footprint-city-results > button:hover {
-  background: #e9eedf;
+  background: var(--theme-surface-soft);
 }
 .footprint-city-results > button > span {
   font-size: 10px;
-  color: #8a8f7d;
+  color: var(--theme-muted);
 }
 .footprint-city-results > p {
   font-size: 11px;
   line-height: 1.8;
-  color: #8a8f7d;
+  color: var(--theme-muted);
   margin: 10px;
 }
 .circle-footprints {
-  --footprint-ink: #34483c;
-  --footprint-muted: #727c71;
-  --footprint-accent: #637c63;
+  --footprint-ink: var(--theme-ink);
+  --footprint-muted: var(--theme-muted);
+  --footprint-accent: var(--theme-focus);
   padding: 26px 0 40px;
   color: var(--footprint-ink);
 }
@@ -75,7 +75,7 @@
   gap: 7px;
   font-size: 10px;
   letter-spacing: 1.7px;
-  color: #76856e;
+  color: var(--theme-muted);
   font-weight: 600;
 }
 .footprint-heading h2 {
@@ -123,7 +123,7 @@
   line-height: 1.8;
   padding: 12px 15px;
   border-radius: 10px;
-  background: #f1ede2;
+  background: var(--theme-surface-soft);
 }
 .footprint-error {
   margin: 12px 0;
@@ -135,12 +135,12 @@
   position: relative;
   border-radius: 16px;
   overflow: hidden;
-  border: 1px solid #d6dfd3;
-  background: #e8eee7;
+  border: 1px solid var(--theme-line);
+  background: var(--theme-surface-soft);
 }
 .footprint-map {
   position: relative;
-  background: #e8eee7;
+  background: var(--theme-surface-soft);
   overflow: hidden;
   isolation: isolate;
 }
@@ -157,17 +157,17 @@
   cursor: grabbing;
 }
 .footprint-ocean {
-  fill: #e5ede9;
+  fill: var(--theme-surface-soft);
 }
 .footprint-grid path {
-  stroke: #c4d1c6;
+  stroke: var(--theme-line);
   stroke-width: 0.65;
   stroke-dasharray: 3 5;
   opacity: 0.65;
 }
 .footprint-land path {
   fill: #f4f2e7;
-  stroke: #c4cebd;
+  stroke: var(--theme-line);
   stroke-width: 0.8;
 }
 .footprint-marker {
@@ -175,13 +175,13 @@
   outline: none;
 }
 .footprint-marker-circle {
-  fill: #7c9476;
+  fill: var(--theme-surface-soft);
   stroke: #fffef9;
   stroke-width: 2;
 }
 .footprint-marker.selected .footprint-marker-circle,
 .footprint-marker:hover .footprint-marker-circle {
-  fill: #354f40;
+  fill: var(--theme-accent);
 }
 .footprint-marker:focus-visible .footprint-marker-circle {
   stroke: #805a39;
@@ -204,7 +204,7 @@
   stroke-width: 2;
 }
 .footprint-picker-halo {
-  fill: #8fa98a;
+  fill: var(--theme-surface-soft);
   opacity: 0.3;
 }
 .footprint-map-controls {
@@ -213,9 +213,9 @@
   right: 14px;
   display: flex;
   flex-direction: column;
-  background: #fffdf6;
-  box-shadow: 0 3px 15px #34483c17;
-  border: 1px solid #d6dfd3;
+  background: var(--theme-surface);
+  box-shadow: 0 3px 15px rgb(174 55 43 / 9%);
+  border: 1px solid var(--theme-line);
   border-radius: 10px;
   overflow: hidden;
 }
@@ -224,16 +224,16 @@
   place-items: center;
   width: 34px;
   height: 34px;
-  color: #50624d;
+  color: var(--theme-ink);
   border: 0;
   background: none;
   cursor: pointer;
 }
 .footprint-map-controls button + button {
-  border-top: 1px solid #e8eadd;
+  border-top: 1px solid var(--theme-line);
 }
 .footprint-map-controls button:hover {
-  background: #eff1e6;
+  background: var(--theme-surface-soft);
 }
 .footprint-map-controls button:disabled {
   opacity: 0.4;
@@ -243,8 +243,8 @@
 .footprint-map-caption {
   position: absolute;
   bottom: 9px;
-  background: #fffdf4d9;
-  color: #6e7c70;
+  background: color-mix(in srgb, var(--theme-surface) 85%, transparent);
+  color: var(--theme-muted);
   font-size: 9px;
   padding: 4px 8px;
   border-radius: 4px;
@@ -262,8 +262,8 @@
   top: 14px;
   transform: translateX(-50%);
   padding: 8px;
-  border: 1px solid #c4d1c6;
-  background: #fffdf5;
+  border: 1px solid var(--theme-line);
+  background: var(--theme-surface);
   border-radius: 5px;
   font-size: 11px;
 }
@@ -276,7 +276,7 @@
   justify-content: center;
   gap: 13px;
   pointer-events: none;
-  background: #f3f3e96e;
+  background: color-mix(in srgb, var(--theme-surface-soft) 43%, transparent);
   text-align: center;
   padding: 20px;
 }
@@ -287,18 +287,18 @@
 }
 .footprint-map-empty > span {
   font-size: 12px;
-  color: #62705f;
+  color: var(--theme-ink);
 }
 .footprint-map-empty > .button {
   pointer-events: auto;
-  background: #fffdf5;
+  background: var(--theme-surface);
 }
 .footprint-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 22px 0 18px;
-  border-bottom: 1px solid #e4e5d9;
+  border-bottom: 1px solid var(--theme-line);
   margin-bottom: 20px;
 }
 .footprint-switch {
@@ -314,13 +314,13 @@
   border: 1px solid transparent;
   border-radius: 8px;
   font-size: 12px;
-  color: #79816f;
+  color: var(--theme-muted);
   cursor: pointer;
 }
 .footprint-switch button.selected {
-  background: #eef0e5;
-  border-color: #dce0cf;
-  color: #3e5843;
+  background: var(--theme-accent-soft);
+  border-color: var(--theme-accent-line);
+  color: var(--theme-accent);
 }
 .footprint-browser,
 .footprint-route-browser {
@@ -347,7 +347,7 @@
   border-radius: 10px;
   padding: 13px 12px;
   background: none;
-  color: #6d7d65;
+  color: var(--theme-muted);
   cursor: pointer;
 }
 .footprint-places > button + button,
@@ -356,8 +356,8 @@
 }
 .footprint-places > button.selected,
 .footprint-route-options > button.selected {
-  background: #eef0e6;
-  border-color: #dce1cf;
+  background: var(--theme-accent-soft);
+  border-color: var(--theme-accent-line);
 }
 .footprint-places > button > span,
 .footprint-route-options > button > span {
@@ -376,7 +376,7 @@
 .footprint-places small,
 .footprint-route-options small {
   font-size: 10px;
-  color: #8a8f7d;
+  color: var(--theme-muted);
 }
 .footprint-stories > header {
   display: flex;
@@ -394,7 +394,7 @@
 }
 .footprint-stories > header p {
   font-size: 11px;
-  color: #8a8f7d;
+  color: var(--theme-muted);
   margin: 0;
 }
 .footprint-stories > header .text-link {
@@ -409,7 +409,7 @@
   list-style: none;
   padding: 0;
   margin: 0 0 0 5px;
-  border-left: 1px solid #dce1cf;
+  border-left: 1px solid var(--theme-line);
 }
 .footprint-story-list > li {
   position: relative;
@@ -424,8 +424,8 @@
   left: -4px;
   top: 5px;
   border-radius: 50%;
-  background: #94a189;
-  border: 2px solid #f9f7ef;
+  background: var(--theme-surface-soft);
+  border: 2px solid var(--theme-line);
   box-sizing: content-box;
   transform: translateX(-2px);
 }
@@ -433,7 +433,7 @@
   display: block;
   font-size: 10px;
   letter-spacing: 0.7px;
-  color: #8a8f7d;
+  color: var(--theme-muted);
   margin-bottom: 9px;
 }
 .footprint-story-list h4 {
@@ -445,7 +445,7 @@
 .footprint-story-body {
   font-size: 12px;
   line-height: 1.95;
-  color: #6f7668;
+  color: var(--theme-ink);
   white-space: pre-wrap;
   margin: 0;
 }
@@ -460,12 +460,12 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  background: #f1efe5;
+  background: var(--theme-surface-soft);
   border: 0;
   border-radius: 5px;
   padding: 6px 9px;
   font-size: 10px;
-  color: #688061;
+  color: var(--theme-muted);
   cursor: pointer;
   text-align: left;
   overflow-wrap: anywhere;
@@ -504,12 +504,12 @@
   flex-shrink: 0;
 }
 .footprint-route-empty {
-  border: 1px dashed #d9decf;
+  border: 1px dashed var(--theme-line);
   border-radius: 12px;
   padding: 36px 20px;
   text-align: center;
   font-size: 12px;
-  color: #8a8f7d;
+  color: var(--theme-muted);
 }
 .footprint-route-detail h4 {
   font-size: 17px;
@@ -518,7 +518,7 @@
 }
 .footprint-route-detail > p {
   font-size: 12px;
-  color: #7c8373;
+  color: var(--theme-muted);
   line-height: 1.9;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -554,7 +554,7 @@
   gap: 6px;
   padding: 0;
   cursor: pointer;
-  color: #435640;
+  color: var(--theme-ink);
   min-width: 0;
 }
 .footprint-trip-stops strong {
@@ -564,7 +564,7 @@
 }
 .footprint-trip-stops button > span {
   font-size: 11px;
-  color: #8a8f7d;
+  color: var(--theme-muted);
   overflow-wrap: anywhere;
 }
 .footprint-editor {
@@ -572,7 +572,7 @@
 }
 .footprint-form-intro {
   font-size: 12px;
-  color: #7c8373;
+  color: var(--theme-muted);
   line-height: 1.8;
   margin: 0 0 17px;
 }
@@ -588,7 +588,7 @@
 .footprint-fields label {
   display: block;
   font-size: 12px;
-  color: #53634d;
+  color: var(--theme-ink);
   line-height: 1.7;
   min-width: 0;
 }
@@ -607,7 +607,7 @@
 }
 .footprint-optional {
   font-size: 10px;
-  color: #999c8d;
+  color: var(--theme-muted);
   margin-left: 4px;
 }
 .footprint-precision {
@@ -620,14 +620,14 @@
 }
 .footprint-precision legend {
   font-size: 12px;
-  color: #53634d;
+  color: var(--theme-ink);
   margin-bottom: 9px;
 }
 .footprint-precision label {
   display: flex;
   align-items: center;
   gap: 6px;
-  border: 1px solid #dfe3d5;
+  border: 1px solid var(--theme-line);
   padding: 8px 12px;
   border-radius: 8px;
   cursor: pointer;
@@ -636,16 +636,16 @@
   white-space: nowrap;
 }
 .footprint-precision label.selected {
-  background: #edf1e7;
-  border-color: #a9b89b;
+  background: var(--theme-accent-soft);
+  border-color: var(--theme-accent-line);
 }
 .footprint-precision input {
-  accent-color: #637c63;
+  accent-color: var(--theme-focus);
   margin: 0;
 }
 .footprint-field-hint {
   font-size: 11px !important;
-  color: #8a8f7d !important;
+  color: var(--theme-muted) !important;
   line-height: 1.8;
   margin: 0;
 }
@@ -654,7 +654,7 @@
 }
 .footprint-map-picker {
   border-radius: 11px;
-  border: 1px solid #d6dfd3;
+  border: 1px solid var(--theme-line);
 }
 .footprint-map-picker > svg {
   min-height: 200px;
@@ -667,7 +667,7 @@
 }
 .footprint-reference-picker {
   padding: 12px;
-  border: 1px solid #e4e5d9;
+  border: 1px solid var(--theme-line);
   border-radius: 9px;
 }
 .footprint-reference-current {
@@ -693,18 +693,18 @@
 }
 .footprint-reference-results > button {
   padding: 8px;
-  background: #f4f3e9;
+  background: var(--theme-surface-soft);
   border: 0;
   border-radius: 5px;
   text-align: left;
   cursor: pointer;
   font-size: 11px;
-  color: #53634d;
+  color: var(--theme-ink);
   overflow-wrap: anywhere;
 }
 .footprint-reference-results > p {
   font-size: 11px;
-  color: #8a8f7d;
+  color: var(--theme-muted);
   margin: 7px 0;
 }
 .footprint-route-heading {
@@ -712,11 +712,11 @@
   align-items: center;
   justify-content: space-between;
   font-size: 12px;
-  color: #53634d;
+  color: var(--theme-ink);
 }
 .footprint-route-heading > span {
   font-size: 11px;
-  color: #8a8f7d;
+  color: var(--theme-muted);
 }
 .footprint-route-editor-list {
   list-style: none;
@@ -731,7 +731,7 @@
   align-items: center;
   gap: 7px;
   padding: 8px;
-  background: #f3f2e8;
+  background: var(--theme-surface-soft);
   border-radius: 9px;
 }
 .footprint-route-editor-list > li > div {
@@ -748,7 +748,7 @@
 }
 .footprint-route-editor-list div > span {
   font-size: 10px;
-  color: #8a8f7d;
+  color: var(--theme-muted);
 }
 .footprint-route-editor-list .icon-button {
   flex-shrink: 0;
@@ -760,7 +760,7 @@
   flex-direction: column;
   max-height: 220px;
   overflow-y: auto;
-  border-top: 1px solid #e4e5d9;
+  border-top: 1px solid var(--theme-line);
 }
 .footprint-route-available > button {
   display: flex;
@@ -769,11 +769,11 @@
   gap: 10px;
   text-align: left;
   border: 0;
-  border-bottom: 1px solid #e8e9df;
+  border-bottom: 1px solid var(--theme-line);
   padding: 11px 4px;
   background: none;
   font-size: 11px;
-  color: #637c63;
+  color: var(--theme-ink);
   cursor: pointer;
 }
 .footprint-route-available > button > span:first-child {
@@ -788,7 +788,7 @@
   font-weight: 500;
 }
 .footprint-route-available > button > span:first-child > span {
-  color: #8a8f7d;
+  color: var(--theme-muted);
   font-size: 10px;
 }
 @media (max-width: 640px) {

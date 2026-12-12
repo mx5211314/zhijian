@@ -6,6 +6,7 @@ import { api, errorMessage } from '../lib/api'
 import { memoryBooks, type ExportConsent } from '../lib/memory-books'
 import type { Circle } from '../types'
 import DatePicker from '../components/DatePicker.vue'
+import PageHeader from '../components/PageHeader.vue'
 import '../styles/memory-books.css'
 
 const circles = ref<Circle[]>([]),
@@ -138,16 +139,13 @@ onMounted(load)
 
 <template>
   <main class="memory-workspace" :aria-busy="busy || loading">
-    <header class="memory-heading">
-      <div>
-        <p class="memory-eyebrow">自己的记录，自己留好</p>
-        <h1>个人数据导出</h1>
-        <p>带走本人留下的文字、日期和图片，保存一份可以离线翻阅的副本。</p>
-      </div>
+    <PageHeader eyebrow="自己的记录，自己留好" title="个人数据导出" description="带走本人留下的文字、日期和图片，保存一份可以离线翻阅的副本。">
+      <template #actions>
       <RouterLink to="/memory-books" class="button"
         ><ArrowLeft :size="16" />回顾与回忆册</RouterLink
       >
-    </header>
+      </template>
+    </PageHeader>
     <p v-if="error" class="memory-error" role="alert">
       {{ error
       }}<button class="button" :disabled="busy || loading || consentLoading" @click="load">

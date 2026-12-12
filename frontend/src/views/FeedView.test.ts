@@ -59,6 +59,7 @@ vi.mock('../lib/api', () => ({
 }))
 vi.mock('/images/mountain.jpg', () => ({ default: '/images/mountain.jpg' }))
 vi.mock('../components/PostCard.vue', () => ({ default: {} }))
+vi.mock('../components/EditorialHome.vue', () => ({ default: {} }))
 vi.mock('../components/Avatar.vue', () => ({ default: {} }))
 vi.mock('../components/BookmarkFolders.vue', () => ({ default: {} }))
 vi.mock('../components/BookmarkMover.vue', () => ({ default: {} }))

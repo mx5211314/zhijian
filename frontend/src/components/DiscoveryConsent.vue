@@ -58,14 +58,14 @@ async function save(withdraw = false) {
 <template>
   <section
     v-if="active"
-    class="rounded-xl border border-[#dce2d2] p-4 my-5"
+    class="rounded-xl border border-[var(--theme-line)] p-4 my-5"
     aria-label="公开发现授权"
   >
-    <h3 class="font-medium text-sm text-[#435837]">让更多人发现这篇日常</h3>
+    <h3 class="font-medium text-sm text-[var(--theme-ink)]">让更多人发现这篇日常</h3>
     <p class="field-hint mt-2 leading-6">
       加入后，公开版本、昵称与标签可被搜索和推荐，读者可以关注你、发送消息申请。只生成分享链接时不会自动加入。
     </p>
-    <p v-if="state?.active" class="text-sm text-[#435837] my-3" role="status">已加入公开发现</p>
+    <p v-if="state?.active" class="text-sm text-[var(--theme-ink)] my-3" role="status">已加入公开发现</p>
     <label class="field mt-3"
       ><span class="field-label">兴趣标签（可选，最多 5 项）</span
       ><input

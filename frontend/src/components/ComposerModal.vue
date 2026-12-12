@@ -798,6 +798,9 @@ const saveState = useSaveState({
       <div
         :ref="bindScrollArea"
         class="composer-scroll"
+        tabindex="0"
+        role="region"
+        aria-label="记录编辑区"
         @focusin="keepInputVisible"
         @pointerdown.capture="cancelReveal"
       >
@@ -1127,13 +1130,13 @@ const saveState = useSaveState({
                   <li
                     v-for="(photo, index) in organizedPhotos"
                     :key="photo.id"
-                    class="rounded-xl border border-[#dedfd5] p-3 space-y-2"
+                    class="rounded-xl border border-[var(--theme-line)] p-3 space-y-2"
                   >
                     <img
                       v-if="photo.url"
                       :src="photo.url"
                       :alt="'第 ' + (index + 1) + ' 张照片预览'"
-                      class="w-full max-h-52 object-contain rounded-lg bg-[#f4f6ed]"
+                      class="w-full max-h-52 object-contain rounded-lg bg-[var(--theme-surface-soft)]"
                     />
                     <p class="font-medium">
                       第 {{ index + 1 }} 张 ·

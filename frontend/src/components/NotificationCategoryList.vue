@@ -145,9 +145,9 @@ async function readAll() {
         @click="open(item)"
       >
         <Avatar v-if="'actor' in item" :user="item.actor" :size="38" />
-        <CalendarDays v-else :size="24" class="shrink-0 text-[#5d714e]" aria-hidden="true" />
+        <CalendarDays v-else :size="24" class="shrink-0 text-[var(--theme-ink)]" aria-hidden="true" />
         <div class="flex-1 min-w-0 text-left">
-          <div class="notification-item-title text-[#3c5638]">
+          <div class="notification-item-title text-[var(--theme-ink)]">
             <template v-if="'actor' in item"
               ><span class="font-medium">{{ item.actor.displayName }}</span>
               {{ interactionLabel(item) }}</template

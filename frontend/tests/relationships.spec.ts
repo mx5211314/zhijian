@@ -3,6 +3,7 @@ import { test, expect, type APIRequestContext, type Page } from '@playwright/tes
 import AxeBuilder from '@axe-core/playwright'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { randomUUID } from 'node:crypto'
 
 const output = resolve('../runtime/relationships-validation-20261127')
 async function write(request: APIRequestContext, method: 'post' | 'put' | 'delete', path: string, data?: unknown) {
@@ -91,7 +92,7 @@ test('朋友分享只显示授权条目，撤回后立即消失，第三人不�
     await expect(editor).not.toBeVisible()
     const other = await friend.newPage()
     await other.goto('/relationships?view=received')
-    await other.locator('.relationship-person').filter({ hasText: '阿寻' }).click()
+    await other.locator('.relationship-person[href="/relationships/shared/' + archive.id + '"]').click()
     await expect(other.locator('.relationship-entry')).toContainText('少糖，加一份桂花')
     await expect(other.locator('.relationship-detail')).not.toContainText('这段文字绝不能到朋友页面')
     await expect(other.locator('.relationship-detail')).not.toContainText('第一次见面的老教室')
@@ -113,23 +114,26 @@ test('共同参与记录、从原记录记入经历和原记录详情', async ({
   await login(page.request)
   const { archive, circle } = await fixture(page.request, '共同记录验收')
   const friend = await browser.newContext({ baseURL })
+  const title = '那次海边的日出 ' + randomUUID().slice(0, 8)
+  let recordId: number | undefined
   try {
     await login(friend.request, 'xiaolin')
-    const record = await write(page.request, 'post', '/api/posts', { kind: 'MEMORY', visibility: 'CIRCLE', circleId: circle.id, title: '那次海边的日出', body: '为了看日出起了大早', occurredOn: '2020-05-02', timeLabel: '', location: '海边', linkUrl: '', mediaIds: [] })
+    const record = await write(page.request, 'post', '/api/posts', { kind: 'MEMORY', visibility: 'CIRCLE', circleId: circle.id, title, body: '为了看日出起了大早', occurredOn: '2020-05-02', timeLabel: '', location: '海边', linkUrl: '', mediaIds: [] })
+    recordId = record.id
     await write(friend.request, 'post', '/api/posts/' + record.id + '/comments', { body: '我记得那天的风！' })
     await page.goto('/relationships/' + archive.id)
     await page.getByRole('button', { name: '共同记录', exact: true }).click()
-    const card = page.locator('.relationship-entry').filter({ hasText: '那次海边的日出' })
+    const card = page.locator('.relationship-entry').filter({ hasText: title })
     await expect(card).toBeVisible()
     await card.getByRole('button', { name: '记入共同经历' }).click()
     const editor = page.getByRole('dialog', { name: '添加共同经历' })
-    await expect(editor.getByLabel('经历标题')).toHaveValue('那次海边的日出')
+    await expect(editor.getByLabel('经历标题')).toHaveValue(title)
     await editor.getByLabel('想记住的细节').fill('我一直记得那天清晨的颜色')
     await editor.getByRole('button', { name: '保存这条内容' }).click()
     await expect(editor).not.toBeVisible()
-    await page.locator('.relationship-record-link').filter({ hasText: '那次海边的日出' }).click()
+    await page.locator('.relationship-record-link').filter({ hasText: title }).click()
     await expect(page.getByRole('dialog').filter({ hasText: '为了看日出起了大早' })).toBeVisible()
-  } finally { await friend.close(); await write(page.request, 'delete', '/api/relationship-archives/' + archive.id) }
+  } finally { await friend.close(); if (recordId) await write(page.request, 'delete', '/api/posts/' + recordId); await write(page.request, 'delete', '/api/relationship-archives/' + archive.id) }
 })
 
 test('未保存保护、写入失败保留输入、列表失败与详情重试', async ({ page }) => {

@@ -251,23 +251,23 @@ async function leaveSession() {
 .preservation-title { display: flex; align-items: center; gap: 13px; margin-bottom: 16px; min-width: 0; }
 .preservation-title > div { flex: 1; min-width: 0; }
 .preservation-title h2 { margin: 0 0 3px; font-size: 19px; }
-.preservation-title p, .preservation-muted { color: #687568; margin: 0; overflow-wrap: anywhere; }
-.preservation-icon { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; flex: 0 0 auto; background: #eaf0e6; color: #456747; }
+.preservation-title p, .preservation-muted { color: var(--theme-ink); margin: 0; overflow-wrap: anywhere; }
+.preservation-icon { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; flex: 0 0 auto; background: var(--theme-surface-soft); color: var(--theme-ink); }
 .preservation-panel > .preservation-muted { margin: 10px 0 16px; }
 .preservation-check { display: flex; align-items: flex-start; gap: 10px; margin: 13px 0; }
-.preservation-check input { width: 19px; height: 19px; flex: 0 0 auto; accent-color: #456747; }
+.preservation-check input { width: 19px; height: 19px; flex: 0 0 auto; accent-color: var(--theme-focus); }
 .preservation-field { display: grid; gap: 6px; max-width: 440px; margin: 14px 0; font-weight: 600; }
-.preservation-field input, .preservation-field select { width: 100%; min-height: 44px; border: 1px solid #d8dfd3; border-radius: 8px; padding: 9px 12px; background: #fff; color: #303a32; }
+.preservation-field input, .preservation-field select { width: 100%; min-height: 44px; border: 1px solid var(--theme-line); border-radius: 8px; padding: 9px 12px; background: var(--theme-surface); color: var(--theme-ink); }
 .preservation-tabs, .preservation-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
-.preservation-tabs button[aria-pressed="true"] { border-color: #527451; background: #eaf0e6; }
-.preservation-record { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 13px 0; border-top: 1px solid #e5e9e1; }
+.preservation-tabs button[aria-pressed="true"] { border-color: var(--theme-line); background: var(--theme-surface-soft); }
+.preservation-record { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 13px 0; border-top: 1px solid var(--theme-line); }
 .preservation-record > div { min-width: 0; }
-.preservation-record p { margin: 4px 0; overflow-wrap: anywhere; color: #536052; }
-.preservation-record small, .preservation-list small { color: #687568; }
+.preservation-record p { margin: 4px 0; overflow-wrap: anywhere; color: var(--theme-ink); }
+.preservation-record small, .preservation-list small { color: var(--theme-ink); }
 .preservation-contact-form { display: flex; align-items: end; flex-wrap: wrap; gap: 12px; }
 .preservation-contact-form .preservation-field { flex: 1; }
 .preservation-list { list-style: none; padding: 0; margin: 12px 0; }
-.preservation-list li { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 10px 0; border-top: 1px solid #e5e9e1; overflow-wrap: anywhere; }
+.preservation-list li { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 10px 0; border-top: 1px solid var(--theme-line); overflow-wrap: anywhere; }
 .preservation-unread { font-weight: 700; }
 .preservation-danger { border-color: #ead8ce; }
 .preservation-delete { border-top: 1px solid #ead8ce; margin-top: 22px; padding-top: 18px; }
@@ -275,7 +275,7 @@ async function leaveSession() {
 .button-danger { color: #873f31; border-color: #dcb6a8; }
 .preservation-alert { border-radius: 9px; padding: 13px 16px; margin: 0 0 16px; overflow-wrap: anywhere; }
 .preservation-error { color: #8c3026; background: #fbebe7; }
-.preservation-success { color: #315c3d; background: #eaf3e9; }
+.preservation-success { color: var(--theme-ink); background: var(--theme-surface-soft); }
 @media (max-width: 600px) {
   .preservation-page { padding: 12px 13px 36px; }
   .preservation-heading { flex-direction: column; gap: 12px; margin-bottom: 18px; }

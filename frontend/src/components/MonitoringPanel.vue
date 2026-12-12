@@ -192,7 +192,7 @@ onBeforeUnmount(() => {
 .monitoring-time,
 .monitoring-card small,
 .monitoring-panel > small {
-  color: #57634f;
+  color: var(--theme-ink);
   font-size: 0.8rem;
   line-height: 1.7;
 }
@@ -210,7 +210,7 @@ onBeforeUnmount(() => {
 }
 .monitoring-card {
   padding: 1rem;
-  border: 1px solid #dce1d5;
+  border: 1px solid var(--theme-line);
   border-radius: 0.8rem;
   min-width: 0;
   overflow-wrap: anywhere;
@@ -246,7 +246,7 @@ onBeforeUnmount(() => {
   min-height: 44px;
 }
 .monitoring-routes summary:focus-visible {
-  outline: 2px solid #42643b;
+  outline: 2px solid var(--theme-focus);
   outline-offset: 2px;
 }
 .monitoring-routes ul {
@@ -258,7 +258,7 @@ onBeforeUnmount(() => {
   flex-wrap: wrap;
   gap: 0.4rem 1rem;
   justify-content: space-between;
-  border-top: 1px solid #dce1d5;
+  border-top: 1px solid var(--theme-line);
   padding-block: 0.65rem;
   font-size: 0.8rem;
 }

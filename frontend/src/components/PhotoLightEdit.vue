@@ -756,9 +756,9 @@ onBeforeUnmount(() => {
 <style scoped>
 .photo-light-edit {
   padding: 14px;
-  border: 1px solid #e1e8da;
+  border: 1px solid var(--theme-line);
   border-radius: 13px;
-  background: #fafbf7;
+  background: var(--theme-surface);
   display: grid;
   gap: 12px;
   min-width: 0;
@@ -770,14 +770,14 @@ onBeforeUnmount(() => {
   gap: 10px;
 }
 .photo-light-heading h3 {
-  color: #294832;
+  color: var(--theme-ink);
   font-weight: 700;
   font-size: 14px;
 }
 .photo-light-heading p,
 .photo-editor-help,
 .photo-editor-loading {
-  color: #68745e;
+  color: var(--theme-ink);
   font-size: 12px;
   line-height: 1.65;
 }
@@ -795,9 +795,9 @@ onBeforeUnmount(() => {
   grid-template-rows: auto auto;
   align-items: center;
   gap: 5px 9px;
-  border: 1px solid #e2e7db;
+  border: 1px solid var(--theme-line);
   border-radius: 9px;
-  background: #fffefa;
+  background: var(--theme-surface);
   padding: 7px;
   min-width: 0;
 }
@@ -807,14 +807,14 @@ onBeforeUnmount(() => {
   height: 42px;
   object-fit: cover;
   border-radius: 6px;
-  background: #edf0e9;
+  background: var(--theme-surface-soft);
 }
 .photo-light-caption {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
   font-size: 11px;
-  color: #68745e;
+  color: var(--theme-ink);
 }
 .photo-light-select {
   min-height: 30px;
@@ -822,9 +822,9 @@ onBeforeUnmount(() => {
   font-size: 11px;
 }
 .photo-light-select[aria-pressed='true'] {
-  border-color: #63805b;
-  background: #edf3e8;
-  color: #294832;
+  border-color: var(--theme-line);
+  background: var(--theme-surface-soft);
+  color: var(--theme-ink);
 }
 .photo-editor-workspace {
   display: grid;
@@ -847,9 +847,9 @@ onBeforeUnmount(() => {
   font-size: 12px;
 }
 .photo-editor-tool.is-active {
-  background: #eaf0e3;
-  border-color: #738966;
-  color: #294832;
+  background: var(--theme-accent-soft);
+  border-color: var(--theme-accent-line);
+  color: var(--theme-accent);
 }
 .photo-editor-options {
   display: flex;
@@ -861,7 +861,7 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   gap: 6px;
-  color: #586650;
+  color: var(--theme-ink);
   font-size: 12px;
 }
 .photo-editor-label input[type='color'] {
@@ -872,7 +872,7 @@ onBeforeUnmount(() => {
 }
 .photo-editor-label input[type='range'] {
   width: 110px;
-  accent-color: #58714b;
+  accent-color: var(--theme-focus);
 }
 .photo-editor-text {
   display: flex;
@@ -880,7 +880,7 @@ onBeforeUnmount(() => {
   flex-wrap: wrap;
   gap: 6px;
   min-width: min(100%, 220px);
-  color: #586650;
+  color: var(--theme-ink);
   font-size: 12px;
 }
 .photo-editor-text .input {
@@ -897,7 +897,7 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 6px;
   margin: 0;
-  color: #395842;
+  color: var(--theme-ink);
   font-size: 12px;
 }
 .photo-editor-canvas-wrap {
@@ -906,12 +906,12 @@ onBeforeUnmount(() => {
   display: grid;
   place-items: center;
   border-radius: 9px;
-  background-color: #e8ebe3;
+  background-color: var(--theme-surface-soft);
   background-image:
-    linear-gradient(45deg, #d8ddd3 25%, transparent 25%),
-    linear-gradient(-45deg, #d8ddd3 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, #d8ddd3 75%),
-    linear-gradient(-45deg, transparent 75%, #d8ddd3 75%);
+    linear-gradient(45deg, var(--theme-surface-soft) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--theme-surface-soft) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--theme-surface-soft) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--theme-surface-soft) 75%);
   background-size: 18px 18px;
   background-position:
     0 0,
@@ -950,10 +950,10 @@ onBeforeUnmount(() => {
   gap: 6px;
   min-width: 0;
   margin: 0;
-  border: 1px solid #e1e8da;
+  border: 1px solid var(--theme-line);
   border-radius: 9px;
   padding: 7px;
-  background: #f5f6f1;
+  background: var(--theme-surface-soft);
 }
 .photo-editor-comparison figure img,
 .photo-editor-comparison figure canvas {
@@ -962,7 +962,7 @@ onBeforeUnmount(() => {
   object-fit: contain;
 }
 .photo-editor-comparison figcaption {
-  color: #586650;
+  color: var(--theme-ink);
   font-size: 11px;
 }
 .photo-editor-actions {
@@ -1010,7 +1010,7 @@ onBeforeUnmount(() => {
   margin-inline-end: auto;
 }
 .photo-light-edit :focus-visible {
-  outline: 2px solid #456b40;
+  outline: 2px solid var(--theme-focus);
   outline-offset: 3px;
 }
 @media (forced-colors: active) {

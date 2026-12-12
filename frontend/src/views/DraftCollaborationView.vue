@@ -260,7 +260,7 @@ onBeforeUnmount(() => {
         <span
           v-for="person in data.collaborators"
           :key="person.id"
-          class="inline-flex items-center gap-1 rounded-full bg-[#edf2e6] px-3 py-1 text-xs text-[#4e6841]"
+          class="inline-flex items-center gap-1 rounded-full bg-[var(--theme-surface-soft)] px-3 py-1 text-xs text-[var(--theme-ink)]"
           ><UsersRound :size="12" />{{ person.displayName
           }}{{ person.id === data.author.id ? '（作者）' : '' }}</span
         >
@@ -303,7 +303,7 @@ onBeforeUnmount(() => {
     >
       <div class="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h2 class="text-[17px] font-medium text-[#435e36]">{{ section.title }}</h2>
+          <h2 class="text-[17px] font-medium text-[var(--theme-ink)]">{{ section.title }}</h2>
           <p class="field-hint mt-1">
             {{
               section.status === 'OPEN'
@@ -350,7 +350,7 @@ onBeforeUnmount(() => {
           保存分段
         </button>
       </div>
-      <div v-if="!canManage" class="border-t border-[#e8eae3] mt-4 pt-4">
+      <div v-if="!canManage" class="border-t border-[var(--theme-line)] mt-4 pt-4">
         <label class="field-label block" :for="'suggest-' + section.id"
           >也可以提交修改建议（不会覆盖正文）</label
         ><textarea
@@ -379,12 +379,12 @@ onBeforeUnmount(() => {
       </div>
     </section>
     <section class="paper-panel p-5 mb-5">
-      <h2 class="text-[17px] font-medium text-[#435e36]">作者审阅建议</h2>
+      <h2 class="text-[17px] font-medium text-[var(--theme-ink)]">作者审阅建议</h2>
       <p class="field-hint mt-1">{{ data.pendingSuggestionCount }} 条待处理</p>
       <div
         v-for="suggestion in data.suggestions"
         :key="suggestion.id"
-        class="border-t border-[#e8eae3] mt-3 pt-3"
+        class="border-t border-[var(--theme-line)] mt-3 pt-3"
       >
         <p class="field-hint">
           {{ data.sections.find((section) => section.id === suggestion.sectionId)?.title }} ·
@@ -429,7 +429,7 @@ onBeforeUnmount(() => {
       <p v-if="!data.suggestions.length" class="field-hint mt-3">还没有修改建议。</p>
     </section>
     <section v-if="canManage" class="paper-panel p-5" data-publish-preview>
-      <h2 class="text-[17px] font-medium text-[#435e36]">发布预览</h2>
+      <h2 class="text-[17px] font-medium text-[var(--theme-ink)]">发布预览</h2>
       <p class="field-hint mt-1">
         {{ data.circleName }} · {{ data.imageCount }} 张原稿照片 ·
         {{ data.sections.filter((s) => s.status === 'COMPLETED').length }}/{{

@@ -1,7 +1,7 @@
 .circle-files {
   min-width: 0;
   padding: 8px 0;
-  color: #4c5745;
+  color: var(--theme-ink);
 }
 .circle-files.library-empty-collapsed { padding-block: 8px; }
 .library-empty-collapsed .library-heading { margin: 0; gap: 8px; flex-wrap: wrap; }
@@ -26,7 +26,7 @@
 .library-eyebrow {
   font-size: 11px;
   letter-spacing: 0.13em;
-  color: #697359;
+  color: var(--theme-ink);
   margin-bottom: 7px;
 }
 .library-heading .field-hint {
@@ -52,26 +52,26 @@
   padding: 7px 12px;
   border-radius: 7px;
   font-size: 13px;
-  color: #626e53;
+  color: var(--theme-ink);
   transition: background 0.15s;
 }
 .library-categories button.selected {
-  background: #e8ecdf;
-  color: #405934;
+  background: var(--theme-accent-soft);
+  color: var(--theme-accent);
 }
 .library-categories button:hover {
-  background: #eff1e8;
+  background: var(--theme-surface-soft);
 }
 .library-search {
   display: flex;
   align-items: center;
   gap: 7px;
-  border: 1px solid #e0e2d5;
+  border: 1px solid var(--theme-line);
   border-radius: 8px;
   padding: 8px 11px;
-  color: #687653;
+  color: var(--theme-ink);
   max-width: 100%;
-  background: #fffef9;
+  background: var(--theme-surface);
 }
 .library-search input {
   background: transparent;
@@ -79,7 +79,7 @@
   font-size: 13px;
   width: 165px;
   min-width: 0;
-  color: #4c5745;
+  color: var(--theme-ink);
 }
 .library-list {
   display: grid;
@@ -98,8 +98,8 @@
     background 0.15s;
 }
 .library-card:hover {
-  border-color: #bdc6a9;
-  background: #fffef9;
+  border-color: var(--theme-line);
+  background: var(--theme-surface);
 }
 .library-file-icon {
   display: flex;
@@ -109,16 +109,16 @@
   flex-shrink: 0;
   width: 52px;
   min-height: 64px;
-  background: #edf0e4;
+  background: var(--theme-surface-soft);
   border-radius: 7px;
-  color: #40512e;
+  color: var(--theme-ink);
   gap: 4px;
 }
 .library-file-icon small {
   font-size: 8px;
   letter-spacing: 0.08em;
   font-weight: 600;
-  color: #40512e;
+  color: var(--theme-ink);
 }
 .library-card-body {
   display: flex;
@@ -143,9 +143,9 @@
   display: inline-block;
   font-size: 10px;
   padding: 3px 7px;
-  background: #edf1e5;
+  background: var(--theme-surface-soft);
   border-radius: 5px;
-  color: #526a3d;
+  color: var(--theme-ink);
   flex-shrink: 0;
   white-space: nowrap;
   font-weight: 400;
@@ -153,7 +153,7 @@
 .library-description {
   font-size: 12px;
   line-height: 1.6;
-  color: #6b755d;
+  color: var(--theme-ink);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -164,13 +164,13 @@
   display: flex;
   gap: 6px;
   flex-wrap: wrap;
-  color: #707960;
+  color: var(--theme-ink);
   font-size: 11px;
   overflow-wrap: anywhere;
 }
 .library-note {
   font-size: 11px;
-  color: #60724c;
+  color: var(--theme-ink);
   overflow-wrap: anywhere;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -179,25 +179,25 @@
 }
 .library-card-links {
   font-size: 10px;
-  color: #667350;
+  color: var(--theme-ink);
   overflow-wrap: anywhere;
 }
 .library-card-arrow {
   margin-top: 4px;
-  color: #a4ac94;
+  color: var(--theme-muted);
   flex-shrink: 0;
 }
 .library-empty {
   text-align: center;
   padding: 48px 18px;
-  color: #677652;
+  color: var(--theme-ink);
 }
 .library-empty > svg {
   margin: 0 auto 15px;
 }
 .library-empty h3 {
   font-size: 15px;
-  color: #62744b;
+  color: var(--theme-ink);
   margin-bottom: 7px;
 }
 .library-empty p {
@@ -206,7 +206,7 @@
 }
 .library-footer {
   font-size: 10px;
-  color: #5a6746;
+  color: var(--theme-ink);
   text-align: center;
   margin-top: 25px;
   letter-spacing: 0.03em;
@@ -217,7 +217,7 @@
   gap: 8px;
   align-items: center;
   padding: 16px;
-  color: #697759;
+  color: var(--theme-ink);
   font-size: 12px;
 }
 .library-more {
@@ -233,7 +233,7 @@
   display: flex;
   align-items: center;
   gap: 13px;
-  color: #708859;
+  color: var(--theme-muted);
   min-width: 0;
 }
 .library-detail-title > div {
@@ -244,20 +244,20 @@
 }
 .library-detail-title h3 {
   font-size: 20px;
-  color: #4d603d;
+  color: var(--theme-ink);
   overflow-wrap: anywhere;
 }
 .library-detail-title p {
   font-size: 11px;
   margin-top: 5px;
-  color: #697759;
+  color: var(--theme-ink);
 }
 .library-detail-description {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   font-size: 13px;
   line-height: 1.8;
-  color: #7b846b;
+  color: var(--theme-muted);
 }
 .library-detail-links {
   display: flex;
@@ -283,7 +283,7 @@
 .library-history {
   display: flex;
   flex-direction: column;
-  border-left: 1px solid #dce2cf;
+  border-left: 1px solid var(--theme-line);
   margin-left: 7px;
   gap: 20px;
   padding-left: 20px;
@@ -299,8 +299,8 @@
   top: 6px;
   width: 8px;
   height: 8px;
-  border: 2px solid #d0d9bf;
-  background: #fffef9;
+  border: 2px solid var(--theme-line);
+  background: var(--theme-surface);
   border-radius: 100%;
 }
 .library-history > li > div {
@@ -317,7 +317,7 @@
 }
 .library-history time {
   font-size: 10px;
-  color: #6b785a;
+  color: var(--theme-ink);
 }
 .library-history-note {
   white-space: pre-wrap;
@@ -325,7 +325,7 @@
   font-size: 12px;
   line-height: 1.7;
   margin: 7px 0;
-  color: #727e61;
+  color: var(--theme-ink);
 }
 .library-history .text-link {
   font-size: 11px;
@@ -352,10 +352,10 @@
   max-width: 100%;
 }
 .library-file-input::file-selector-button {
-  border: 1px solid #d7deca;
+  border: 1px solid var(--theme-line);
   border-radius: 5px;
-  background: #eef1e6;
-  color: #64794d;
+  background: var(--theme-surface-soft);
+  color: var(--theme-ink);
   padding: 5px 8px;
   margin-right: 10px;
 }
@@ -381,8 +381,8 @@
 }
 .library-reference-results {
   padding: 12px;
-  border: 1px solid #e0e5d5;
-  background: #fafbf5;
+  border: 1px solid var(--theme-line);
+  background: var(--theme-surface);
   border-radius: 8px;
   display: flex;
   flex-direction: column;
@@ -396,11 +396,11 @@
   overflow-wrap: anywhere;
 }
 .library-reference-option:hover {
-  background: #edf1e4;
+  background: var(--theme-surface-soft);
   border-radius: 4px;
 }
 .library-compact {
-  border-top: 1px solid #e4e7db;
+  border-top: 1px solid var(--theme-line);
   margin-top: 20px;
   padding-top: 18px;
 }

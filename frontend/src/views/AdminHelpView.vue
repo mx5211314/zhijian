@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PageHeader from '../components/PageHeader.vue'
 import AppSelect from '../components/AppSelect.vue'
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { ArrowLeft, Plus, Save } from '@lucide/vue'
@@ -92,15 +93,13 @@ onMounted(() => void load())
 <template>
   <main class="admin-help-page">
     <RouterLink to="/admin" class="text-link"><ArrowLeft :size="16" />返回站点管理</RouterLink>
-    <header>
-      <div>
-        <h1 class="page-title">帮助文档管理</h1>
-        <p>维护公开的常见问题与操作说明。已发布文档可关联到公告。</p>
-      </div>
+    <PageHeader eyebrow="站点管理" title="帮助文档管理" description="维护公开的常见问题与操作说明。已发布文档可关联到公告。">
+      <template #actions>
       <button type="button" class="button" :disabled="busy" @click="open()">
         <Plus :size="16" />新建文档
       </button>
-    </header>
+      </template>
+    </PageHeader>
     <p v-if="error" class="error-text" role="alert">{{ error }}</p>
     <p v-if="saved" class="admin-help-success" role="status">{{ saved }}</p>
     <p v-if="loading" role="status">正在读取文档…</p>
@@ -206,7 +205,7 @@ onMounted(() => void load())
 }
 .admin-help-page header p {
   font-size: 13px;
-  color: #606c59;
+  color: var(--theme-ink);
   line-height: 1.8;
 }
 .admin-help-page header .button {
@@ -231,13 +230,13 @@ onMounted(() => void load())
   min-width: 0;
 }
 .admin-help-list button[aria-pressed='true'] {
-  border-color: #7e9a6b;
-  background: #eff4e9;
+  border-color: var(--theme-line);
+  background: var(--theme-surface-soft);
 }
 .admin-help-list span,
 .admin-help-list small {
   font-size: 12px;
-  color: #5f6e55;
+  color: var(--theme-ink);
 }
 .admin-help-form {
   padding: 22px;
@@ -272,12 +271,12 @@ onMounted(() => void load())
 }
 .admin-help-placeholder {
   padding: 25px;
-  color: #63715a;
+  color: var(--theme-ink);
 }
 .admin-help-success {
   padding: 12px;
-  background: #edf4e6;
-  color: #3a5830;
+  background: var(--theme-surface-soft);
+  color: var(--theme-ink);
   border-radius: 10px;
   font-size: 13px;
 }

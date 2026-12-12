@@ -188,7 +188,7 @@ onBeforeUnmount(() => parentControl?.removeEventListener('click', retryFromParen
   display: block;
   min-width: 0;
   overflow: hidden;
-  background: #eef0e8;
+  background: var(--theme-surface-soft);
   object-fit: cover;
 }
 .responsive-image > .responsive-image-content {
@@ -211,14 +211,14 @@ onBeforeUnmount(() => parentControl?.removeEventListener('click', retryFromParen
   align-items: center;
   gap: 4px;
   padding: 8px;
-  background: #eef0e8;
-  color: #526050;
+  background: var(--theme-surface-soft);
+  color: var(--theme-ink);
   font-size: 13px;
   line-height: 1.5;
   text-align: center;
 }
 .image-placeholder {
-  background: linear-gradient(120deg, #edf0e7, #f5f6f1, #edf0e7);
+  background: linear-gradient(120deg, var(--theme-surface-soft), var(--theme-surface-soft), var(--theme-surface-soft));
 }
 .image-failure-copy {
   display: flex;
@@ -232,7 +232,7 @@ onBeforeUnmount(() => parentControl?.removeEventListener('click', retryFromParen
   align-items: center;
   justify-content: center;
   gap: 5px;
-  color: #31563d;
+  color: var(--theme-ink);
 }
 .image-retry {
   min-width: 44px;
@@ -244,7 +244,7 @@ onBeforeUnmount(() => parentControl?.removeEventListener('click', retryFromParen
   cursor: pointer;
 }
 .image-retry:focus-visible {
-  outline: 2px solid #31563d;
+  outline: 2px solid var(--theme-focus);
   outline-offset: 2px;
 }
 .image-quiet .image-placeholder > span {

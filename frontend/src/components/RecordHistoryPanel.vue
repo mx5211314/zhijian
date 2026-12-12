@@ -164,12 +164,12 @@ watch(
   align-items: center;
   gap: 9px;
   font-size: 22px;
-  color: #435837;
+  color: var(--theme-ink);
   margin: 22px 0 10px;
 }
 .history-intro {
   font-size: 12px;
-  color: #767e6b;
+  color: var(--theme-muted);
   line-height: 1.9;
   margin-bottom: 24px;
 }
@@ -181,7 +181,7 @@ watch(
 }
 .history-entry {
   min-width: 0;
-  border: 1px solid #e5e7da;
+  border: 1px solid var(--theme-line);
   border-radius: 15px;
   padding: 17px;
 }
@@ -191,16 +191,16 @@ watch(
   gap: 10px;
   flex-wrap: wrap;
   overflow-wrap: anywhere;
-  color: #536746;
+  color: var(--theme-ink);
 }
 .history-entry-heading span {
   font-size: 11px;
-  color: #818775;
+  color: var(--theme-muted);
 }
 .history-time {
   font-size: 11px;
   margin: 5px 0 15px;
-  color: #7b8271;
+  color: var(--theme-muted);
 }
 .history-comparison {
   display: grid;
@@ -216,14 +216,14 @@ watch(
   min-width: 0;
 }
 .history-before {
-  background: #f4f0e8;
+  background: var(--theme-surface-soft);
 }
 .history-after {
-  background: #edf2e6;
+  background: var(--theme-surface-soft);
 }
 .history-comparison span {
   font-size: 10px;
-  color: #78826b;
+  color: var(--theme-muted);
   letter-spacing: 1px;
 }
 .history-comparison p {
@@ -231,7 +231,7 @@ watch(
   overflow-wrap: anywhere;
   font-size: 12px;
   line-height: 1.9;
-  color: #555f4d;
+  color: var(--theme-ink);
   margin-top: 8px;
 }
 .history-restore {

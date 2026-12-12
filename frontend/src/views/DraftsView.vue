@@ -138,9 +138,9 @@ async function remove(draft: Draft) {
     :data-draft-id="draft.id"
   >
     <div class="flex items-start gap-3">
-      <FilePenLine :size="20" class="text-[#657956] shrink-0 mt-1" />
+      <FilePenLine :size="20" class="text-[var(--theme-ink)] shrink-0 mt-1" />
       <div class="flex-1 min-w-0">
-        <h2 class="text-[16px] text-[#435e36] font-medium">
+        <h2 class="text-[16px] text-[var(--theme-ink)] font-medium">
           {{ draft.title || '还没起名字的小事' }}
         </h2>
         <p class="post-text mt-2 line-clamp-3">

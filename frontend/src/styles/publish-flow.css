@@ -17,7 +17,7 @@
   flex-shrink: 0;
   margin: 0;
   padding: 16px 24px;
-  border-bottom: 1px solid #edf0e6;
+  border-bottom: 1px solid var(--theme-line);
 }
 .composer-form {
   display: flex;
@@ -43,11 +43,11 @@
   flex-direction: column;
   gap: 6px;
   padding: 10px 4px;
-  background: #f5f8ef;
+  background: var(--theme-surface-soft);
 }
 .composer-photo-count {
   font-size: 12px;
-  color: #5b6d54;
+  color: var(--theme-ink);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
@@ -59,7 +59,7 @@
   flex-shrink: 0;
   margin: 0;
   padding: 12px 24px max(12px, env(safe-area-inset-bottom));
-  background: #fffefa;
+  background: var(--theme-surface);
   gap: 10px;
 }
 .composer-action-status {

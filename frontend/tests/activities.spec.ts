@@ -239,7 +239,7 @@ test('过去活动与提前结束能真正打开预填共同回忆并发布，�
     detail.getByRole('heading', { name: '见过的面，值得留一页', exact: true }),
   ).toBeVisible()
   await detail.getByRole('button', { name: '写共同回忆', exact: true }).click()
-  const composer = page.getByRole('dialog', { name: '记一件小事', exact: true })
+  const composer = page.getByRole('dialog', { name: '发起共同回忆', exact: true })
   await expect(composer).toBeVisible()
   await expect(composer.getByLabel('给这件事起个名字', { exact: true })).toHaveValue('那个夜晚的散步')
   await expect(composer.getByLabel('事情发生的日期', { exact: true })).toHaveValue('2024-05-01')

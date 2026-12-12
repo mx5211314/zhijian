@@ -589,7 +589,7 @@ async function writeMemory() {
 .activity-management-menu {
   margin-top: 20px;
   min-width: 0;
-  border: 1px solid var(--visual-line, #e3e8d7);
+  border: 1px solid var(--visual-line, var(--theme-line));
   border-radius: 10px;
 }
 .activity-management-menu > summary {
@@ -615,7 +615,7 @@ async function writeMemory() {
   font-size: 12px;
 }
 .activity-management-menu[open] > summary {
-  border-bottom: 1px solid var(--visual-line, #e3e8d7);
+  border-bottom: 1px solid var(--visual-line, var(--theme-line));
 }
 .activity-management-menu[open] .activity-management-state svg {
   transform: rotate(180deg);

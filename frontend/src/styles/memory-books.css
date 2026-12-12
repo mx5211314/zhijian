@@ -24,10 +24,10 @@
 }
 .memory-heading p,
 .memory-editor > p {
-  color: #6b776a;
+  color: var(--theme-muted);
 }
 .memory-eyebrow {
-  color: #6e816f !important;
+  color: var(--theme-muted) !important;
   letter-spacing: 0.12em;
   font-size: 12px;
 }
@@ -37,7 +37,7 @@
   gap: 24px;
   padding: 30px;
   margin: 24px 0 32px;
-  background: #edf1e8;
+  background: var(--theme-surface-soft);
 }
 .memory-start h2 {
   font-size: 19px;
@@ -45,10 +45,10 @@
 }
 .memory-start p {
   margin: 0;
-  color: #64715f;
+  color: var(--theme-ink);
 }
 .memory-start-mark {
-  color: #58734d;
+  color: var(--theme-ink);
   flex-shrink: 0;
 }
 .memory-start .button {
@@ -58,7 +58,7 @@
   font-size: 18px;
 }
 .memory-section-title > span {
-  color: #74806f;
+  color: var(--theme-muted);
 }
 .memory-shelf {
   display: grid;
@@ -74,11 +74,11 @@
   min-height: 275px;
   text-align: left;
   padding: 28px 25px 25px 34px;
-  border: 1px solid #d9e0d2;
+  border: 1px solid var(--theme-line);
   border-radius: 5px 15px 15px 5px;
-  background: #edf1e6;
-  color: #36543e;
-  box-shadow: 4px 5px 0 #e3e7dc;
+  background: var(--theme-surface-soft);
+  color: var(--theme-ink);
+  box-shadow: 4px 5px 0 var(--theme-line);
 }
 .memory-book-card:nth-child(3n + 2) {
   background: #eee9dc;
@@ -86,7 +86,7 @@
   color: #705f40;
 }
 .memory-book-card:nth-child(3n) {
-  background: #e7edef;
+  background: var(--theme-surface-soft);
   color: #45606a;
 }
 .memory-book-spine {
@@ -94,7 +94,7 @@
   left: 12px;
   top: 0;
   bottom: 0;
-  border-left: 1px solid #ffffffb0;
+  border-left: 1px solid color-mix(in srgb, var(--theme-line) 69%, transparent);
   border-right: 1px solid #00000008;
   width: 3px;
 }
@@ -105,14 +105,14 @@
 }
 .memory-book-card small {
   margin-top: auto;
-  color: #6c7768;
+  color: var(--theme-ink);
 }
 .memory-toolbar {
   flex-wrap: wrap;
   margin: 12px 0 20px;
 }
 .memory-toolbar > span {
-  color: #74806d;
+  color: var(--theme-muted);
   font-size: 12px;
 }
 .memory-editor {
@@ -139,11 +139,11 @@
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
-  border: 1px solid #dce1d5;
+  border: 1px solid var(--theme-line);
   border-radius: 9px;
   padding: 11px 13px;
-  background: #fdfdf9;
-  color: #344533;
+  background: var(--theme-surface);
+  color: var(--theme-ink);
   font-weight: 400;
 }
 .memory-field textarea {
@@ -165,7 +165,7 @@
   margin: 20px 0 !important;
 }
 .memory-entry {
-  border-top: 1px solid #e2e7db;
+  border-top: 1px solid var(--theme-line);
   padding-top: 24px;
   margin-top: 30px;
 }
@@ -201,11 +201,11 @@
   border: 2px solid transparent;
   padding: 3px;
   border-radius: 10px;
-  background: #f0f2ec;
+  background: var(--theme-surface-soft);
   overflow: hidden;
 }
 .memory-photo-choice.selected {
-  border-color: #507147;
+  border-color: var(--theme-accent-line);
 }
 .memory-photo-grid img {
   width: 100%;
@@ -216,7 +216,7 @@
   position: absolute;
   right: 8px;
   bottom: 8px;
-  background: #345940;
+  background: var(--theme-accent);
   color: white;
   border-radius: 50%;
   padding: 2px;
@@ -244,7 +244,7 @@
 }
 .memory-hint {
   font-size: 12px;
-  color: #74806e;
+  color: var(--theme-muted);
   font-weight: 400;
 }
 .memory-check {
@@ -256,7 +256,7 @@
 }
 .memory-check input {
   margin-top: 6px;
-  accent-color: #345940;
+  accent-color: var(--theme-focus);
   flex-shrink: 0;
   width: 16px;
   height: 16px;
@@ -279,26 +279,26 @@
 .memory-feedback {
   padding: 13px 17px;
   margin: 12px 0 20px;
-  background: #e9efe3;
+  background: var(--theme-surface-soft);
   border-radius: 9px;
-  color: #3e5b35;
+  color: var(--theme-ink);
 }
 .memory-error {
-  color: #963b30 !important;
-  background: #faf0eb;
+  color: var(--theme-danger) !important;
+  background: var(--theme-surface-soft);
   padding: 12px;
   border-radius: 8px;
   overflow-wrap: anywhere;
 }
 .memory-empty {
   text-align: center;
-  color: #74806e;
+  color: var(--theme-muted);
   padding: 40px 16px;
 }
 .memory-source,
 .memory-submission {
   padding: 20px 0;
-  border-bottom: 1px solid #e4e8df;
+  border-bottom: 1px solid var(--theme-line);
 }
 .memory-source h3,
 .memory-submission h3 {
@@ -314,7 +314,7 @@
 }
 .memory-consent {
   padding: 16px 0;
-  border-bottom: 1px solid #e0e6d9;
+  border-bottom: 1px solid var(--theme-line);
 }
 .memory-theme-forest {
   border-top: 5px solid #638057;
@@ -337,26 +337,26 @@
   align-items: flex-start;
   gap: 9px;
   padding: 18px;
-  border: 1px solid #d9e0d2;
+  border: 1px solid var(--theme-line);
   border-radius: 12px;
   text-align: left;
-  background: #fafbf7;
+  background: var(--theme-surface);
   min-width: 0;
   min-height: 120px;
-  color: #415d43;
+  color: var(--theme-ink);
 }
 .memory-output-format[aria-pressed='true'] {
-  background: #eaf1e4;
-  border-color: #638057;
-  box-shadow: inset 0 0 0 1px #638057;
+  background: var(--theme-surface-soft);
+  border-color: var(--theme-line);
+  box-shadow: inset 0 0 0 1px var(--theme-line);
 }
 .memory-output-format small {
-  color: #6b7868;
+  color: var(--theme-ink);
 }
 .memory-output-notice,
 .memory-output-summary {
   padding: 16px;
-  background: #f0f3e9;
+  background: var(--theme-surface-soft);
   border-radius: 10px;
   margin: 18px 0;
   overflow-wrap: anywhere;
@@ -370,7 +370,7 @@
   display: flex;
   align-items: flex-start;
   gap: 20px;
-  border-top: 1px solid #e2e7db;
+  border-top: 1px solid var(--theme-line);
   margin-top: 25px;
   padding-top: 20px;
 }
@@ -384,7 +384,7 @@
 .memory-output-link {
   display: block;
   margin: 16px 0;
-  color: #3e6742;
+  color: var(--theme-ink);
   text-decoration: underline;
   overflow-wrap: anywhere;
 }
@@ -402,7 +402,7 @@
 .memory-participants {
   padding: 14px 0;
   border: 0;
-  border-top: 1px solid #e2e7db;
+  border-top: 1px solid var(--theme-line);
   min-width: 0;
 }
 .memory-participant-list {
@@ -416,7 +416,7 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  background: #edf1e7;
+  background: var(--theme-surface-soft);
   padding-left: 12px;
   border-radius: 8px;
   overflow-wrap: anywhere;
@@ -452,7 +452,7 @@
 }
 .memory-export-summary {
   padding: 18px;
-  background: #f0f3eb;
+  background: var(--theme-surface-soft);
   border-radius: 10px;
   margin: 18px 0;
 }

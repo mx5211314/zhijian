@@ -18,20 +18,8 @@ withDefaults(defineProps<{ size?: number; label?: string }>(), {
     class="brand-symbol"
     :style="{ width: size + 'px', height: size + 'px', flexShrink: 0 }"
   >
-    <rect width="40" height="40" rx="12" fill="#345940" />
-    <path
-      d="M22.5 14.5a7.5 7.5 0 1 0-5 13"
-      stroke="#f8f6ed"
-      stroke-width="2.6"
-      stroke-linecap="round"
-    />
-    <path
-      d="M17.5 25.5a7.5 7.5 0 1 0 5-13"
-      stroke="#d5e4c6"
-      stroke-width="2.6"
-      stroke-linecap="round"
-    />
-    <path d="m17 23 6-6" stroke="#f8f6ed" stroke-width="2.6" stroke-linecap="round" />
-    <circle cx="29.5" cy="10.5" r="2" fill="#deb894" />
+    <rect width="40" height="40" rx="3" fill="#b34332" />
+    <path d="M10 30V10h8v20m4 0V10h8v20" stroke="#fff9ef" stroke-width="1.7" />
+    <path d="M14 16v8m12-8v8" stroke="#fff9ef" stroke-width="1.7" />
   </svg>
 </template>

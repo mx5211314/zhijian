@@ -79,21 +79,21 @@ onBeforeUnmount(() => controller?.abort())
 </template>
 
 <style scoped>
-.response-group + .response-group { border-top: 1px solid #e7e8de; }
+.response-group + .response-group { border-top: 1px solid var(--theme-line); }
 .response-group-content { flex: 1; min-width: 0; text-align: left; }
-.response-group-title { display: block; font-size: 12px; font-weight: 500; color: #5d714e; overflow-wrap: anywhere; }
-.response-group-body { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: 8px; color: #656f59; font-size: 11px; overflow-wrap: anywhere; }
-.response-group-meta { display: flex; align-items: center; gap: 8px; margin-top: 12px; color: #666e5c; font-size: 11px; }
+.response-group-title { display: block; font-size: 12px; font-weight: 500; color: var(--theme-ink); overflow-wrap: anywhere; }
+.response-group-body { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: 8px; color: var(--theme-ink); font-size: 11px; overflow-wrap: anywhere; }
+.response-group-meta { display: flex; align-items: center; gap: 8px; margin-top: 12px; color: var(--theme-ink); font-size: 11px; }
 .response-group-meta > :last-child { flex-shrink: 0; margin-left: auto; }
 .response-group-post { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .response-group-dot { display: block; width: 6px; height: 6px; margin-top: 8px; border-radius: 50%; background: #b79b69; flex-shrink: 0; }
 .response-group-toggle { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; width: 100%; font-size: 11px; }
 .response-group-details { padding: 0 16px 16px; }
-.response-detail { display: flex; gap: 10px; width: 100%; text-align: left; padding: 12px 0; border-top: 1px solid #e7e8de; }
+.response-detail { display: flex; gap: 10px; width: 100%; text-align: left; padding: 12px 0; border-top: 1px solid var(--theme-line); }
 .response-detail > .avatar { flex: 0 0 28px; }
 .response-detail-content { min-width: 0; flex: 1; }
 .response-detail-content > strong, .response-detail-content > span, .response-detail-content > small { display: block; font-size: 11px; overflow-wrap: anywhere; }
-.response-detail-content > strong { color: #5d714e; font-weight: 500; }
+.response-detail-content > strong { color: var(--theme-ink); font-weight: 500; }
 .response-detail-content > span { margin-top: 6px; white-space: pre-wrap; }
-.response-detail-content > small { margin-top: 6px; color: #666e5c; }
+.response-detail-content > small { margin-top: 6px; color: var(--theme-ink); }
 </style>

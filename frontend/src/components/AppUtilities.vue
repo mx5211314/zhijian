@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { Bookmark, CircleHelp, Compass, FilePenLine, MoreHorizontal } from '@lucide/vue'
+import { Archive, BookHeart, Bookmark, CircleHelp, Clock3, Compass, Download, FilePenLine, Heart, Hourglass, MoreHorizontal, ShieldCheck, Trash2 } from '@lucide/vue'
 import AccessibilitySettings from './AccessibilitySettings.vue'
 
 const route = useRoute()
@@ -35,8 +35,19 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', outside, true)
   <details ref="menu" class="app-utilities" @keydown.capture="escape">
     <summary aria-label="更多功能"><MoreHorizontal :size="19" aria-hidden="true" /><span>更多</span></summary>
     <div class="app-utilities-panel" aria-label="更多功能入口" @click="navigate">
+      <p class="utilities-group-title">继续记录</p>
       <RouterLink to="/saved"><Bookmark :size="19" aria-hidden="true" /><span>我的收藏</span></RouterLink>
       <RouterLink to="/drafts"><FilePenLine :size="19" aria-hidden="true" /><span>我的草稿</span></RouterLink>
+      <RouterLink to="/memories/timeline"><Clock3 :size="19" aria-hidden="true" /><span>回忆时间轴</span></RouterLink>
+      <RouterLink to="/memory-books"><BookHeart :size="19" aria-hidden="true" /><span>回顾与回忆册</span></RouterLink>
+      <RouterLink to="/capsules"><Hourglass :size="19" aria-hidden="true" /><span>时间胶囊</span></RouterLink>
+      <RouterLink to="/relationships"><Heart :size="19" aria-hidden="true" /><span>关系档案</span></RouterLink>
+      <p class="utilities-group-title">整理与保管</p>
+      <RouterLink to="/data-migration"><Download :size="19" aria-hidden="true" /><span>导入与迁移</span></RouterLink>
+      <RouterLink to="/trash"><Trash2 :size="19" aria-hidden="true" /><span>删除回收站</span></RouterLink>
+      <RouterLink to="/preservation"><Archive :size="19" aria-hidden="true" /><span>长期保存</span></RouterLink>
+      <RouterLink to="/security"><ShieldCheck :size="19" aria-hidden="true" /><span>账号安全</span></RouterLink>
+      <p class="utilities-group-title">发现与偏好</p>
       <RouterLink to="/discover"><Compass :size="19" aria-hidden="true" /><span>发现公开分享</span></RouterLink>
       <RouterLink to="/help"><CircleHelp :size="19" aria-hidden="true" /><span>反馈与帮助</span></RouterLink>
       <AccessibilitySettings />

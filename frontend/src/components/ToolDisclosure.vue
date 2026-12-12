@@ -221,13 +221,13 @@ function navigate(event: MouseEvent) {
 }
 :root[data-accessibility-high-contrast] #app .tool-disclosure,
 :root[data-accessibility-high-contrast] #app .tool-disclosure :deep(.tool-disclosure-links > a) {
-  border-color: #405343;
-  background: #fff;
+  border-color: var(--theme-line);
+  background: var(--theme-surface);
 }
 :root[data-accessibility-high-contrast]
   .tool-disclosure
   :is(strong, small, .tool-disclosure-state) {
-  color: #203526;
+  color: var(--theme-ink);
 }
 @media (forced-colors: active) {
   #app .tool-disclosure,

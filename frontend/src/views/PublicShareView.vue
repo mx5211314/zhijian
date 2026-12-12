@@ -62,10 +62,10 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <main class="min-h-dvh bg-[#f4f7eb] px-4 py-7 sm:py-12">
+  <main class="min-h-dvh bg-[var(--theme-surface-soft)] px-4 py-7 sm:py-12">
     <div class="w-full max-w-2xl mx-auto">
       <header class="flex items-center justify-between gap-3 mb-7">
-        <RouterLink to="/" class="text-xl font-medium text-[#435837]">之间</RouterLink>
+        <RouterLink to="/" class="text-xl font-medium text-[var(--theme-ink)]">之间</RouterLink>
         <span class="field-hint">一篇主动分享的日常</span>
       </header>
       <section class="paper-panel p-5 sm:p-9" aria-label="分享的日常">
@@ -76,7 +76,7 @@ onBeforeUnmount(() => {
           <h1 class="sr-only">{{ post.title || '朋友分享的日常' }}</h1>
           <PublicPostBody :post="post" />
           <footer
-            class="border-t border-[#e0e5d7] mt-8 pt-5 flex flex-wrap items-center gap-4 text-xs text-[#5c6c50]"
+            class="border-t border-[var(--theme-line)] mt-8 pt-5 flex flex-wrap items-center gap-4 text-xs text-[var(--theme-ink)]"
           >
             <span>此页只供阅读，圈内交流仍留在原来的圈子。</span>
             <button class="text-link min-h-11" @click="load">

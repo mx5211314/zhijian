@@ -2,8 +2,8 @@
 .sidebar > nav { min-height: 0; }
 .sidebar .sidebar-label { margin-block: 14px 4px; }
 .sidebar .sidebar-create-circle { min-width: 44px; min-height: 44px; }
-.sidebar-nav-group { margin-top: 10px; border-top: 1px solid #e2e7dc; padding-top: 4px; }
-.sidebar-nav-group > summary { min-height: 44px; padding: 11px 14px; color: #596451; font-size: 12px; cursor: pointer; }
+.sidebar-nav-group { margin-top: 10px; border-top: 1px solid var(--theme-line); padding-top: 4px; }
+.sidebar-nav-group > summary { min-height: 44px; padding: 11px 14px; color: var(--theme-ink); font-size: 12px; cursor: pointer; }
 .sidebar .sidebar-account { margin-top: auto; }
 
 /* 有安全提醒时仅收起装饰图，一级标题仍在文档中。 */
@@ -17,10 +17,10 @@
 .profile-shortcuts.profile-library.profile-primary-shortcuts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .profile-primary-shortcuts.profile-management > a { min-height: 58px; padding: 10px 12px; gap: 8px; }
 .profile-primary-shortcuts.profile-management > a small { display: none; }
-.profile-tools-compact { margin: 0 0 18px; border-bottom: 1px solid #e1e6da; }
-.profile-tools-compact > summary { min-height: 44px; padding: 10px 0; color: #53634b; font-size: 13px; cursor: pointer; }
+.profile-tools-compact { margin: 0 0 18px; border-bottom: 1px solid var(--theme-line); }
+.profile-tools-compact > summary { min-height: 44px; padding: 10px 0; color: var(--theme-ink); font-size: 13px; cursor: pointer; }
 .profile-tools-compact .profile-logout-entry { margin-block: 10px; }
-.composer-current-scope { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 0; padding: 8px 20px; border-bottom: 1px solid #e2e7dc; color: #465b3c; font-size: 12px; line-height: 1.7; }
+.composer-current-scope { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 0; padding: 8px 20px; border-bottom: 1px solid var(--theme-accent-line); color: var(--theme-accent); font-size: 12px; line-height: 1.7; }
 .composer-current-scope svg { flex-shrink: 0; }
 body:has(dialog[open]) .mobile-nav { visibility: hidden; pointer-events: none; }
 

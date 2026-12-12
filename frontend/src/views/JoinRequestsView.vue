@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PageHeader from '../components/PageHeader.vue'
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import {
   ArrowLeft,
@@ -7,8 +8,6 @@ import {
   Clock3,
   LoaderCircle,
   RefreshCw,
-  ShieldCheck,
-  UserRoundPlus,
 } from '@lucide/vue'
 import { useRoute } from 'vue-router'
 import { api, errorMessage } from '../lib/api'
@@ -227,24 +226,7 @@ async function submitRejection() {
   <RouterLink :to="managed ? '/circles/' + circleId : '/circles'" class="text-link mb-5"
     ><ArrowLeft :size="15" />{{ managed ? '回到圈子' : '回到我的圈子' }}</RouterLink
   >
-  <header class="join-page-heading">
-    <span class="join-heading-icon"
-      ><ShieldCheck v-if="managed" :size="27" /><UserRoundPlus v-else :size="27"
-    /></span>
-    <div>
-      <div v-if="managed && circle?.name" class="section-kicker">
-        {{ circle.name }}
-      </div>
-      <h1 class="page-title mt-2">{{ managed ? '入圈申请' : '我的入圈申请' }}</h1>
-      <p class="page-description">
-        {{
-          managed
-            ? '先认出这位朋友，再让对方走进你们的圈子。'
-            : '朋友确认后，就能一起留下新的故事。'
-        }}
-      </p>
-    </div>
-  </header>
+  <PageHeader class="join-page-heading" :eyebrow="managed ? (circle?.name || '圈子管理') : '朋友之间'" :title="managed ? '入圈申请' : '我的入圈申请'" :description="managed ? '先认出这位朋友，再让对方走进你们的圈子。' : '朋友确认后，就能一起留下新的故事。'" />
   <div class="join-list-toolbar">
     <div v-if="managed" class="tabs" role="group" aria-label="申请分类">
       <button

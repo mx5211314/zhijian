@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ArrowLeft, BookOpen, Check, Leaf, LockKeyhole, Plus, Send, Users } from '@lucide/vue'
+import { ArrowLeft, BookOpen, Check, LockKeyhole, Plus, Send, Users } from '@lucide/vue'
 import BaseModal from '../components/BaseModal.vue'
+import PageHeader from '../components/PageHeader.vue'
 import { api, errorMessage } from '../lib/api'
 import { commonHabits, habitDateText, habitEntryDate, habitKindText, habitStatusText, type CommonHabit, type HabitDetail, type HabitEntry, type HabitVisibility, type TravelInput } from '../lib/common-habits'
 import { useConfirmationStore } from '../stores/confirmation'
@@ -164,10 +165,11 @@ watch(selectedId, id => { if (id && id !== habit.value?.id && !loading.value) vo
 <template>
   <section class="habits-page" aria-label="共同习惯与轻量签到">
     <RouterLink :to="'/circles/' + circleId" class="habits-back"><ArrowLeft :size="16" />返回{{ circle?.name ?? '圈子' }}</RouterLink>
-    <header class="habits-header">
-      <div><span class="habits-eyebrow"><Leaf :size="16" />留一点日常给彼此</span><h1>共同习惯</h1><p>一周一个问题，一天一句话。想来就来，也可以歇一歇。</p></div>
+    <PageHeader class="habits-header" eyebrow="留一点日常给彼此" title="共同习惯" description="一周一个问题，一天一句话。想来就来，也可以歇一歇。">
+      <template #actions>
       <button class="button primary" type="button" :disabled="loading || busy || archived || !today" @click="openTravel"><Plus :size="17" />发起旅行记录</button>
-    </header>
+      </template>
+    </PageHeader>
     <p v-if="archived" class="habits-note">圈子已归档，可以翻阅和收回已有记录。</p>
     <div v-if="error" class="habits-error" role="alert"><p>{{ error }}</p><button class="button secondary" type="button" :disabled="loading || busy" @click="load">重新加载</button></div>
     <p v-if="notice" class="habits-notice" role="status">{{ notice }}</p>

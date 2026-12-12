@@ -10,7 +10,7 @@
   justify-content: center;
   border-radius: 999px;
   background: #995b39;
-  color: #fff;
+  color: var(--theme-on-accent);
   font-size: 10px;
   line-height: 1;
   font-weight: 600;
@@ -23,7 +23,7 @@
   align-items: center;
   gap: 8px 16px;
   margin: 12px 0 16px;
-  color: #667057;
+  color: var(--theme-ink);
   font-size: 12px;
 }
 .notification-category-actions > p { flex-basis: 100%; }

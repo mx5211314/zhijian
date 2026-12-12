@@ -254,20 +254,20 @@ function caption(id: string, event: Event) {
 .photo-organizer-toolbar > button { min-height: 44px; }
 .photo-organizer-image { cursor: default; }
 .photo-organizer-image[draggable="true"] { cursor: grab; }
-.photo-caption-editor > summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font-size: 13px; color: #53674b; list-style: none; }
+.photo-caption-editor > summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font-size: 13px; color: var(--theme-ink); list-style: none; }
 .photo-caption-editor > summary::-webkit-details-marker { display: none; }
 .photo-caption-editor > summary { justify-content: space-between; gap: 6px; }
 .photo-caption-editor > summary svg { flex-shrink: 0; }
 .photo-caption-editor[open] > summary svg { transform: rotate(180deg); }
 .photo-caption-editor .photo-caption-input { min-height: 44px; }
-.photo-caption-hint { margin: 6px 0 0; font-size: 12px; color: var(--visual-muted, #65715a); }
+.photo-caption-hint { margin: 6px 0 0; font-size: 12px; color: var(--visual-muted, var(--theme-ink)); }
 .photo-caption-done { min-height: 44px; }
-.photo-caption-preview { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; white-space: pre-wrap; font-size: 13px; color: #65715a; margin-top: 0; }
+.photo-caption-preview { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; white-space: pre-wrap; font-size: 13px; color: var(--theme-ink); margin-top: 0; }
 .photo-caption-editor[open] + .photo-caption-preview { display: none; }
 .photo-drag-handle { width: 44px; height: 44px; }
 .photo-order-controls { flex-wrap: wrap; }
 .photo-order-controls > button { min-width: 44px; min-height: 44px; }
 .photo-organizer-image .image-remove { min-width: 44px; min-height: 44px; }
-.photo-undo-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 0; font-size: 12px; color: #686f5b; }
+.photo-undo-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 0; font-size: 12px; color: var(--theme-ink); }
 .photo-undo-row button { min-height: 44px; }
 </style>

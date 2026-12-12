@@ -6,8 +6,8 @@ const route = useRoute()
 const privacy = computed(() => route.path === '/privacy')
 </script>
 <template>
-  <main class="min-h-dvh bg-[#f4f7eb] px-4 py-8 sm:py-12">
-    <article class="paper-panel max-w-2xl mx-auto p-6 sm:p-10 text-sm leading-8 text-[#4f5748]">
+  <main class="min-h-dvh bg-[var(--theme-surface-soft)] px-4 py-8 sm:py-12">
+    <article class="paper-panel max-w-2xl mx-auto p-6 sm:p-10 text-sm leading-8 text-[var(--theme-ink)]">
       <RouterLink to="/login" class="text-link mb-7 min-h-11"
         ><ArrowLeft :size="14" />回到登录</RouterLink
       >
@@ -86,7 +86,7 @@ const privacy = computed(() => route.path === '/privacy')
           这是小范围朋友内测版本。请保留重要故事与照片的原件；维护者会进行数据备份和恢复演练，但内测服务仍可能维护或暂时中断。需要帮助时，请通过邀请你的朋友或圈主联系维护者。
         </p>
       </template>
-      <footer class="border-t border-[#e0e5d7] mt-8 pt-5 flex flex-wrap gap-5">
+      <footer class="border-t border-[var(--theme-line)] mt-8 pt-5 flex flex-wrap gap-5">
         <RouterLink :to="privacy ? '/terms' : '/privacy'" class="text-link min-h-11">{{
           privacy ? '阅读使用约定' : '阅读隐私说明'
         }}</RouterLink>

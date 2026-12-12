@@ -184,7 +184,7 @@ onBeforeUnmount(() => {
     position: sticky;
     top: 0;
     z-index: 3;
-    background: var(--visual-paper, #fffefa);
+    background: var(--visual-paper, var(--theme-surface));
   }
   dialog.modal-mobile-fullscreen .modal-header .icon-button { min-width: 44px; min-height: 44px; }
   dialog.composer-modal.modal-mobile-fullscreen {

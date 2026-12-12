@@ -13,14 +13,14 @@ const external = computed(() => safeExternalUrl(props.post.linkUrl))
     <div class="flex items-center gap-3 mb-6">
       <Avatar :user="post.author" :size="38" />
       <div class="min-w-0">
-        <p class="text-sm text-[#435837] wrap-anywhere">{{ post.author.displayName }}</p>
+        <p class="text-sm text-[var(--theme-ink)] wrap-anywhere">{{ post.author.displayName }}</p>
         <p class="field-hint mt-1">发布于 {{ fullDate(post.createdAt) }}</p>
       </div>
     </div>
-    <h2 v-if="post.title" class="text-2xl font-medium text-[#435837] mb-4 wrap-anywhere">
+    <h2 v-if="post.title" class="text-2xl font-medium text-[var(--theme-ink)] mb-4 wrap-anywhere">
       {{ post.title }}
     </h2>
-    <p class="text-[15px] leading-8 text-[#4f5748] whitespace-pre-wrap wrap-anywhere">
+    <p class="text-[15px] leading-8 text-[var(--theme-ink)] whitespace-pre-wrap wrap-anywhere">
       {{ post.body }}
     </p>
     <div
@@ -42,11 +42,11 @@ const external = computed(() => safeExternalUrl(props.post.linkUrl))
           :alt="(post.title || '分享的日常') + ' · 照片 ' + (index + 1)"
           :width="image.width"
           :height="image.height"
-          class="w-full max-h-[550px] object-contain bg-[#f4f6ee]"
+          class="w-full max-h-[550px] object-contain bg-[var(--theme-surface-soft)]"
         />
       </a>
     </div>
-    <div class="flex flex-wrap gap-4 text-xs text-[#5c6c50] mt-5 wrap-anywhere">
+    <div class="flex flex-wrap gap-4 text-xs text-[var(--theme-ink)] mt-5 wrap-anywhere">
       <span v-if="post.occurredOn || post.timeLabel" class="flex items-start gap-1.5"
         ><CalendarDays :size="14" class="shrink-0" />发生于
         {{ post.timeLabel || fullDate(post.occurredOn) }}</span

@@ -12,12 +12,12 @@
 .announcement-detail .modal-header {
   margin: 0;
   padding: 17px 25px;
-  border-bottom: 1px solid #e9eddf;
-  background: #fafbf4;
+  border-bottom: 1px solid var(--theme-line);
+  background: var(--theme-surface);
 }
 .announcement-detail .modal-header h2 {
   font-size: 13px;
-  color: #657552;
+  color: var(--theme-ink);
   letter-spacing: 1px;
 }
 .announcement-detail .modal-header .icon-button {
@@ -38,7 +38,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #526f43;
+  color: var(--theme-ink);
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 1px;
@@ -55,7 +55,7 @@
 }
 .announcement-reader h3 {
   margin: 17px 0 11px;
-  color: #31573b;
+  color: var(--theme-ink);
   font-family: Georgia, 'Noto Serif SC', SimSun, serif;
   font-size: 28px;
   font-weight: 600;
@@ -64,8 +64,8 @@
 }
 .announcement-reader-summary {
   padding-left: 12px;
-  border-left: 2px solid #a9bb8c;
-  color: #647153;
+  border-left: 2px solid var(--theme-line);
+  color: var(--theme-ink);
   font-size: 13px;
   line-height: 1.9;
   overflow-wrap: anywhere;
@@ -77,18 +77,18 @@
   gap: 7px;
   margin-top: 23px;
   padding-bottom: 23px;
-  border-bottom: 1px solid #e5eadb;
+  border-bottom: 1px solid var(--theme-line);
   font-size: 10px;
-  color: #637151;
+  color: var(--theme-ink);
 }
 .announcement-reader-date > time {
-  color: #4c6740;
+  color: var(--theme-ink);
   font-size: 11px;
 }
 .announcement-reader-body {
   display: flow-root;
   padding-top: 7px;
-  color: #49633f;
+  color: var(--theme-ink);
   overflow-wrap: anywhere;
   font-size: 14px;
   line-height: 2;
@@ -115,7 +115,7 @@
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #849a6a;
+  background: var(--theme-surface-soft);
 }
 .announcement-reader-history {
   display: flex;
@@ -123,17 +123,17 @@
   gap: 11px;
   padding: 15px 16px;
   margin: 17px 0 23px;
-  border: 1px solid #e3e6d6;
+  border: 1px solid var(--theme-line);
   border-radius: 10px;
-  background: #f3f5e9;
-  color: #5c704d;
+  background: var(--theme-surface-soft);
+  color: var(--theme-ink);
 }
 .announcement-reader-history > svg {
   flex-shrink: 0;
   margin-top: 2px;
 }
 .announcement-reader-history strong {
-  color: #4f6641;
+  color: var(--theme-ink);
   font-size: 11px;
   font-weight: 500;
 }
@@ -147,9 +147,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  border-top: 1px solid #e5eadb;
+  border-top: 1px solid var(--theme-line);
   padding-top: 16px;
-  color: #5f7051;
+  color: var(--theme-ink);
   font-size: 10px;
   line-height: 1.8;
 }
@@ -158,7 +158,7 @@
   align-items: center;
   gap: 4px;
   flex-shrink: 0;
-  color: #587345;
+  color: var(--theme-ink);
 }
 .announcement-read-error {
   margin-top: 16px;
@@ -173,7 +173,7 @@
   min-height: 230px;
   padding: 35px 30px;
   text-align: center;
-  color: #5c714d;
+  color: var(--theme-ink);
   font-size: 12px;
 }
 .announcement-loading-mark {
@@ -182,7 +182,7 @@
   width: 57px;
   height: 57px;
   border-radius: 50%;
-  background: #edf2e4;
+  background: var(--theme-surface-soft);
 }
 .announcement-loading-lines {
   display: flex;
@@ -194,7 +194,7 @@
 .announcement-loading-lines i {
   height: 9px;
   border-radius: 4px;
-  background: #edf0e5;
+  background: var(--theme-surface-soft);
 }
 .announcement-loading-lines i:last-child {
   width: 70%;
@@ -233,7 +233,7 @@
   gap: 8px;
   min-height: 44px;
   font-size: 12px;
-  color: #566b49;
+  color: var(--theme-ink);
 }
 .announcement-back-top {
   position: fixed;
@@ -244,14 +244,14 @@
   height: 46px;
   display: grid;
   place-items: center;
-  border: 1px solid #bdcfb2;
+  border: 1px solid var(--theme-line);
   border-radius: 50%;
-  background: #fffefa;
-  color: #345a3c;
-  box-shadow: 0 4px 16px #25432c1a;
+  background: var(--theme-surface);
+  color: var(--theme-ink);
+  box-shadow: 0 4px 16px rgb(174 55 43 / 10%);
 }
 .announcement-back-top:focus-visible {
-  outline: 2px solid #45663b;
+  outline: 2px solid var(--theme-focus);
   outline-offset: 3px;
 }
 @media (max-width: 700px) {

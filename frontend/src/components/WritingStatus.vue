@@ -197,11 +197,11 @@ onBeforeUnmount(() => {
   margin: auto;
   padding: 12px 16px;
   z-index: 45;
-  border: 1px solid #ced9c4;
+  border: 1px solid var(--theme-line);
   border-radius: 14px;
-  background: #fafbf5;
-  color: #435e36;
-  box-shadow: 0 6px 24px #29441a18;
+  background: var(--theme-surface);
+  color: var(--theme-ink);
+  box-shadow: 0 6px 24px rgb(174 55 43 / 9%);
   font-family: var(--font-sans);
   font-size: max(14px, 0.875rem);
   line-height: 1.7;

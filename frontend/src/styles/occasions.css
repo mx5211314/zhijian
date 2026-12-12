@@ -17,7 +17,7 @@
 .circle-anniversaries .activity-eyebrow {
   font-size: 11px;
   letter-spacing: 0.1em;
-  color: #677361;
+  color: var(--theme-ink);
 }
 .circle-activities .activity-section-heading h2,
 .circle-anniversaries .activity-section-heading h2 {
@@ -46,7 +46,7 @@
   align-items: center;
   gap: 15px;
   margin: 0 0 13px;
-  color: #53604e;
+  color: var(--theme-ink);
   font-size: 13px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
@@ -54,7 +54,7 @@
 .activity-month-heading > span {
   height: 1px;
   flex: 1;
-  background: #dfe5d9;
+  background: var(--theme-surface-soft);
 }
 .circle-activities .activity-toolbar {
   margin-bottom: 26px;
@@ -62,22 +62,22 @@
 .circle-activities .activity-card {
   gap: 20px;
   padding: 23px;
-  border-color: #e0e5da;
+  border-color: var(--theme-line);
   border-radius: 17px;
-  box-shadow: 0 2px 3px #31482c03;
+  box-shadow: 0 2px 3px rgb(174 55 43 / 1%);
 }
 .circle-activities .activity-date {
   width: 65px;
   padding: 10px 8px;
-  background: #f1f4eb;
-  border-color: #e1e7d8;
+  background: var(--theme-surface-soft);
+  border-color: var(--theme-line);
 }
 .circle-activities .activity-title {
   font-size: 18px;
   font-weight: 600;
   line-height: 1.55;
   margin: 6px 0 9px;
-  color: #304a36;
+  color: var(--theme-ink);
   overflow-wrap: anywhere;
 }
 .activity-title button {
@@ -85,7 +85,7 @@
   text-align: left;
 }
 .activity-title button:hover {
-  color: #5a744c;
+  color: var(--theme-ink);
 }
 .activity-card-time,
 .activity-card-place,
@@ -122,7 +122,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  color: #53684b;
+  color: var(--theme-ink);
   font-size: 11px;
 }
 .activity-card-people .activity-attending {
@@ -131,7 +131,7 @@
 .circle-activities .activity-card-footer {
   margin-top: 15px;
   padding-top: 13px;
-  border-top: 1px solid #edf0e7;
+  border-top: 1px solid var(--theme-line);
 }
 .circle-activities .activity-card-action {
   min-height: 44px;
@@ -139,10 +139,10 @@
   border-radius: 8px;
 }
 .circle-activities .activity-card-action:hover {
-  background: #edf2e7;
+  background: var(--theme-surface-soft);
 }
 .circle-activities .activity-card-cancelled {
-  background: #f9f9f4;
+  background: var(--theme-surface);
 }
 
 .occasion-toolbar {
@@ -151,7 +151,7 @@
   justify-content: space-between;
   gap: 10px;
   margin: 0 0 18px;
-  color: #66715e;
+  color: var(--theme-ink);
   font-size: 12px;
 }
 .occasion-toolbar > span {
@@ -173,17 +173,17 @@
   grid-template-columns: 60px minmax(0, 1fr) 78px;
   gap: 12px 20px;
   padding: 23px;
-  border: 1px solid #e0e5da;
+  border: 1px solid var(--theme-line);
   border-radius: 17px;
-  background: #fffef9;
+  background: var(--theme-surface);
 }
 .anniversary-card-next {
   padding: 27px 25px 20px;
-  background: linear-gradient(110deg, #f0f4e8, #fbfcf6 65%);
-  border-color: #d2deca;
+  background: linear-gradient(110deg, var(--theme-surface-soft), var(--theme-surface) 65%);
+  border-color: var(--theme-line);
 }
 .anniversary-card-today {
-  border-color: #b8cbb0;
+  border-color: var(--theme-line);
 }
 .anniversary-date-stamp {
   display: flex;
@@ -191,20 +191,20 @@
   align-items: center;
   align-self: start;
   padding: 8px 3px 9px;
-  background: #f4f5ee;
-  border: 1px solid #e2e6d9;
+  background: var(--theme-surface-soft);
+  border: 1px solid var(--theme-line);
   border-radius: 11px;
-  color: #59684f;
+  color: var(--theme-ink);
 }
 .anniversary-card-next .anniversary-date-stamp {
-  background: #fffef9;
-  border-color: #dce4d3;
+  background: var(--theme-surface);
+  border-color: var(--theme-line);
 }
 .anniversary-date-stamp > span {
   font-size: 10px;
 }
 .anniversary-date-stamp > strong {
-  color: #34543b;
+  color: var(--theme-ink);
   font-size: 28px;
   line-height: 1.5;
   font-weight: 500;
@@ -221,20 +221,20 @@
   gap: 8px;
   margin-bottom: 4px;
   font-size: 11px;
-  color: #65735b;
+  color: var(--theme-ink);
 }
 .anniversary-next-label {
-  color: #3f613d;
+  color: var(--theme-ink);
   font-weight: 500;
 }
 .anniversary-card-kicker > span + span::before {
   content: '·';
   margin-right: 8px;
-  color: #7a876f;
+  color: var(--theme-muted);
 }
 .anniversary-card h3 {
   margin: 0 0 4px;
-  color: #304a36;
+  color: var(--theme-ink);
   font-size: 18px;
   font-weight: 600;
   line-height: 1.6;
@@ -248,7 +248,7 @@
 }
 .anniversary-card p {
   font-size: 12px;
-  color: #65715d;
+  color: var(--theme-ink);
   line-height: 1.8;
 }
 .anniversary-summary {
@@ -261,7 +261,7 @@
 .anniversary-countdown {
   align-self: center;
   text-align: right;
-  color: #405c3b;
+  color: var(--theme-ink);
   font-variant-numeric: tabular-nums;
 }
 .anniversary-countdown > strong {
@@ -278,7 +278,7 @@
   display: block;
   font-size: 11px;
   margin-top: 6px;
-  color: #65745c;
+  color: var(--theme-ink);
 }
 .anniversary-card-footer {
   display: flex;
@@ -289,7 +289,7 @@
   grid-column: 2 / -1;
   margin-top: 4px;
   padding-top: 8px;
-  border-top: 1px solid #e4e9dc;
+  border-top: 1px solid var(--theme-line);
 }
 .anniversary-card-footer .text-link {
   min-height: 44px;
@@ -301,10 +301,10 @@
   align-items: center;
   gap: 6px;
   font-size: 11px;
-  color: #67735e;
+  color: var(--theme-ink);
 }
 .anniversary-reminder-state.enabled {
-  color: #3d623c;
+  color: var(--theme-ink);
 }
 
 /* 详情先显示日期概要，宽屏将个人设置放在右侧。 */
@@ -317,10 +317,10 @@
 .occasion-detail-modal .modal-header {
   margin-bottom: 22px;
   padding-bottom: 16px;
-  border-bottom: 1px solid #e7ebdf;
+  border-bottom: 1px solid var(--theme-line);
 }
 .occasion-detail-modal .modal-header h2 {
-  color: #68715f;
+  color: var(--theme-ink);
   font-size: 14px;
 }
 .occasion-detail-columns {
@@ -361,7 +361,7 @@
   font-size: clamp(22px, 3vw, 28px);
   line-height: 1.5;
   font-weight: 600;
-  color: #304b36;
+  color: var(--theme-ink);
   overflow-wrap: anywhere;
 }
 .anniversary-detail-date {
@@ -370,13 +370,13 @@
   flex-wrap: wrap;
   gap: 12px;
   padding: 15px 17px;
-  border: 1px solid #e1e7d9;
+  border: 1px solid var(--theme-line);
   border-radius: 13px;
-  background: #f4f7ed;
+  background: var(--theme-surface-soft);
 }
 .anniversary-detail-date > svg {
   flex-shrink: 0;
-  color: #5b7650;
+  color: var(--theme-ink);
 }
 .anniversary-detail-date > div {
   display: grid;
@@ -384,24 +384,24 @@
 }
 .anniversary-detail-date > div > span {
   font-size: 11px;
-  color: #66735d;
+  color: var(--theme-ink);
 }
 .anniversary-detail-date time {
   font-size: 15px;
-  color: #35513a;
+  color: var(--theme-ink);
 }
 .anniversary-days-tag {
   margin-left: auto;
   padding: 5px 10px;
   border-radius: 7px;
-  background: #e5eddc;
-  color: #3c5d37;
+  background: var(--theme-surface-soft);
+  color: var(--theme-ink);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 .anniversary-detail-heading p {
   font-size: 13px;
-  color: #5c6856;
+  color: var(--theme-ink);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   line-height: 1.9;
@@ -434,18 +434,18 @@
   height: 35px;
   flex-shrink: 0;
   border-radius: 10px;
-  background: #e9efdf;
-  color: #47653e;
+  background: var(--theme-surface-soft);
+  color: var(--theme-ink);
 }
 .occasion-section-heading h4 {
   margin: 0;
-  color: #354e35;
+  color: var(--theme-ink);
   font-size: 14px;
   font-weight: 600;
 }
 .occasion-hint {
   font-size: 12px;
-  color: #65715d;
+  color: var(--theme-ink);
   line-height: 1.85;
   overflow-wrap: anywhere;
 }
@@ -456,15 +456,15 @@
 .occasion-reminder {
   margin: 0;
   padding: 19px;
-  border: 1px solid #e0e6d7;
+  border: 1px solid var(--theme-line);
   border-radius: 15px;
-  background: #f6f8f1;
+  background: var(--theme-surface-soft);
   min-width: 0;
 }
 .occasion-reminder-explainer {
   margin-top: 16px;
   font-size: 12px;
-  color: #62705a;
+  color: var(--theme-ink);
   line-height: 1.85;
   overflow-wrap: anywhere;
 }
@@ -481,11 +481,11 @@
   gap: 14px;
   min-height: 56px;
   padding: 11px 12px;
-  border: 1px solid #dee5d5;
+  border: 1px solid var(--theme-line);
   border-radius: 10px;
-  background: #fffef9;
+  background: var(--theme-surface);
   cursor: pointer;
-  color: #40563b;
+  color: var(--theme-ink);
 }
 .occasion-toggle > span {
   min-width: 0;
@@ -493,28 +493,28 @@
 .occasion-toggle small {
   display: block;
   font-size: 11px;
-  color: #68765f;
+  color: var(--theme-ink);
   margin-top: 3px;
 }
 .occasion-toggle input {
   width: 18px;
   height: 18px;
   flex-shrink: 0;
-  accent-color: #345940;
+  accent-color: var(--theme-focus);
 }
 .occasion-reminder-timing {
   display: grid;
   gap: 7px;
 }
 .occasion-lead-label {
-  color: #53644a;
+  color: var(--theme-ink);
 }
 .occasion-reminder-timing select {
   width: 100%;
   min-width: 0;
   max-width: 100%;
   min-height: 44px;
-  background-color: #fffef9;
+  background-color: var(--theme-surface);
   font-size: 13px;
 }
 .occasion-reminder-options > .button {
@@ -528,8 +528,8 @@
   padding: 9px 11px;
   margin-top: 12px;
   border-radius: 8px;
-  background: #e7efdf;
-  color: #3e603a;
+  background: var(--theme-surface-soft);
+  color: var(--theme-ink);
   font-size: 12px;
   line-height: 1.8;
   overflow-wrap: anywhere;
@@ -537,20 +537,20 @@
 .occasion-channel-note {
   margin-top: 11px;
   font-size: 11px;
-  color: #68745f;
+  color: var(--theme-ink);
   line-height: 1.75;
 }
 .occasion-calendar {
   margin-top: 19px;
   padding-top: 17px;
-  border-top: 1px solid #dfe6d6;
+  border-top: 1px solid var(--theme-line);
 }
 .occasion-calendar h5 {
   display: flex;
   align-items: center;
   gap: 7px;
   font-weight: 500;
-  color: #455b3d;
+  color: var(--theme-ink);
   font-size: 13px;
 }
 .occasion-calendar p {
@@ -562,7 +562,7 @@
   min-height: 44px;
   padding-inline: 9px;
   font-size: 12px;
-  background: #fffef9;
+  background: var(--theme-surface);
 }
 .anniversary-memories {
   padding-top: 0;
@@ -580,11 +580,11 @@
   min-height: 68px;
   padding: 14px 2px;
   text-align: left;
-  border-bottom: 1px solid #e7ebdf;
+  border-bottom: 1px solid var(--theme-line);
   overflow-wrap: anywhere;
 }
 .anniversary-memory-link:hover {
-  background: #f4f7ed;
+  background: var(--theme-surface-soft);
 }
 .anniversary-memory-content {
   display: grid;
@@ -594,31 +594,31 @@
 }
 .anniversary-memory-content time {
   font-size: 11px;
-  color: #6a755f;
+  color: var(--theme-ink);
 }
 .anniversary-memory-content strong {
   font-size: 13px;
-  color: #40563c;
+  color: var(--theme-ink);
   font-weight: 500;
 }
 .anniversary-memory-link > svg {
-  color: #758368;
+  color: var(--theme-muted);
   flex-shrink: 0;
 }
 .anniversary-memories-empty {
   font-size: 13px;
   line-height: 1.9;
-  color: #5e6d54;
+  color: var(--theme-ink);
   padding: 18px 16px;
-  border: 1px dashed #d9e1cf;
+  border: 1px dashed var(--theme-line);
   border-radius: 11px;
-  background: #fafbf6;
+  background: var(--theme-surface);
 }
 .anniversary-memories-empty > span {
   display: block;
   font-size: 12px;
   margin-top: 5px;
-  color: #6b765f;
+  color: var(--theme-ink);
 }
 
 .anniversary-editor .modal-inner,
@@ -630,14 +630,14 @@
 }
 .anniversary-editor .field-label {
   font-size: 13px;
-  color: #43563c;
+  color: var(--theme-ink);
 }
 .occasion-date-field {
   display: grid;
   gap: 12px;
   padding: 17px;
-  background: #f5f7ef;
-  border: 1px solid #e3e8da;
+  background: var(--theme-surface-soft);
+  border: 1px solid var(--theme-line);
   border-radius: 12px;
   min-width: 0;
 }
@@ -645,7 +645,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #47613d;
+  color: var(--theme-ink);
   font-size: 13px;
 }
 .occasion-field-heading strong {
@@ -657,8 +657,8 @@
   gap: 10px;
   padding: 13px 15px;
   border-radius: 10px;
-  background: #f4f6ed;
-  color: #58694e;
+  background: var(--theme-surface-soft);
+  color: var(--theme-ink);
 }
 .occasion-repeat-note > svg {
   flex-shrink: 0;
@@ -671,18 +671,18 @@
 .occasion-repeat-note span {
   display: block;
   font-size: 11px;
-  color: #68745d;
+  color: var(--theme-ink);
 }
 .activity-editor .occasion-deadline-field {
   padding: 15px;
-  border: 1px solid #e3e7db;
+  border: 1px solid var(--theme-line);
   border-radius: 11px;
-  background: #f6f8f1;
+  background: var(--theme-surface-soft);
   min-width: 0;
 }
 .occasion-deadline-field small {
   font-size: 11px;
-  color: #66715c;
+  color: var(--theme-ink);
   line-height: 1.8;
 }
 .activity-editor .modal-footer,
@@ -697,16 +697,16 @@
   gap: 12px;
   align-items: flex-start;
   text-align: left;
-  border-bottom: 1px solid #e5e7df;
+  border-bottom: 1px solid var(--theme-line);
   background: #fffef9;
 }
 .occasion-notice-item.unread {
-  background: #f0f4e9;
+  background: var(--theme-accent-soft);
 }
 .occasion-notice-item > svg {
   flex-shrink: 0;
   margin-top: 4px;
-  color: #4f6945;
+  color: var(--theme-ink);
 }
 .occasion-notice-item > span {
   display: flex;
@@ -718,14 +718,14 @@
 }
 .occasion-notice-item small {
   font-size: 11px;
-  color: #5c6856;
+  color: var(--theme-ink);
 }
 .occasion-notice-item strong {
   font-size: 14px;
 }
 .occasion-notice-item span > span {
   font-size: 12px;
-  color: #5c6856;
+  color: var(--theme-ink);
 }
 .occasion-notice-item i {
   width: 6px;
@@ -817,7 +817,7 @@
     justify-content: space-between;
     width: 100%;
     padding: 8px 10px;
-    background: #f0f4e9;
+    background: var(--theme-surface-soft);
   }
   .activity-reminder-state {
     font-size: 11px;

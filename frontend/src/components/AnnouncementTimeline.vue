@@ -483,5 +483,5 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.announcement-help-link{display:grid;gap:7px;margin:20px 0;padding:17px;border:1px solid #cbd8bd;border-radius:12px;background:#eef3e6;overflow-wrap:anywhere;min-height:44px}.announcement-help-link span{font-size:12px;color:#56674b}.announcement-help-link strong{font-size:15px;color:#354f2c}
+.announcement-help-link{display:grid;gap:7px;margin:20px 0;padding:17px;border:1px solid var(--theme-line);border-radius:12px;background:var(--theme-surface-soft);overflow-wrap:anywhere;min-height:44px}.announcement-help-link span{font-size:12px;color:var(--theme-ink)}.announcement-help-link strong{font-size:15px;color:var(--theme-ink)}
 </style>

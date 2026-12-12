@@ -1,8 +1,8 @@
 .memory-games-page,
 .memory-game-editor {
-  --game-ink: #354239;
-  --game-muted: #5e6b56;
-  --game-line: #e1e8dc;
+  --game-ink: var(--theme-ink);
+  --game-muted: var(--theme-muted);
+  --game-line: var(--theme-line);
 }
 
 .memory-games-page {
@@ -10,8 +10,8 @@
 }
 
 .memory-games-intro {
-  border: 1px solid rgba(126, 153, 108, .25);
-  background: linear-gradient(135deg, #f1f5eb, #fbfaf3 70%);
+  border: 1px solid color-mix(in srgb, var(--theme-line) 25%, transparent);
+  background: linear-gradient(135deg, var(--theme-surface-soft), var(--theme-surface-soft) 70%);
 }
 
 .memory-game-card {
@@ -24,8 +24,8 @@
 
 .memory-game-card:hover,
 .memory-game-card:focus-visible {
-  border-color: #a9c19d;
-  box-shadow: 0 12px 28px rgba(68, 92, 61, .08);
+  border-color: var(--theme-line);
+  box-shadow: 0 12px 28px rgb(100 43 30 / 8%);
   transform: translateY(-1px);
 }
 
@@ -36,13 +36,13 @@
   height: 2.6rem;
   flex: 0 0 2.6rem;
   border-radius: 1rem;
-  color: #587247;
-  background: #e8f0e2;
+  color: var(--theme-ink);
+  background: var(--theme-surface-soft);
 }
 
 .memory-game-card__icon.is-story {
   color: #95694b;
-  background: #f6eadd;
+  background: var(--theme-surface-soft);
 }
 
 .memory-game-card__body {
@@ -64,14 +64,14 @@
 
 .memory-game-card h2 {
   margin: .35rem 0 .25rem;
-  color: #587247;
+  color: var(--theme-ink);
   font-size: 1.05rem;
   font-weight: 600;
 }
 
 .memory-game-card p {
   margin: 0;
-  color: #5f6c5c;
+  color: var(--theme-ink);
   font-size: .86rem;
   line-height: 1.7;
   white-space: pre-wrap;
@@ -99,12 +99,12 @@
   padding: .75rem;
   border: 1px solid var(--game-line);
   border-radius: .9rem;
-  background: #fffef9;
+  background: var(--theme-surface);
 }
 
 .memory-game-material.is-selected {
-  border-color: #9ebd91;
-  background: #f2f7ed;
+  border-color: var(--theme-accent-line);
+  background: var(--theme-accent-soft);
 }
 
 .memory-game-material img {
@@ -121,7 +121,7 @@
 }
 
 .memory-game-material__title {
-  color: #526d40;
+  color: var(--theme-ink);
   font-size: .82rem;
   font-weight: 600;
 }
@@ -129,7 +129,7 @@
 .memory-game-material__summary {
   display: -webkit-box;
   overflow: hidden;
-  color: #5e6b56;
+  color: var(--theme-ink);
   font-size: .72rem;
   line-height: 1.55;
   -webkit-box-orient: vertical;
@@ -144,16 +144,16 @@
 
 .memory-game-photo {
   overflow: hidden;
-  border: 1px solid #e2e9dd;
+  border: 1px solid var(--theme-line);
   border-radius: 1rem;
-  background: #e9eee5;
+  background: var(--theme-surface-soft);
 }
 
 .memory-game-photo__stage {
   position: relative;
   aspect-ratio: 4 / 3;
   overflow: hidden;
-  background: linear-gradient(135deg, #dce6d8, #f4f1e6);
+  background: linear-gradient(135deg, var(--theme-surface-soft), var(--theme-surface-soft));
 }
 
 .memory-game-photo__image {
@@ -168,15 +168,15 @@
   inset: 0;
   display: grid;
   place-items: center;
-  color: rgba(67, 81, 63, .85);
-  background: linear-gradient(135deg, rgba(238, 243, 233, .93), rgba(206, 220, 200, .88));
+  color: color-mix(in srgb, var(--theme-ink) 85%, transparent);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--theme-surface-soft) 93%, transparent), color-mix(in srgb, var(--theme-surface-soft) 88%, transparent));
   font-size: .75rem;
   letter-spacing: .08em;
 }
 
 .memory-game-photo__caption {
   padding: .55rem .7rem .7rem;
-  color: #687462;
+  color: var(--theme-ink);
   font-size: .72rem;
 }
 
@@ -192,7 +192,7 @@
   gap: .75rem;
   align-items: center;
   padding: .8rem 0;
-  border-bottom: 1px solid #edf0e8;
+  border-bottom: 1px solid var(--theme-line);
 }
 
 .memory-game-story-row:last-child {
@@ -201,7 +201,7 @@
 
 .memory-game-result {
   border: 1px solid #e3d7bd;
-  background: linear-gradient(135deg, #fff9e9, #f8f3e8);
+  background: linear-gradient(135deg, var(--theme-surface-soft), var(--theme-surface-soft));
 }
 
 .memory-game-result__answer {
@@ -215,8 +215,8 @@
   gap: .3rem;
   border-radius: 999px;
   padding: .25rem .6rem;
-  color: #587247;
-  background: #eaf1e5;
+  color: var(--theme-ink);
+  background: var(--theme-surface-soft);
   font-size: .72rem;
 }
 

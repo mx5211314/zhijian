@@ -492,7 +492,7 @@ onBeforeUnmount(() => {
   height: 100%;
   min-height: 0 !important;
   border: 2px dashed #e9e4bc;
-  background: #ffffff08;
+  background: color-mix(in srgb, var(--theme-surface) 3%, transparent);
   cursor: crosshair;
   pointer-events: auto;
   border-radius: 4px;
@@ -510,7 +510,7 @@ onBeforeUnmount(() => {
   height: 27px;
   border: 2px solid white;
   border-radius: 50%;
-  background: #294d37;
+  background: var(--theme-accent);
   color: white;
   font-size: 12px;
   font-weight: 600;
@@ -544,7 +544,7 @@ onBeforeUnmount(() => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  background: #172e22e8;
+  background: color-mix(in srgb, var(--theme-accent) 91%, transparent);
   padding: 3px 7px;
   border-radius: 5px;
   font-weight: 400;
@@ -557,14 +557,14 @@ onBeforeUnmount(() => {
   min-height: 40px;
   margin-top: 12px;
   padding: 7px 11px;
-  border: 1px solid #dbe3d0;
+  border: 1px solid var(--theme-line);
   border-radius: 8px;
-  color: #526847;
-  background: #f7f8f1;
+  color: var(--theme-ink);
+  background: var(--theme-surface-soft);
   font-size: 12px;
 }
 .photo-people-reveal:hover {
-  background: #eef2e7;
+  background: var(--theme-surface-soft);
 }
 .people-toolbar,
 .people-actions,
@@ -578,9 +578,9 @@ onBeforeUnmount(() => {
   margin-top: 12px;
 }
 .people-editor {
-  background: #f1f3eb;
+  background: var(--theme-surface-soft);
   padding: 14px;
-  border: 1px solid #dce2d3;
+  border: 1px solid var(--theme-line);
   border-radius: 10px;
   margin-top: 12px;
 }
@@ -606,7 +606,7 @@ onBeforeUnmount(() => {
   gap: 7px;
   font-size: 14px;
   font-weight: 600;
-  color: #304932;
+  color: var(--theme-ink);
   margin: 0 0 9px;
 }
 .people-section-heading {
@@ -627,7 +627,7 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 9px;
   padding: 9px 0;
-  border-bottom: 1px solid #e5e8df;
+  border-bottom: 1px solid var(--theme-line);
   min-width: 0;
 }
 .people-list-number {
@@ -636,8 +636,8 @@ onBeforeUnmount(() => {
   flex: 0 0 24px;
   height: 24px;
   border-radius: 50%;
-  background: #e2e9da;
-  color: #304b33;
+  background: var(--theme-surface-soft);
+  color: var(--theme-ink);
   font-size: 12px;
 }
 .people-list-name {

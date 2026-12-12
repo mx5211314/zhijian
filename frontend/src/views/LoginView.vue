@@ -66,11 +66,11 @@ async function login(demo = false) {
 <template>
   <AuthLayout
     ><h1>好久不见，欢迎回来。</h1>
-    <p class="text-[12px] text-[#56684a] mt-3 mb-8">朋友们留下的小事，在这里等你。</p>
+    <p class="text-[12px] text-[var(--theme-ink)] mt-3 mb-8">朋友们留下的小事，在这里等你。</p>
     <p
       v-if="route.query.changed === '1'"
       role="status"
-      class="rounded-lg bg-[#e9f0df] text-[#4b683d] p-3 text-[12px] mb-5"
+      class="rounded-lg bg-[var(--theme-surface-soft)] text-[var(--theme-ink)] p-3 text-[12px] mb-5"
     >
       密码已更新，请用新密码重新登录。
     </p>
@@ -178,12 +178,12 @@ async function login(demo = false) {
     >
       用示例账号体验
     </button>
-    <p class="text-[12px] text-[#56684a] text-center mt-6">
-      第一次来？<RouterLink to="/register" class="text-[#3f683a] underline underline-offset-4">{{
+    <p class="text-[12px] text-[var(--theme-ink)] text-center mt-6">
+      第一次来？<RouterLink to="/register" class="text-[var(--theme-ink)] underline underline-offset-4">{{
         auth.config.registrationMode === 'INVITE_ONLY' ? '通过朋友邀请注册' : '注册账号'
       }}</RouterLink>
     </p>
-    <div class="flex gap-2 items-start mt-8 text-[11px] text-[#56684a]">
+    <div class="flex gap-2 items-start mt-8 text-[11px] text-[var(--theme-ink)]">
       <LockKeyhole :size="13" class="shrink-0 mt-0.5" />
       <p>
         {{

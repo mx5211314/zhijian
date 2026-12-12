@@ -11,6 +11,7 @@ import {
 import { useSpaceStore } from '../stores/space'
 import { useConfirmationStore } from '../stores/confirmation'
 import EmptyState from '../components/EmptyState.vue'
+import PageHeader from '../components/PageHeader.vue'
 const space = useSpaceStore()
 const confirmation = useConfirmationStore()
 const items = ref<TrashItem[]>([])
@@ -140,13 +141,7 @@ watch(
     <RouterLink to="/profile" class="workspace-back-link"
       ><ArrowLeft :size="16" />回到我的空间</RouterLink
     >
-    <div class="trash-heading">
-      <span class="trash-symbol"><Trash2 :size="24" /></span>
-      <div>
-        <h1 id="trash-title">删除回收站</h1>
-        <p>给那些不小心删掉的片刻，留一点反悔的时间。</p>
-      </div>
-    </div>
+    <PageHeader title-id="trash-title" eyebrow="整理与保管" title="删除回收站" description="给那些不小心删掉的片刻，留一点反悔的时间。" />
     <div class="paper-panel trash-explainer">
       <Clock3 :size="17" />
       <p>
@@ -241,24 +236,24 @@ watch(
 .trash-symbol {
   padding: 15px;
   border-radius: 20px;
-  background: #e9eddf;
-  color: #61754f;
+  background: var(--theme-surface-soft);
+  color: var(--theme-ink);
 }
 .trash-heading h1 {
-  color: #435837;
+  color: var(--theme-ink);
   font-size: 26px;
 }
 .trash-heading p {
   margin-top: 6px;
   font-size: 12px;
-  color: #737b68;
+  color: var(--theme-muted);
   line-height: 1.7;
 }
 .trash-explainer {
   padding: 18px;
   display: flex;
   gap: 12px;
-  color: #66745b;
+  color: var(--theme-ink);
   font-size: 12px;
   line-height: 1.9;
   margin-bottom: 22px;
@@ -284,16 +279,16 @@ watch(
   flex-wrap: wrap;
   gap: 8px;
   font-size: 11px;
-  color: #717963;
+  color: var(--theme-ink);
 }
 .trash-reason {
   border-radius: 20px;
   padding: 3px 9px;
-  background: #eeeede;
+  background: var(--theme-surface-soft);
 }
 .trash-item h2 {
   font-size: 17px;
-  color: #475a3e;
+  color: var(--theme-ink);
   margin-top: 12px;
   overflow-wrap: anywhere;
 }
@@ -303,7 +298,7 @@ watch(
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   margin: 10px 0 14px;
-  color: #72776b;
+  color: var(--theme-muted);
 }
 .trash-item-footer {
   display: flex;
@@ -318,7 +313,7 @@ watch(
   align-items: center;
   gap: 5px;
   font-size: 12px;
-  color: #687c53;
+  color: var(--theme-ink);
 }
 .trash-item-actions {
   display: flex;

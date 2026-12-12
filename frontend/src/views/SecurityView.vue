@@ -24,6 +24,7 @@ import EmailSettingsPanel from '../components/EmailSettingsPanel.vue'
 import AccountDevicesPanel from '../components/AccountDevicesPanel.vue'
 import SecurityEventsPanel from '../components/SecurityEventsPanel.vue'
 import AdvancedSecurityPanel from '../components/AdvancedSecurityPanel.vue'
+import PageHeader from '../components/PageHeader.vue'
 import { copyText } from '../lib/clipboard'
 import { useOperationFeedback } from '../composables/use-operation-feedback'
 const reportFailure = useOperationFeedback()
@@ -298,10 +299,10 @@ async function closeCodes() {
   <RouterLink to="/profile" class="workspace-back-link"
     ><ArrowLeft :size="16" />回到我的空间</RouterLink
   >
-  <header class="mb-6">
-    <h1 class="page-title">账号安全</h1>
-    <p class="page-description">把账号交给自己保管，让朋友之间的小事更安心。</p>
-  </header>
+  <PageHeader eyebrow="安全与隐私" title="账号安全" description="把账号交给自己保管，让朋友之间的小事更安心。" />
+  <nav v-if="security && !completed" class="security-section-index" aria-label="安全设置目录">
+    <a href="#login-devices-heading">登录设备</a><a href="#advanced-security-heading">登录保护</a><a href="#email-settings-heading">安全邮箱</a><a href="#password-settings-heading">修改密码</a><a href="#recovery-codes-heading">恢复码</a>
+  </nav>
   <p :aria-busy="loading" v-if="loading" role="status" class="field-hint mb-5">
     正在读取账号安全信息…
   </p>
@@ -386,7 +387,7 @@ async function closeCodes() {
       <h2 id="recovery-codes-heading" class="flex gap-2 items-center text-[15px]">
         <KeyRound :size="17" />一次性恢复码
       </h2>
-      <p class="text-[12px] text-[#626e57] mt-3 leading-7">
+      <p class="text-[12px] text-[var(--theme-ink)] mt-3 leading-7">
         忘记密码时，用账号和任意一条未使用的恢复码找回。恢复码只展示一次，请离线保存，不要发到圈子或聊天中。
       </p>
       <p class="field-hint mt-2">
@@ -455,7 +456,7 @@ async function closeCodes() {
   </template>
   <BaseModal :open="modal" title="这组恢复码，只展示这一次" @close="closeCodes"
     ><p class="field-hint mb-4">每条均可独立找回账号。请放在只有你能访问的地方。</p>
-    <ul class="space-y-2 font-mono text-[12px] bg-[#eff3e7] p-4 rounded-xl break-all">
+    <ul class="space-y-2 font-mono text-[12px] bg-[var(--theme-surface-soft)] p-4 rounded-xl break-all">
       <li v-for="code in codes" :key="code">{{ code }}</li>
     </ul>
     <div class="flex gap-3 mt-5 flex-wrap">

@@ -32,7 +32,7 @@
     outline: 0;
   }
   :root:not([data-accessibility-high-contrast]) #app :is(button, a, summary, [tabindex]):focus-visible {
-    outline: 2px solid rgb(52 89 64 / 72%);
+    outline: 2px solid color-mix(in srgb, var(--theme-focus) 72%, transparent);
     outline-offset: 2px;
   }
   :root:not([data-accessibility-high-contrast]) #app
@@ -44,8 +44,8 @@
       .filter-select-trigger
     ):is(:focus, :focus-visible) {
     outline: 0;
-    border-color: #6c8b68;
-    box-shadow: 0 0 0 3px rgb(52 89 64 / 13%);
+    border-color: var(--theme-line);
+    box-shadow: 0 0 0 3px rgb(100 43 30 / 13%);
   }
 }
 
@@ -94,14 +94,14 @@
       .relationship-index-search
     ):focus-within {
     outline: 0;
-    background: #fffefa;
-    border-color: #6c8b68;
-    box-shadow: 0 0 0 3px rgb(52 89 64 / 12%);
+    background: var(--theme-surface);
+    border-color: var(--theme-line);
+    box-shadow: 0 0 0 3px rgb(100 43 30 / 12%);
   }
   :root:not([data-accessibility-high-contrast]) #app .shared-search:focus-within {
     outline: 0;
-    border-bottom-color: #345940;
-    box-shadow: 0 2px 0 -1px rgb(52 89 64 / 22%);
+    border-bottom-color: var(--theme-line);
+    box-shadow: 0 2px 0 -1px rgb(100 43 30 / 22%);
   }
   :root:not([data-accessibility-high-contrast]) #app
     :is(
@@ -137,7 +137,7 @@
     transition: background-color 140ms ease, opacity 140ms ease;
   }
   #app input[type='search']::-webkit-search-cancel-button:hover {
-    background-color: #e7ede0;
+    background-color: var(--theme-surface-soft);
     opacity: 1;
   }
 }
@@ -155,20 +155,20 @@
   min-height: 44px;
   margin: 0 0 10px;
   border-radius: 10px;
-  border-color: #c4d5bb;
-  background: #eaf1e4;
-  color: #294c33;
+  border-color: var(--theme-line);
+  background: var(--theme-surface-soft);
+  color: var(--theme-ink);
   font-weight: 600;
 }
 .sidebar-compose:hover {
-  background: #dfe9d7;
-  border-color: #aec4a3;
-  color: #203e29;
+  background: var(--theme-surface-soft);
+  border-color: var(--theme-line);
+  color: var(--theme-ink);
 }
 .sidebar-compose:not(:disabled):active {
-  background: #d3e1c9;
-  border-color: #9bb58f;
-  color: #1c3624;
+  background: var(--theme-accent-soft);
+  border-color: var(--theme-accent-line);
+  color: var(--theme-accent);
 }
 .sidebar > nav {
   flex: 1 0 auto;
@@ -236,13 +236,13 @@ details > summary {
     transform 120ms ease;
 }
 .button:not(:disabled):active {
-  background: #e5ecde;
-  border-color: #b1c4ab;
+  background: var(--theme-accent-soft);
+  border-color: var(--theme-accent-line);
   transform: scale(0.985);
 }
 .button-primary:not(:disabled):active {
-  background: #223e2b;
-  border-color: #223e2b;
+  background: var(--theme-accent);
+  border-color: var(--theme-accent-line);
   transform: scale(0.985);
 }
 .button-danger:not(:disabled):active {
@@ -259,17 +259,17 @@ details > summary {
 }
 .nav-link:active,
 .sidebar-circle:active {
-  background: #e4ecdc;
+  background: var(--theme-accent-soft);
 }
 .mobile-nav > a:active {
-  background: #eef3e8;
+  background: var(--theme-accent-soft);
 }
 .mobile-nav .publish-mobile:active {
-  background: #23422e;
+  background: var(--theme-accent);
 }
 .tab:hover,
 .profile-content-tabs button:hover {
-  color: #2f553b;
+  color: var(--theme-ink);
 }
 .tab:active,
 .profile-content-tabs button:active,
@@ -282,10 +282,10 @@ details > summary {
   border-radius: 8px;
 }
 details > summary:hover {
-  background: rgb(233 239 227 / 55%);
+  background: color-mix(in srgb, var(--theme-surface-soft) 55%, transparent);
 }
 details > summary:active {
-  background: #e5ecdd;
+  background: var(--theme-accent-soft);
 }
 
 /* 记录卡片底部互动按钮：清晰的悬浮底色、点击按压和已点赞/已收藏状态。 */
@@ -297,37 +297,37 @@ details > summary:active {
   border-radius: 9px;
 }
 .post-card .post-action:not(:disabled):hover {
-  background: #f0f4eb;
-  color: #2d5439;
+  background: var(--theme-surface-soft);
+  color: var(--theme-ink);
 }
 .post-card .post-action:not(:disabled):active {
-  background: #e2ebda;
+  background: var(--theme-accent-soft);
   transform: scale(0.97);
 }
 .post-card .post-action.heart.on {
   color: #b44736;
-  background: #fdf1ee;
+  background: var(--theme-surface-soft);
 }
 .post-card .post-action.heart.on svg {
   fill: currentColor;
 }
 .post-card .post-action.heart.on:not(:disabled):hover {
-  background: #fae5df;
+  background: var(--theme-surface-soft);
   color: #9f3b2c;
 }
 .post-card .post-action.bookmark-action.on {
-  color: #2b5539;
-  background: #eaf2e5;
+  color: var(--theme-accent);
+  background: var(--theme-accent-soft);
 }
 .post-card .post-action.bookmark-action.on:not(:disabled):hover {
-  background: #dfebd8;
-  color: #22462e;
+  background: var(--theme-accent-soft);
+  color: var(--theme-accent);
 }
 .conversation-row:active,
 .notification-item:active,
 .notice-preview-item:active,
 .rail-recent-item:active {
-  background: #e8efe0;
+  background: var(--theme-accent-soft);
 }
 
 /* 信息流照片排布：4 图改用 2x2 均衡网格，单图按自然比例限幅减少竖图裁切。 */
@@ -488,10 +488,10 @@ details > summary:active {
   touch-action: manipulation;
 }
 .date-picker-month .date-picker-select .filter-select-trigger:hover {
-  background: #f2f6ec;
+  background: var(--theme-surface-soft);
 }
 .date-picker-month .date-picker-select .filter-select-trigger:focus-visible {
-  outline: 3px solid #345940;
+  outline: 3px solid var(--theme-focus);
   outline-offset: 1px;
 }
 
@@ -536,7 +536,7 @@ details > summary:active {
   min-height: 0;
 }
 :root[data-accessibility-high-contrast] .date-picker-month .date-picker-select .filter-select-trigger {
-  border-color: #405343;
+  border-color: var(--theme-line);
 }
 @media (forced-colors: active) {
   .date-picker-month .date-picker-select .filter-select-trigger:focus-visible {
@@ -599,13 +599,13 @@ details > summary:active {
 .draft-page-actions > .install-app-button {
   background: transparent;
   border-style: dashed;
-  border-color: #c5d1bc;
-  color: #55644f;
+  border-color: var(--theme-line);
+  color: var(--theme-ink);
 }
 .draft-page-actions > .install-app-button:hover {
-  background: #f2f6ec;
-  border-color: #9cb092;
-  color: #324f38;
+  background: var(--theme-surface-soft);
+  border-color: var(--theme-line);
+  color: var(--theme-ink);
 }
 @media (max-width: 640px) {
   .draft-page-actions > .button-primary {

@@ -343,9 +343,9 @@ function remove(template: MemoryTemplate) {
   gap: 11px;
   min-width: 0;
   padding: 13px;
-  border: 1px solid #e6e9dc;
+  border: 1px solid var(--theme-line);
   border-radius: 15px;
-  background: #f7f8f2;
+  background: var(--theme-surface-soft);
 }
 .memory-template-picker button {
   min-width: 44px;
@@ -383,19 +383,19 @@ function remove(template: MemoryTemplate) {
   min-height: 40px;
   max-width: 100%;
   padding: 7px 11px;
-  border: 1px solid #dce2d0;
+  border: 1px solid var(--theme-line);
   border-radius: 999px;
-  background: #fffefa;
-  color: #546448;
+  background: var(--theme-surface);
+  color: var(--theme-ink);
   font: inherit;
   font-size: 13px;
   overflow-wrap: anywhere;
   cursor: pointer;
 }
 .memory-template-chip.active {
-  border-color: #748966;
-  background: #ebf0e4;
-  color: #405638;
+  border-color: var(--theme-accent-line);
+  background: var(--theme-accent-soft);
+  color: var(--theme-accent);
 }
 .memory-template-chip:disabled {
   opacity: 0.58;
@@ -433,7 +433,7 @@ function remove(template: MemoryTemplate) {
 }
 .memory-template-manager {
   padding-top: 12px;
-  border-top: 1px solid #e2e6d8;
+  border-top: 1px solid var(--theme-line);
 }
 .memory-template-list {
   display: grid;

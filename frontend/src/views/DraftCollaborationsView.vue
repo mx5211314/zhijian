@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PageHeader from '../components/PageHeader.vue'
 import AppSelect from '../components/AppSelect.vue'
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
@@ -112,17 +113,12 @@ function circleName(id: number) {
 </script>
 <template>
   <RouterLink to="/drafts" class="text-link mb-5"><ArrowLeft :size="13" />回到草稿</RouterLink>
-  <header class="mb-6">
-    <h1 class="page-title mt-3">邀请圈友一起写</h1>
-    <p class="page-description">
-      发布前，先选一份圈内共同回忆草稿，再选择参与的圈友。受邀者可以认领分段和提交建议，只有作者能采纳并发布；其他圈友看不到未发布内容。
-    </p>
-  </header>
+  <PageHeader eyebrow="共同创作" title="邀请圈友一起写" description="选一份草稿，邀请熟悉的人补上各自的视角。作者审阅后发布，未发布内容只对参与者可见。" />
   <p v-if="error" role="alert" class="error-text mb-4">{{ error }}</p>
   <button v-if="error" type="button" class="button mb-4" :disabled="loading || busy || membersLoading" @click="load">重试加载协作与草稿</button>
   <p v-if="notice" role="status" class="field-hint mb-4">{{ notice }}</p>
   <section class="paper-panel p-5 mb-6">
-    <h2 class="text-[16px] text-[#435e36] font-medium flex items-center gap-2">
+    <h2 class="text-[16px] text-[var(--theme-ink)] font-medium flex items-center gap-2">
       <Plus :size="17" />选择草稿与圈友
     </h2>
     <p class="field-hint mt-2">仅支持已保存为“圈内可见”的共同回忆草稿。</p>
@@ -165,7 +161,7 @@ function circleName(id: number) {
       </button>
     </div>
   </section>
-  <h2 class="text-[18px] text-[#435e36] font-medium mb-3">我参与的协作</h2>
+  <h2 class="text-[18px] text-[var(--theme-ink)] font-medium mb-3">我参与的协作</h2>
   <div :aria-busy="loading" role="status" v-if="loading" class="loading">
     <LoaderCircle :size="18" class="spinner" />正在加载协作草稿…
   </div>
@@ -176,7 +172,7 @@ function circleName(id: number) {
       :to="'/draft-collaborations/' + item.id"
       class="paper-panel p-4 flex items-center gap-3 hover:shadow-sm"
     >
-      <UsersRound :size="19" class="text-[#657956] shrink-0" />
+      <UsersRound :size="19" class="text-[var(--theme-ink)] shrink-0" />
       <div class="min-w-0 flex-1">
         <h3 class="font-medium truncate">{{ item.draftTitle || '未命名共同回忆' }}</h3>
         <p class="field-hint">

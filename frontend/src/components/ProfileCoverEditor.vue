@@ -187,7 +187,7 @@ const saveState = useSaveState({
           type="range"
           min="0"
           max="100"
-          class="cover-position-range w-full accent-[#345940]"
+          class="cover-position-range w-full accent-[var(--theme-focus)]"
           :aria-valuetext="coverPositionText(position)"
           :disabled="busy"
         />

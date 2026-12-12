@@ -76,7 +76,7 @@ watch(
   margin: 6px 0 0;
   font-size: max(13px, 0.875rem);
   line-height: 1.65;
-  color: #58664f;
+  color: var(--theme-ink);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }

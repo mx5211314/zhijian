@@ -62,11 +62,11 @@ watch(() => space.refreshKey, refresh, { immediate: true })
 onBeforeUnmount(() => { disposed = true; active?.abort() })
 </script>
 <template>
-  <PullToRefresh :refresh="() => load()" :disabled="loading">
+  <PullToRefresh class="journal-circles-page" :refresh="() => load()" :disabled="loading">
   <PageHeader
     eyebrow="我的圈子"
-    title="不同的我们，都有一席之地。"
-    description="圈子不必按人生阶段分。可以是共同爱好，也可以只是“我们几个”。"
+    title="我们几个，自成一册。"
+    description="给不同的朋友，留一本共同的生活。"
   >
     <template #actions>
       <span class="page-header-privacy"><LockKeyhole :size="13" />只属于你和受邀的朋友</span>
@@ -85,7 +85,7 @@ onBeforeUnmount(() => { disposed = true; active?.abort() })
     <CircleOrganizationPanel />
   </div>
   <div class="circle-list-heading"><h2>我加入的圈子</h2><span v-if="circles.length">{{ circles.length }} 个{{ cursor ? '，继续翻看可查看更多' : '' }}</span></div>
-  <p class="mt-2 text-[12px] text-[#666f5a]">置顶在前，按你的习惯排列。</p>
+  <p class="mt-2 text-[12px] text-[var(--theme-ink)]">置顶在前，按你的习惯排列。</p>
   <p v-if="loading && !circles.length" class="loading" role="status">正在查看圈子…</p>
   <p v-else-if="!loading && !error && !circles.length" class="circle-list-empty">还没有圈子。点上方“新建圈子”，给你们留个地方。</p>
   <div v-if="circles.length" class="circle-grid">
@@ -104,9 +104,10 @@ onBeforeUnmount(() => { disposed = true; active?.abort() })
         class="circle-card-cover"
       />
       <div class="circle-card-content">
+        <span class="journal-circle-index">CIRCLE / {{ String(index + 1).padStart(2, '0') }}</span>
         <div class="flex justify-between items-center gap-2">
           <h2>{{ circle.name }}<span v-if="circle.pinned" class="memory-tag ml-2">置顶</span></h2>
-          <ArrowUpRight :size="15" class="text-[#686f5c] shrink-0" />
+          <ArrowUpRight :size="15" class="text-[var(--theme-ink)] shrink-0" />
         </div>
         <time v-if="circleRecency(circle).datetime" class="circle-card-recency" :datetime="circleRecency(circle).datetime">{{ circleRecency(circle).label }}</time>
         <span v-else class="circle-card-recency">{{ circleRecency(circle).label }}</span>
@@ -159,19 +160,19 @@ onBeforeUnmount(() => { disposed = true; active?.abort() })
             <span class="memory-tag">已归档</span>
           </div>
           <p>{{ circle.description }}</p>
-          <span class="text-[11px] text-[#686f5d]"
+          <span class="text-[11px] text-[var(--theme-ink)]"
             >{{ circle.memberCount }} 位成员 · {{ circle.postCount }} 件往日记录</span
           >
         </div>
       </RouterLink>
     </div>
     <template v-if="showArchived">
-      <p v-if="!space.archivedCircles.length && !space.archivedLoading && !space.archivedError" class="text-[12px] text-[#666f5a] mt-4">还没有已归档的圈子。归档后，当前圈友仍可在这里只读查看。</p>
+      <p v-if="!space.archivedCircles.length && !space.archivedLoading && !space.archivedError" class="text-[12px] text-[var(--theme-ink)] mt-4">还没有已归档的圈子。归档后，当前圈友仍可在这里只读查看。</p>
       <p v-if="space.archivedError" role="alert" class="error-text">{{ space.archivedError }}<button type="button" class="text-link min-h-11 min-w-11 justify-center ml-2" :disabled="space.archivedLoading" @click="loadArchived(space.archivedRetryMore)">重试</button></p>
       <ListContinuation :enabled="!!space.archivedCursor && !space.archivedError" :loading="space.archivedLoading" label="加载更多归档圈子" @more="loadArchived(true)" />
     </template>
   </section>
-  <div class="mt-7 py-5 flex gap-3 text-[#666d5a]">
+  <div class="mt-7 py-5 flex gap-3 text-[var(--theme-ink)]">
     <Users :size="17" class="shrink-0 mt-0.5" />
     <p class="text-[11px] leading-7">
       同一个朋友，可以出现在不同的圈子里。<br />但每个圈子的故事，只有这个圈子的人能看见。
@@ -181,10 +182,10 @@ onBeforeUnmount(() => { disposed = true; active?.abort() })
 </template>
 
 <style scoped>
-#app .circle-card .circle-card-recency { display: block; margin-top: 8px; color: var(--circle-color, #355941); font-size: 13px; font-weight: 500; line-height: 1.6; }
+#app .circle-card .circle-card-recency { display: block; margin-top: 8px; color: var(--circle-color, var(--theme-ink)); font-size: 13px; font-weight: 500; line-height: 1.6; }
 #app .circle-card .circle-card-description { min-height: 0; margin-top: 5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 13px; line-height: 1.7; }
 #app .circle-card .circle-card-footer { margin-top: 14px; }
 :root[data-accessibility-large-text] #app .circle-card .circle-card-recency,
 :root[data-accessibility-large-text] #app .circle-card .circle-card-description { font-size: var(--ui-hint-size); }
-:root[data-accessibility-high-contrast] #app .circle-card .circle-card-recency { color: #123d20; }
+:root[data-accessibility-high-contrast] #app .circle-card .circle-card-recency { color: var(--theme-ink); }
 </style>

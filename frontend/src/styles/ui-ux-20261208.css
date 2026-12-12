@@ -2,14 +2,14 @@
 :root {
   --ux-page: #f5f4ef;
   --ux-surface: #fffefa;
-  --ux-surface-soft: #f7f9f3;
-  --ux-line: #e1e7dc;
-  --ux-line-strong: #cbd9c5;
-  --ux-ink: #303a32;
-  --ux-muted: #5e6b5b;
-  --ux-evergreen: #345940;
+  --ux-surface-soft: var(--theme-surface-soft);
+  --ux-line: var(--theme-line);
+  --ux-line-strong: var(--theme-line);
+  --ux-ink: var(--theme-ink);
+  --ux-muted: var(--theme-muted);
+  --ux-evergreen: var(--theme-accent);
   --ux-danger: #9a463b;
-  --ux-shadow: 0 8px 24px rgb(45 66 42 / 5%);
+  --ux-shadow: 0 8px 24px rgb(100 43 30 / 5%);
   --ux-radius: 14px;
 }
 
@@ -204,9 +204,9 @@
 }
 
 #app .page-state-success {
-  border-color: #cddfca;
-  background: #f0f7eb;
-  color: #3f6840;
+  border-color: var(--theme-line);
+  background: var(--theme-surface-soft);
+  color: var(--theme-ink);
 }
 
 #app .page-state-empty {
@@ -321,7 +321,7 @@
 
 :root[data-accessibility-high-contrast] #app .page-header-eyebrow,
 :root[data-accessibility-high-contrast] #app .page-header-shell .page-description {
-  color: #26352a;
+  color: var(--theme-ink);
 }
 
 @media (forced-colors: active) {

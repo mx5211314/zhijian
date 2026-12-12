@@ -209,7 +209,7 @@ async function backToStory() {
           <span aria-hidden="true">·</span>
           <span>{{ photo.contributionId ? '朋友补充' : '主记录' }}</span>
         </div>
-        <p class="text-sm font-medium text-[#3d5634] mt-1 wrap-anywhere">
+        <p class="text-sm font-medium text-[var(--theme-ink)] mt-1 wrap-anywhere">
           {{ photoStoryTitle(photo.postTitle) }}
         </p>
       </figcaption>

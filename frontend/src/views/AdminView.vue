@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PageHeader from '../components/PageHeader.vue'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import axios from 'axios'
 import { useRoute, useRouter } from 'vue-router'
@@ -260,13 +261,9 @@ async function action(item: AdminAnnouncement, type: 'publish' | 'withdraw' | 'd
     <RouterLink to="/profile" class="workspace-back-link"
       ><ArrowLeft :size="16" />回到我的空间</RouterLink
     >
-    <header class="admin-header">
-      <div>
-        <h1>站点管理</h1>
-        <p>站点运行、公告发布和管理记录，都在这里查看。</p>
-      </div>
-      <span class="admin-permission"><ShieldCheck :size="15" />仅管理员</span>
-    </header>
+    <PageHeader class="admin-header" eyebrow="管理工作台" title="站点管理" description="站点运行、公告发布和管理记录，都在这里查看。">
+      <template #actions><span class="admin-permission"><ShieldCheck :size="15" />仅管理员</span></template>
+    </PageHeader>
     <AdminDashboardPanel v-if="canManage" />
     <RouterLink v-if="canManage" to="/admin/help" class="paper-panel admin-feedback-entry"><span><strong>帮助文档管理</strong><small>维护常见问题、操作说明，并关联到功能公告</small></span><ArrowLeft :size="17" class="admin-feedback-entry-icon" /></RouterLink>
     <RouterLink v-if="canManage" to="/admin/feedback" class="paper-panel admin-feedback-entry">

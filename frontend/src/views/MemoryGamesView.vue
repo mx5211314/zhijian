@@ -5,6 +5,7 @@ import { isAxiosError } from 'axios'
 import { ArrowLeft, Camera, Check, Clock3, Eye, Link2, LoaderCircle, Plus, Send } from '@lucide/vue'
 import { useRoute, useRouter } from 'vue-router'
 import BaseModal from '../components/BaseModal.vue'
+import PageHeader from '../components/PageHeader.vue'
 import MemoryGameCard from '../components/MemoryGameCard.vue'
 import { useConfirmationStore } from '../stores/confirmation'
 import { allowEditorNavigation, registerUnsavedEditor } from '../lib/unsaved-changes'
@@ -426,12 +427,8 @@ async function reveal() {
       class="text-link"
       ><ArrowLeft :size="13" />{{ gameId ? '返回回忆小游戏' : '回到圈子' }}</RouterLink
     >
-    <header class="flex flex-wrap items-start justify-between gap-3">
-      <div>
-        <p class="eyebrow">{{ circle?.name || '圈内' }} · 让熟悉的故事再玩一次</p>
-        <h1 class="page-title">{{ game?.title || '回忆小游戏' }}</h1>
-      </div>
-      <div class="flex flex-wrap gap-2">
+    <PageHeader :eyebrow="(circle?.name || '圈内') + ' · 让熟悉的故事再玩一次'" :title="game?.title || '回忆小游戏'" description="从一张照片、一段故事开始，看看我们还记得多少。">
+      <template #actions>
         <button class="button button-small" :disabled="loading || busy" @click="load()">刷新</button
         ><button
           v-if="!gameId && manager && circle?.status === 'ACTIVE'"
@@ -448,8 +445,8 @@ async function reveal() {
         >
           编辑
         </button>
-      </div>
-    </header>
+      </template>
+    </PageHeader>
     <p v-if="error" class="error-text" role="alert">
       {{ error
       }}<button
@@ -461,14 +458,14 @@ async function reveal() {
         重新加载
       </button>
     </p>
-    <p v-if="notice" class="text-sm text-[#587247]" role="status">{{ notice }}</p>
+    <p v-if="notice" class="text-sm text-[var(--theme-ink)]" role="status">{{ notice }}</p>
     <template v-if="!gameId"
       ><section class="memory-games-intro paper-panel p-5">
         <div class="flex items-start gap-3">
           <span class="memory-game-chip"><Camera :size="13" />猜照片</span
           ><span class="memory-game-chip"><Link2 :size="13" />故事配对</span>
         </div>
-        <p class="mt-3 text-sm leading-7 text-[#65715f]">
+        <p class="mt-3 text-sm leading-7 text-[var(--theme-ink)]">
           出题人从圈内已有照片和故事里挑选素材，先让朋友猜一猜；到了揭晓时间，正确答案和照片背后的故事一起出现。
         </p>
       </section>
@@ -484,7 +481,7 @@ async function reveal() {
       /></RouterLink>
       <p
         v-if="!loading && !error && !games.length"
-        class="paper-panel p-8 text-center text-sm text-[#656e5c]"
+        class="paper-panel p-8 text-center text-sm text-[var(--theme-ink)]"
       >
         还没有小游戏，发起一个让朋友猜猜看。
       </p>
@@ -494,7 +491,7 @@ async function reveal() {
     >
     <template v-else-if="detail && game"
       ><section class="paper-panel p-5 space-y-3">
-        <div class="flex flex-wrap items-center gap-2 text-xs text-[#687462]">
+        <div class="flex flex-wrap items-center gap-2 text-xs text-[var(--theme-ink)]">
           <span class="memory-game-chip">{{
             game.kind === 'PHOTO_GUESS' ? '猜照片' : '故事配对'
           }}</span
@@ -519,7 +516,7 @@ async function reveal() {
         </button>
       </section>
       <section v-if="game.kind === 'PHOTO_GUESS'" class="paper-panel p-5 space-y-4">
-        <h2 class="text-base text-[#587247]">猜猜这张照片</h2>
+        <h2 class="text-base text-[var(--theme-ink)]">猜猜这张照片</h2>
         <div class="memory-game-photo-grid">
           <article v-for="item in detail.items" :key="item.id" class="memory-game-photo">
             <div class="memory-game-photo__stage">
@@ -570,10 +567,10 @@ async function reveal() {
         </div>
       </section>
       <section v-else class="paper-panel p-5 space-y-3">
-        <h2 class="text-base text-[#587247]">把故事和它的主人公配起来</h2>
+        <h2 class="text-base text-[var(--theme-ink)]">把故事和它的主人公配起来</h2>
         <div v-for="item in detail.items" :key="item.id" class="memory-game-story-row">
           <div>
-            <strong class="block text-sm text-[#526d40]">{{ item.clue || '这段故事' }}</strong
+            <strong class="block text-sm text-[var(--theme-ink)]">{{ item.clue || '这段故事' }}</strong
             ><span class="memory-game-muted">{{
               item.story || '你觉得它属于谁，或发生在哪件事里？'
             }}</span>

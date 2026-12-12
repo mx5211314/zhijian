@@ -147,7 +147,7 @@ onBeforeUnmount(() => {
     </p>
     <p v-if="message" role="status" class="field-hint mt-4">{{ message }}</p>
     <template v-if="state">
-      <div class="mt-5 space-y-4 rounded-xl bg-[#f4f6ef] p-4">
+      <div class="mt-5 space-y-4 rounded-xl bg-[var(--theme-surface-soft)] p-4">
         <PasswordInput
           v-model="password"
           label="确认当前密码以管理高级安全"
@@ -169,7 +169,7 @@ onBeforeUnmount(() => {
           添加或移除 Passkey、关闭双因素验证时使用；验证码成功使用后，需等待下一次更新。
         </p>
       </div>
-      <div class="mt-6 border-t border-[#e4e8dd] pt-5">
+      <div class="mt-6 border-t border-[var(--theme-line)] pt-5">
         <h3 class="text-[14px] flex items-center gap-2">
           <Fingerprint :size="17" />Passkey / 生物识别登录
         </h3>
@@ -243,10 +243,10 @@ onBeforeUnmount(() => {
           </button>
         </form>
       </div>
-      <div class="mt-6 border-t border-[#e4e8dd] pt-5">
+      <div class="mt-6 border-t border-[var(--theme-line)] pt-5">
         <h3 class="text-[14px]">
           双因素验证
-          <span class="text-[12px] text-[#626e57]">{{
+          <span class="text-[12px] text-[var(--theme-ink)]">{{
             state.totpEnabled ? '已开启' : '未开启'
           }}</span>
         </h3>
@@ -325,7 +325,7 @@ onBeforeUnmount(() => {
           请先保管好恢复码或验证找回邮箱。验证器遗失时可找回账号，找回会解除旧验证器与 Passkey。
         </p>
       </div>
-      <div class="mt-6 border-t border-[#e4e8dd] pt-5">
+      <div class="mt-6 border-t border-[var(--theme-line)] pt-5">
         <h3 class="text-[14px]">信任设备</h3>
         <p class="field-hint mt-2">
           完成登录验证码时，可信任当前设备 30

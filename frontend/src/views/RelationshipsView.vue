@@ -7,6 +7,7 @@ import { relationshipsApi, type RelationshipArchive, type RelationshipEntry, typ
 import { useConfirmationStore } from '../stores/confirmation'
 import { useSpaceStore } from '../stores/space'
 import RelationshipEditor from '../components/RelationshipEditor.vue'
+import PageHeader from '../components/PageHeader.vue'
 import RelationshipEntryEditor from '../components/RelationshipEntryEditor.vue'
 import '../styles/relationships.css'
 
@@ -127,10 +128,11 @@ onBeforeUnmount(() => { listSerial++; detailSerial++; recordSerial++; memorySeri
 
 <template>
   <section class="relationship-page">
-    <header class="relationship-page-heading">
-      <div><p class="relationship-eyebrow"><Heart :size="14" />把重要的人，好好记住</p><h1 class="page-title">关系档案</h1><p>初次遇见、共同走过的路，还有那些不想忘记的小喜好。</p></div>
+    <PageHeader class="relationship-page-heading" eyebrow="把重要的人，好好记住" title="关系档案" description="初次遇见、共同走过的路，还有那些不想忘记的小喜好。">
+      <template #actions>
       <button class="button" @click="openEditor()"><Plus :size="17" />新建朋友档案</button>
-    </header>
+      </template>
+    </PageHeader>
     <nav class="relationship-mode" aria-label="档案范围"><RouterLink to="/relationships" :aria-current="!receivedMode ? 'page' : undefined"><LockKeyhole :size="16" />我的档案</RouterLink><RouterLink to="/relationships?view=received" :aria-current="receivedMode ? 'page' : undefined"><Share2 :size="16" />朋友分享</RouterLink></nav>
     <div class="relationship-layout" :class="{ 'relationship-has-detail': !!id }">
       <aside class="relationship-index" aria-label="朋友档案列表">

@@ -75,7 +75,7 @@ async function join() {
 }
 </script>
 <template>
-  <main class="min-h-dvh flex justify-center items-center p-6 bg-[#f4f7eb]">
+  <main class="min-h-dvh flex justify-center items-center p-6 bg-[var(--theme-surface-soft)]">
     <section class="paper-panel w-full max-w-md overflow-hidden">
       <ResponsiveImage
         v-if="invitation"
@@ -103,7 +103,7 @@ async function join() {
           /></RouterLink>
           <RegisterForm v-else-if="!auth.user" :key="token" :token="token" />
           <form :aria-busy="busy" v-else @submit.prevent="join">
-            <p class="text-[12px] mt-5 text-[#5d784b]">
+            <p class="text-[12px] mt-5 text-[var(--theme-ink)]">
               以 {{ auth.user.displayName }} 的身份提交申请
             </p>
             <label class="field mt-4"

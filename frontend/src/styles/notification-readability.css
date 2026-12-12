@@ -14,11 +14,11 @@
   gap: 6px;
   min-height: 44px;
   padding: 6px 4px;
-  color: #596458;
+  color: var(--theme-ink);
   border-bottom: 2px solid transparent;
 }
 .notification-preview-shortcuts > button.selected {
-  color: #284d34;
+  color: var(--theme-accent);
   border-bottom-color: currentColor;
   font-weight: 600;
 }
@@ -32,7 +32,7 @@
   gap: 4px 12px;
   padding-block: 8px;
 }
-.notification-preview-heading > h3 { color: #3c5638; font-weight: 600; }
+.notification-preview-heading > h3 { color: var(--theme-ink); font-weight: 600; }
 .notification-preview-heading > .notification-category-actions { margin: 0; }
 .notification-category-actions-compact > button { min-height: 44px; }
 .notification-popover > header { flex-wrap: wrap; }
@@ -43,10 +43,10 @@
   .notification-category-actions .text-link, .notification-preview-all,
   .response-group-body, .response-group-meta, .response-group-meta > span,
   .response-group-toggle, .response-detail-content > span, .response-detail-content > small,
-  .notice-preview-item small, .notice-preview-item > span > span,
+  .notice-preview-item small, .notice-preview-item > span:not(.avatar) > span,
   .notification-item-body, .notification-item-meta, .notification-item-meta > span,
   .occasion-notice-item small, .capsule-notice-item small,
-  .occasion-notice-item > span > span, .capsule-notice-item > span > span,
+  .occasion-notice-item > span:not(.avatar) > span, .capsule-notice-item > span:not(.avatar) > span,
   .shared-notice-list small, [id='security-events'] time, [id='security-events'] li > p,
   .announcement-day-date time, .announcement-day-date > span, .announcement-entry-meta,
   .announcement-entry-meta > span, .announcement-reader-date, .announcement-reader-date > time,
@@ -60,8 +60,8 @@
   line-height: 1.6;
 }
 #app :is(.response-group-body, .response-group-meta, .notice-preview-item small,
-  .notice-preview-item > span > span, .notification-item-body, .notification-item-meta) {
-  color: #53604f;
+  .notice-preview-item > span:not(.avatar) > span, .notification-item-body, .notification-item-meta) {
+  color: var(--theme-ink);
 }
 #app .notice-preview-item .response-group-meta { display: flex; margin-top: 10px; }
 .notification-preview-content .notice-preview-item { padding-inline: 10px; }
@@ -76,10 +76,10 @@
   min-height: 24px;
   height: auto;
   padding: 2px 6px;
-  border: 1px solid #fffefa;
+  border: 1px solid var(--theme-line);
   border-radius: 999px;
-  background: #315e41;
-  color: #fff;
+  background: var(--theme-accent);
+  color: var(--theme-on-accent);
   font-size: max(12px, 0.75rem);
   line-height: 1.3;
   font-weight: 600;
@@ -87,8 +87,8 @@
 }
 #app :is(.notice-preview-item, .notification-item, .occasion-notice-item, .capsule-notice-item) { border-inline-start: 3px solid transparent; }
 #app :is(.notice-preview-item, .notification-item, .occasion-notice-item, .capsule-notice-item).unread {
-  border-inline-start-color: #315e41;
-  background: #f1f5ed;
+  border-inline-start-color: var(--theme-accent-line);
+  background: var(--theme-accent-soft);
 }
 #app :is(.notice-preview-item > i, .response-group-dot, .notification-unread-dot,
   .occasion-notice-item > i, .capsule-notice-item > i) {
@@ -97,16 +97,16 @@
   height: 8px;
   flex-shrink: 0;
   border-radius: 50%;
-  background: #315e41;
+  background: var(--theme-accent);
 }
 #app .announcement-unread {
-  background: #315e41;
-  color: #fff;
+  background: var(--theme-accent);
+  color: var(--theme-on-accent);
   border-radius: 5px;
   font-weight: 600;
 }
 #app .announcement-entry { border-inline-start: 3px solid transparent; padding-inline-start: 10px; }
-#app .announcement-entry.unread { border-inline-start-color: #315e41; }
+#app .announcement-entry.unread { border-inline-start-color: var(--theme-accent-line); }
 
 /* 错误与成功保留既有播报和图标，用明暗与实线进一步区分。 */
 #app .error-text {
@@ -117,7 +117,7 @@
   line-height: 1.7;
 }
 #app .toast { font-size: max(14px, 0.875rem); }
-#app .toast.error { background: #8f2d26; border-color: #8f2d26; color: #fff; }
+#app .toast.error { background: #8f2d26; border-color: #8f2d26; color: var(--theme-on-accent); }
 .toast > svg { flex-shrink: 0; }
 
 @media (max-width: 440px) {
@@ -132,7 +132,7 @@
   .notification-item-body, .notification-item-meta > span, .notice-preview-item small,
   .notification-category-actions .text-link) { font-size: max(18px, 1.125rem); }
 :root[data-accessibility-high-contrast] #app :is(.notice-preview-item, .notification-item).unread {
-  border-inline-start-color: #173e24;
+  border-inline-start-color: var(--theme-accent-line);
 }
 @media (max-width: 1000px) {
   #app .topbar .notification-trigger:has(.notification-count) > svg {

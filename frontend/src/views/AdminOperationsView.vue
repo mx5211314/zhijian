@@ -721,7 +721,7 @@ onBeforeUnmount(() => {
   min-width: 0;
 }
 .operations-metric > svg {
-  color: var(--accent, #52735b);
+  color: var(--accent, var(--theme-ink));
   margin-bottom: 13px;
 }
 .operations-metric h2 {
@@ -755,7 +755,7 @@ onBeforeUnmount(() => {
 .operations-metric progress {
   width: 100%;
   height: 5px;
-  accent-color: #52735b;
+  accent-color: var(--theme-focus);
 }
 .operations-fault-counts {
   display: flex;
@@ -794,8 +794,8 @@ onBeforeUnmount(() => {
   display: inline-flex;
   align-items: center;
   border-radius: 99px;
-  background: #edf4ed;
-  color: #456348;
+  background: var(--theme-accent-soft);
+  color: var(--theme-accent);
   padding: 5px 10px;
   font-size: 11px;
   white-space: nowrap;
@@ -838,7 +838,7 @@ onBeforeUnmount(() => {
   min-height: 32px;
 }
 .operations-toggle input {
-  accent-color: #52735b;
+  accent-color: var(--theme-focus);
   width: 16px;
   height: 16px;
 }
@@ -862,7 +862,7 @@ onBeforeUnmount(() => {
 .operations-tabs {
   display: flex;
   overflow-x: auto;
-  border-bottom: 1px solid var(--line, #e3e7df);
+  border-bottom: 1px solid var(--line, var(--theme-line));
   padding: 0 18px;
 }
 .operations-tabs button {
@@ -873,9 +873,9 @@ onBeforeUnmount(() => {
   border-bottom: 2px solid transparent;
 }
 .operations-tabs button.selected {
-  color: var(--accent, #52735b);
+  color: var(--accent, var(--theme-accent));
   font-weight: 600;
-  border-bottom-color: var(--accent, #52735b);
+  border-bottom-color: var(--accent, var(--theme-accent-line));
 }
 .operations-record-content {
   padding: 24px;
@@ -883,7 +883,7 @@ onBeforeUnmount(() => {
 }
 .operations-callout {
   padding: 12px 14px;
-  background: #f7f4e9;
+  background: var(--theme-surface-soft);
   color: #77653e;
   border-radius: 8px;
   font-size: 12px;
@@ -908,7 +908,7 @@ onBeforeUnmount(() => {
 }
 .operations-list > li {
   padding: 19px 0;
-  border-bottom: 1px solid var(--line, #e3e7df);
+  border-bottom: 1px solid var(--line, var(--theme-line));
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -966,8 +966,8 @@ onBeforeUnmount(() => {
   color: #983e2b;
 }
 .operations-success {
-  background: #edf4ed;
-  color: #456348;
+  background: var(--theme-surface-soft);
+  color: var(--theme-ink);
 }
 .operations-filter {
   max-width: 230px;
@@ -978,7 +978,7 @@ onBeforeUnmount(() => {
   cursor: not-allowed;
 }
 .operations-page button:focus-visible {
-  outline: 2px solid #52735b;
+  outline: 2px solid var(--theme-focus);
   outline-offset: 3px;
 }
 .operations-record-content code {

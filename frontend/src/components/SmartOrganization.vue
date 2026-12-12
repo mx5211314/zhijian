@@ -434,10 +434,10 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .smart-organization {
-  border: 1px solid #d9dfd1;
+  border: 1px solid var(--theme-line);
   border-radius: 14px;
   min-width: 0;
-  background: #f9faf6;
+  background: var(--theme-surface);
 }
 .smart-toggle {
   display: flex;
@@ -447,7 +447,7 @@ onBeforeUnmount(() => {
   min-height: 54px;
   padding: 10px 12px;
   text-align: left;
-  color: #40543b;
+  color: var(--theme-ink);
 }
 .smart-toggle > span:first-of-type {
   flex: 1;
@@ -459,7 +459,7 @@ onBeforeUnmount(() => {
   margin-top: 3px;
   font-size: 11px;
   font-weight: 400;
-  color: #6b7561;
+  color: var(--theme-ink);
 }
 .smart-toggle > span:last-child {
   flex-shrink: 0;
@@ -480,7 +480,7 @@ onBeforeUnmount(() => {
   display: grid;
   gap: 10px;
   padding-top: 12px;
-  border-top: 1px solid #e0e5d9;
+  border-top: 1px solid var(--theme-line);
   min-width: 0;
 }
 .smart-section h3 {
@@ -503,7 +503,7 @@ onBeforeUnmount(() => {
 }
 .smart-hint {
   padding: 10px;
-  background: #fff;
+  background: var(--theme-surface);
   border-radius: 10px;
   font-size: 12px;
 }
@@ -545,7 +545,7 @@ onBeforeUnmount(() => {
 }
 .smart-duplicate {
   color: #805e26;
-  background: #fbf4e5;
+  background: var(--theme-surface-soft);
   padding: 10px;
   border-radius: 8px;
 }

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import AppSelect from '../components/AppSelect.vue'
+import PageHeader from '../components/PageHeader.vue'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { onBeforeRouteLeave, onBeforeRouteUpdate, useRoute } from 'vue-router'
 import {
@@ -374,24 +375,10 @@ onBeforeUnmount(() => {
 
 <template>
   <main class="mood-page page-shell">
-    <header class="mood-header">
-      <RouterLink v-if="isCircleMode" :to="'/circles/' + circleId" class="mood-back"
+      <RouterLink v-if="isCircleMode" :to="'/circles/' + circleId" class="mood-back workspace-back-link"
         ><ArrowLeft :size="16" />返回圈子</RouterLink
       >
-      <p class="mood-kicker">
-        <LockKeyhole v-if="!isCircleMode" :size="14" />{{
-          isCircleMode ? '只展示主人明确分享的内容' : '只属于你 · 可选地分享一份心情'
-        }}
-      </p>
-      <h1>{{ title }}</h1>
-      <p>
-        {{
-          isCircleMode
-            ? '朋友愿意分享的这一点心情，会安心地留在这个圈子里。'
-            : '不必写得完整，也不必急着给心情下结论。'
-        }}
-      </p>
-    </header>
+    <PageHeader :eyebrow="isCircleMode ? '朋友愿意分享的心情' : '只属于你 · 可选地分享一份心情'" :title="title" :description="isCircleMode ? '朋友愿意分享的这一点心情，会安心地留在这个圈子里。' : '不必写得完整，也不必急着给心情下结论。'" />
     <p v-if="error" class="mood-error" role="alert">
       {{ error }}
       <button class="text-link" :disabled="saving || loading" @click="retryLoad">重新加载</button>

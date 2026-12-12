@@ -1,0 +1,397 @@
+/* 共同的界面契约，以及每一组功能自己的内容布局。 */
+html:root[data-between-design='editorial'],
+html:root[data-between-design='editorial'][data-between-dark],
+html:root[data-between-design='editorial'][data-accessibility-high-contrast],
+html:root[data-between-design='editorial'][data-between-dark][data-accessibility-high-contrast] {
+  --journal-page: var(--theme-page);
+  --journal-paper: var(--theme-surface);
+  --journal-side: var(--theme-surface-soft);
+  --journal-ink: var(--theme-ink);
+  --journal-muted: var(--theme-muted);
+  --journal-line: var(--theme-line);
+  --journal-accent: var(--theme-accent);
+  --journal-wash: var(--theme-accent-soft);
+  --journal-note: var(--theme-accent-soft);
+  --color-paper: var(--theme-page);
+  --color-ink: var(--theme-ink);
+  --color-forest: var(--theme-accent);
+  --color-soft: var(--theme-accent-soft);
+  --color-line: var(--theme-line);
+  --color-subtle: var(--theme-muted);
+  --color-rust: var(--theme-accent);
+  --visual-page: var(--theme-page);
+  --visual-paper: var(--theme-surface);
+  --visual-paper-soft: var(--theme-surface-soft);
+  --visual-line: var(--theme-line);
+  --visual-ink: var(--theme-ink);
+  --visual-muted: var(--theme-muted);
+  --visual-evergreen: var(--theme-accent);
+  --visual-wash: var(--theme-accent-soft);
+  --visual-focus: var(--theme-focus);
+  --ui-page: var(--theme-page);
+  --ui-surface: var(--theme-surface);
+  --ui-surface-soft: var(--theme-surface-soft);
+  --ui-border: var(--theme-line);
+  --ux-page: var(--theme-page);
+  --ux-surface: var(--theme-surface);
+  --ux-surface-soft: var(--theme-surface-soft);
+  --ux-line: var(--theme-line);
+  --ux-line-strong: var(--theme-line-strong);
+  --ux-ink: var(--theme-ink);
+  --ux-muted: var(--theme-muted);
+  --ux-evergreen: var(--theme-accent);
+  --ux-danger: var(--theme-danger);
+  --ux-shadow: var(--theme-shadow);
+  --ux-radius: 12px;
+  accent-color: var(--theme-accent);
+  scrollbar-color: var(--theme-line-strong) transparent;
+  background: var(--theme-page);
+  color: var(--theme-ink);
+}
+html:root[data-between-design='editorial'] body {
+  background: var(--theme-page);
+  color: var(--theme-ink);
+}
+html:root[data-between-design='editorial'] #app {
+  min-width: 0;
+  isolation: isolate;
+}
+html:root[data-between-design='editorial'] :is(input, select, textarea) { accent-color: var(--theme-accent); }
+html:root[data-between-design='editorial'] :is(button, a, summary, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--theme-focus);
+  outline-offset: 3px;
+}
+html:root[data-between-design='editorial'] #app .button {
+  gap: 8px;
+  border-radius: 8px;
+  padding-inline: 16px;
+  font-size: var(--ui-control-size);
+  font-weight: 500;
+  transition: background 160ms, border-color 160ms, box-shadow 160ms;
+}
+html:root[data-between-design='editorial'] #app :is(.button-primary, .button.primary) {
+  background: var(--theme-accent);
+  border-color: var(--theme-accent);
+  color: var(--theme-on-accent);
+  box-shadow: 0 3px 8px rgb(134 46 30 / 8%);
+}
+html:root[data-between-design='editorial'] #app :is(.button-primary, .button.primary):hover:not(:disabled) {
+  background: var(--theme-accent-hover);
+  border-color: var(--theme-accent-hover);
+  color: var(--theme-on-accent);
+}
+html:root[data-between-design='editorial'] #app .button-danger {
+  background: var(--theme-danger-soft);
+  color: var(--theme-danger);
+  border-color: color-mix(in srgb, var(--theme-danger) 28%, var(--theme-line));
+}
+html:root[data-between-design='editorial'] #app .button-small { padding-inline: 12px; }
+html:root[data-between-design='editorial'] #app :is(.input, .search-box, .filter-select-trigger) {
+  border-radius: 8px;
+  background: var(--theme-surface);
+  border-color: var(--theme-line-strong);
+  color: var(--theme-ink);
+}
+html:root[data-between-design='editorial'] #app :is(.input, .search-box):focus-within {
+  border-color: var(--theme-accent);
+  box-shadow: 0 0 0 3px var(--theme-focus-ring);
+}
+html:root[data-between-design='editorial'] #app input::placeholder,
+html:root[data-between-design='editorial'] #app textarea::placeholder { color: var(--theme-muted); opacity: .85; }
+html:root[data-between-design='editorial'] :is(.filter-select-menu, .app-select-menu) {
+  border: 1px solid var(--theme-line);
+  border-radius: 10px;
+  background: var(--theme-surface);
+  color: var(--theme-ink);
+  box-shadow: var(--theme-shadow-raised);
+}
+html:root[data-between-design='editorial'] .filter-select-option { color: var(--theme-ink); border-radius: 6px; }
+html:root[data-between-design='editorial'] .filter-select-option:is(.selected, .active, [aria-selected='true']) {
+  color: var(--theme-accent); background: var(--theme-accent-soft);
+}
+html:root[data-between-design='editorial'] #app .paper-panel {
+  border-radius: 12px;
+  border: 1px solid var(--theme-line);
+  background: var(--theme-surface);
+  box-shadow: none;
+}
+html:root[data-between-design='editorial'] #app :is(.field-hint, .page-description) { color: var(--theme-muted); }
+html:root[data-between-design='editorial'] #app :is(.page-header-shell, .memory-heading, .relationship-page-heading, .habits-header, .mood-header, .migration-heading, .trash-heading, .admin-header) {
+  padding-block: 6px 25px;
+  margin-bottom: 26px;
+  border-bottom: 1px solid var(--theme-line-strong);
+}
+html:root[data-between-design='editorial'] #app .page-header-eyebrow {
+  display: flex; align-items: center; gap: 8px; color: var(--theme-accent); font-size: 12px; letter-spacing: .08em;
+}
+html:root[data-between-design='editorial'] #app .page-header-eyebrow::before {
+  content: ''; width: 6px; height: 6px; background: currentColor; border-radius: 50%; flex-shrink: 0;
+}
+html:root[data-between-design='editorial'] #app .page-header-description { max-width: 56ch; }
+html:root[data-between-design='editorial'] #app .page-header-actions { max-width: none; }
+html:root[data-between-design='editorial'] #app .security-section-index { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 24px; }
+html:root[data-between-design='editorial'] #app .security-section-index a { display: inline-flex; min-height: 44px; align-items: center; padding: 8px 14px; border: 1px solid var(--theme-line); border-radius: 7px; color: var(--theme-muted); background: var(--theme-surface); font-size: var(--ui-control-size); }
+html:root[data-between-design='editorial'] #app .security-section-index a:hover { color: var(--theme-accent); border-color: var(--theme-accent-line); background: var(--theme-accent-soft); }
+html:root[data-between-design='editorial'] #app :is(#login-devices-heading, #advanced-security-heading, #email-settings-heading, #password-settings-heading, #recovery-codes-heading) { scroll-margin-top: 96px; }
+html:root[data-between-design='editorial'] #app .page-header-compact { padding-bottom: 18px; }
+html:root[data-between-design='editorial'] #app .page-header-shell.page-header-compact { padding-block: 0 12px; margin-bottom: 16px; align-items: center; }
+html:root[data-between-design='editorial'] #app .page-header-compact .page-title { margin: 0; font-size: clamp(22px, 2.3vw, 28px); }
+html:root[data-between-design='editorial'] #app .content-layout.content-layout-single { padding-top: 30px; }
+
+/* 导航：完整品牌、可靠的触屏目标和能找到全部工具的菜单。 */
+html:root[data-between-design='editorial'] #app .topbar {
+  min-height: 72px; background: var(--theme-page); border-bottom-color: var(--theme-line);
+}
+html:root[data-between-design='editorial'] #app .topbar-location { flex: 1; min-width: 0; }
+html:root[data-between-design='editorial'] #app .topbar .topbar-actions { flex: 0 0 auto; gap: 8px; }
+html:root[data-between-design='editorial'] #app .journal-mobile-brand { flex: 0 0 auto; white-space: nowrap; }
+html:root[data-between-design='editorial'] #app .journal-mobile-brand > span { white-space: nowrap; word-break: keep-all; }
+html:root[data-between-design='editorial'] #app .topbar :is(.icon-button, .app-utilities > summary) { border-radius: 8px; }
+html:root[data-between-design='editorial'] #app .sidebar .nav-link.active {
+  color: var(--theme-accent); background: var(--theme-accent-soft); border-radius: 8px;
+}
+html:root[data-between-design='editorial'] #app .sidebar .nav-link.active::before { background: var(--theme-accent); }
+html:root[data-between-design='editorial'] #app .app-utilities-panel {
+  width: 302px; max-width: calc(100vw - 24px); max-height: min(72dvh, 650px); overflow-y: auto;
+  padding: 12px; border: 1px solid var(--theme-line); border-radius: 14px;
+  background: var(--theme-surface); box-shadow: var(--theme-shadow-raised); overscroll-behavior: contain;
+}
+html:root[data-between-design='editorial'] #app .app-utilities-panel > a {
+  gap: 12px; min-height: 46px; padding: 9px 12px; border-radius: 8px; color: var(--theme-ink);
+}
+html:root[data-between-design='editorial'] #app .app-utilities-panel > a:hover { color: var(--theme-accent); background: var(--theme-accent-soft); }
+html:root[data-between-design='editorial'] #app .utilities-group-title {
+  margin: 12px 10px 5px; padding-top: 10px; border-top: 1px solid var(--theme-line);
+  color: var(--theme-muted); font-size: 12px; letter-spacing: .08em;
+}
+html:root[data-between-design='editorial'] #app .utilities-group-title:first-child { border: 0; margin-top: 0; padding-top: 0; }
+html:root[data-between-design='editorial'] #app .topbar .app-utilities-panel .accessibility-settings-panel {
+  position: static; width: 100%; max-height: none; margin-top: 8px; padding: 15px 10px;
+  border: 0; border-top: 1px solid var(--theme-line); border-radius: 0; box-shadow: none;
+}
+html:root[data-between-design='editorial'] #app .topbar .app-utilities-panel .accessibility-settings > summary { width: 100%; min-height: 48px; justify-content: flex-start; padding-inline: 12px; }
+html:root[data-between-design='editorial'] #app .mobile-nav a.active::before { background: var(--theme-accent); }
+html:root[data-between-design='editorial'] #app .mobile-nav :is(a.active, a.active .mobile-nav-label) { color: var(--theme-accent); }
+html:root[data-between-design='editorial'] #app .mobile-nav .publish-mobile .mobile-nav-icon {
+  border-radius: 11px; color: var(--theme-on-accent); background: var(--theme-accent); box-shadow: none;
+}
+
+/* 通知：分类、筛选、未读与内容分层，状态不会再借用旧绿色。 */
+html:root[data-between-design='editorial'] #app .notifications-workspace { min-width: 0; }
+html:root[data-between-design='editorial'] #app .notification-category-cards {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
+  border: 0; margin-bottom: 0; padding: 0;
+}
+html:root[data-between-design='editorial'] #app .notification-category-cards > button {
+  display: flex; position: relative; align-items: center; justify-content: flex-start;
+  flex-wrap: nowrap; gap: 12px; min-height: 88px; min-width: 0; padding: 17px 18px;
+  background: var(--theme-surface); border: 1px solid var(--theme-line); border-radius: 11px;
+  color: var(--theme-muted); box-shadow: none; font-weight: 500; text-align: left; white-space: normal;
+}
+html:root[data-between-design='editorial'] #app .notification-category-cards > button:hover { border-color: var(--theme-accent-line); }
+html:root[data-between-design='editorial'] #app .notification-category-cards > button.selected {
+  color: var(--theme-accent); border-color: var(--theme-accent); background: var(--theme-accent-soft);
+  box-shadow: inset 0 -2px 0 var(--theme-accent);
+}
+html:root[data-between-design='editorial'] #app .notification-category-cards > button > svg { flex: 0 0 auto; }
+html:root[data-between-design='editorial'] #app .notification-category-cards > button > .notification-category-copy {
+  display: grid; min-width: 0; gap: 5px; padding: 0; border: 0; background: transparent;
+  color: inherit; text-align: left; border-radius: 0; font-size: var(--ui-control-size); white-space: normal;
+}
+html:root[data-between-design='editorial'] #app .notification-category-copy strong { font-size: inherit; font-weight: 600; }
+html:root[data-between-design='editorial'] #app .notification-category-copy small { color: var(--theme-muted); font-size: 12px; font-weight: 400; line-height: 1.6; }
+html:root[data-between-design='editorial'] #app :is(.notification-category-count, .topbar .notification-count, .nav-link .badge) {
+  display: inline-grid; align-items: center; justify-content: center; min-width: 21px; min-height: 21px;
+  margin-left: auto; padding: 2px 6px; border: 0; border-radius: 20px;
+  color: var(--theme-on-accent); background: var(--theme-accent); font-size: 12px; font-weight: 600; line-height: 1.3;
+}
+html:root[data-between-design='editorial'] #app .notification-category-cards > .notification-secondary-filter {
+  display: flex; grid-column: 1 / -1; align-items: center; justify-content: space-between; gap: 20px;
+  padding: 8px 0 18px; border-bottom: 1px solid var(--theme-line);
+}
+html:root[data-between-design='editorial'] #app .notification-filter-hint { display: inline-flex; align-items: center; gap: 8px; color: var(--theme-muted); font-size: 13px; }
+html:root[data-between-design='editorial'] #app .notification-secondary-filter .filter-select { width: min(300px, 100%); }
+html:root[data-between-design='editorial'] #app .notification-category-actions { padding-block: 12px; margin-bottom: 8px; }
+html:root[data-between-design='editorial'] #app .notification-category-actions > .text-link { margin-left: auto; }
+html:root[data-between-design='editorial'] #app :is(.notice-preview-item, .notification-item, .occasion-notice-item, .capsule-notice-item).unread {
+  border-inline-start-color: var(--theme-accent); background: var(--theme-accent-soft);
+}
+html:root[data-between-design='editorial'] #app :is(.notice-preview-item > i, .response-group-dot, .notification-unread-dot, .occasion-notice-item > i, .capsule-notice-item > i) { background: var(--theme-accent); }
+html:root[data-between-design='editorial'] #app .notification-popover {
+  border-radius: 14px; border-color: var(--theme-line); background: var(--theme-surface); box-shadow: var(--theme-shadow-raised);
+}
+html:root[data-between-design='editorial'] #app :is(.settings-switch-row input:checked, .settings-sections button.selected) {
+  background: var(--theme-accent); border-color: var(--theme-accent); color: var(--theme-on-accent);
+}
+html:root[data-between-design='editorial'] #app .settings-switch-row:has(input:checked) { border-color: var(--theme-accent-line); background: var(--theme-accent-soft); }
+
+/* 日常与圈子：照片负责叙事，操作与正文保持稳定的阅读节奏。 */
+html:root[data-between-design='editorial'] #app .journal-heading p { font-size: 14px; }
+html:root[data-between-design='editorial'] #app .journal-writing { border: 1px solid var(--theme-accent-line); border-radius: 10px; }
+html:root[data-between-design='editorial'] #app .journal-photo { border-radius: 10px; overflow: hidden; }
+html:root[data-between-design='editorial'] #app .journal-circle-directory { border-color: var(--theme-line-strong); padding-block: 12px; }
+html:root[data-between-design='editorial'] #app .journal-circle-directory a { border-radius: 5px; }
+html:root[data-between-design='editorial'] #app .journal-records .post-card {
+  padding: 22px; border: 1px solid var(--theme-line); border-radius: 11px; background: var(--theme-surface);
+}
+html:root[data-between-design='editorial'] #app .post-card :is(.post-author, .post-meta, .post-circle) { color: var(--theme-muted); }
+html:root[data-between-design='editorial'] #app .post-card .post-action.on { color: var(--theme-accent); background: var(--theme-accent-soft); }
+html:root[data-between-design='editorial'] #app .post-card .post-text { color: var(--theme-ink); }
+html:root[data-between-design='editorial'] #app .circle-card.paper-panel { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+html:root[data-between-design='editorial'] #app .circle-card .circle-card-cover { border-radius: 10px; }
+html:root[data-between-design='editorial'] #app .circle-reading-header { border-radius: 12px; overflow: hidden; border: 1px solid var(--theme-line); }
+html:root[data-between-design='editorial'] #app .circle-reading-header .circle-about { padding-inline: 20px; background: var(--theme-surface); }
+html:root[data-between-design='editorial'] #app .circle-home-heading { align-items: center; flex-wrap: wrap; gap: 10px; }
+html:root[data-between-design='editorial'] #app .circle-weekly-question {
+  padding: 20px; margin-block: 20px; border: 1px solid var(--theme-line); border-radius: 10px; background: var(--theme-surface);
+}
+html:root[data-between-design='editorial'] #app .circle-home-records > .post-card { border-radius: 10px; padding: 22px; border: 1px solid var(--theme-line); background: var(--theme-surface); margin-block: 16px; }
+html:root[data-between-design='editorial'] #app :is(.content-tabs > .content-tab.selected, .social-tabs button.active) { color: var(--theme-accent); font-weight: 500; background: transparent; }
+html:root[data-between-design='editorial'] #app :is(.activity-response-options, .type-picker, .library-categories, .notice-kind-filter, .activity-filters) > button.selected { color: var(--theme-accent); background: var(--theme-accent-soft); border-color: var(--theme-accent-line); box-shadow: none; }
+html:root[data-between-design='editorial'] #app .circle-home-entrances { margin-top: 28px; padding: 20px; }
+html:root[data-between-design='editorial'] #app :is(.checklist-intro, .activity-section-heading, .ledger-section-heading, .library-heading, .items-section-heading) { padding-block: 10px 20px; border-bottom: 1px solid var(--theme-line); margin-bottom: 22px; }
+html:root[data-between-design='editorial'] #app :is(.checklist-intro-icon, .ledger-icon, .activity-empty-icon, .item-empty-icon, .circle-tool-icon) { color: var(--theme-accent); background: var(--theme-accent-soft); border-radius: 10px; }
+html:root[data-between-design='editorial'] #app .checklist-filter button[aria-pressed='true'] { color: var(--theme-accent); border-color: var(--theme-accent-line); background: var(--theme-accent-soft); }
+html:root[data-between-design='editorial'] #app :is(.ledger-card, .library-item, .item-card, .activity-card, .checklist-card) { border: 1px solid var(--theme-line); border-radius: 11px; background: var(--theme-surface); box-shadow: none; }
+html:root[data-between-design='editorial'] #app .poll-card { padding: 22px; border-radius: 11px; }
+html:root[data-between-design='editorial'] #app .poll-option.voted { border-color: var(--theme-accent-line); color: var(--theme-accent); }
+html:root[data-between-design='editorial'] #app .ledger-hero { background: var(--theme-surface); }
+html:root[data-between-design='editorial'] #app .tool-disclosure { border-radius: 11px; background: var(--theme-surface); }
+html:root[data-between-design='editorial'] #app .tool-disclosure > summary { min-height: 74px; padding: 16px 18px; color: var(--theme-ink); border-radius: 11px; }
+html:root[data-between-design='editorial'] #app .tool-disclosure-icon { color: var(--theme-accent); }
+html:root[data-between-design='editorial'] #app .tool-disclosure[open] > summary { border-bottom-color: var(--theme-line); background: var(--theme-accent-soft); }
+
+/* 朋友、私信与个人空间。 */
+html:root[data-between-design='editorial'] #app .message-layout { grid-template-columns: 268px minmax(0, 1fr); border-radius: 12px; }
+html:root[data-between-design='editorial'] #app .conversation-list { background: var(--theme-surface); border-color: var(--theme-line); }
+html:root[data-between-design='editorial'] #app .conversation-row { min-height: 82px; gap: 12px; padding: 16px; border-color: var(--theme-line); }
+html:root[data-between-design='editorial'] #app .conversation-row.selected { background: var(--theme-accent-soft); box-shadow: inset 3px 0 0 var(--theme-accent); }
+html:root[data-between-design='editorial'] #app .message-scroll { padding: 24px; background: var(--theme-page); }
+html:root[data-between-design='editorial'] #app .message-bubble { max-width: 85%; border: 1px solid var(--theme-line); background: var(--theme-surface); color: var(--theme-ink); }
+html:root[data-between-design='editorial'] #app .message-line.mine .message-bubble { background: var(--theme-accent-soft); border-color: var(--theme-accent-line); }
+html:root[data-between-design='editorial'] #app .message-bubble small { color: var(--theme-muted); }
+html:root[data-between-design='editorial'] #app .message-composer { background: var(--theme-surface); border-color: var(--theme-line); padding: 14px 18px; }
+html:root[data-between-design='editorial'] #app :is(.profile-home-card, .profile-primary-shortcuts > a) { border-radius: 11px; border-color: var(--theme-line); }
+html:root[data-between-design='editorial'] #app .profile-primary-shortcuts > a { min-height: 86px; background: var(--theme-surface); }
+html:root[data-between-design='editorial'] #app .profile-primary-shortcuts > a > svg:first-child { color: var(--theme-accent); }
+html:root[data-between-design='editorial'] #app :is(.profile-management > a, .profile-settings-list > button) { border-radius: 8px; }
+html:root[data-between-design='editorial'] #app .profile-management > a:hover { background: var(--theme-accent-soft); }
+html:root[data-between-design='editorial'] #app .relationship-index { border: 1px solid var(--theme-line); border-radius: 11px; background: var(--theme-surface); overflow: hidden; }
+html:root[data-between-design='editorial'] #app .relationship-person[aria-current='page'] { background: var(--theme-accent-soft); box-shadow: inset 3px 0 0 var(--theme-accent); }
+html:root[data-between-design='editorial'] #app .relationship-initial { color: var(--theme-accent); background: var(--theme-accent-soft); }
+html:root[data-between-design='editorial'] #app .relationship-mode a[aria-current='page'] { color: var(--theme-accent); border-color: var(--theme-accent); }
+
+/* 回忆、手记与保管：各自保留日历、时间轴与资料整理的结构。 */
+html:root[data-between-design='editorial'] #app :is(.memory-editor, .migration-card, .mood-month, .mood-editor, .habit-card, .capsule-card, .todo-list) {
+  border: 1px solid var(--theme-line); border-radius: 12px; background: var(--theme-surface); color: var(--theme-ink);
+}
+html:root[data-between-design='editorial'] #app .memory-journey-hero { background: var(--theme-surface); border-color: var(--theme-line); border-radius: 12px; }
+html:root[data-between-design='editorial'] #app .memory-overline { color: var(--theme-accent); }
+html:root[data-between-design='editorial'] #app .memory-mode-picker > button.selected { color: var(--theme-accent); background: var(--theme-accent-soft); border-color: var(--theme-accent-line); }
+html:root[data-between-design='editorial'] #app :is(.memory-book-card, .memory-book-card:nth-child(3n + 2), .memory-book-card:nth-child(3n)) { color: var(--theme-ink); border-color: var(--theme-line); background: var(--theme-surface); box-shadow: 4px 5px 0 var(--theme-line); }
+html:root[data-between-design='editorial'] #app .memory-book-card:hover { border-color: var(--theme-accent-line); background: var(--theme-accent-soft); }
+html:root[data-between-design='editorial'] #app .memory-book-card .memory-book-spine { border-left-color: var(--theme-accent-line); border-right-color: var(--theme-line); }
+html:root[data-between-design='editorial'] #app .memory-book-card :is(small, .memory-eyebrow) { color: var(--theme-muted); }
+html:root[data-between-design='editorial'] #app .capsule-header-symbol { display: grid; width: 62px; height: 62px; place-items: center; color: var(--theme-accent); background: var(--theme-accent-soft); border: 1px solid var(--theme-accent-line); border-radius: 50%; }
+html:root[data-between-design='editorial'] #app .capsule-scope { display: block; margin-bottom: 16px; color: var(--theme-muted); font-size: 13px; }
+html:root[data-between-design='editorial'] #app .capsule-card { padding: 22px; }
+html:root[data-between-design='editorial'] #app :is(.migration-tabs button[aria-pressed='true'], .relationship-mode a[aria-current='page']) { background: var(--theme-accent-soft); color: var(--theme-accent); border-color: var(--theme-accent-line); }
+html:root[data-between-design='editorial'] #app .migration-drop { border: 1px dashed var(--theme-accent-line); border-radius: 12px; background: var(--theme-accent-soft); }
+html:root[data-between-design='editorial'] #app .todo-card { min-height: 94px; padding: 18px 20px; }
+html:root[data-between-design='editorial'] #app .todo-card-icon { background: var(--theme-accent-soft); color: var(--theme-accent); border-radius: 10px; }
+html:root[data-between-design='editorial'] #app :is(.trash-symbol, .habits-hero > svg) { color: var(--theme-accent); background: var(--theme-accent-soft); }
+html:root[data-between-design='editorial'] #app .record-trash article { border-radius: 11px; }
+html:root[data-between-design='editorial'] #app .mood-day.is-today { outline-color: var(--theme-accent); }
+
+/* 帮助、账号与管理：同样的正文和操作密度，不遗漏独立页面。 */
+html:root[data-between-design='editorial'] #app .help-page { background: var(--theme-page); color: var(--theme-ink); }
+html:root[data-between-design='editorial'] #app :is(.help-hero-icon, .feedback-help-entry > svg) { background: var(--theme-accent-soft); color: var(--theme-accent); }
+html:root[data-between-design='editorial'] #app :is(.help-search, .help-category, .help-article, .help-contact) { border-color: var(--theme-line); border-radius: 12px; background: var(--theme-surface); }
+html:root[data-between-design='editorial'] #app .help-hero h1 { font-family: var(--journal-serif); color: var(--theme-ink); }
+html:root[data-between-design='editorial'] #app .help-topic:hover { background: var(--theme-accent-soft); }
+html:root[data-between-design='editorial'] #app .feedback-help-entry { padding: 18px 20px; border-color: var(--theme-accent-line); background: var(--theme-accent-soft); }
+html:root[data-between-design='editorial'] #app :is(.admin-navigation, .admin-feedback-filters) { gap: 8px; }
+html:root[data-between-design='editorial'] #app :is(.admin-navigation button.selected, .admin-feedback-filters button.selected) { background: var(--theme-accent-soft); color: var(--theme-accent); border-color: var(--theme-accent); }
+html:root[data-between-design='editorial'] #app :is(.admin-permission, .operations-badge) { color: var(--theme-accent); background: var(--theme-accent-soft); }
+html:root[data-between-design='editorial'] #app :is(.admin-feedback-entry, .feedback-list button, .admin-help-list button) { border-color: var(--theme-line); border-radius: 9px; }
+html:root[data-between-design='editorial'] #app :is(.security-section, .email-settings-panel, .account-devices) { scroll-margin-top: 90px; }
+
+/* 弹窗、编辑、读取和反馈沿用可见的焦点与原有提交语义。 */
+html:root[data-between-design='editorial'] #app dialog.modal { border-radius: 16px; border: 1px solid var(--theme-line); background: var(--theme-surface); box-shadow: var(--theme-shadow-raised); }
+html:root[data-between-design='editorial'] #app dialog.modal::backdrop { background: rgb(30 20 17 / 48%); backdrop-filter: blur(5px); }
+html:root[data-between-design='editorial'] #app .modal-header { padding-block: 18px; background: var(--theme-surface); border-color: var(--theme-line); }
+html:root[data-between-design='editorial'] #app .modal-header h2 { font-size: 21px; line-height: 1.5; }
+html:root[data-between-design='editorial'] #app :is(.post-detail-actions, .composer-footer, .settings-save) { border-color: var(--theme-line); background: var(--theme-surface); }
+html:root[data-between-design='editorial'] #app .toast { background: var(--theme-ink); color: var(--theme-page); border: 1px solid var(--theme-line); border-radius: 11px; box-shadow: var(--theme-shadow-raised); }
+html:root[data-between-design='editorial'] #app .toast.error { color: var(--theme-danger); background: var(--theme-danger-soft); }
+html:root[data-between-design='editorial'] #app .empty-state { padding-block: 42px; background: transparent; }
+html:root[data-between-design='editorial'] #app :is(.empty-state h2, .empty-state h3) { color: var(--theme-ink); }
+html:root[data-between-design='editorial'] #app :is(.memory-error, .migration-error, .migration-errors, .mood-error, .habits-error, .relationship-error, .admin-feedback-error, .admin-help-error) { color: var(--theme-danger); background: var(--theme-danger-soft); border-color: var(--theme-danger); }
+html:root[data-between-design='editorial'] #app :is(.settings-success, .admin-help-success, .memory-feedback:not(.memory-error), .migration-feedback, .habits-notice) { color: var(--theme-success); background: var(--theme-success-soft); }
+html:root[data-between-design='editorial'] #app :is(.memory-photo-choice.selected > svg, .type-icon, .avatar-camera-badge, .shared-item-count, .anniversary-day) { color: var(--theme-on-accent); background: var(--theme-accent); }
+html:root[data-between-design='editorial'] #app .journal-photo-label { color: var(--theme-ink); }
+
+@media (min-width: 768px) and (max-width: 1100px) {
+  html:root[data-between-design='editorial'] #app .notification-category-cards > button { gap: 8px; padding: 15px 12px; }
+  html:root[data-between-design='editorial'] #app .notification-category-copy small { display: none; }
+  html:root[data-between-design='editorial'] #app .message-layout { grid-template-columns: 220px minmax(0, 1fr); }
+}
+@media (max-width: 767px) {
+  html:root[data-between-design='editorial'] #app .topbar { min-height: 62px; gap: 8px; padding: 8px 14px; }
+  html:root[data-between-design='editorial'] #app .topbar-location { flex: 0 0 auto; }
+  html:root[data-between-design='editorial'] #app .journal-mobile-brand { gap: 7px; font-size: 21px; letter-spacing: .03em; }
+  html:root[data-between-design='editorial'] #app .topbar .topbar-actions { margin-left: auto; gap: 2px; }
+  html:root[data-between-design='editorial'] #app .topbar :is(.icon-button, .app-utilities > summary) { min-width: 44px; min-height: 44px; width: 44px; padding: 4px 0; }
+  html:root[data-between-design='editorial'] #app .topbar .notification-trigger:has(.notification-count) > svg { transform: none; }
+  html:root[data-between-design='editorial'] #app .topbar .notification-count { top: -3px; right: -2px; min-width: 21px; min-height: 21px; padding: 1px 4px; font-size: max(12px, .75rem); border: 2px solid var(--theme-page); }
+  html:root[data-between-design='editorial'] #app .content-layout.content-layout-single { padding: 24px 18px calc(104px + env(safe-area-inset-bottom)); }
+  html:root[data-between-design='editorial'] #app .page-header-shell { gap: 16px; padding-bottom: 22px; margin-bottom: 22px; }
+  html:root[data-between-design='editorial'] #app .page-header-actions { flex-wrap: wrap; gap: 8px; }
+  html:root[data-between-design='editorial'] #app .notification-category-cards { gap: 7px; }
+  html:root[data-between-design='editorial'] #app .notification-category-cards > button {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; justify-content: start; align-content: center;
+    gap: 9px 3px; padding: 13px 11px; min-height: 90px; border-radius: 9px;
+  }
+  html:root[data-between-design='editorial'] #app .notification-category-cards > button > svg { grid-column: 1; grid-row: 1; }
+  html:root[data-between-design='editorial'] #app .notification-category-cards > button > .notification-category-copy { grid-column: 1 / -1; grid-row: 2; }
+  html:root[data-between-design='editorial'] #app .notification-category-cards > button > .notification-category-count { grid-column: 2; grid-row: 1; }
+  html:root[data-between-design='editorial'] #app .notification-category-copy small { display: none; }
+  html:root[data-between-design='editorial'] #app .notification-category-copy strong { font-size: 13px; white-space: nowrap; }
+  html:root[data-between-design='editorial'] #app .notification-category-cards > .notification-secondary-filter { flex-wrap: wrap; gap: 12px; padding-top: 12px; }
+  html:root[data-between-design='editorial'] #app .notification-filter-hint { display: none; }
+  html:root[data-between-design='editorial'] #app .notification-secondary-filter .filter-select { width: 100%; }
+  html:root[data-between-design='editorial'] #app .notification-category-actions { gap: 4px 12px; }
+  html:root[data-between-design='editorial'] #app .notification-category-actions > .field-hint { display: none; }
+  html:root[data-between-design='editorial'] #app .journal-records .post-card { padding: 18px 16px; }
+  html:root[data-between-design='editorial'] #app .journal-heading p { font-size: 13px; }
+  html:root[data-between-design='editorial'] #app .journal-circle-directory { padding-block: 14px; }
+  html:root[data-between-design='editorial'] #app .circle-reading-header .circle-about { padding: 18px 16px; }
+  html:root[data-between-design='editorial'] #app .circle-home-records > .post-card { padding: 18px 16px; }
+  html:root[data-between-design='editorial'] #app .circle-weekly-question { padding: 17px 15px; }
+  html:root[data-between-design='editorial'] #app .circle-home-heading h2 { flex-basis: 100%; margin-bottom: 0; }
+  html:root[data-between-design='editorial'] #app .message-layout { grid-template-columns: minmax(0, 1fr); }
+  html:root[data-between-design='editorial'] #app .message-scroll { padding: 16px; }
+  html:root[data-between-design='editorial'] #app .message-composer { padding: 10px 12px; }
+  html:root[data-between-design='editorial'] #app .capsule-header-symbol { width: 46px; height: 46px; }
+  html:root[data-between-design='editorial'] #app .todo-card { padding: 15px; min-height: 92px; }
+  html:root[data-between-design='editorial'] #app .tool-disclosure > summary { padding: 14px; }
+  html:root[data-between-design='editorial'] #app dialog.modal { border-radius: 15px; max-width: calc(100% - 20px); }
+  html:root[data-between-design='editorial'] #app dialog.modal.modal-mobile-fullscreen { max-width: 100%; border-radius: 0; border: 0; }
+  html:root[data-between-design='editorial'] #app .modal-header h2 { font-size: 19px; }
+}
+@media (max-width: 360px) {
+  html:root[data-between-design='editorial'] #app .topbar { padding-inline: 12px; gap: 2px; }
+  html:root[data-between-design='editorial'] #app .topbar .topbar-actions { gap: 0; }
+  html:root[data-between-design='editorial'] #app .journal-mobile-brand { gap: 5px; font-size: 20px; }
+  html:root[data-between-design='editorial'] #app .content-layout.content-layout-single { padding-inline: 14px; }
+  html:root[data-between-design='editorial'] #app .notification-category-cards > button { padding-inline: 10px; }
+}
+html:root[data-between-design='editorial'][data-accessibility-large-text] #app .notification-category-copy strong { font-size: 18px; white-space: normal; }
+html:root[data-between-design='editorial'][data-accessibility-large-text] #app .notification-category-cards > button { min-height: 108px; }
+html:root[data-between-design='editorial'][data-accessibility-large-text] #app .notification-category-copy small { display: none; }
+html:root[data-between-design='editorial'][data-accessibility-large-text] #app .topbar .journal-mobile-brand { font-size: 21px; }
+html:root[data-between-design='editorial'] #app .topbar :is(.icon-button, .app-utilities > summary) > span:not(.notification-count) { font-size: max(11px, .625rem); line-height: 1.2; white-space: nowrap; }
+html:root[data-between-design='editorial'][data-accessibility-large-text] #app .mobile-nav .mobile-nav-label { font-size: max(16px, .75rem); line-height: 1.3; }
+@media (prefers-reduced-motion: reduce) {
+  html:root[data-between-design='editorial'] #app :is(button, a, summary, input, textarea) { transition: none; scroll-behavior: auto; }
+}

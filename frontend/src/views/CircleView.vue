@@ -705,7 +705,7 @@ function deleted(postId: number) {
     </section>
         <section v-if="circle.announcement || editingAnnouncement" class="paper-panel p-4 mt-5 circle-home-announcement" aria-label="圈内公告" data-circle-home-section="announcement">
           <div class="flex items-center justify-between gap-3">
-            <h2 class="text-[12px] text-[#587247]">圈内公告</h2>
+            <h2 class="text-[12px] text-[var(--theme-ink)]">圈内公告</h2>
             <button
               v-if="isManager && circle.status === 'ACTIVE' && !editingAnnouncement"
               class="text-link min-h-11"
@@ -760,7 +760,7 @@ function deleted(postId: number) {
         :items="[{ value: 'all', label: '日常' }, { value: 'activities', label: '活动' }, { value: 'photos', label: '照片' }]"
         @update:model-value="tab = $event as CircleTab" />
       <CircleTools :circle-id="circle.id" :model-value="tab" @update:model-value="tab = $event as CircleTab" />
-      <span v-if="tab === 'all' && !participatedOnly" class="text-[11px] text-[#656e5c] circle-post-count">{{ circle.postCount }} 件小事</span>
+      <span v-if="tab === 'all' && !participatedOnly" class="text-[11px] text-[var(--theme-ink)] circle-post-count">{{ circle.postCount }} 件小事</span>
     </div>
       <div v-if="tab === 'all' || tab === 'memories'" class="circle-home-heading">
         <h2>{{ recordHeading }}</h2>
@@ -788,12 +788,19 @@ function deleted(postId: number) {
     <CircleFootprints v-else-if="tab === 'footprints'" :key="circle.id" :circle-id="circle.id" :archived="circle.status === 'ARCHIVED'" />
     <template v-else>
       <CirclePins v-if="pinsReady && !participatedOnly" :circle-id="circle.id" :kind="tab === 'memories' ? 'MEMORY' : undefined" />
+      <PostCard
+        v-if="posts[0]"
+        :key="posts[0].id"
+        :post="posts[0]"
+        priority
+        @update="update"
+        @deleted="deleted"
+      />
       <CircleWeeklyQuestion v-if="tab === 'all'" :key="'weekly-' + circle.id" :circle-id="circle.id" :archived="circle.status === 'ARCHIVED'" :refresh-key="space.refreshKey + homeRefreshKey" @access-lost="homeAccessLost" />
       <PostCard
-        v-for="(post, index) in posts"
+        v-for="post in posts.slice(1)"
         :key="post.id"
         :post="post"
-        :priority="index === 0"
         @update="update"
         @deleted="deleted"
       />
@@ -840,13 +847,13 @@ function deleted(postId: number) {
                 :size="29"
               />
             </div>
-            <span class="text-[11px] text-[#646e57]">{{ circle.memberCount }} 位成员</span>
+            <span class="text-[11px] text-[var(--theme-ink)]">{{ circle.memberCount }} 位成员</span>
           </button>
 
       </div>
         <RouterLink :to="'/circles/' + circle.id + '/welcome'" class="paper-panel flex items-center justify-between gap-3 p-4 mt-3 circle-welcome-entry">
-          <span><strong class="block text-[13px] text-[#526d40]">新人欢迎页</strong><span class="block text-[11px] text-[#6d775f] mt-1">认识这个圈子，看看精选故事，也介绍一下自己。</span></span>
-          <span class="text-[12px] text-[#617a4c] shrink-0">从这里开始 →</span>
+          <span><strong class="block text-[13px] text-[var(--theme-ink)]">新人欢迎页</strong><span class="block text-[11px] text-[var(--theme-ink)] mt-1">认识这个圈子，看看精选故事，也介绍一下自己。</span></span>
+          <span class="text-[12px] text-[var(--theme-ink)] shrink-0">从这里开始 →</span>
         </RouterLink>
 
     </section>
@@ -884,7 +891,7 @@ function deleted(postId: number) {
       </button>
     </div>
     <div v-else-if="invite" class="space-y-5">
-      <p class="text-[12px] text-[#656f57]">
+      <p class="text-[12px] text-[var(--theme-ink)]">
         这条邀请只给一位朋友。对方提交申请后链接立即绑定该账号，经圈主或管理员确认后才能加入「{{
           invite.circleName
         }}」。
@@ -934,10 +941,10 @@ function deleted(postId: number) {
     <div
       v-for="item in inviteRows"
       :key="item.id"
-      class="py-3 border-b border-[#e8ecdf] flex items-center gap-3 text-[11px]"
+      class="py-3 border-b border-[var(--theme-line)] flex items-center gap-3 text-[11px]"
     >
       <div class="flex-1 min-w-0">
-        <div class="text-[#506444]">{{ item.creatorName }} 创建</div>
+        <div class="text-[var(--theme-ink)]">{{ item.creatorName }} 创建</div>
         <div class="field-hint">
           {{ item.useCount }} / {{ item.maxUses }} 人使用 ·
           {{ inviteStatus(item) }}
@@ -967,16 +974,16 @@ function deleted(postId: number) {
     </div>
     <template v-if="memberCategory !== 'PENDING'">
       <p v-if="!visibleMemberList.length" class="field-hint py-5">这一类暂时还没有成员。</p>
-      <div v-for="member in visibleMemberList" :key="member.user.id" class="flex gap-3 items-center py-3 border-b border-[#eff1e8]">
+      <div v-for="member in visibleMemberList" :key="member.user.id" class="flex gap-3 items-center py-3 border-b border-[var(--theme-line)]">
       <Avatar :user="member.user" :size="37" />
       <div class="flex-1">
-        <div class="text-[12px] text-[#5b704d]">
+        <div class="text-[12px] text-[var(--theme-ink)]">
           {{ member.user.displayName
           }}<span v-if="member.user.id === auth.user?.id" class="memory-tag ml-2">我</span
           ><span v-if="member.role === 'OWNER'" class="memory-tag ml-2">圈主</span>
         </div>
-        <p class="text-[11px] text-[#676f5d] mt-1">{{ member.user.bio || '一起留下更多故事。' }}</p>
-        <p class="text-[11px] text-[#858a7c] mt-1">加入于 {{ fullDate(member.joinedAt) }}</p>
+        <p class="text-[11px] text-[var(--theme-ink)] mt-1">{{ member.user.bio || '一起留下更多故事。' }}</p>
+        <p class="text-[11px] text-[var(--theme-muted)] mt-1">加入于 {{ fullDate(member.joinedAt) }}</p>
       </div>
       <span v-if="member.role === 'ADMIN'" class="memory-tag">管理员</span>
       <div
@@ -1040,14 +1047,14 @@ function deleted(postId: number) {
 
 <style scoped>
 .circle-home-announcement { overflow-wrap: anywhere; }
-.circle-home-announcement h2, .circle-home-records h2, .circle-home-entrances h2 { font-size: 15px; font-weight: 600; color: #526849; }
+.circle-home-announcement h2, .circle-home-records h2, .circle-home-entrances h2 { font-size: 15px; font-weight: 600; color: var(--theme-ink); }
 .circle-home-records, .circle-home-entrances { margin-top: 24px; }
 .circle-home-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
 .circle-home-records .circle-tabs { margin-top: 12px; }
 .circle-home-entrances { padding: 18px; }
 .circle-home-entry-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
-.circle-home-entry { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; min-height: 64px; padding: 12px; text-align: left; border: 1px solid #e1e5d9; border-radius: 10px; color: #526849; font-size: 14px; overflow-wrap: anywhere; }
-.circle-home-entry small { display: block; margin-top: 4px; color: #656e5c; font-size: 12px; }
+.circle-home-entry { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; min-height: 64px; padding: 12px; text-align: left; border: 1px solid var(--theme-line); border-radius: 10px; color: var(--theme-ink); font-size: 14px; overflow-wrap: anywhere; }
+.circle-home-entry small { display: block; margin-top: 4px; color: var(--theme-ink); font-size: 12px; }
 .circle-home-entrances > a { min-height: 44px; overflow-wrap: anywhere; }
 .circle-home-entrances .circle-welcome-entry { flex-wrap: wrap; }
 .circle-welcome-entry > span { min-width: 0; max-width: 100%; }
@@ -1066,7 +1073,7 @@ function deleted(postId: number) {
 .circle-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .circle-title-copy { min-width: 0; flex: 1; }
 .circle-title-copy h1 { margin: 0; color: var(--circle-color); font: 600 22px/1.4 'Songti SC', SimSun, serif; overflow-wrap: anywhere; }
-.circle-visibility { display: inline-flex; align-items: center; gap: 5px; color: #596653; font-size: 12px; }
+.circle-visibility { display: inline-flex; align-items: center; gap: 5px; color: var(--theme-ink); font-size: 12px; }
 .circle-visibility svg { flex-shrink: 0; }
 .circle-heading-actions { display: flex; flex: 0 1 auto; justify-content: flex-end; gap: 8px; flex-wrap: wrap; min-width: 0; max-width: 100%; margin-left: auto; }
 .circle-description { margin-top: 6px; white-space: pre-wrap; overflow-wrap: anywhere; }

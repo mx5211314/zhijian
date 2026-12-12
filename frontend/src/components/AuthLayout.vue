@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Leaf } from '@lucide/vue'
 import ResponsiveImage from './ResponsiveImage.vue'
 import BrandMark from './BrandMark.vue'
 import AccessibilitySettings from './AccessibilitySettings.vue'
@@ -9,8 +8,8 @@ import AccessibilitySettings from './AccessibilitySettings.vue'
     <section class="login-cover">
       <ResponsiveImage
         class="login-cover-photo"
-        src="/images/mountain.jpg"
-        alt="宁静的山间湖泊"
+        src="/images/coast.jpg"
+        alt="沿着远山延伸的海岸"
         sizes="(max-width: 767px) 100vw, 50vw"
         priority
         fallback="quiet"
@@ -20,22 +19,19 @@ import AccessibilitySettings from './AccessibilitySettings.vue'
           ><span class="block text-[11px] tracking-[2px] text-white/80">BETWEEN US</span></span
         ></RouterLink
       >
-      <div class="auth-cover-story my-10">
-        <div class="text-[11px] tracking-[3px] text-white/85 mb-5">A PLACE FOR OUR STORIES</div>
-        <h2 class="font-serif text-[38px] leading-[1.8] max-sm:text-[25px]">
-          世界很大，<br />我们的小事也很重要。
-        </h2>
-        <p class="text-[12px] text-white/85 mt-6 leading-8">
-          一些朋友，几个小圈子。<br />把值得记住的日子，慢慢留在这里。
-        </p>
+      <div class="auth-cover-story">
+        <span class="auth-cover-kicker">一本我们共同写的生活刊物</span>
+        <h2>你我之间，<br />有好多页日常。</h2>
+        <p>给熟悉的人，留一个地方。<br />把平常日子，过成值得回翻的故事。</p>
       </div>
-      <p class="auth-cover-caption text-[11px] text-white/85 flex gap-2 items-center">
-        <Leaf :size="12" />从熟悉的人开始，让故事慢慢发生。
-      </p>
+      <div class="auth-cover-caption">
+        <span>小事长存。</span><span lang="en">LIFE, BETWEEN US.</span>
+      </div>
     </section>
     <main id="main-content" tabindex="-1" class="login-panel">
       <div class="login-form">
         <div class="auth-accessibility"><AccessibilitySettings /></div>
+        <p class="auth-form-kicker">BETWEEN US / 朋友的生活存档</p>
         <slot />
         <nav aria-label="使用与隐私" class="flex justify-center flex-wrap gap-5 mt-6 text-xs">
           <RouterLink to="/privacy" class="text-link min-h-11">隐私说明</RouterLink

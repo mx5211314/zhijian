@@ -511,7 +511,7 @@ async function closeDetail() {
       />
       <section id="story-post" tabindex="-1" class="story-intro mt-4" aria-label="正文" :class="{ 'interaction-highlight': focused === 'story-post' }">
         <span v-if="detail.post.pinPosition != null" class="pin-badge mb-2">置顶</span>
-        <h3 v-if="detail.post.title" class="text-[22px] text-[#435837] font-medium wrap-anywhere">
+        <h3 v-if="detail.post.title" class="text-[22px] text-[var(--theme-ink)] font-medium wrap-anywhere">
           {{ detail.post.title }}
         </h3>
         <div
@@ -600,9 +600,9 @@ async function closeDetail() {
         >
           <div class="flex items-center gap-2 flex-wrap">
             <Avatar :user="contribution.author" :size="29" /><span
-              class="text-[11px] text-[#647153]"
+              class="text-[11px] text-[var(--theme-ink)]"
               >{{ contribution.author.displayName }}</span
-            ><span class="text-[11px] text-[#666e5a]"
+            ><span class="text-[11px] text-[var(--theme-ink)]"
               >{{ relativeDate(contribution.createdAt)
               }}<span v-if="contribution.updatedAt"> · 已编辑</span></span
             >
@@ -714,7 +714,7 @@ async function closeDetail() {
       </section>
       <section class="story-section mt-7" aria-labelledby="story-comments">
         <h3 id="story-comments" class="text-sm font-medium flex items-center gap-2">
-          <MessageCircle :size="15" />聊聊这件小事<span class="text-[11px] text-[#656f58]">{{
+          <MessageCircle :size="15" />聊聊这件小事<span class="text-[11px] text-[var(--theme-ink)]">{{
             detail.comments.length
           }}</span>
         </h3>
@@ -724,8 +724,8 @@ async function closeDetail() {
           <Avatar :user="comment.author" :size="30" />
           <div class="flex-1 min-w-0">
             <div class="flex items-center gap-2">
-              <span class="text-[11px] text-[#5d724e]">{{ comment.author.displayName }}</span
-              ><span class="text-[11px] text-[#666d5c]"
+              <span class="text-[11px] text-[var(--theme-ink)]">{{ comment.author.displayName }}</span
+              ><span class="text-[11px] text-[var(--theme-ink)]"
                 >{{ relativeDate(comment.createdAt)
                 }}<span v-if="comment.updatedAt"> · 已编辑</span></span
               >
