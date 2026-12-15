@@ -62,11 +62,10 @@ watch(() => space.refreshKey, refresh, { immediate: true })
 onBeforeUnmount(() => { disposed = true; active?.abort() })
 </script>
 <template>
-  <PullToRefresh class="journal-circles-page" :refresh="() => load()" :disabled="loading">
+  <PullToRefresh class="circles-page" :refresh="() => load()" :disabled="loading">
   <PageHeader
-    eyebrow="我的圈子"
-    title="我们几个，自成一册。"
-    description="给不同的朋友，留一本共同的生活。"
+    title="我的圈子"
+    description="和熟悉的朋友分享日常、照片和计划。"
   >
     <template #actions>
       <span class="page-header-privacy"><LockKeyhole :size="13" />只属于你和受邀的朋友</span>
@@ -84,8 +83,7 @@ onBeforeUnmount(() => { disposed = true; active?.abort() })
     /></RouterLink>
     <CircleOrganizationPanel />
   </div>
-  <div class="circle-list-heading"><h2>我加入的圈子</h2><span v-if="circles.length">{{ circles.length }} 个{{ cursor ? '，继续翻看可查看更多' : '' }}</span></div>
-  <p class="mt-2 text-[12px] text-[var(--theme-ink)]">置顶在前，按你的习惯排列。</p>
+  <div class="circle-list-heading"><h2>我加入的圈子</h2><span v-if="circles.length">{{ circles.length }}{{ cursor ? '+' : '' }} 个 · 置顶优先</span></div>
   <p v-if="loading && !circles.length" class="loading" role="status">正在查看圈子…</p>
   <p v-else-if="!loading && !error && !circles.length" class="circle-list-empty">还没有圈子。点上方“新建圈子”，给你们留个地方。</p>
   <div v-if="circles.length" class="circle-grid">
@@ -98,13 +96,13 @@ onBeforeUnmount(() => { disposed = true; active?.abort() })
         fallback="cover" retry-on-parent
         :src="circleCoverUrl(circle)"
         :priority="index === 0"
-        sizes="(max-width: 639px) 90vw, (max-width: 1023px) 45vw, 360px"
+        sizes="(max-width: 767px) 94vw, (max-width: 1100px) 43vw, 540px"
         :style="{ objectPosition: '50% ' + (circle.coverPosition ?? 50) + '%' }"
         :alt="circle.name + '的封面'"
         class="circle-card-cover"
       />
       <div class="circle-card-content">
-        <span class="journal-circle-index">CIRCLE / {{ String(index + 1).padStart(2, '0') }}</span>
+        <span class="circle-privacy-badge"><LockKeyhole :size="12" aria-hidden="true" />私密圈子</span>
         <div class="flex justify-between items-center gap-2">
           <h2>{{ circle.name }}<span v-if="circle.pinned" class="memory-tag ml-2">置顶</span></h2>
           <ArrowUpRight :size="15" class="text-[var(--theme-ink)] shrink-0" />
@@ -149,7 +147,7 @@ onBeforeUnmount(() => { disposed = true; active?.abort() })
         <ResponsiveImage
           fallback="cover" retry-on-parent
           :src="circleCoverUrl(circle)"
-          sizes="(max-width: 639px) 90vw, (max-width: 1023px) 45vw, 360px"
+          sizes="(max-width: 767px) 94vw, (max-width: 1100px) 43vw, 540px"
           :style="{ objectPosition: '50% ' + (circle.coverPosition ?? 50) + '%' }"
           :alt="circle.name + '封面'"
           class="circle-card-cover"

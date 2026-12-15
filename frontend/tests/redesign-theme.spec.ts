@@ -10,7 +10,7 @@ async function overflow(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => innerWidth))
 }
 
-test('红色品牌贯穿通知分类，手机刊名不换行且四个顶栏入口均可点击', async ({ page }, info) => {
+test('红色品牌贯穿通知分类，手机品牌不换行且四个顶栏入口均可点击', async ({ page }, info) => {
   await ready(page, '/notifications?tab=responses')
   const cards = page.getByRole('group', { name: '通知分类', exact: true })
   for (const width of [320, 390, 430, 768, 900, 1440]) {
@@ -21,10 +21,10 @@ test('红色品牌贯穿通知分类，手机刊名不换行且四个顶栏入�
       const style = getComputedStyle(element)
       return { color: style.color, background: style.backgroundColor, border: style.borderTopColor, height: element.getBoundingClientRect().height }
     })
-    expect(colors.color).toBe('rgb(174, 55, 43)')
-    expect(colors.background).toBe('rgb(249, 236, 231)')
+    expect(colors.color).toBe('rgb(201, 41, 62)')
+    expect(colors.background).toBe('rgb(255, 240, 241)')
     if (width < 768) {
-      const brand = page.locator('.journal-mobile-brand')
+      const brand = page.locator('.mobile-brand')
       await expect(brand).toBeVisible()
       expect(await brand.locator('span').evaluate(element => element.getBoundingClientRect().height)).toBeLessThan(32)
       const header = page.locator('.topbar')

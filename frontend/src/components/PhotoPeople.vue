@@ -219,12 +219,13 @@ onBeforeUnmount(() => {
       :aria-busy="!ready"
       :class="{ 'is-placing': placing }"
     >
-      <div v-if="!ready" class="photo-viewer-feedback" role="status">
-        <LoaderCircle :size="20" class="spinner" />正在打开照片…
+      <div v-if="!ready" class="photo-viewer-feedback" role="status" aria-label="正在打开照片">
+        <LoaderCircle :size="20" class="spinner" aria-hidden="true" />正在打开照片…
       </div>
       <img
         ref="image"
         :src="source || photo.url"
+        :aria-hidden="!ready || undefined"
         loading="eager"
         fetchpriority="high"
         decoding="async"

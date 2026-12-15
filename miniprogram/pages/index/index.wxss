@@ -6,12 +6,82 @@
 
 .brand-bar {
     display: flex;
-    flex-direction: column;
+    align-items: center;
     margin-bottom: 28rpx;
 }
 
+.brand-mark {
+    width: 88rpx;
+    height: 88rpx;
+    margin-right: 20rpx;
+    flex-shrink: 0;
+}
+
+.brand-copy {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+}
+
+.welcome-card {
+    position: relative;
+    padding: 32rpx;
+    border-radius: 20rpx;
+    background: #FFF7F5;
+    overflow: hidden;
+}
+
+.welcome-image {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: .18;
+}
+
+.welcome-copy {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+}
+
+.welcome-title {
+    color: #202630;
+    font-size: 36rpx;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.welcome-desc {
+    margin-top: 8rpx;
+    color: #626B79;
+    font-size: 26rpx;
+    line-height: 1.6;
+}
+
+.write-button {
+    position: relative;
+    box-sizing: border-box;
+    min-height: 104rpx;
+    margin-top: 24rpx;
+    padding: 24rpx;
+    background: #C9293E;
+    color: #FFFFFF;
+    font-size: 30rpx;
+    line-height: 1.5;
+}
+
+.demo-note {
+    display: block;
+    margin: 20rpx 0 28rpx;
+    color: #626B79;
+    font-size: 24rpx;
+    line-height: 1.6;
+}
+
 .brand-name {
-    color: #2F6F6B;
+    color: #C9293E;
     font-size: 44rpx;
     font-weight: 700;
     letter-spacing: 4rpx;
@@ -19,7 +89,7 @@
 
 .brand-tagline {
     margin-top: 8rpx;
-    color: #8A8F8C;
+    color: #626B79;
     font-size: 24rpx;
 }
 
@@ -30,7 +100,7 @@
     flex-direction: column;
     justify-content: center;
     min-height: 400rpx;
-    color: #8A8F8C;
+    color: #626B79;
     font-size: 26rpx;
 }
 
@@ -38,19 +108,19 @@
     width: 44rpx;
     height: 44rpx;
     margin-bottom: 20rpx;
-    border: 6rpx solid #DCEAE6;
-    border-top-color: #2F6F6B;
+    border: 6rpx solid #E3E6EB;
+    border-top-color: #C9293E;
     border-radius: 50%;
 }
 
 .empty-icon {
-    color: #2F6F6B;
+    color: #C9293E;
     font-size: 72rpx;
 }
 
 .empty-title {
     margin-top: 16rpx;
-    color: #1F2329;
+    color: #202630;
     font-size: 32rpx;
 }
 
@@ -68,7 +138,7 @@
     box-sizing: border-box;
     margin-bottom: 24rpx;
     padding: 32rpx;
-    border: 2rpx solid #EDEAE3;
+    border: 2rpx solid #E3E6EB;
     border-radius: 20rpx;
     background: #FFFFFF;
 }
@@ -76,12 +146,15 @@
 .post-head {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 12rpx;
 }
 
 .avatar {
     display: flex;
     width: 72rpx;
     height: 72rpx;
+    flex-shrink: 0;
     align-items: center;
     border-radius: 50%;
     color: #FFFFFF;
@@ -92,7 +165,7 @@
 .post-meta {
     display: flex;
     flex: 1;
-    margin-left: 20rpx;
+    min-width: 0;
     flex-direction: column;
 }
 
@@ -102,24 +175,32 @@
 }
 
 .circle-tag {
+    display: flex;
+    box-sizing: border-box;
+    min-height: 104rpx;
+    min-width: 104rpx;
+    max-width: 100%;
+    align-items: center;
     align-self: flex-start;
     margin-top: 6rpx;
-    padding: 4rpx 14rpx;
+    padding: 12rpx 14rpx;
+    word-break: break-all;
     border-radius: 8rpx;
     background: #EEF4F2;
-    color: #2F6F6B;
+    color: #C9293E;
     font-size: 22rpx;
 }
 
 .post-date {
-    color: #9AA0A6;
+    flex-shrink: 0;
+    color: #626B79;
     font-size: 22rpx;
 }
 
 .post-title {
     display: block;
     margin-top: 24rpx;
-    color: #1F2329;
+    color: #202630;
     font-size: 34rpx;
     font-weight: 600;
     line-height: 1.4;
@@ -128,7 +209,7 @@
 .post-body {
     display: block;
     margin-top: 12rpx;
-    color: #4E5359;
+    color: #626B79;
     font-size: 27rpx;
     line-height: 1.7;
 }
@@ -137,29 +218,32 @@
     display: flex;
     align-items: center;
     margin-top: 16rpx;
-    color: #8A8F8C;
+    color: #626B79;
     font-size: 24rpx;
 }
 
 .location-icon {
     margin-right: 8rpx;
-    color: #2F6F6B;
+    color: #C9293E;
     font-size: 28rpx;
 }
 
 .post-actions {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     margin-top: 24rpx;
     padding-top: 20rpx;
-    border-top: 2rpx solid #F2F0EB;
+    border-top: 2rpx solid #E3E6EB;
 }
 
 .action {
     display: flex;
+    min-width: 104rpx;
+    min-height: 104rpx;
     align-items: center;
     margin-right: 40rpx;
-    color: #646A73;
+    color: #626B79;
     font-size: 26rpx;
 }
 
@@ -169,11 +253,11 @@
 }
 
 .liked {
-    color: #C0563F;
+    color: #C9293E;
 }
 
 .image-count {
     margin-left: auto;
-    color: #9AA0A6;
+    color: #626B79;
     font-size: 22rpx;
 }

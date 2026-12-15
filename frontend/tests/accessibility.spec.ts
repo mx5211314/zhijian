@@ -120,7 +120,8 @@ test('弹窗纯键盘进入、正反向环回及关闭返回原按钮', async ({
 test('嵌套照片弹窗关闭后逐层恢复到原按钮', async ({ page }) => {
   await login(page)
   await ready(page)
-  const post = page.locator('.post-title').first()
+  // 示例库首条可能是其他页面刚发的纯文字，选择确实能打开嵌套照片的记录。
+  const post = page.locator('.post-card:has(.post-images) .post-title').first()
   await post.focus()
   await post.press('Enter')
   const detail = page.locator('dialog[open]').first()
@@ -184,7 +185,7 @@ test('高对比度模式保持主按钮文字、边框和焦点可见', async ({
   })
   expect(result.fg).toBe('rgb(255, 255, 255)')
   expect(result.child).toBe(result.fg)
-  expect(result.bg).toBe('rgb(23, 62, 36)')
+  expect(result.bg).toBe('rgb(155, 13, 36)')
 })
 
 test('深色模式在设置、登录页和小屏下生效并保存', async ({ page }) => {
@@ -193,16 +194,16 @@ test('深色模式在设置、登录页和小屏下生效并保存', async ({ pa
   const darkMode = page.getByRole('checkbox', { name: /深色模式/ })
   await darkMode.check()
   await expect(page.locator('html')).toHaveAttribute('data-between-dark', '')
-  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#101715')
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#14171d')
 
   const colors = await page.evaluate(() => ({
     page: getComputedStyle(document.body).backgroundColor,
     surface: getComputedStyle(document.documentElement).getPropertyValue('--visual-paper').trim(),
     login: getComputedStyle(document.querySelector('.login-panel')!).backgroundColor,
   }))
-  expect(colors.page).toBe('rgb(16, 23, 21)')
-  expect(colors.surface).toBe('#17221d')
-  expect(colors.login).toBe('rgb(16, 23, 21)')
+  expect(colors.page).toBe('rgb(20, 23, 29)')
+  expect(colors.surface).toBe('#1e222b')
+  expect(colors.login).toBe('rgb(30, 34, 43)')
 
   await page.keyboard.press('Escape')
   for (const width of [320, 390, 430, 1440]) {

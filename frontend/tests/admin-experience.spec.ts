@@ -85,7 +85,7 @@ test('手机粗指针卡片资料不被按钮挤竖排，长圈子名与我的�
     const card = friend.locator('[data-post-id="' + record.id + '"]')
     await expect(card).toBeVisible()
     expect(await friend.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true)
-    for (const width of [360, 320, 390]) {
+    for (const width of [360, 320, 390, 430, 1440]) {
       await friend.setViewportSize({ width, height: 780 })
       expect(await friend.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
         true,
@@ -100,6 +100,11 @@ test('手机粗指针卡片资料不被按钮挤竖排，长圈子名与我的�
           .locator('.post-circle-context')
           .evaluate((element) => element.getBoundingClientRect().height),
       ).toBeLessThan(60)
+      if (width <= 430) {
+        const link = card.getByRole('link', { name: group.name + '，圈内成员可见', exact: true })
+        expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+        expect(await link.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true)
+      }
       expect(
         await card
           .locator('.post-meta')
@@ -414,7 +419,7 @@ test('短暂 502 读取重试且模块独立，写入只发一次', async ({ pag
   })
   await page.goto('/circles')
   await expect(
-    page.getByRole('heading', { name: '我们几个，自成一册。', exact: true }),
+    page.getByRole('heading', { name: '我的圈子', exact: true }),
   ).toBeVisible()
   await expect(page.locator('.circle-card').first()).toBeVisible()
   expect(failures).toBeGreaterThanOrEqual(3)

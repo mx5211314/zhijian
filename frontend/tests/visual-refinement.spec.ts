@@ -401,10 +401,11 @@ test('分页圈子卡片保持紧凑，延迟筛选保留记录并给出更新�
     await expect(list.getByRole('status').filter({ hasText: '正在更新记录' })).toBeVisible()
     await expect(list.locator('[data-post-id]')).toHaveCount(loaded)
     await expect(search.locator('.content-search-active')).toContainText('有照片')
-    // 选中照片后会新增明确的生效条件行；它的自然高度不属于加载跳动。
+    // 生效条件在分类下方展开，不能把手指下的分类按钮推走。
     const after = (await photos.boundingBox())!.y
     const summaryGrowth = (await search.boundingBox())!.height - searchHeight
-    expect(Math.abs(after - before - summaryGrowth)).toBeLessThan(2)
+    expect(summaryGrowth).toBeGreaterThan(0)
+    expect(Math.abs(after - before)).toBeLessThan(2)
     expect(Math.abs((await page.evaluate(() => scrollY)) - scrollBefore)).toBeLessThan(2)
     release()
     await expect(list).toHaveAttribute('aria-busy', 'false')

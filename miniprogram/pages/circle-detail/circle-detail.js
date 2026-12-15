@@ -1,24 +1,23 @@
 const { getCircleDetail } = require('../../utils/mock-data');
+const { isCircleId, openPublish } = require('../../utils/publish-navigation');
 
 Page({
     data: {
         detail: null,
+        circleId: '',
         loading: true,
         notFound: false,
     },
 
-    onLoad(options) {
+    onLoad(options = {}) {
         const id = options.id;
-        const detail = getCircleDetail(id);
-        if (detail) {
-            this.setData({ detail, loading: false });
-        } else {
-            this.setData({ loading: false, notFound: true });
-        }
+        const detail = isCircleId(id) ? getCircleDetail(id) : null;
+        this.setData({ detail, circleId: detail ? id : '', loading: false, notFound: !detail });
     },
 
     goPublish() {
-        wx.navigateTo({ url: '/pages/publish/publish' });
+        if (!this.data.circleId || !this.data.detail) return;
+        openPublish(this.data.circleId);
     },
 
     goBack() {

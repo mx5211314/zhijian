@@ -6,7 +6,7 @@ const route = useRoute()
 const privacy = computed(() => route.path === '/privacy')
 </script>
 <template>
-  <main class="min-h-dvh bg-[var(--theme-surface-soft)] px-4 py-8 sm:py-12">
+  <main class="policy-page min-h-dvh bg-[var(--theme-surface-soft)] px-4 py-8 sm:py-12">
     <article class="paper-panel max-w-2xl mx-auto p-6 sm:p-10 text-sm leading-8 text-[var(--theme-ink)]">
       <RouterLink to="/login" class="text-link mb-7 min-h-11"
         ><ArrowLeft :size="14" />回到登录</RouterLink

@@ -11,14 +11,14 @@
 }
 
 .intro-title {
-    color: #1F2329;
+    color: #202630;
     font-size: 40rpx;
     font-weight: 700;
 }
 
 .intro-desc {
     margin-top: 8rpx;
-    color: #8A8F8C;
+    color: #626B79;
     font-size: 24rpx;
 }
 
@@ -28,7 +28,7 @@
     flex-direction: column;
     justify-content: center;
     min-height: 400rpx;
-    color: #8A8F8C;
+    color: #626B79;
     font-size: 26rpx;
 }
 
@@ -36,8 +36,8 @@
     width: 44rpx;
     height: 44rpx;
     margin-bottom: 20rpx;
-    border: 6rpx solid #DCEAE6;
-    border-top-color: #2F6F6B;
+    border: 6rpx solid #E3E6EB;
+    border-top-color: #C9293E;
     border-radius: 50%;
 }
 
@@ -52,7 +52,7 @@
     box-sizing: border-box;
     margin-bottom: 20rpx;
     padding: 20rpx;
-    border: 2rpx solid #EDEAE3;
+    border: 2rpx solid #E3E6EB;
     border-radius: 18rpx;
     background: #FFFFFF;
 }
@@ -84,14 +84,14 @@
 }
 
 .circle-name {
-    color: #1F2329;
+    color: #202630;
     font-size: 32rpx;
     font-weight: 600;
 }
 
 .circle-desc {
     margin-top: 8rpx;
-    color: #8A8F8C;
+    color: #626B79;
     font-size: 24rpx;
     line-height: 1.4;
 }
@@ -99,11 +99,12 @@
 .circle-foot {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     margin-top: 16rpx;
 }
 
 .member-count {
-    color: #646A73;
+    color: #626B79;
     font-size: 22rpx;
 }
 
@@ -111,13 +112,14 @@
     margin-left: 16rpx;
     padding: 4rpx 12rpx;
     border-radius: 8rpx;
-    background: #FBEEE9;
-    color: #C0563F;
+    background: #FFF0F1;
+    color: #C9293E;
     font-size: 20rpx;
+    white-space: nowrap;
 }
 
 .arrow {
     margin-left: 12rpx;
-    color: #C4C9CE;
+    color: #C8CED8;
     font-size: 44rpx;
 }

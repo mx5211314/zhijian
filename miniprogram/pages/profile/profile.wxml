@@ -24,9 +24,10 @@
             bindtap="handleMenuTap"
         >
             <text class="menu-text">{{item.text}}</text>
-            <text class="menu-arrow">›</text>
+            <text class="menu-arrow" wx:if="{{item.path}}">›</text>
+            <text class="menu-status" wx:else>暂未接入</text>
         </view>
     </view>
 
-    <text class="footer-note">之间 · 熟人圈子里的共同记录</text>
+    <text class="footer-note">本地示例 · 资料与统计未连接服务器</text>
 </view>

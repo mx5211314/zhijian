@@ -162,8 +162,9 @@ function clearCondition(key: string) {
           type="search"
           autocomplete="off"
           maxlength="100"
-        aria-label="搜索有权限查看的记录"
-          placeholder="搜索标题、正文、日期或地点…"
+          aria-label="搜索有权限查看的记录"
+          aria-keyshortcuts="Control+k Meta+k"
+          placeholder="搜索记录"
       /></label>
       <button type="submit" class="button content-search-submit">搜索</button>
     </form>

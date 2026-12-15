@@ -92,6 +92,7 @@ async function setTab(
     </template>
   </PageHeader>
   <NotificationSettingsPanel v-if="settingsOpen" @close="showSettings(false)" />
+  <div class="inbox-layout">
   <div class="notification-center-tabs notification-category-cards" role="group" aria-label="通知分类">
     <button
       v-for="item in primaryTabs"
@@ -107,9 +108,10 @@ async function setTab(
       <span v-if="item.count" class="notification-category-count">{{ item.count > 99 ? '99+' : item.count }}</span>
     </button>
     <div class="notification-secondary-filter"><span class="notification-filter-hint"><Bell :size="15" aria-hidden="true" />活动、申请与其他提醒</span>
-    <FilterSelect :model-value="secondaryTab" label="其他提醒" :options="secondaryOptions" @update:model-value="setTab($event as Parameters<typeof setTab>[0])" />
+    <FilterSelect :model-value="secondaryTab" label="其他提醒" label-hidden :options="secondaryOptions" @update:model-value="setTab($event as Parameters<typeof setTab>[0])" />
     </div>
   </div>
+  <div class="inbox-content paper-panel">
   <NotificationCategoryRead :category="tab" />
   <NotificationGroupList
     v-if="selectedCategory && selectedCategory !== 'activities'"
@@ -133,5 +135,7 @@ async function setTab(
   <AnnouncementTimeline v-else-if="tab === 'announcements'" />
   <JoinRequestNotices v-else-if="tab === 'requests'" />
   <NotificationGroupList v-else @read="refreshCategories" />
+  </div>
+  </div>
   </section>
 </template>

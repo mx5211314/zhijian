@@ -121,8 +121,8 @@ test('四档宽度功能页标题一致，清单账本同级标题与间距一�
     await page.setViewportSize({ width, height: 900 })
     await ready(page, '/circles')
     const expected = await titleStyle(page.locator('h1.page-title'))
-    expect(expected.font).toContain('Noto Serif SC')
-    expect(expected.size).toBe(width === 1440 ? '40px' : '26px')
+    expect(expected.font).toContain('PingFang SC')
+    expect(expected.size).toBe(width === 1440 ? '30px' : '24px')
     for (const path of ['/relationships', '/drafts', '/memory-books', '/data-export', '/preservation', '/data-migration', '/mood-journals', '/trash', '/help', '/circles/' + circle.id + '/habits', '/circles/' + circle.id + '/memory-calls', '/circles/' + circle.id + '/memory-games']) {
       await ready(page, path)
       const heading = page.locator('h1').filter({ visible: true }).last()

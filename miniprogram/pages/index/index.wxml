@@ -1,8 +1,21 @@
 <view class="page">
     <view class="brand-bar">
-        <text class="brand-name">之间</text>
-        <text class="brand-tagline">熟人圈子里的共同记录</text>
+        <image class="brand-mark" src="/assets/brand-mark.png" mode="aspectFit" />
+        <view class="brand-copy">
+            <text class="brand-name">之间</text>
+            <text class="brand-tagline">熟人圈子里的共同记录</text>
+        </view>
     </view>
+
+    <view class="welcome-card">
+        <image class="welcome-image" src="/assets/lakeside.jpg" mode="aspectFill" />
+        <view class="welcome-copy">
+            <text class="welcome-title">把今天，留在你们之间</text>
+            <text class="welcome-desc">一件小事，也值得和朋友一起记住</text>
+        </view>
+        <button class="write-button" bindtap="goPublish">写一条记录</button>
+    </view>
+    <text class="demo-note">本地示例 · 内容与互动不会保存到服务器</text>
 
     <view class="loading-state" wx:if="{{loading}}">
         <view class="spinner"></view>

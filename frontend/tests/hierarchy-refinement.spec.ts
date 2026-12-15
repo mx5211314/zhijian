@@ -53,8 +53,8 @@ test('首页安全提醒与简洁模式保留一级标题和圈子中性文案�
     await ready(page, '/')
     await expect(page.locator('.account-security-notice')).toBeVisible()
     await expect(page.locator('main h1')).toHaveCount(1)
-    await expect(page.locator('main h1')).toHaveAccessibleName(/平常日子，\s*值得一页。/)
-    await expect(page.locator('#home-record-heading')).toHaveText('日子，一页页地过。')
+    await expect(page.locator('main h1')).toHaveAccessibleName(/^(夜深了|早上好|中午好|下午好|晚上好)，阿寻$/)
+    await expect(page.locator('#home-record-heading')).toHaveText('最近动态')
     await expect(page.locator('.post-card').first()).toBeVisible()
     await noOverflow(page)
     measurements.push({ width, firstPost: await page.locator('.post-card').first().boundingBox() })
@@ -98,14 +98,14 @@ test('空圈子收起公告和空卡，管理员仍可添加公告；首条记�
   await info.attach('圈子布局', { body: JSON.stringify(measurements), contentType: 'application/json' })
 })
 
-test('侧栏保留三个核心入口，发现由键盘展开且常用圈子优先', async ({ page }) => {
+test('侧栏提供六个主要入口，键盘可展开记录或进入发现', async ({ page }) => {
   await login(page)
   for (const width of widths) {
     await page.setViewportSize({ width, height: 900 })
     await ready(page, '/')
     await noOverflow(page)
     const mobile = page.getByRole('navigation', { name: '移动导航', exact: true })
-    if (width < 541) {
+    if (width < 768) {
       await expect(page.locator('.sidebar')).toBeHidden()
       await expect(mobile.locator(':scope > a, :scope > button')).toHaveCount(5)
       expect(await mobile.locator('.mobile-nav-label').allTextContents()).toEqual([
@@ -117,12 +117,12 @@ test('侧栏保留三个核心入口，发现由键盘展开且常用圈子优�
       continue
     }
     await expect(page.locator('.sidebar')).toBeVisible()
-    const compose = page.locator('.sidebar').getByRole('button', { name: '记一件小事', exact: true })
+    const compose = page.locator('.topbar').getByRole('button', { name: '记一件小事', exact: true })
     await expect(compose).toBeVisible()
     expect((await compose.boundingBox())!.width).toBeGreaterThanOrEqual(44)
     const navigation = page.getByRole('navigation', { name: '主导航', exact: true })
-    await expect(navigation.locator(':scope > .nav-link')).toHaveCount(3)
-    await expect(navigation.getByRole('link', { name: '去发现', exact: true })).toHaveCount(0)
+    await expect(navigation.locator(':scope > .nav-link')).toHaveCount(6)
+    await expect(navigation.getByRole('link', { name: '去发现', exact: true })).toBeVisible()
   }
   await page.setViewportSize({ width: 1440, height: 1000 })
   await ready(page, '/')
@@ -131,19 +131,16 @@ test('侧栏保留三个核心入口，发现由键盘展开且常用圈子优�
   const trigger = group.locator('summary')
   await trigger.focus()
   await page.keyboard.press('Enter')
+  await expect(group).not.toHaveAttribute('open')
+  await page.keyboard.press('Enter')
   await expect(group).toHaveAttribute('open', '')
-  const circleBox = (await page.locator('.sidebar-circles').boundingBox())!
-  expect(circleBox.y).toBeLessThan((await trigger.boundingBox())!.y)
+  await expect(page.locator('.sidebar-circles')).toBeVisible()
   await group.getByRole('link', { name: '我的收藏', exact: true }).click()
   await expect(page).toHaveURL(/[/]saved$/)
   await expect(group).toHaveAttribute('open', '')
   await expect(group.getByRole('link', { name: '我的收藏' })).toHaveAttribute('aria-current', 'page')
-  const discoveryGroup = navigation.locator('details').filter({ has: page.getByText('发现与帮助', { exact: true }) })
-  const discoveryTrigger = discoveryGroup.locator('summary')
-  await discoveryTrigger.focus()
+  await navigation.getByRole('link', { name: '去发现', exact: true }).focus()
   await page.keyboard.press('Enter')
-  await expect(discoveryGroup).toHaveAttribute('open', '')
-  await discoveryGroup.getByRole('link', { name: '去发现', exact: true }).click()
   await expect(page).toHaveURL(/[/]discover$/)
   await expect(page.getByRole('heading', { name: '去发现', exact: true })).toBeVisible()
 })
@@ -156,8 +153,16 @@ test('通知三项直接入口和全部八类下拉保持深链，四档无溢�
     await ready(page, '/notifications')
     const tabs = page.getByRole('group', { name: '通知分类', exact: true })
     await expect(tabs.locator(':scope > button')).toHaveCount(3)
-    const bounds = (await tabs.boundingBox())!
-    expect(bounds.height, JSON.stringify({ width, bounds, elements: await tabs.locator(':scope > *').evaluateAll(nodes => nodes.map(node => ({ text: node.textContent, width: node.getBoundingClientRect().width, height: node.getBoundingClientRect().height, font: getComputedStyle(node).fontSize, display: getComputedStyle(node).display }))) })).toBeLessThan(width < 768 ? 150 : 120)
+    // 安全提醒异步出现可能整体下推页面，两栏应在同一帧取坐标。
+    const { bounds, content } = await tabs.evaluate(node => ({
+      bounds: node.getBoundingClientRect().toJSON(),
+      content: node.parentElement!.querySelector('.inbox-content')!.getBoundingClientRect().toJSON(),
+    }))
+    if (width < 768) expect(bounds.height).toBeLessThan(150)
+    else {
+      expect(bounds.x + bounds.width).toBeLessThan(content.x)
+      expect(Math.abs(content.y - bounds.y)).toBeLessThan(2)
+    }
     measurements.push({ width, tabs: bounds })
     await noOverflow(page)
     if (width === 390) await page.screenshot({ path: info.outputPath('notifications-390.png') })

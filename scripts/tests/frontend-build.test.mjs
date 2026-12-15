@@ -13,5 +13,7 @@ test('所有业务挂载前检查 CSS，Logo 原生尺寸明确且退出页独�
  const app=await readFile(new URL('../../frontend/src/App.vue',import.meta.url),'utf8')
  assert.match(app,/SignedOutScreen v-else-if="!auth\.user \|\| auth\.contentHidden"/)
  const logo=await readFile(new URL('../../frontend/public/brand-mark.svg',import.meta.url),'utf8')
- assert.match(logo,/width="40" height="40"/)
+ assert.match(logo,/width="48" height="48" viewBox="0 0 48 48"/)
+ const component=await readFile(new URL('../../frontend/src/components/BrandMark.vue',import.meta.url),'utf8')
+ assert.match(component,/:width="size"/);assert.match(component,/:height="size"/)
 })

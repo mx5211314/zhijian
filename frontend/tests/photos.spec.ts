@@ -1,8 +1,8 @@
 import { selectOption } from './helpers/select-option'
-import { clickCircleManagement } from './helpers/circle-navigation'
+import { clickCircleManagement, clickCircleTool } from './helpers/circle-navigation'
 import { confirmPhotoReview } from './helpers/photo-review'
 import { approvePending } from './helpers/join-approval'
-import { expect, test, type APIRequestContext, type BrowserContext } from '@playwright/test'
+import { expect, test, type APIRequestContext, type BrowserContext, type Locator } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { resolve } from 'node:path'
 import type { CirclePhotoPage, PostDetail } from '../src/types'
@@ -25,7 +25,25 @@ async function login(context: BrowserContext, username: string) {
   expect(response.ok()).toBeTruthy()
 }
 
-test('两位朋友共同记录、补图、相册大图回看及退圈隔离', async ({ page, browser }, testInfo) => {
+async function expectPhotoUnavailable(viewer: Locator, postId: number, status: 200 | 404) {
+  const alert = viewer.getByRole('alert')
+  const retry = viewer.getByRole('button', { name: '重试加载照片', exact: true })
+  const message = '照片已不可用，或你没有访问权限。'
+  await expect(alert).toHaveText(message)
+  await expect(viewer.locator('figure img, figcaption')).toHaveCount(0)
+  await expect(retry).toBeEnabled()
+  const recheck = viewer.page().waitForResponse((response) =>
+    response.request().method() === 'GET' && new URL(response.url()).pathname === '/api/posts/' + postId,
+  )
+  await retry.press('Enter')
+  expect((await recheck).status()).toBe(status)
+  await expect(alert).toHaveText(message)
+  await expect(viewer.locator('figure img, figcaption')).toHaveCount(0)
+  await expect(retry).toBeEnabled()
+  await expect(viewer.locator('figure')).toBeFocused()
+}
+
+test('两位朋友共同记录、补图、相册大图回看及退圈隔离', async ({ page, browser, baseURL }, testInfo) => {
   const title = '两个人的照片 · ' + Date.now()
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
@@ -33,16 +51,16 @@ test('两位朋友共同记录、补图、相册大图回看及退圈隔离', as
   await page.getByRole('button', { name: '新建圈子', exact: true }).click()
   const creation = page.getByRole('dialog', { name: '建一个属于你们的圈子' })
   await creation.getByLabel('圈子名字').fill('照片与我们的故事')
-  await creation.getByLabel('这里会装下什么故事？').fill('同一件事，两个人各自记得的风景。')
+  await creation.getByLabel('一句介绍').fill('同一件事，两个人各自记得的风景。')
   await creation.getByRole('button', { name: '创建圈子', exact: true }).click()
   await expect(page).toHaveURL(/\/circles\/\d+$/)
   const circleId = Number(page.url().split('/').at(-1))
   await page.getByRole('group', { name: '圈子主要内容' }).getByRole('button', { name: '照片', exact: true }).click()
   await expect(page.getByRole('heading', { name: '相册里还没有照片', exact: true })).toBeVisible()
 
-  await page.getByRole('button', { name: '日常', exact: true }).click()
+  await clickCircleTool(page, '共同回忆')
   await page.getByRole('button', { name: '留下第一段回忆', exact: true }).click()
-  const composer = page.getByRole('dialog', { name: '记一件小事' })
+  const composer = page.getByRole('dialog', { name: '发起共同回忆' })
   await composer.getByLabel('给这件事起个名字').fill(title)
   await composer.getByLabel('从你的视角开始，朋友可以接着补充').fill('我记得出发时的海风。')
   await composer.getByRole('button', { name: '日期、地点与链接', exact: true }).click()
@@ -69,13 +87,15 @@ test('两位朋友共同记录、补图、相册大图回看及退圈隔离', as
   const token = link.split('/').at(-1)
 
   const friend = await browser.newContext({
-    baseURL: 'http://127.0.0.1:5174',
+    baseURL,
     timezoneId: 'America/Los_Angeles',
   })
   try {
     await login(friend, 'xiaolin')
     expect(
-      (await write(friend.request, 'post', '/api/invitations/' + token + '/accept')).ok(),
+      (await write(friend.request, 'post', '/api/invitations/' + token + '/accept', {
+        message: '一起补充照片',
+      })).ok(),
     ).toBeTruthy()
     await approvePending(page.request, friend.request, circleId)
     const friendPage = await friend.newPage()
@@ -83,8 +103,9 @@ test('两位朋友共同记录、补图、相册大图回看及退圈隔离', as
     await friendPage.goto('/circles/' + circleId)
     await friendPage.getByRole('button', { name: title, exact: true }).click()
     const detail = friendPage.getByRole('dialog', { name: '把回忆，一起写完整' })
-    await expect(detail.getByText('事情经过', { exact: true })).toBeVisible()
-    await expect(detail.getByRole('time')).toHaveText('2026年8月16日')
+    const story = detail.getByRole('region', { name: '正文', exact: true })
+    await expect(story).toContainText('我记得出发时的海风。')
+    await expect(story.getByRole('time')).toHaveText('2026年8月16日')
     await expect(detail.getByText(/那个有海风的下午/)).toBeVisible()
     await detail.getByLabel('你的补充', { exact: true }).fill('我记得回去时看见的山。')
     await detail
@@ -166,7 +187,9 @@ test('两位朋友共同记录、补图、相册大图回看及退圈隔离', as
     const me = await (await friend.request.get('/api/auth/me')).json()
     expect(
       (
-        await write(friend.request, 'delete', '/api/circles/' + circleId + '/members/' + me.id)
+        await write(friend.request, 'delete', '/api/circles/' + circleId + '/members/' + me.id, {
+          reason: '核对退圈后原记录和照片不再可见',
+        })
       ).ok(),
     ).toBeTruthy()
     for (const url of [
@@ -179,7 +202,7 @@ test('两位朋友共同记录、补图、相册大图回看及退圈隔离', as
     }
     // 已打开的相册仍保有旧引用时，也必须在打开大图前重新验证。
     await selected.click()
-    await expect(viewer.getByRole('alert')).toHaveText('照片已不可用，或你没有访问权限。')
+    await expectPhotoUnavailable(viewer, post.id, 404)
     await expect(viewer.getByRole('img')).toHaveCount(0)
     await expect(viewer.getByText('小林 上传', { exact: true })).toHaveCount(0)
     await viewer.press('Escape')
@@ -193,12 +216,11 @@ test('两位朋友共同记录、补图、相册大图回看及退圈隔离', as
 
 test('补充照片独立进入相册，删图后旧引用失效且失败可以重试', async ({ page }) => {
   await page.goto('/')
-  await page.locator('.quick-composer').getByRole('button', { name: '记一件小事', exact: true }).click()
-  const composer = page.getByRole('dialog', { name: '记一件小事' })
+  await page.getByRole('group', { name: '快捷发布' }).getByRole('button', { name: '写一段共同回忆' }).click()
+  const composer = page.getByRole('dialog', { name: '发起共同回忆' })
   const title = '只有补充带照片 · ' + Date.now()
-  await composer.getByRole('button', { name: '共同记录', exact: true }).click()
   // 相册用例明确发布到目标圈子，不依赖异步圈子摘要的加载时机。
-  await selectOption(composer.getByLabel('留在哪里'), '1')
+  await selectOption(composer.getByLabel('发到哪里'), '1')
   await composer.getByLabel('给这件事起个名字').fill(title)
   await composer
     .getByLabel('从你的视角开始，朋友可以接着补充')
@@ -247,7 +269,7 @@ test('补充照片独立进入相册，删图后旧引用失效且失败可以�
     ).ok(),
   ).toBeTruthy()
   await picture.click()
-  await expect(viewer.getByRole('alert')).toHaveText('照片已不可用，或你没有访问权限。')
+  await expectPhotoUnavailable(viewer, post.id, 200)
   await expect(viewer.getByRole('img')).toHaveCount(0)
   expect((await page.request.get('/api/media/' + addition.images[0]!.id)).status()).toBe(404)
   await viewer.press('Escape')
@@ -257,7 +279,7 @@ test('相册按照片分页，加载更多失败重试保留旧页且不重复',
   await page.goto('/circles')
   // 等路由登录初始化完成，避免 API 造数与 demo 登录轮换 Session 的时机重叠。
   await expect(
-    page.getByRole('heading', { name: '我们几个，自成一册。', exact: true }),
+    page.getByRole('heading', { name: '我的圈子', exact: true }),
   ).toBeVisible()
   const created = await write(page.request, 'post', '/api/circles', {
     name: '照片分页测试',
@@ -314,7 +336,8 @@ test('相册按照片分页，加载更多失败重试保留旧页且不重复',
     (route) => route.fulfill({ status: 503, json: { message: '下一页暂时无法加载' } }),
     { times: 3 },
   )
-  await page.getByRole('button', { name: '加载更多照片', exact: true }).click()
+  // 接近列表底部会自动读取下一页，滚动后再点击会与自动加载争用同一个按钮。
+  await page.getByRole('button', { name: '加载更多照片', exact: true }).scrollIntoViewIfNeeded()
   await expect(page.getByRole('alert')).toHaveText('下一页暂时无法加载')
   await expect(pictures).toHaveCount(24)
   await page.getByRole('button', { name: '重试加载更多', exact: true }).click()

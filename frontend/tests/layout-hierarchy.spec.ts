@@ -75,7 +75,7 @@ test('桌面保留一列阅读内容，侧栏最近浏览可打开，简洁首�
   )
   await page.reload()
   await expect(page.getByRole('heading', { name: '最近，大家过得怎么样？' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: '找到了哪些回忆？' })).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: '搜索结果' })).toHaveCount(0)
   const search = page.getByRole('searchbox', { name: '搜索有权限查看的记录', exact: true })
   await expect(search).toBeVisible()
   await expect(search).toHaveCount(1)
@@ -87,16 +87,16 @@ test('桌面保留一列阅读内容，侧栏最近浏览可打开，简洁首�
   await composer.getByRole('button', { name: '关闭', exact: true }).click()
   await search.fill('今天的一件小事')
   await search.press('Enter')
-  await expect(page.getByRole('heading', { name: '找到了哪些回忆？' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '搜索结果' })).toBeVisible()
   await expect(page.locator('[data-post-id]')).toHaveCount(1)
   await expect(page.locator('.quick-composer').getByRole('button', { name: '记一件小事' })).toHaveCount(0)
   await page.getByRole('button', { name: '全部清除', exact: true }).click()
   await expect(page.getByRole('heading', { name: '最近，大家过得怎么样？' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: '找到了哪些回忆？' })).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: '搜索结果' })).toHaveCount(0)
   await expect(page.locator('[data-post-id]')).toHaveCount(2)
 })
 
-test('首页首屏优先出现记录，单一搜索和发布入口，四种尺寸没有横向溢出', async ({
+test('首页首屏优先出现记录，单一搜索和两种快捷写作，四种尺寸没有横向溢出', async ({
   page,
 }, testInfo) => {
   await fresh(page)
@@ -111,9 +111,9 @@ test('首页首屏优先出现记录，单一搜索和发布入口，四种尺�
       const card = page.locator('[data-post-id]').first()
       await expect(card).toBeVisible()
       await expect(page.getByLabel('搜索有权限查看的记录')).toHaveCount(1)
-      await expect(page.getByRole('region', { name: '快捷发布' }).getByRole('button')).toHaveCount(
-        1,
-      )
+      const quick = page.getByRole('group', { name: '快捷发布' })
+      await expect(quick.getByRole('button', { name: '记一件小事', exact: true })).toBeVisible()
+      await expect(quick.getByRole('button', { name: '写一段共同回忆', exact: true })).toBeVisible()
       await expect(page.locator('.homepage-preferences')).not.toHaveAttribute('open')
       const result = await card.evaluate((element) => {
         const notice = document.querySelector('[aria-label="账号安全提醒"]')
@@ -174,7 +174,8 @@ test('筛选关闭后保留条件名称、计数和清除，空结果能恢复�
   await page.setViewportSize({ width: 320, height: 844 })
   await page.goto('/')
   const search = page.getByRole('region', { name: '记录搜索与筛选' })
-  const toggle = search.getByRole('button', { name: /^筛选/ })
+  const toggle = search.locator('.content-filter-toggle')
+  await expect(toggle).toHaveAccessibleName('筛选')
   await expect(toggle).toHaveAttribute('aria-expanded', 'false')
   await toggle.focus()
   await toggle.press('Enter')
@@ -235,7 +236,8 @@ test('圈子工具用键盘开合、选中标签在收起和刷新后可见，�
     summary = tools.locator('summary')
   await summary.focus()
   await summary.press('Enter')
-  for (const name of ['共同清单', '账本', '圈内投票', '小活动', '纪念日', '足迹地图', '文件资料'])
+  await expect(page.getByRole('group', { name: '圈子主要内容' }).getByRole('button', { name: '活动', exact: true })).toBeVisible()
+  for (const name of ['共同清单', '账本', '圈内投票', '纪念日', '足迹地图', '文件资料'])
     await expect(tools.getByRole('button', { name, exact: true })).toBeVisible()
   await expect(tools.getByRole('link', { name: '时间胶囊', exact: true })).toBeVisible()
   await expect(tools.getByRole('link', { name: '回忆征集', exact: true })).toHaveAttribute(
@@ -244,7 +246,10 @@ test('圈子工具用键盘开合、选中标签在收起和刷新后可见，�
   )
   await tools.getByRole('button', { name: '圈内投票', exact: true }).click()
   await expect(page).toHaveURL(/tab=polls/)
+  await expect(tools).not.toHaveAttribute('open')
   await summary.focus()
+  await summary.press('Space')
+  await expect(tools).toHaveAttribute('open', '')
   await summary.press('Space')
   await expect(tools).not.toHaveAttribute('open')
   await expect(summary).toContainText('圈内投票')
@@ -361,7 +366,7 @@ test('圈主和管理员菜单、待审数量、归档阅读与普通成员退�
     await expect(
       await page.request.patch('/api/circles/' + circle.id + '/members/' + admin.id + '/role', {
         headers: { [csrf.headerName]: csrf.token },
-        data: { role: 'ADMIN' },
+        data: { role: 'ADMIN', reason: '核对管理员和普通成员的菜单权限' },
       }),
     ).toBeOK()
     const rows = (await (await page.request.get('/api/posts?circleId=' + circle.id)).json()).items
@@ -379,7 +384,7 @@ test('圈主和管理员菜单、待审数量、归档阅读与普通成员退�
       ).toHaveCount(3)
     }
     for (const current of [page, adminPage]) {
-      const requests = current.getByRole('link', { name: /^入圈申请/ })
+      const requests = current.locator('.circle-heading-actions').getByRole('link', { name: /^入圈申请/ })
       await expect(requests).toHaveAttribute('href', '/circles/' + circle.id + '/requests')
       await expect(requests.locator('.join-count')).toHaveText('1')
       const menu = current.locator('.circle-manager-menu')
@@ -435,11 +440,16 @@ test('圈主和管理员菜单、待审数量、归档阅读与普通成员退�
     await memberPage.getByRole('button', { name: /3 位成员/ }).click()
     await members.getByRole('button', { name: '退出圈子', exact: true }).focus()
     await members.getByRole('button', { name: '退出圈子', exact: true }).press('Enter')
+    const reason = memberPage.getByRole('dialog', { name: '说明本次成员操作', exact: true })
+    const submitReason = reason.getByRole('button', { name: '确认操作', exact: true })
+    await expect(submitReason).toBeDisabled()
+    await reason.getByRole('textbox', { name: /操作原因/ }).fill('验证退出后不再显示圈内记录')
+    await submitReason.press('Enter')
     const confirmation = memberPage.getByRole('alertdialog', {
       name: '退出这个圈子？',
       exact: true,
     })
-    await expect(confirmation).toBeVisible()
+    await expect(confirmation).toContainText('验证退出后不再显示圈内记录')
     await confirmation.getByRole('button', { name: '退出圈子', exact: true }).click()
     await expect(memberPage).toHaveURL(/\/circles$/)
     expect((await member.context.request.get('/api/circles/' + circle.id)).status()).toBe(404)
@@ -464,9 +474,8 @@ test('站点导航保持唯一搜索与发布器，记录举报屏蔽可键盘�
         .getByRole('navigation', { name: '社交入口', exact: true })
         .getByRole('link', { name: label, exact: true }),
     ).toHaveAttribute('href', path!)
-  const discovery = page.locator('.sidebar-nav-group').filter({ has: page.getByText('发现与帮助', { exact: true }) })
-  await discovery.locator('summary').click()
-  await expect(discovery.getByRole('link', { name: '去发现', exact: true })).toBeVisible()
+  const navigation = page.getByRole('navigation', { name: '主导航', exact: true })
+  await expect(navigation.getByRole('link', { name: '去发现', exact: true })).toBeVisible()
   await page.locator('.quick-composer').getByRole('button', { name: '记一件小事', exact: true }).focus()
   await page.locator('.quick-composer').getByRole('button', { name: '记一件小事', exact: true }).press('Enter')
   const composer = page.getByRole('dialog', { name: '记一件小事', exact: true })

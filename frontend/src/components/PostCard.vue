@@ -196,7 +196,7 @@ async function blockAuthor() {
           <time
             :datetime="post.createdAt"
             :title="'发布时间：' + new Date(post.createdAt).toLocaleString('zh-CN')"
-            >发布于 {{ relativeDate(post.createdAt) }}</time
+            >{{ relativeDate(post.createdAt) }}</time
           >
         </div>
       </div>
@@ -208,7 +208,7 @@ async function blockAuthor() {
           @click="moreMenu.onClick"
         >
           <summary aria-label="记录更多操作">
-            <MoreHorizontal :size="17" aria-hidden="true" /><span class="sr-only">更多</span>
+            <MoreHorizontal :size="20" aria-hidden="true" /><span class="sr-only">更多</span>
           </summary>
           <div class="post-more-panel">
             <p class="post-more-context">
@@ -342,7 +342,7 @@ async function blockAuthor() {
         :disabled="busy || !post.canInteract"
         @click="toggle('react')"
       >
-        <Heart :size="16" aria-hidden="true" />喜欢<span v-if="post.reactionCount">{{
+        <Heart :size="17" :fill="post.reacted ? 'currentColor' : 'none'" aria-hidden="true" />喜欢<span v-if="post.reactionCount">{{
           post.reactionCount
         }}</span></button
       ><button

@@ -25,3 +25,11 @@ export function circleThemeStyle(theme?: string) {
     '--circle-line': selected.line,
   }
 }
+
+/** 导航与首页目录保持一致，置顶之间保留服务端排好的顺序。 */
+export function preferredCircles(circles: Circle[], favorites: Set<number>) {
+  return circles.filter((circle) => circle.status !== 'ARCHIVED').sort(
+    (a, b) => Number(!!b.pinned) - Number(!!a.pinned) ||
+      (a.pinned ? 0 : Number(favorites.has(b.id)) - Number(favorites.has(a.id))),
+  )
+}

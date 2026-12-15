@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import AppSelect from './AppSelect.vue'
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, useId, watch } from 'vue'
 import { isAxiosError } from 'axios'
 import { Expand, LoaderCircle, LockKeyhole, Search, X } from '@lucide/vue'
 import EmptyState from './EmptyState.vue'
@@ -18,6 +18,7 @@ import { useBrowsingMemory } from '../composables/use-browsing-memory'
 import type { CirclePhoto } from '../types'
 
 const props = defineProps<{ circleId: number }>()
+const photoStatus = useId()
 const space = useSpaceStore()
 const photos = ref<CirclePhoto[]>([])
 const cursor = ref<string>()
@@ -264,6 +265,7 @@ onBeforeUnmount(() => {
           type="button"
           class="album-photo paper-panel"
           :data-photo-id="photo.id"
+          :aria-describedby="photoStatus + '-' + photo.id"
           :aria-label="
             '查看相册第 ' +
             (index + 1) +
@@ -275,7 +277,17 @@ onBeforeUnmount(() => {
           @click="space.openPhotos(photos, photo.id)"
         >
           <span class="relative block aspect-square bg-[var(--theme-surface-soft)]">
-            <ResponsiveImage :src="photo.url" :width="photo.width" :height="photo.height" :priority="index === 0" alt="" class="size-full object-cover" fallback="photo" retry-on-parent />
+            <ResponsiveImage
+              :src="photo.url"
+              :width="photo.width"
+              :height="photo.height"
+              :priority="index === 0"
+              :status-id="photoStatus + '-' + photo.id"
+              alt=""
+              class="size-full object-cover"
+              fallback="photo"
+              retry-on-parent
+            />
             <span class="album-expand" aria-hidden="true"><Expand :size="13" /></span>
           </span>
           <span class="block p-2.5 min-w-0">
@@ -305,8 +317,8 @@ onBeforeUnmount(() => {
     >
       {{ retryMore ? '重试加载更多' : '重新加载相册' }}
     </button>
-    <div :aria-busy="loading" v-if="loading" class="loading" role="status">
-      <LoaderCircle :size="18" class="spinner" />正在翻看照片…
+    <div v-if="loading" class="loading" role="status" aria-label="正在翻看照片">
+      <LoaderCircle :size="18" class="spinner" aria-hidden="true" />正在翻看照片…
     </div>
     <EmptyState
       v-else-if="!error && !photos.length"

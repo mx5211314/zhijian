@@ -347,7 +347,6 @@ const saveState = useSaveState({
     </div>
   </section>
   <section v-if="auth.user" class="profile-home-card" :class="{ 'profile-custom-cover': auth.user.profileCoverUrl }">
-    <div class="journal-profile-kicker"><span>个人存档 / MY JOURNAL</span><span>每一页，都是我。</span></div>
     <div class="personal-profile-cover">
       <ResponsiveImage
         fallback="cover"
@@ -397,7 +396,7 @@ const saveState = useSaveState({
         ><RouterLink to="/circles"
           ><strong>{{ space.circles.length }}</strong
           >个圈子</RouterLink
-        ><span class="profile-private-label"><LockKeyhole :size="13" />只属于你的完整视角</span>
+        ><span class="profile-private-label"><LockKeyhole :size="13" />仅自己可见</span>
       </div>
     </div>
   </section>

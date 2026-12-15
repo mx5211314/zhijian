@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useAttrs, watch } from 'vue'
-import { ImageOff, RotateCw } from '@lucide/vue'
+import { Image as ImageIcon, ImageOff, RotateCw } from '@lucide/vue'
 import { imageSources, imageVariant } from '../lib/image-delivery'
 defineOptions({ inheritAttrs: false })
 const props = withDefaults(
@@ -14,6 +14,7 @@ const props = withDefaults(
     original?: boolean
     fallback?: 'photo' | 'cover' | 'quiet'
     retryOnParent?: boolean
+    statusId?: string
   }>(),
   { sizes: '(max-width: 639px) 50vw, (max-width: 1023px) 33vw, 320px', priority: false },
 )
@@ -115,6 +116,10 @@ onBeforeUnmount(() => parentControl?.removeEventListener('click', retryFromParen
     :class="{ 'image-quiet': fallback === 'quiet', 'image-cover': fallback === 'cover' }"
     :data-image-state="state"
   >
+    <!-- 由外层照片按钮引用，避免整页缩略图同时播报。 -->
+    <span v-if="statusId" :id="statusId" hidden>{{
+      state === 'loading' ? '照片加载中' : state === 'error' ? '照片暂时无法显示，按此重试' : ''
+    }}</span>
     <img
       :key="revision"
       ref="photo"
@@ -135,9 +140,9 @@ onBeforeUnmount(() => parentControl?.removeEventListener('click', retryFromParen
       @error="failed"
     />
     <span v-if="state === 'loading'" class="image-placeholder" aria-hidden="true"
-      ><span>照片加载中</span></span
+      ><ImageIcon v-if="fallback !== 'quiet'" :size="22" /></span
     >
-    <span v-else-if="state === 'error'" class="image-failure">
+    <span v-else-if="state === 'error'" class="image-failure" :aria-hidden="statusId && retryOnParent ? true : undefined">
       <span class="image-failure-copy" role="img" :aria-label="(alt || '图片') + '暂时无法显示'">
         <ImageOff :size="20" aria-hidden="true" /><span
           v-if="fallback !== 'quiet'"
@@ -218,7 +223,8 @@ onBeforeUnmount(() => parentControl?.removeEventListener('click', retryFromParen
   text-align: center;
 }
 .image-placeholder {
-  background: linear-gradient(120deg, var(--theme-surface-soft), var(--theme-surface-soft), var(--theme-surface-soft));
+  color: var(--theme-muted);
+  background: linear-gradient(125deg, var(--theme-surface-soft), var(--theme-page));
 }
 .image-failure-copy {
   display: flex;
@@ -246,9 +252,6 @@ onBeforeUnmount(() => parentControl?.removeEventListener('click', retryFromParen
 .image-retry:focus-visible {
   outline: 2px solid var(--theme-focus);
   outline-offset: 2px;
-}
-.image-quiet .image-placeholder > span {
-  display: none;
 }
 .image-quiet .image-failure {
   padding: 0;

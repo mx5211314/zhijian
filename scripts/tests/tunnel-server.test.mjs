@@ -1,13 +1,14 @@
 import { before, after, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { request } from "node:http";
+import { createServer, request } from "node:http";
 import { once } from "node:events";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { root } from "../release-common.mjs";
 
-let child, origin;
+let child, origin, backendFixture;
+const proxiedRequests = [];
 function withHost(host) {
   return new Promise((done, fail) => {
     const outgoing = request(
@@ -23,6 +24,29 @@ function withHost(host) {
   });
 }
 before(async () => {
+  // 仅检查转发行为，不依赖或启动本机真实网站和数据库。
+  backendFixture = createServer((incoming, response) => {
+    proxiedRequests.push({ path: incoming.url, cookie: incoming.headers.cookie });
+    response.setHeader("Content-Type", "application/json");
+    response.setHeader("Cache-Control", "no-store");
+    if (incoming.url === "/api/auth/config") {
+      response.end(JSON.stringify({ demo: false }));
+    } else if (incoming.url === "/api/auth/csrf") {
+      response.setHeader("Set-Cookie", "JSESSIONID=isolated-proxy-fixture; Path=/; HttpOnly");
+      response.end(JSON.stringify({ token: "isolated-csrf-fixture" }));
+    } else {
+      response.writeHead(401);
+      response.end(JSON.stringify({ message: "未登录" }));
+    }
+  });
+  await new Promise((done, fail) => {
+    const onError = (error) => fail(new Error("18082 被占用，未接触该服务", { cause: error }));
+    backendFixture.once("error", onError);
+    backendFixture.listen(18082, "127.0.0.1", () => {
+      backendFixture.off("error", onError);
+      done();
+    });
+  });
   child = spawn(
     process.execPath,
     [resolve(root, "frontend/start-tunnel-server.mjs")],
@@ -59,6 +83,10 @@ after(async () => {
     child.kill();
     await exited;
   }
+  if (backendFixture?.listening) await new Promise((done, fail) => {
+    backendFixture.close((error) => error ? fail(error) : done());
+    backendFixture.closeAllConnections();
+  });
 });
 
 test("域名入口只提供构建结果与 SPA 路由，保留安全响应头", async () => {
@@ -102,7 +130,7 @@ test("拒绝非本站 Host、源码、环境文件和越界路径", async () => 
   }
   assert.equal((await fetch(origin, { method: "POST" })).status, 405);
 });
-test("API 代理连接当前 18082，保留 Session 与鉴权响应", async () => {
+test("API 代理转发隔离 18082 桩的 Session 与鉴权响应", async () => {
   const config = await fetch(origin + "/api/auth/config");
   assert.equal(config.status, 200);
   assert.equal((await config.json()).demo, false);
@@ -115,6 +143,12 @@ test("API 代理连接当前 18082，保留 Session 与鉴权响应", async () =
       .some((value) => value.startsWith("JSESSIONID=")),
   );
   assert.ok((await csrf.json()).token);
+  const authenticated = await fetch(origin + "/api/posts", {
+    headers: { Cookie: "JSESSIONID=isolated-proxy-fixture" },
+  });
+  assert.equal(authenticated.status, 401);
+  assert.ok(proxiedRequests.some((item) => item.path === "/api/posts" &&
+    item.cookie === "JSESSIONID=isolated-proxy-fixture"));
   const head = await fetch(origin + "/login", { method: "HEAD" });
   assert.equal(head.status, 200);
   assert.equal(await head.text(), "");

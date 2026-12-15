@@ -149,9 +149,9 @@ test('320/390/430/640/720/1440px 响应式衔接：中间宽度底栏纵向居�
         await page.screenshot({ path: info.outputPath('home-640.png') })
       }
     } else {
-      // 桌面侧栏快捷「记一件小事」入口可直接打开发布弹窗
+      // 桌面顶栏快捷「记一件小事」入口可直接打开发布弹窗
       await ready(page, '/notifications')
-      await page.locator('.sidebar').getByRole('button', { name: '记一件小事', exact: true }).click()
+      await page.locator('.topbar').getByRole('button', { name: '记一件小事', exact: true }).click()
       await expect(page.getByRole('dialog', { name: '记一件小事', exact: true })).toBeVisible()
       await page.keyboard.press('Escape')
     }
@@ -233,8 +233,11 @@ test('手机端私信发起聊天可返回列表，卡片与圈子菜单自动�
   await expect(managerMenu).toHaveAttribute('open', '')
   await managerMenu.getByRole('button', { name: '邀请朋友', exact: true }).click()
   await expect(managerMenu).not.toHaveAttribute('open', '')
-  await expect(page.getByRole('dialog', { name: '好朋友，就差你了', exact: true })).toBeVisible()
+  const invite = page.getByRole('dialog', { name: '好朋友，就差你了', exact: true })
+  await expect(invite).toBeVisible()
+  await expect(invite.getByRole('button', { name: '关闭', exact: true })).toBeEnabled()
   await page.keyboard.press('Escape')
+  await expect(invite).not.toBeVisible()
 
   // 圈子工具菜单点击「共同清单」后自动收起并切页签
   const toolsMenu = page.locator('.circle-tools-menu')
@@ -263,12 +266,12 @@ test('第二轮用户视角体验优化：通知首屏内容、手机按需搜�
 }, info) => {
   await login(page)
 
-  // 1. 桌面端侧栏「记一件小事」改为柔和次主按钮（避免与页面深绿主按钮冲突）
+  // 1. 桌面端顶栏「记一件小事」始终展示主操作
   await page.setViewportSize({ width: 1440, height: 900 })
   await ready(page, '/')
-  const sidebarCompose = page.locator('.sidebar').getByRole('button', { name: '记一件小事', exact: true })
-  await expect(sidebarCompose).toBeVisible()
-  await expect(sidebarCompose).not.toHaveClass(/button-primary/)
+  const headerCompose = page.locator('.topbar').getByRole('button', { name: '记一件小事', exact: true })
+  await expect(headerCompose).toBeVisible()
+  await expect(headerCompose).toHaveClass(/button-primary/)
   await page.screenshot({ path: info.outputPath('home-1440-polish.png') })
 
   // 2. 手机端（390px）通知中心：无英文眉标、首屏直接看见公告内容、铃铛角标 >=12px 且不遮死铃铛图形
@@ -376,6 +379,8 @@ test('第二轮用户视角体验优化：通知首屏内容、手机按需搜�
   // 4. 手机端圈子主页：返回链接不压封面、记录页签在标题上方、近期活动去掉重复「北京时间」
   await page.setViewportSize({ width: 390, height: 844 })
   await ready(page, '/circles/' + circle.id)
+  await expect(page.locator('.circle-home-records > .circle-home-heading')).toBeVisible()
+  await expect(page.locator('.circle-home-attention')).toContainText('周六湖边散步')
   const circleChecks = await page.evaluate(() => {
     const back = document.querySelector('.circle-back-link')!.getBoundingClientRect()
     const cover = document.querySelector('.circle-cover')!.getBoundingClientRect()
@@ -434,7 +439,7 @@ test('第二轮用户视角体验优化：通知首屏内容、手机按需搜�
   await page.setViewportSize({ width: 390, height: 844 })
   await ready(page, '/drafts')
   await expect(page.getByText('STORIES IN THE MAKING', { exact: false })).toHaveCount(0)
-  await expect(page.locator('.draft-page-actions > .install-app-button')).toBeVisible()
+  await expect(page.locator('.page-header-actions').getByRole('button', { name: '添加到手机桌面' })).toBeVisible()
   await noOverflow(page)
   await page.screenshot({ path: info.outputPath('drafts-390.png') })
 
@@ -443,6 +448,7 @@ test('第二轮用户视角体验优化：通知首屏内容、手机按需搜�
   )
   await page.setViewportSize({ width: 320, height: 844 })
   await ready(page, '/drafts')
+  await expect(page.locator('.topbar .notification-trigger .notification-count')).toHaveText('99+')
   const badgeCheck320 = await page.evaluate(() => {
     const trigger = document.querySelector<HTMLElement>('.topbar .notification-trigger')!
     const svg = trigger.querySelector('svg')!.getBoundingClientRect()

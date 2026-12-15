@@ -67,8 +67,8 @@ onBeforeUnmount(() => {
         你有 {{ summary.unreadCount }} 条账号安全提醒
       </p>
       <a v-if="onSecurityPage" class="text-link" href="#security-events">定位到下方记录 ↓</a>
-      <RouterLink v-else class="text-link" to="/security#security-events"
-        >查看并确认是否为本人操作</RouterLink
+      <RouterLink v-else class="text-link" to="/security#security-events" aria-label="查看并确认是否为本人操作"
+        >查看<span class="long-notice-label">并确认是否为本人操作</span></RouterLink
       >
     </div>
     <button

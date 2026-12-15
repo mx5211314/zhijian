@@ -11,7 +11,7 @@
     flex-direction: column;
     justify-content: center;
     min-height: 500rpx;
-    color: #8A8F8C;
+    color: #626B79;
     font-size: 26rpx;
 }
 
@@ -19,19 +19,23 @@
     width: 44rpx;
     height: 44rpx;
     margin-bottom: 20rpx;
-    border: 6rpx solid #DCEAE6;
-    border-top-color: #2F6F6B;
+    border: 6rpx solid #E3E6EB;
+    border-top-color: #C9293E;
     border-radius: 50%;
 }
 
 .not-found-icon {
-    color: #2F6F6B;
+    color: #C9293E;
     font-size: 72rpx;
 }
 
 .back-button {
+    box-sizing: border-box;
+    min-height: 104rpx;
+    padding: 24rpx;
+    line-height: 1.5;
     margin-top: 24rpx;
-    background: #2F6F6B;
+    background: #C9293E;
     color: #FFFFFF;
     font-size: 26rpx;
 }
@@ -41,7 +45,7 @@
     flex-direction: column;
     padding: 36rpx;
     border-radius: 20rpx;
-    background: #2F6F6B;
+    background: #C9293E;
 }
 
 .hero-name {
@@ -90,7 +94,7 @@
 }
 
 .section-title {
-    color: #1F2329;
+    color: #202630;
     font-size: 30rpx;
     font-weight: 600;
 }
@@ -98,7 +102,7 @@
 .activity {
     margin-top: 16rpx;
     padding: 24rpx 28rpx;
-    border: 2rpx solid #EDEAE3;
+    border: 2rpx solid #E3E6EB;
     border-radius: 14rpx;
     background: #FFFFFF;
 }
@@ -107,40 +111,47 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
 }
 
 .activity-title {
-    color: #1F2329;
+    min-width: 0;
+    word-break: break-all;
+    color: #202630;
     font-size: 28rpx;
     font-weight: 500;
 }
 
 .activity-date {
-    color: #8A8F8C;
+    color: #626B79;
     font-size: 24rpx;
 }
 
 .activity-stat {
     display: block;
     margin-top: 10rpx;
-    color: #646A73;
+    color: #626B79;
     font-size: 22rpx;
 }
 
 .section-empty {
     margin-top: 16rpx;
     padding: 32rpx;
-    border: 2rpx dashed #E0DDD6;
+    border: 2rpx dashed #E3E6EB;
     border-radius: 14rpx;
-    color: #9AA0A6;
+    color: #626B79;
     font-size: 24rpx;
     text-align: center;
 }
 
 .publish-button {
+    box-sizing: border-box;
+    min-height: 104rpx;
+    padding: 24rpx;
+    line-height: 1.5;
     margin-top: 40rpx;
     border-radius: 12rpx;
-    background: #2F6F6B;
+    background: #C9293E;
     color: #FFFFFF;
     font-size: 28rpx;
 }
@@ -148,7 +159,7 @@
 .permission-note {
     display: block;
     margin-top: 16rpx;
-    color: #9AA0A6;
+    color: #626B79;
     font-size: 22rpx;
     text-align: center;
 }

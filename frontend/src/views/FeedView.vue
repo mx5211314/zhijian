@@ -34,7 +34,8 @@ import RecordSort from '../components/RecordSort.vue'
 import ContentTabs from '../components/ContentTabs.vue'
 import ToolDisclosure from '../components/ToolDisclosure.vue'
 import PageHeader from '../components/PageHeader.vue'
-import EditorialHome from '../components/EditorialHome.vue'
+import HomeWelcome from '../components/HomeWelcome.vue'
+import HomeSide from '../components/HomeSide.vue'
 import { restoredRecordSort, type RecordSort as RecordSortMode } from '../lib/record-sorting'
 const route = useRoute(),
   auth = useAuthStore(),
@@ -66,6 +67,7 @@ let activeFilter = ''
 let pendingChanges: Map<number, Post | null> | undefined
 const memories = computed(() => route.path === '/memories')
 const saved = computed(() => route.path === '/saved')
+const showWelcome = computed(() => route.path === '/' && !space.search && !accessibility.preferences.simpleHome)
 const filters = ref<ContentFilters>({})
 const recordSort = ref<RecordSortMode>('newest')
 const sortCursor = ref<string>()
@@ -293,6 +295,10 @@ function deleted(id: number) {
 </script>
 <template>
   <PullToRefresh :refresh="() => load()" :disabled="loading">
+  <div class="feed-workspace" :class="{ 'with-home-side': showWelcome }">
+  <HomeWelcome v-if="showWelcome" />
+  <HomeSide v-if="showWelcome" :posts="posts" />
+  <div class="feed-stream">
   <section
     v-if="route.path === '/' && !space.search && accessibility.preferences.simpleHome"
     class="home-easy-entry paper-panel"
@@ -329,9 +335,8 @@ function deleted(id: number) {
   </section>
   <PageHeader
     v-if="memories || saved || space.search"
-    :eyebrow="saved ? '个人收藏' : memories ? '共同回忆' : '有权限查看的记录'"
-    :title="saved ? '想再看一遍的小事' : memories ? '有些回忆，我们一起写' : '找到了哪些回忆？'"
-    :description="saved ? '收藏的不是内容，是当时让你停下来的一瞬间。' : memories ? '一件事，不止一个视角。把每个人记得的那一段，放在一起。' : '只搜索你有权限看到的记录，不会窥见其他人的圈子。'"
+    :title="saved ? '我的收藏' : memories ? '共同回忆' : '搜索结果'"
+    :description="saved ? '按收藏夹整理，随时回看。' : memories ? '和圈友一起，补上同一件事的不同视角。' : '搜索范围包括你的私密记录和有权查看的圈内记录。'"
   >
     <template #actions v-if="memories">
       <button class="button" @click="space.openComposer('MEMORY', 'self')">自己先记</button>
@@ -343,10 +348,6 @@ function deleted(id: number) {
       </RouterLink>
     </template>
   </PageHeader>
-  <EditorialHome
-    v-if="!memories && !saved && !space.search && !accessibility.preferences.simpleHome"
-    :posts="posts" :loading="loading"
-  />
   <BookmarkFolders
     v-if="saved"
     v-model="folder"
@@ -355,17 +356,7 @@ function deleted(id: number) {
     @changed="load()"
   />
   <section class="record-browser-tools" aria-label="记录浏览工具">
-  <div v-if="!memories && !saved && !space.search && !accessibility.preferences.simpleHome" class="journal-record-heading">
-    <h2 id="home-record-heading">日子，一页页地过。</h2><span>最近动态 / THE LATEST</span>
-  </div>
-  <ContentSearchFilters
-    :class="{ 'homepage-search': route.path === '/' && !space.search && !accessibility.preferences.simpleHome }"
-    :model-value="effectiveFilters"
-    v-model:keyword="space.search"
-    :memory-only="memories"
-    :scope="saved ? 'saved' : 'all'"
-    @update:model-value="setSearchFilters"
-  />
+  <h2 v-if="showWelcome" id="home-record-heading" class="sr-only">最近动态</h2>
   <h2 v-if="route.path === '/' && accessibility.preferences.simpleHome && !space.search" id="home-record-heading" class="home-easy-record-heading">
     我们留下的日常
   </h2>
@@ -381,6 +372,14 @@ function deleted(id: number) {
     }}</span>
     <RecordSort v-if="!saved && !participatingOnly" v-model="recordSort" />
   </div>
+  <ContentSearchFilters
+    :class="{ 'homepage-search': route.path === '/' && !space.search && !accessibility.preferences.simpleHome }"
+    :model-value="effectiveFilters"
+    v-model:keyword="space.search"
+    :memory-only="memories"
+    :scope="saved ? 'saved' : 'all'"
+    @update:model-value="setSearchFilters"
+  />
   <RecordSort
     v-if="route.path === '/' && accessibility.preferences.simpleHome && !memories && !saved && !space.search && !participatingOnly"
     v-model="recordSort"
@@ -390,7 +389,7 @@ function deleted(id: number) {
   <div
     id="home-record-list"
     :aria-busy="loading"
-    class="stable-record-list journal-records"
+    class="stable-record-list feed-records"
     :class="{
       'homepage-large': homepage.preferences.density === 'LARGE' && !memories && !saved,
       'feed-empty': !loading && !error && !filtered.length,
@@ -461,5 +460,7 @@ function deleted(id: number) {
   >
     <HomepagePersonalization class="homepage-preferences-content" />
   </ToolDisclosure>
+  </div>
+  </div>
   </PullToRefresh>
 </template>

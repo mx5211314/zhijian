@@ -2,7 +2,13 @@
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import {
+  Bell,
   Bookmark,
+  BookHeart,
+  Clock3,
+  ChevronRight,
+  Moon,
+  Sun,
   BookOpen,
   Check,
   CircleAlert,
@@ -14,7 +20,6 @@ import {
   Heart,
   LogOut,
   MessageCircle,
-  PenLine,
   Plus,
   Search,
   ShieldCheck,
@@ -26,7 +31,7 @@ import { router } from './router'
 import { useAuthStore } from './stores/auth'
 import { useSpaceStore } from './stores/space'
 import { useConfirmationStore } from './stores/confirmation'
-import { circleCoverUrl } from './lib/circle-appearance'
+import { circleCoverUrl, preferredCircles } from './lib/circle-appearance'
 import Avatar from './components/Avatar.vue'
 import BrandMark from './components/BrandMark.vue'
 import ResponsiveImage from './components/ResponsiveImage.vue'
@@ -119,7 +124,7 @@ watch(
     root.toggleAttribute('data-between-dark', darkMode)
     document
       .querySelector<HTMLMetaElement>('meta[name="theme-color"]')
-      ?.setAttribute('content', darkMode ? '#1b1c1a' : '#f7f5f0')
+      ?.setAttribute('content', darkMode ? '#14171d' : '#f5f6f8')
   },
   { immediate: true },
 )
@@ -129,15 +134,7 @@ watch(
     void homepage.refreshRecent()
   },
 )
-const sidebarCircles = computed(() =>
-  [...space.circles].sort(
-    (a, b) =>
-      Number(!!b.pinned) - Number(!!a.pinned) ||
-      (a.pinned && b.pinned
-        ? 0
-        : Number(homepage.favorites.has(b.id)) - Number(homepage.favorites.has(a.id))),
-  ),
-)
+const sidebarCircles = computed(() => preferredCircles(space.circles, homepage.favorites))
 let notificationRefresh: ReturnType<typeof setInterval> | undefined
 watch(
   [() => auth.user?.id, () => auth.contentHidden, () => businessActivityEnabled.value],
@@ -348,6 +345,9 @@ const navigation = computed(() => [
   { path: '/', label: '我们的日常', icon: House },
   { path: '/circles', label: '我的圈子', icon: Users },
   { path: '/memories', label: '共同回忆', icon: BookOpen },
+  { path: '/discover', label: '去发现', icon: Compass },
+  { path: '/notifications', label: '通知中心', icon: Bell },
+  { path: '/profile', label: '我的空间', icon: UserRound },
 ])
 const secondaryNavigation = computed(() => [
   {
@@ -355,6 +355,8 @@ const secondaryNavigation = computed(() => [
     items: [
       { path: '/drafts', label: '我的草稿', icon: FilePenLine },
       { path: '/saved', label: '我的收藏', icon: Bookmark },
+      { path: '/memories/timeline', label: '回忆时间轴', icon: Clock3 },
+      { path: '/memory-books', label: '回忆册', icon: BookHeart },
     ],
   },
   {
@@ -362,18 +364,38 @@ const secondaryNavigation = computed(() => [
     items: [
       { path: '/circle-todos', label: '圈子待办', icon: CheckCheck },
       { path: '/relationships', label: '关系档案', icon: Heart },
-    ],
-  },
-  {
-    label: '发现与帮助',
-    items: [
-      { path: '/discover', label: '去发现', icon: Compass },
       { path: '/help', label: '反馈与帮助', icon: MessageSquareText },
       ...(notice.canManage ? [{ path: '/admin', label: '站点管理', icon: ShieldCheck }] : []),
     ],
   },
 ])
-const active = (path: string) => (path === '/' ? route.path === '/' : route.path.startsWith(path))
+const active = (path: string) =>
+  route.path === path || (path !== '/' && route.path.startsWith(path + '/'))
+const primaryActive = (path: string) => path === '/memories' ? route.path === path : active(path)
+function toggleTheme() {
+  accessibility.preferences.darkMode = !accessibility.preferences.darkMode
+  if (!accessibility.persist()) space.message('主题已切换，此设备暂时无法保存偏好。', true)
+}
+function focusSearch(event: KeyboardEvent) {
+  if (
+    event.defaultPrevented || event.isComposing || event.altKey || event.shiftKey ||
+    !(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'k' || simple.value ||
+    !auth.user || auth.contentHidden || accountRestricted.value || document.querySelector('dialog[open]') ||
+    (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable]'))
+  ) return
+  // 复用现有输入框，保留搜索范围、搜索历史和组合输入处理。
+  const input = mainContent.value?.querySelector<HTMLInputElement>('.content-search-input input')
+    ?? topbarSearchInput.value
+  if (!input) return
+  event.preventDefault()
+  if (input === topbarSearchInput.value) mobileSearchOpen.value = true
+  void nextTick(() => {
+    input.focus({ preventScroll: true })
+    if (input !== topbarSearchInput.value) input.scrollIntoView({ block: 'center' })
+  })
+}
+window.addEventListener('keydown', focusSearch)
+onBeforeUnmount(() => window.removeEventListener('keydown', focusSearch))
 const personalSection = computed(
   () =>
     !circleSection.value &&
@@ -403,6 +425,7 @@ const circleSection = computed(
 )
 const memorySection = computed(
   () =>
+    route.path === '/memory-books' ||
     route.path.startsWith('/draft-collaborations') ||
     (route.path === '/capsules' && typeof route.query.circle !== 'string'),
 )
@@ -495,31 +518,20 @@ watch(
   <SignedOutScreen v-else-if="!auth.user || auth.contentHidden" />
   <div v-else class="app-shell" :data-page="route.path.split('/')[1] || 'home'">
     <aside class="sidebar">
-      <RouterLink to="/" class="brand"
+      <RouterLink to="/" class="brand" aria-label="之间首页"
         ><BrandMark />
         <div class="brand-text">
           <span class="brand-name">之间</span><span class="brand-caption">BETWEEN US</span>
         </div></RouterLink
       >
-      <button
-        type="button"
-        class="button sidebar-compose"
-        aria-label="记一件小事"
-        title="记一件小事"
-        @click="space.openComposer()"
-      >
-        <PenLine :size="15" aria-hidden="true" /><span class="nav-label sidebar-compose-label"
-          >记一件小事</span
-        >
-      </button>
       <nav aria-label="主导航">
         <RouterLink
           v-for="item in navigation"
           :key="item.path"
           :to="item.path"
           class="nav-link"
-          :class="{ active: active(item.path) }"
-          :aria-current="active(item.path) ? 'page' : undefined"
+          :class="{ active: primaryActive(item.path) }"
+          :aria-current="primaryActive(item.path) ? 'page' : undefined"
           :aria-label="item.label"
           :title="item.label"
           ><component :is="item.icon" :size="19" aria-hidden="true" /><span class="nav-label">{{
@@ -533,6 +545,26 @@ watch(
             >{{ notificationUnread.total > 99 ? '99+' : notificationUnread.total }}</span
           ></RouterLink
         >
+        <details
+          v-for="group in secondaryNavigation"
+          :key="group.label"
+          class="sidebar-nav-group"
+          :open="group.label === '我的记录' || group.items.some((item) => active(item.path))"
+        >
+          <summary>{{ group.label }}</summary>
+          <RouterLink
+            v-for="item in group.items"
+            :key="item.path"
+            :to="item.path"
+            class="nav-link"
+            :class="{ active: active(item.path) }"
+            :aria-current="active(item.path) ? 'page' : undefined"
+          >
+            <component :is="item.icon" :size="18" aria-hidden="true" /><span class="nav-label">{{
+              item.label
+            }}</span>
+          </RouterLink>
+        </details>
         <div class="sidebar-label">
           <span>常用圈子</span
           ><button
@@ -554,7 +586,7 @@ watch(
               :src="circleCoverUrl(circle)"
               sizes="28px"
               alt=""
-              fallback="cover"
+              fallback="quiet"
               class="sidebar-circle-cover"
             /><span class="truncate">{{ circle.name }}</span></RouterLink
           >
@@ -563,26 +595,6 @@ watch(
           ><span class="size-6 rounded-md bg-[var(--theme-surface-soft)] grid place-items-center text-[11px]">归</span
           ><span class="text-[11px]">已归档 · {{ space.archivedCircles.length }}</span></RouterLink
         >
-        <details
-          v-for="group in secondaryNavigation"
-          :key="group.label"
-          class="sidebar-nav-group"
-          :open="group.items.some((item) => active(item.path))"
-        >
-          <summary>{{ group.label }}</summary>
-          <RouterLink
-            v-for="item in group.items"
-            :key="item.path"
-            :to="item.path"
-            class="nav-link"
-            :class="{ active: active(item.path) }"
-            :aria-current="active(item.path) ? 'page' : undefined"
-          >
-            <component :is="item.icon" :size="18" aria-hidden="true" /><span class="nav-label">{{
-              item.label
-            }}</span>
-          </RouterLink>
-        </details>
         <details v-if="homepage.recent.length" class="sidebar-nav-group sidebar-recent">
           <summary>最近浏览</summary>
           <p class="sidebar-recent-note">仅自己可见</p>
@@ -602,7 +614,7 @@ watch(
         <RouterLink to="/profile"><Avatar :user="auth.user" :size="35" /></RouterLink
         ><RouterLink to="/profile" class="account-name flex-1 min-w-0"
           ><div class="text-[12px] text-[var(--theme-ink)] truncate">{{ auth.user.displayName }}</div>
-          <div class="text-[11px] text-[var(--theme-ink)] mt-0.5">去我的小空间</div></RouterLink
+          <div class="text-[11px] text-[var(--theme-ink)] mt-0.5">查看个人资料</div></RouterLink
         ><button
           type="button"
           class="sidebar-logout"
@@ -617,10 +629,11 @@ watch(
     <div class="workspace">
       <header class="topbar">
         <div class="topbar-location min-w-0">
-          <RouterLink to="/" class="journal-mobile-brand" aria-label="之间首页">
+          <RouterLink to="/" class="mobile-brand" aria-label="之间首页">
             <BrandMark :size="28" /><span>之间</span>
           </RouterLink>
-          <span class="topbar-edition">朋友的生活存档</span>
+          <RouterLink to="/" class="topbar-edition">之间</RouterLink>
+          <ChevronRight class="topbar-separator" :size="15" aria-hidden="true" />
           <div class="topbar-title">{{ sectionTitle }}</div>
         </div>
         <div class="topbar-actions flex items-center gap-4 max-sm:gap-2">
@@ -651,15 +664,25 @@ watch(
               @compositionstart="searchCompositionStart"
               @compositionend="searchCompositionEnd"
               autocomplete="off"
+              aria-keyshortcuts="Control+k Meta+k"
               aria-label="搜索有权限查看的记录"
-              placeholder="找找我们的回忆…"
+              placeholder="搜索记录、日期或地点"
               maxlength="100"
             /><button v-if="searchValue" type="button" aria-label="清除搜索" @click="clearSearch">
               <X :size="13" /></button
-            ><span v-else class="text-[11px] border border-[var(--theme-line)] rounded px-1 max-sm:hidden"
-              >↵</span
-            >
+            ><kbd v-else aria-hidden="true">Ctrl K</kbd>
           </form>
+          <button
+            type="button"
+            class="icon-button theme-switch"
+            aria-label="深色模式"
+            :aria-pressed="accessibility.preferences.darkMode"
+            :title="accessibility.preferences.darkMode ? '切换至浅色模式' : '切换至深色模式'"
+            @click="toggleTheme"
+          >
+            <Sun v-if="accessibility.preferences.darkMode" :size="19" aria-hidden="true" />
+            <Moon v-else :size="19" aria-hidden="true" />
+          </button>
           <nav class="social-header-links" aria-label="社交入口">
             <RouterLink to="/messages" class="icon-button" aria-label="打开私信"
               ><MessageCircle :size="19" aria-hidden="true" /><span>私信</span></RouterLink
@@ -667,6 +690,9 @@ watch(
           </nav>
           <NotificationPreview />
           <AppUtilities />
+          <button type="button" class="button button-primary header-create" @click="space.openComposer()">
+            <Plus :size="18" aria-hidden="true" /><span>记一件小事</span>
+          </button>
           <RouterLink
             v-if="auth.user"
             to="/profile"

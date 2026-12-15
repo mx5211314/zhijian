@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { ArrowRight, LoaderCircle, LockKeyhole } from '@lucide/vue'
+import { ArrowRight, Fingerprint, LoaderCircle, LockKeyhole } from '@lucide/vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { errorMessage, refreshCsrf } from '../lib/api'
@@ -65,8 +65,8 @@ async function login(demo = false) {
 </script>
 <template>
   <AuthLayout
-    ><h1>好久不见，欢迎回来。</h1>
-    <p class="text-[12px] text-[var(--theme-ink)] mt-3 mb-8">朋友们留下的小事，在这里等你。</p>
+    ><h1>欢迎回来</h1>
+    <p class="text-[12px] text-[var(--theme-ink)] mt-3 mb-8">登录之间，看看朋友们的近况。</p>
     <p
       v-if="route.query.changed === '1'"
       role="status"
@@ -165,7 +165,7 @@ async function login(demo = false) {
       :disabled="busy || !supported"
       @click="completeLogin('passkey')"
     >
-      使用 Passkey / 生物识别登录
+      <Fingerprint :size="18" aria-hidden="true" />使用 Passkey / 生物识别登录
     </button>
     <p v-if="!supported" class="field-hint mt-2">
       当前浏览器或地址不支持 Passkey，可继续使用账号密码。
@@ -183,14 +183,14 @@ async function login(demo = false) {
         auth.config.registrationMode === 'INVITE_ONLY' ? '通过朋友邀请注册' : '注册账号'
       }}</RouterLink>
     </p>
-    <div class="flex gap-2 items-start mt-8 text-[11px] text-[var(--theme-ink)]">
+    <div class="auth-privacy">
       <LockKeyhole :size="13" class="shrink-0 mt-0.5" />
       <p>
         {{
           auth.config.registrationMode === 'INVITE_ONLY'
             ? '当前通过朋友邀请注册。'
-            : '没有账号？先注册一个自己的空间。'
-        }}<br />圈子的故事仍只对圈内朋友可见。
+            : ''
+        }}圈内记录仅对圈内成员可见。
       </p>
     </div></AuthLayout
   >

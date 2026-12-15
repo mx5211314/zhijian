@@ -37,6 +37,6 @@
         </view>
 
         <button class="publish-button" bindtap="goPublish">写一条记录</button>
-        <text class="permission-note">仅当前圈友可见，内容不会对外公开</text>
+        <text class="permission-note">将预选当前圈子；本地演示不上传、不保存到服务器</text>
     </view>
 </view>

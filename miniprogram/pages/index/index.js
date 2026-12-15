@@ -1,4 +1,5 @@
 const { getPosts } = require('../../utils/mock-data');
+const { openPublish } = require('../../utils/publish-navigation');
 
 Page({
     data: {
@@ -37,5 +38,9 @@ Page({
     openCircle(event) {
         const id = event.currentTarget.dataset.circleid;
         wx.navigateTo({ url: '/pages/circle-detail/circle-detail?id=' + id });
+    },
+
+    goPublish() {
+        openPublish();
     },
 });

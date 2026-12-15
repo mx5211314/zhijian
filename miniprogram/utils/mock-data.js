@@ -143,7 +143,7 @@ function getPosts() {
 }
 
 function getCircleDetail(id) {
-    return circleDetail[id] || null;
+    return Object.prototype.hasOwnProperty.call(circleDetail, id) ? circleDetail[id] : null;
 }
 
 module.exports = {

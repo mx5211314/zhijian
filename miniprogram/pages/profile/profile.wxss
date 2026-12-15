@@ -9,7 +9,7 @@
     align-items: center;
     padding: 36rpx;
     border-radius: 20rpx;
-    background: #2F6F6B;
+    background: #C9293E;
 }
 
 .avatar {
@@ -28,6 +28,7 @@
 
 .profile-info {
     display: flex;
+    min-width: 0;
     margin-left: 24rpx;
     flex-direction: column;
 }
@@ -48,7 +49,7 @@
     display: flex;
     margin-top: 24rpx;
     padding: 28rpx 0;
-    border: 2rpx solid #EDEAE3;
+    border: 2rpx solid #E3E6EB;
     border-radius: 16rpx;
     background: #FFFFFF;
 }
@@ -61,20 +62,20 @@
 }
 
 .stat-value {
-    color: #2F6F6B;
+    color: #C9293E;
     font-size: 36rpx;
     font-weight: 600;
 }
 
 .stat-label {
     margin-top: 6rpx;
-    color: #8A8F8C;
+    color: #626B79;
     font-size: 22rpx;
 }
 
 .menu-group {
     margin-top: 24rpx;
-    border: 2rpx solid #EDEAE3;
+    border: 2rpx solid #E3E6EB;
     border-radius: 16rpx;
     background: #FFFFFF;
     overflow: hidden;
@@ -82,9 +83,11 @@
 
 .menu-item {
     display: flex;
+    box-sizing: border-box;
+    min-height: 104rpx;
     align-items: center;
     padding: 28rpx 32rpx;
-    border-bottom: 2rpx solid #F2F0EB;
+    border-bottom: 2rpx solid #E3E6EB;
 }
 
 .menu-item:last-child {
@@ -93,19 +96,27 @@
 
 .menu-text {
     flex: 1;
-    color: #1F2329;
+    min-width: 0;
+    color: #202630;
     font-size: 28rpx;
 }
 
 .menu-arrow {
-    color: #C4C9CE;
+    color: #C8CED8;
     font-size: 36rpx;
+}
+
+.menu-status {
+    margin-left: 20rpx;
+    color: #626B79;
+    font-size: 24rpx;
+    flex-shrink: 0;
 }
 
 .footer-note {
     display: block;
     margin-top: 48rpx;
-    color: #B0B4B8;
+    color: #626B79;
     font-size: 22rpx;
     text-align: center;
 }

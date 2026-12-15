@@ -1,7 +1,8 @@
 <view class="page">
+    <view class="demo-note">本地演示 · 数据不上传、不保存到服务器</view>
     <view class="result-card" wx:if="{{result}}">
         <text class="result-icon">✓</text>
-        <text class="result-title">记录已提交</text>
+        <text class="result-title">本地演示已完成</text>
         <text class="result-circle">圈子：{{result.circleName}}</text>
         <text class="result-title-text">{{result.title}}</text>
         <text class="result-date">发生日期：{{result.occurredAt}}</text>
@@ -17,9 +18,10 @@
 
         <view class="field">
             <text class="field-label">选择圈子</text>
-            <picker mode="selector" range="{{circleNames}}" value="{{circleIndex}}" bindchange="onCircleChange">
-                <view class="picker-value">{{circleNames[circleIndex]}}</view>
+            <picker mode="selector" range="{{circleNames}}" value="{{pickerIndex}}" disabled="{{submitting || circles.length === 0}}" bindchange="onCircleChange">
+                <view class="picker-value {{circleIndex < 0 ? 'picker-placeholder' : ''}}">{{circleNames[pickerIndex]}}</view>
             </picker>
+            <text class="field-hint" wx:if="{{circles.length === 0}}">暂无可选择的圈子，不能提交演示记录</text>
         </view>
 
         <view class="field">
@@ -29,6 +31,7 @@
                 value="{{title}}"
                 placeholder="给这条记录起个标题"
                 maxlength="60"
+                disabled="{{submitting}}"
                 bindinput="onTitleInput"
             />
         </view>
@@ -40,6 +43,7 @@
                 value="{{body}}"
                 placeholder="写下发生的事、当时的心情…"
                 maxlength="2000"
+                disabled="{{submitting}}"
                 bindinput="onBodyInput"
             />
         </view>
@@ -47,7 +51,7 @@
         <view class="field-row">
             <view class="field half">
                 <text class="field-label">发生日期</text>
-                <picker mode="date" value="{{occurredAt}}" bindchange="onDateChange">
+                <picker mode="date" value="{{occurredAt}}" disabled="{{submitting}}" bindchange="onDateChange">
                     <view class="picker-value">{{occurredAt || '选择日期'}}</view>
                 </picker>
             </view>
@@ -58,15 +62,21 @@
                     value="{{location}}"
                     placeholder="选填"
                     maxlength="40"
+                    disabled="{{submitting}}"
                     bindinput="onLocationInput"
                 />
             </view>
         </view>
 
+        <view class="scope-notice" wx:if="{{notice}}">{{notice}}</view>
         <view class="error" wx:if="{{error}}">{{error}}</view>
+        <view class="target-summary">
+            <text class="target-label">演示目标</text>
+            <text class="target-name">{{selectedCircleName || '尚未选择圈子，请先手动选择'}}</text>
+        </view>
 
-        <button class="primary-button" loading="{{submitting}}" disabled="{{submitting}}" bindtap="submit">
-            {{submitting ? '提交中…' : '提交记录'}}
+        <button class="primary-button" loading="{{submitting}}" disabled="{{submitting || circles.length === 0}}" bindtap="submit">
+            {{submitting ? '演示处理中…' : '提交演示记录'}}
         </button>
         <text class="privacy-note">仅圈子成员可见，不会对外公开</text>
     </view>

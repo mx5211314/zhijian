@@ -8,14 +8,14 @@
   ],
   "window": {
     "navigationBarTitleText": "之间",
-    "navigationBarBackgroundColor": "#2F6F6B",
+    "navigationBarBackgroundColor": "#C9293E",
     "navigationBarTextStyle": "white",
-    "backgroundColor": "#F7F5F0",
+    "backgroundColor": "#F5F6F8",
     "backgroundTextStyle": "dark"
   },
   "tabBar": {
-    "color": "#8A8F8C",
-    "selectedColor": "#2F6F6B",
+    "color": "#626B79",
+    "selectedColor": "#C9293E",
     "backgroundColor": "#FFFFFF",
     "borderStyle": "black",
     "list": [

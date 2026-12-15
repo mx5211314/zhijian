@@ -20,6 +20,7 @@ const imageReady = ref(false)
 const unavailable = ref(false)
 const circlePhoto = ref(false)
 const peopleBusy = ref(false)
+const figure = ref<HTMLElement>()
 const retryKey = ref(0)
 const preloader = new NeighborImagePreloader()
 const displayUrl = ref('')
@@ -131,6 +132,11 @@ function imageFailed() {
   imageReady.value = false
   unavailable.value = true
 }
+function retry() {
+  // 重试按钮会被卸载，将焦点留在弹窗内，方便继续 Tab 或 Escape。
+  figure.value?.focus({ preventScroll: true })
+  retryKey.value++
+}
 async function backToStory() {
   if (peopleBusy.value) return
   const postId = photo.value?.postId
@@ -158,6 +164,8 @@ async function backToStory() {
     @keydown.right="arrow($event, 1)"
   >
     <figure
+      ref="figure"
+      tabindex="-1"
       class="m-0 min-w-0"
       @touchstart.passive="photoGesture.touchstart"
       @touchmove="photoGesture.touchmove"
@@ -174,22 +182,24 @@ async function backToStory() {
         @busy="peopleBusy = $event"
       />
       <div v-else class="photo-viewer-stage" :aria-busy="!unavailable && (loading || !imageReady)">
-        <div v-if="unavailable" class="photo-viewer-feedback" role="alert">
-          <ImageOff :size="22" />照片已不可用，或你没有访问权限。
-          <button type="button" class="button" @click="retryKey++">重试加载照片</button>
+        <div v-if="unavailable" class="photo-viewer-feedback">
+          <ImageOff :size="22" aria-hidden="true" />
+          <span role="alert">照片已不可用，或你没有访问权限。</span>
+          <button type="button" class="button min-h-11" @click="retry">重试加载照片</button>
         </div>
         <div
-          :aria-busy="loading"
           v-else-if="loading || !imageReady"
           class="photo-viewer-feedback"
           role="status"
+          aria-label="正在打开照片"
         >
-          <LoaderCircle :size="20" class="spinner" />正在打开照片…
+          <LoaderCircle :size="20" class="spinner" aria-hidden="true" />正在打开照片…
         </div>
         <img
           v-if="photo"
           :key="photo.id"
           :src="displayUrl"
+          :aria-hidden="!imageReady || undefined"
           loading="eager"
           fetchpriority="high"
           decoding="async"

@@ -17,13 +17,13 @@ async function noOverflow(page: Page) {
 }
 
 test('手机圈子卡片紧凑，三枚头像与人数不挤压，没有拉长白底', async ({ page }, testInfo) => {
-  await page.route('**/api/circles', async (route) => {
+  await page.route('**/api/circles/page*', async (route) => {
     const response = await route.fetch()
     const circles = await response.json()
-    const template = circles[0]
+    const template = circles.items[0]
     expect(template).toBeTruthy()
     await route.fulfill({
-      json: [
+      json: { ...circles, items: [
         {
           ...template,
           id: 9981,
@@ -46,7 +46,7 @@ test('手机圈子卡片紧凑，三枚头像与人数不挤压，没有拉长�
             displayName: '朋友' + id,
           })),
         },
-      ],
+      ] },
     })
   })
   await page.setViewportSize({ width: 390, height: 844 })
@@ -88,7 +88,7 @@ test('手机导航有明确选中态，回忆与账号子页也高亮，铃铛�
   const nav = page.getByRole('navigation', { name: '移动导航' })
   const circles = nav.getByRole('link', { name: '圈子', exact: true })
   await expect(circles).toHaveAttribute('aria-current', 'page')
-  expect(await circles.evaluate((element) => getComputedStyle(element).backgroundColor)).not.toBe(
+  expect(await circles.locator('.mobile-nav-icon').evaluate((element) => getComputedStyle(element).backgroundColor)).not.toBe(
     'rgba(0, 0, 0, 0)',
   )
   await nav.getByRole('link', { name: '回忆', exact: true }).click()
@@ -210,17 +210,20 @@ test('快速切换个人筛选，迟到的旧请求不会替换当前结果', as
         json: { items: [{ ...original, id: 99887, kind: 'MEMORY', title: '当前筛选的回忆' }] },
       })
   })
+  // 在切换前监听旧请求，浏览器允许在第二次切换时取消第一次请求。
+  const photosRequest = page.waitForRequest(request => {
+    const url = new URL(request.url())
+    return url.pathname === '/api/posts' && url.searchParams.get('photosOnly') === 'true'
+  })
   await page.getByRole('button', { name: '照片', exact: true }).click()
+  const stale = await photosRequest
   await expect(list).toHaveAttribute('aria-busy', 'true')
   await page.getByRole('button', { name: '共同回忆', exact: true }).click()
   await expect(list).toContainText('当前筛选的回忆')
-  const finished = page.waitForResponse(
-    (response) =>
-      new URL(response.url()).pathname === '/api/posts' &&
-      new URL(response.url()).searchParams.get('photosOnly') === 'true',
-  )
   release()
-  await finished
+  const staleResponse = await stale.response()
+  if (staleResponse) await staleResponse.finished()
+  else expect(stale.failure()?.errorText).toMatch(/ABORTED|CANCELLED/i)
   await expect(list).toContainText('当前筛选的回忆')
   await expect(list.locator('[data-post-id="99887"]')).toHaveCount(1)
 })
@@ -243,7 +246,8 @@ test('日常筛选延迟时保持筛选栏位置，空结果保留一屏阅读�
   const before = (await photos.boundingBox())!.y
   await photos.click()
   await expect(list).toHaveAttribute('aria-busy', 'true')
-  await expect(list.getByRole('status', { name: '正在读取记录' })).toBeVisible()
+  await expect(list.getByRole('status').filter({ hasText: '正在更新记录' })).toBeVisible()
+  await expect(list.locator('[data-post-id]').first()).toBeVisible()
   expect(Math.abs((await photos.boundingBox())!.y - before)).toBeLessThan(2)
   release()
   await expect(list).toHaveAttribute('aria-busy', 'false')

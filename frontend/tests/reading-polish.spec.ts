@@ -199,6 +199,46 @@ for (const width of [320, 390, 430, 1440]) {
   })
 }
 
+test('相册在加载和失败时保留照片名称，键盘可重试并打开大图', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 780 })
+  await ready(page, '/circles/' + circleId)
+  let releaseThumb!: () => void
+  const thumbGate = new Promise<void>((resolve) => { releaseThumb = resolve })
+  const path = '**/api/media/' + mediaId + '*'
+  await page.route(path, async (route) => {
+    await thumbGate
+    await route.fulfill({ status: 503, body: '' })
+  })
+  await page.getByRole('group', { name: '圈子主要内容' }).getByRole('button', { name: '照片', exact: true }).click()
+  const button = page.getByRole('button', { name: '查看相册第 1 张：阿寻上传，把海边的颜色留住', exact: true })
+  await button.focus()
+  await expect(button).toHaveAccessibleDescription('照片加载中')
+  releaseThumb()
+  await expect(button).toHaveAccessibleDescription('照片暂时无法显示，按此重试')
+  await expect(button).toBeFocused()
+  await page.unroute(path)
+  await page.keyboard.press('Enter')
+  await expect(button.locator('.responsive-image')).toHaveAttribute('data-image-state', 'ready')
+  await expect(button).toHaveAccessibleDescription('')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+
+  let releaseOriginal!: () => void
+  const originalGate = new Promise<void>((resolve) => { releaseOriginal = resolve })
+  await page.route('**/api/posts/' + photoId, async (route) => {
+    await originalGate
+    await route.continue()
+  })
+  await page.keyboard.press('Enter')
+  const viewer = page.getByRole('dialog', { name: '照片大图' })
+  await expect(viewer.getByRole('status', { name: '正在打开照片' })).toBeVisible()
+  await expect(viewer.getByRole('img')).toHaveCount(0)
+  releaseOriginal()
+  await expect(viewer.getByRole('img', { name: '阿寻上传的照片' })).toBeVisible()
+  await expect(viewer.getByRole('status', { name: '正在打开照片' })).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await expect(button).toBeFocused()
+})
+
 test('图片失败在原位置重试，成功后恢复大图操作', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 })
   let fail = true,
@@ -240,7 +280,8 @@ test('封面失败不改变高度，头像回退文字，重试恢复封面', as
   await page.route('**/reading-broken-avatar.jpg', (route) =>
     route.fulfill({ status: 404, body: '' }),
   )
-  await page.route('**/images/responsive/forest-*.jpg', (route) =>
+  // 同时模拟缩略图和原图不可用，避免原图自动回退掩盖重试入口。
+  await page.route(/[/]images[/](?:responsive[/])?forest(?:-\d+)?[.]jpg$/, (route) =>
     fail ? route.fulfill({ status: 503, body: '' }) : route.continue(),
   )
   await ready(page, '/profile')
@@ -286,7 +327,8 @@ test('大字、高对比度和键盘分类仍可阅读操作', async ({ page }) 
 
 test('圈子封面失败只在封面上重试，圈名及键盘链接仍能进入圈子', async ({ page }) => {
   let fail = true
-  await page.route('**/images/responsive/coast-*.jpg', (route) =>
+  // 同时模拟缩略图和原图不可用，避免原图自动回退掩盖重试入口。
+  await page.route(/[/]images[/](?:responsive[/])?coast(?:-\d+)?[.]jpg$/, (route) =>
     fail ? route.fulfill({ status: 503, body: '' }) : route.continue(),
   )
   await ready(page, '/circles')
