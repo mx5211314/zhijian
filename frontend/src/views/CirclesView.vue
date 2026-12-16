@@ -62,7 +62,7 @@ watch(() => space.refreshKey, refresh, { immediate: true })
 onBeforeUnmount(() => { disposed = true; active?.abort() })
 </script>
 <template>
-  <PullToRefresh class="circles-page" :refresh="() => load()" :disabled="loading">
+  <PullToRefresh class="circles-page gallery-circles-directory" :refresh="() => load()" :disabled="loading">
   <PageHeader
     title="我的圈子"
     description="和熟悉的朋友分享日常、照片和计划。"
@@ -87,7 +87,8 @@ onBeforeUnmount(() => { disposed = true; active?.abort() })
   <p v-if="loading && !circles.length" class="loading" role="status">正在查看圈子…</p>
   <p v-else-if="!loading && !error && !circles.length" class="circle-list-empty">还没有圈子。点上方“新建圈子”，给你们留个地方。</p>
   <div v-if="circles.length" class="circle-grid">
-    <article v-for="(circle, index) in circles" :key="circle.id" class="min-w-0" :data-circle-card="circle.id">
+    <article v-for="(circle, index) in circles" :key="circle.id" class="min-w-0 gallery-circle-directory-item" :data-circle-card="circle.id">
+    <span class="gallery-circle-number" aria-hidden="true">{{ String(index + 1).padStart(2, '0') }}</span>
     <RouterLink
       :to="'/circles/' + circle.id"
       class="paper-panel circle-card circle-personality"

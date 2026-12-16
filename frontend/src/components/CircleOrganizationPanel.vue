@@ -9,7 +9,6 @@ import { useSpaceStore } from '../stores/space'
 import BaseModal from './BaseModal.vue'
 import FilterSelect from './FilterSelect.vue'
 import ResponsiveImage from './ResponsiveImage.vue'
-import '../styles/circle-organization.css'
 import type { Circle } from '../types'
 
 const space = useSpaceStore()

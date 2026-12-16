@@ -10,7 +10,6 @@ import { useConfirmationStore } from '../stores/confirmation'
 import Avatar from '../components/Avatar.vue'
 import WelcomeEditor from '../components/WelcomeEditor.vue'
 import IntroductionEditor from '../components/IntroductionEditor.vue'
-import '../styles/circle-welcome.css'
 const route = useRoute(), auth = useAuthStore(), space = useSpaceStore(), confirmation = useConfirmationStore()
 const circleId = computed(() => Number(route.params.id))
 const page = ref<WelcomePage>(), cards = ref<IntroductionCard[]>([]), cursor = ref<number | null>(null)

@@ -29,7 +29,6 @@ import {
   type MemoryGameItemInput,
 } from '../lib/memory-games'
 import type { Circle } from '../types'
-import '../styles/memory-games.css'
 
 const route = useRoute()
 const router = useRouter()

@@ -112,6 +112,7 @@ function circleName(id: number) {
 }
 </script>
 <template>
+  <section class="gallery-collaborations-page">
   <RouterLink to="/drafts" class="text-link mb-5"><ArrowLeft :size="13" />回到草稿</RouterLink>
   <PageHeader eyebrow="共同创作" title="邀请圈友一起写" description="选一份草稿，邀请熟悉的人补上各自的视角。作者审阅后发布，未发布内容只对参与者可见。" />
   <p v-if="error" role="alert" class="error-text mb-4">{{ error }}</p>
@@ -184,4 +185,5 @@ function circleName(id: number) {
     </RouterLink>
   </div>
   <p v-else class="field-hint">还没有参与中的协作。创建后，受邀圈友也会在这里看到。</p>
+  </section>
 </template>

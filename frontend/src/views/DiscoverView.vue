@@ -34,7 +34,6 @@ import BaseModal from '../components/BaseModal.vue'
 import PublicPostBody from '../components/PublicPostBody.vue'
 import PublicActivityEditor from '../components/PublicActivityEditor.vue'
 import type { PublicPost } from '../types'
-import '../styles/social.css'
 
 const route = useRoute(),
   space = useSpaceStore(),

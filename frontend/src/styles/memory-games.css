@@ -41,7 +41,7 @@
 }
 
 .memory-game-card__icon.is-story {
-  color: #95694b;
+  color: var(--theme-muted);
   background: var(--theme-surface-soft);
 }
 
@@ -200,12 +200,12 @@
 }
 
 .memory-game-result {
-  border: 1px solid #e3d7bd;
+  border: 1px solid var(--theme-line);
   background: linear-gradient(135deg, var(--theme-surface-soft), var(--theme-surface-soft));
 }
 
 .memory-game-result__answer {
-  color: #805a3e;
+  color: var(--theme-ink);
   font-weight: 600;
 }
 

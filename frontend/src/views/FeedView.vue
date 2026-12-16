@@ -35,7 +35,7 @@ import ContentTabs from '../components/ContentTabs.vue'
 import ToolDisclosure from '../components/ToolDisclosure.vue'
 import PageHeader from '../components/PageHeader.vue'
 import HomeWelcome from '../components/HomeWelcome.vue'
-import HomeSide from '../components/HomeSide.vue'
+import HomeGallery from '../components/HomeGallery.vue'
 import { restoredRecordSort, type RecordSort as RecordSortMode } from '../lib/record-sorting'
 const route = useRoute(),
   auth = useAuthStore(),
@@ -295,9 +295,9 @@ function deleted(id: number) {
 </script>
 <template>
   <PullToRefresh :refresh="() => load()" :disabled="loading">
-  <div class="feed-workspace" :class="{ 'with-home-side': showWelcome }">
+  <div class="feed-workspace gallery-feed-workspace" :class="{ 'with-home-side': showWelcome, 'gallery-empty-feed': showWelcome && !loading && !error && !posts.length && tab === 'all' && !hasFilters && !participatingOnly }">
   <HomeWelcome v-if="showWelcome" />
-  <HomeSide v-if="showWelcome" :posts="posts" />
+  <HomeGallery v-if="showWelcome" :posts="posts" :loading="loading" :valid="resultKey === filterKey && !error" :retain-empty="tab !== 'all' || hasFilters || participatingOnly" />
   <div class="feed-stream">
   <section
     v-if="route.path === '/' && !space.search && accessibility.preferences.simpleHome"
@@ -404,7 +404,7 @@ function deleted(id: number) {
       <RouterLink to="/feedback" class="underline ml-3 inline-flex items-center min-h-11">反馈这个问题</RouterLink>
     </p>
     <ListPlaceholder v-if="loading && !posts.length" />
-    <div v-for="(post, index) in filtered" :key="post.id" class="organized-record">
+    <div v-for="(post, index) in filtered" :key="post.id" class="organized-record gallery-record">
       <PostCard
         :post="post"
         :priority="index === 0"

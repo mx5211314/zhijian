@@ -223,6 +223,7 @@ async function submitRejection() {
 </script>
 
 <template>
+  <section class="gallery-requests-page">
   <RouterLink :to="managed ? '/circles/' + circleId : '/circles'" class="text-link mb-5"
     ><ArrowLeft :size="15" />{{ managed ? '回到圈子' : '回到我的圈子' }}</RouterLink
   >
@@ -400,4 +401,5 @@ async function submitRejection() {
       </div>
     </form>
   </BaseModal>
+  </section>
 </template>

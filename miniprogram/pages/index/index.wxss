@@ -7,12 +7,12 @@
 .brand-bar {
     display: flex;
     align-items: center;
-    margin-bottom: 28rpx;
+    margin-bottom: 34rpx;
 }
 
 .brand-mark {
-    width: 88rpx;
-    height: 88rpx;
+    width: 60rpx;
+    height: 60rpx;
     margin-right: 20rpx;
     flex-shrink: 0;
 }
@@ -25,9 +25,10 @@
 
 .welcome-card {
     position: relative;
+    height: 570rpx;
     padding: 32rpx;
-    border-radius: 20rpx;
-    background: #FFF7F5;
+    border-radius: 6rpx;
+    background: #272b25;
     overflow: hidden;
 }
 
@@ -37,36 +38,39 @@
     left: 0;
     width: 100%;
     height: 100%;
-    opacity: .18;
+    opacity: 1;
 }
 
 .welcome-copy {
     position: relative;
     display: flex;
     flex-direction: column;
+    margin-top: 310rpx;
 }
 
 .welcome-title {
-    color: #202630;
-    font-size: 36rpx;
+    color: #FFFFFF;
+    font-size: 38rpx;
     font-weight: 600;
     line-height: 1.5;
 }
 
 .welcome-desc {
     margin-top: 8rpx;
-    color: #626B79;
+    color: #FFFFFF;
     font-size: 26rpx;
     line-height: 1.6;
 }
 
 .write-button {
-    position: relative;
+    position: absolute;
+    top: 28rpx;
+    right: 28rpx;
     box-sizing: border-box;
     min-height: 104rpx;
-    margin-top: 24rpx;
+    margin-top: 0;
     padding: 24rpx;
-    background: #C9293E;
+    background: rgba(25, 31, 26, .6);
     color: #FFFFFF;
     font-size: 30rpx;
     line-height: 1.5;
@@ -75,13 +79,13 @@
 .demo-note {
     display: block;
     margin: 20rpx 0 28rpx;
-    color: #626B79;
+    color: #62695e;
     font-size: 24rpx;
     line-height: 1.6;
 }
 
 .brand-name {
-    color: #C9293E;
+    color: #a94834;
     font-size: 44rpx;
     font-weight: 700;
     letter-spacing: 4rpx;
@@ -89,7 +93,7 @@
 
 .brand-tagline {
     margin-top: 8rpx;
-    color: #626B79;
+    color: #62695e;
     font-size: 24rpx;
 }
 
@@ -100,7 +104,7 @@
     flex-direction: column;
     justify-content: center;
     min-height: 400rpx;
-    color: #626B79;
+    color: #62695e;
     font-size: 26rpx;
 }
 
@@ -108,19 +112,19 @@
     width: 44rpx;
     height: 44rpx;
     margin-bottom: 20rpx;
-    border: 6rpx solid #E3E6EB;
-    border-top-color: #C9293E;
+    border: 6rpx solid #dedbd1;
+    border-top-color: #a94834;
     border-radius: 50%;
 }
 
 .empty-icon {
-    color: #C9293E;
+    color: #a94834;
     font-size: 72rpx;
 }
 
 .empty-title {
     margin-top: 16rpx;
-    color: #202630;
+    color: #272b25;
     font-size: 32rpx;
 }
 
@@ -137,10 +141,11 @@
 .post-card {
     box-sizing: border-box;
     margin-bottom: 24rpx;
-    padding: 32rpx;
-    border: 2rpx solid #E3E6EB;
-    border-radius: 20rpx;
-    background: #FFFFFF;
+    padding: 32rpx 0;
+    border: 0;
+    border-bottom: 2rpx solid #dedbd1;
+    border-radius: 0;
+    background: transparent;
 }
 
 .post-head {
@@ -186,30 +191,30 @@
     padding: 12rpx 14rpx;
     word-break: break-all;
     border-radius: 8rpx;
-    background: #EEF4F2;
-    color: #C9293E;
+    background: #f0ede4;
+    color: #a94834;
     font-size: 22rpx;
 }
 
 .post-date {
     flex-shrink: 0;
-    color: #626B79;
+    color: #62695e;
     font-size: 22rpx;
 }
 
 .post-title {
     display: block;
     margin-top: 24rpx;
-    color: #202630;
-    font-size: 34rpx;
-    font-weight: 600;
+    color: #272b25;
+    font-size: 40rpx;
+    font-weight: 500;
     line-height: 1.4;
 }
 
 .post-body {
     display: block;
     margin-top: 12rpx;
-    color: #626B79;
+    color: #62695e;
     font-size: 27rpx;
     line-height: 1.7;
 }
@@ -218,13 +223,13 @@
     display: flex;
     align-items: center;
     margin-top: 16rpx;
-    color: #626B79;
+    color: #62695e;
     font-size: 24rpx;
 }
 
 .location-icon {
     margin-right: 8rpx;
-    color: #C9293E;
+    color: #a94834;
     font-size: 28rpx;
 }
 
@@ -234,7 +239,7 @@
     flex-wrap: wrap;
     margin-top: 24rpx;
     padding-top: 20rpx;
-    border-top: 2rpx solid #E3E6EB;
+    border-top: 2rpx solid #dedbd1;
 }
 
 .action {
@@ -242,8 +247,8 @@
     min-width: 104rpx;
     min-height: 104rpx;
     align-items: center;
-    margin-right: 40rpx;
-    color: #626B79;
+    margin-right: 22rpx;
+    color: #62695e;
     font-size: 26rpx;
 }
 
@@ -253,11 +258,20 @@
 }
 
 .liked {
-    color: #C9293E;
+    color: #a94834;
 }
 
 .image-count {
     margin-left: auto;
-    color: #626B79;
+    color: #62695e;
     font-size: 22rpx;
 }
+
+.page-heading { padding: 12rpx 0 32rpx; }
+.heading-kicker { display: block; font-size: 24rpx; color: #62695e; margin-bottom: 20rpx; }
+.page-title { display: block; font-size: 58rpx; font-weight: 500; line-height: 1.65; letter-spacing: -1rpx; }
+.page-title-muted { color: #62695e; }
+.welcome-card::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 50%; background: linear-gradient(transparent, rgba(20, 30, 23, .8)); }
+.welcome-copy, .write-button { z-index: 1; }
+.feed-heading { display: flex; align-items: baseline; justify-content: space-between; border-top: 2rpx solid #dedbd1; border-bottom: 2rpx solid #dedbd1; padding: 26rpx 0; font-size: 32rpx; }
+.feed-heading-note { font-size: 24rpx; color: #62695e; }

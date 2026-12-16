@@ -7,7 +7,6 @@ import JoinRequestNotices from '../components/JoinRequestNotices.vue'
 import OccasionNotices from '../components/OccasionNotices.vue'
 import CapsuleNotices from '../components/CapsuleNotices.vue'
 import SharedItemNotices from '../components/SharedItemNotices.vue'
-import '../styles/shared-items.css'
 import { useJoinRequestStore } from '../stores/join-requests'
 import NotificationSettingsPanel from '../components/NotificationSettingsPanel.vue'
 import NotificationCategoryList from '../components/NotificationCategoryList.vue'
@@ -83,7 +82,7 @@ async function setTab(
 }
 </script>
 <template>
-  <section class="notifications-workspace" aria-label="通知中心">
+  <section class="notifications-workspace gallery-notifications" aria-label="通知中心">
   <PageHeader class="notification-center-header" eyebrow="消息与提醒" title="通知中心" description="评论、提及、共同回忆和账号动态，按分类查看。">
     <template #actions>
       <button type="button" class="button button-small" @click="showSettings(true)">

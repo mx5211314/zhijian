@@ -111,6 +111,7 @@ async function remove(draft: Draft) {
 }
 </script>
 <template>
+  <section class="gallery-drafts-page">
   <RouterLink v-if="!localOnly" to="/profile" class="workspace-back-link"
     ><ArrowLeft :size="16" />回到我的空间</RouterLink
   >
@@ -198,4 +199,5 @@ async function remove(draft: Draft) {
     title="暂时没有草稿"
     text="写到一半的内容，可以保存在这里。"
   />
+  </section>
 </template>

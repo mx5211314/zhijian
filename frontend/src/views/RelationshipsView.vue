@@ -9,7 +9,6 @@ import { useSpaceStore } from '../stores/space'
 import RelationshipEditor from '../components/RelationshipEditor.vue'
 import PageHeader from '../components/PageHeader.vue'
 import RelationshipEntryEditor from '../components/RelationshipEntryEditor.vue'
-import '../styles/relationships.css'
 
 const route = useRoute(), router = useRouter(), confirmation = useConfirmationStore(), space = useSpaceStore()
 const receivedMode = computed(() => route.path.startsWith('/relationships/shared/') || route.query.view === 'received')

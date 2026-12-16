@@ -19,7 +19,7 @@ async function openComposer(page: Page) {
     )
     .toBe(200)
   await page.goto('/')
-  await page.locator('.quick-composer').getByRole('button', { name: '记一件小事', exact: true }).click()
+  await page.locator('.header-create:visible, .gallery-mobile-create:visible').first().click()
   const editor = page.getByRole('dialog', { name: '记一件小事', exact: true })
   await expect(editor.getByRole('textbox', { name: '今天有什么想留住的？' })).toBeEnabled()
   await editor.locator('.composer-options summary').click()

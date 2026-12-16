@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
 test.beforeEach(async ({ page, baseURL }) => {
-  expect(baseURL).toBe('http://127.0.0.1:5174')
+  expect(new URL(baseURL!).hostname).toBe('127.0.0.1')
   expect((await (await page.request.get('/api/auth/config')).json()).demo).toBe(true)
   const csrf = await (await page.request.get('/api/auth/csrf')).json()
   await expect(
@@ -16,7 +16,7 @@ async function noOverflow(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 }
 
-test('手机圈子卡片紧凑，三枚头像与人数不挤压，没有拉长白底', async ({ page }, testInfo) => {
+test('手机圈子照片目录自然堆叠，长圈名、三枚头像与人数不挤压', async ({ page }, testInfo) => {
   await page.route('**/api/circles/page*', async (route) => {
     const response = await route.fetch()
     const circles = await response.json()
@@ -69,9 +69,9 @@ test('手机圈子卡片紧凑，三枚头像与人数不挤压，没有拉长�
           available: body.width - 26,
         }
       })
-      expect(layout.height).toBeLessThan(300)
+      expect(layout.height).toBeLessThan(600)
       expect(layout.bottomGap).toBeLessThan(2)
-      expect(layout.countHeight).toBeLessThan(22)
+      expect(layout.countHeight).toBeLessThan(32)
       expect(layout.countWidth).toBeLessThanOrEqual(layout.available + 1)
     }
   }
@@ -85,27 +85,24 @@ test('手机圈子卡片紧凑，三枚头像与人数不挤压，没有拉长�
 test('手机导航有明确选中态，回忆与账号子页也高亮，铃铛直达通知页', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/circles')
-  const nav = page.getByRole('navigation', { name: '移动导航' })
-  const circles = nav.getByRole('link', { name: '圈子', exact: true })
+  const nav = page.getByRole('navigation', { name: '主导航', exact: true })
+  const circles = nav.getByRole('link', { name: '我的圈子', exact: true })
   await expect(circles).toHaveAttribute('aria-current', 'page')
-  expect(await circles.locator('.mobile-nav-icon').evaluate((element) => getComputedStyle(element).backgroundColor)).not.toBe(
-    'rgba(0, 0, 0, 0)',
-  )
-  await nav.getByRole('link', { name: '回忆', exact: true }).click()
-  await expect(nav.getByRole('link', { name: '回忆', exact: true })).toHaveAttribute(
+  expect(await circles.evaluate((element) => getComputedStyle(element).color)).toBe('rgb(169, 72, 52)')
+  await nav.getByRole('link', { name: '共同回忆', exact: true }).click()
+  await expect(nav.getByRole('link', { name: '共同回忆', exact: true })).toHaveAttribute(
     'aria-current',
     'page',
   )
   await page.goto('/memories/timeline')
-  await expect(nav.getByRole('link', { name: '回忆', exact: true })).toHaveAttribute(
+  await expect(nav.getByRole('link', { name: '共同回忆', exact: true })).toHaveAttribute(
     'aria-current',
     'page',
   )
   await page.goto('/security')
-  await expect(nav.getByRole('link', { name: '我的', exact: true })).toHaveAttribute(
-    'aria-current',
-    'page',
-  )
+  await page.locator('.gallery-account-menu > summary').click()
+  await expect(page.locator('.gallery-account-panel').getByRole('link', { name: '账号安全', exact: true })).toBeVisible()
+  await page.keyboard.press('Escape')
   await page.getByRole('button', { name: '查看通知', exact: true }).click()
   await expect(page).toHaveURL(/\/notifications\?tab=/)
   await expect(page.getByRole('heading', { name: '通知中心', exact: true })).toBeVisible()
@@ -119,7 +116,7 @@ test('手机导航有明确选中态，回忆与账号子页也高亮，铃铛�
   await expect(page.getByRole('region', { name: '通知预览', exact: true })).toBeVisible()
 })
 
-test('管理员个人页按钮在封面下分行，不覆盖封面或彼此相交', async ({ page }, testInfo) => {
+test('管理员个人页先身份再照片，操作按钮不覆盖照片或彼此相交', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/profile')
   await expect(page.locator('.profile-header-actions .text-link')).toHaveCount(3)
@@ -131,12 +128,12 @@ test('管理员个人页按钮在封面下分行，不覆盖封面或彼此相�
     const bounds = await Promise.all(buttons.map((button) => button.boundingBox()))
     for (const box of bounds) {
       expect(box!.height).toBeGreaterThanOrEqual(44)
-      expect(box!.y).toBeGreaterThan(cover.y + cover.height)
+      expect(box!.y + box!.height).toBeLessThanOrEqual(cover.y)
     }
-    for (let index = 1; index < bounds.length; index++)
-      expect(bounds[index]!.x).toBeGreaterThanOrEqual(
-        bounds[index - 1]!.x + bounds[index - 1]!.width,
-      )
+    for (let index = 1; index < bounds.length; index++) {
+      const a = bounds[index - 1]!, b = bounds[index]!
+      expect(b.x >= a.x + a.width - 1 || b.y >= a.y + a.height - 1).toBe(true)
+    }
     expect(
       (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()).violations,
     ).toEqual([])

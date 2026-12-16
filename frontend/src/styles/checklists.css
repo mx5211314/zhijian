@@ -243,7 +243,7 @@
   overflow-wrap: anywhere;
 }
 .checklist-meta .checklist-overdue {
-  color: #996141;
+  color: var(--theme-accent);
 }
 .checklist-done-label {
   color: var(--theme-ink);
@@ -285,10 +285,10 @@
 }
 .checklist-error {
   padding: 15px;
-  background: #fbf3ec;
+  background: var(--theme-danger-soft);
   border-radius: 8px;
   font-size: 12px;
-  color: #8b5539;
+  color: var(--theme-danger);
   margin-bottom: 16px;
 }
 .checklist-error button {

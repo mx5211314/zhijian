@@ -36,7 +36,6 @@ import BaseModal from '../components/BaseModal.vue'
 import FilterSelect from '../components/FilterSelect.vue'
 import MessageSafetyPanel from '../components/MessageSafetyPanel.vue'
 import type { ReportReason } from '../types'
-import '../styles/social.css'
 import { useDetailsMenu } from '../composables/use-details-menu'
 import PageHeader from '../components/PageHeader.vue'
 
@@ -116,20 +115,18 @@ function updateLayout() {
     if (!element) return
     const viewport = window.visualViewport
     const viewportBottom = (viewport?.offsetTop ?? 0) + (viewport?.height ?? window.innerHeight)
-    const navigation = document.querySelector<HTMLElement>('.mobile-nav')
-    const navTop = navigation && getComputedStyle(navigation).display !== 'none' ? navigation.getBoundingClientRect().top : viewportBottom
     // 使用文档中的顶部位置，避免页面每滚动一次又把滚动距离加进高度。
     const documentTop = element.getBoundingClientRect().top + window.scrollY
     const pane = element.querySelector<HTMLElement>('.message-pane')
     const fixedHeight = Array.from(pane?.children ?? []).reduce((total, child) =>
       child.matches('.message-scroll, .message-empty, .message-loading, .message-compose-details') ? total : total + child.getBoundingClientRect().height, 0)
-    layoutHeight.value = Math.max(280, Math.ceil(fixedHeight + 82), Math.floor(Math.min(viewportBottom, navTop) - documentTop - 12))
+    layoutHeight.value = Math.max(220, Math.ceil(fixedHeight + 70), Math.floor(viewportBottom - documentTop - 12))
     if (revealComposer) {
       revealComposer = false
       void nextTick().then(() => {
         const composer = element.querySelector<HTMLElement>('.message-composer')
         if (!mounted || !composer) return
-        const overflow = composer.getBoundingClientRect().bottom - Math.min(viewportBottom, navTop) + 12
+        const overflow = composer.getBoundingClientRect().bottom - viewportBottom + 12
         if (overflow > 0) window.scrollBy({ top: Math.ceil(overflow), behavior: 'instant' })
       })
     }
@@ -552,7 +549,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <PageHeader compact title="私信">
+  <PageHeader compact title="私信" class="gallery-messages-heading">
     <template #actions>
       <button class="button" @click="settingsOpen = true"><Settings2 :size="14" />接收设置</button>
       <button class="button button-primary" :disabled="busy || !!pending" @click="createNew">

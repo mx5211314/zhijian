@@ -24,7 +24,6 @@ import BaseModal from './BaseModal.vue'
 import DatePicker from './DatePicker.vue'
 import Avatar from './Avatar.vue'
 import ResponsiveImage from './ResponsiveImage.vue'
-import '../styles/capsules.css'
 
 const props = defineProps<{ circleId?: number; capsule?: Capsule }>()
 const emit = defineEmits<{ close: []; saved: [capsule: Capsule] }>()

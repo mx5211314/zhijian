@@ -102,7 +102,7 @@
   align-items: flex-start;
   gap: 7px;
   margin-top: 7px;
-  color: #6b674f;
+  color: var(--theme-muted);
   font-size: 12px;
 }
 .activity-deadline svg {
@@ -110,7 +110,7 @@
   margin-top: 3px;
 }
 .activity-deadline.closed {
-  color: #8d573d;
+  color: var(--theme-accent);
 }
 .activity-card-people {
   display: flex;
@@ -414,12 +414,12 @@
 }
 .anniversary-leap-note {
   display: block;
-  color: #6e674f;
+  color: var(--theme-muted);
   font-size: 12px;
   margin-top: 12px;
 }
 .occasion-management .occasion-delete {
-  color: #8b5541;
+  color: var(--theme-accent);
   min-height: 44px;
 }
 .occasion-section-heading {
@@ -698,7 +698,7 @@
   align-items: flex-start;
   text-align: left;
   border-bottom: 1px solid var(--theme-line);
-  background: #fffef9;
+  background: var(--theme-surface);
 }
 .occasion-notice-item.unread {
   background: var(--theme-accent-soft);
@@ -731,7 +731,7 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #917344;
+  background: var(--theme-accent);
   flex-shrink: 0;
   margin-top: 7px;
 }

@@ -7,7 +7,7 @@
 .footprint-city-labels text,
 .footprint-place-label {
   fill: var(--theme-accent);
-  stroke: #f6f4e9;
+  stroke: var(--theme-page);
   paint-order: stroke;
   stroke-linejoin: round;
   font-family: system-ui, sans-serif;
@@ -128,7 +128,7 @@
 .footprint-error {
   margin: 12px 0;
   padding: 16px;
-  border: 1px solid #e7d3c7;
+  border: 1px solid var(--theme-line);
   border-radius: 12px;
 }
 .footprint-map-frame {
@@ -166,7 +166,7 @@
   opacity: 0.65;
 }
 .footprint-land path {
-  fill: #f4f2e7;
+  fill: var(--theme-surface-soft);
   stroke: var(--theme-line);
   stroke-width: 0.8;
 }
@@ -176,7 +176,7 @@
 }
 .footprint-marker-circle {
   fill: var(--theme-surface-soft);
-  stroke: #fffef9;
+  stroke: var(--theme-surface);
   stroke-width: 2;
 }
 .footprint-marker.selected .footprint-marker-circle,
@@ -184,23 +184,23 @@
   fill: var(--theme-accent);
 }
 .footprint-marker:focus-visible .footprint-marker-circle {
-  stroke: #805a39;
+  stroke: var(--theme-focus);
   stroke-width: 4;
 }
 .footprint-marker-number {
-  fill: #fffef9;
+  fill: var(--theme-surface);
   font-family: system-ui, sans-serif;
   font-weight: 600;
   pointer-events: none;
 }
 .footprint-route-line path {
-  stroke: #ac795c;
+  stroke: var(--theme-accent);
   stroke-width: 2;
   stroke-dasharray: 5 4;
 }
 .footprint-route-stop {
-  fill: #a47254;
-  stroke: #fffdf5;
+  fill: var(--theme-accent);
+  stroke: var(--theme-on-accent);
   stroke-width: 2;
 }
 .footprint-picker-halo {
@@ -481,11 +481,11 @@
   padding: 2px 0;
   background: transparent;
   font-size: 10px;
-  color: #8b8977;
+  color: var(--theme-muted);
   cursor: pointer;
 }
 .footprint-manage > button:last-child {
-  color: #a07866;
+  color: var(--theme-danger);
 }
 .footprint-trips > header {
   display: flex;
@@ -541,9 +541,9 @@
   width: 25px;
   height: 25px;
   border-radius: 50%;
-  background: #ede7dc;
+  background: var(--theme-surface-soft);
   font-size: 11px;
-  color: #966e50;
+  color: var(--theme-muted);
 }
 .footprint-trip-stops button {
   background: none;

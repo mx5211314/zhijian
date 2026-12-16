@@ -9,7 +9,6 @@ import { commonHabits, habitDateText, habitEntryDate, habitKindText, habitStatus
 import { useConfirmationStore } from '../stores/confirmation'
 import { allowEditorNavigation, registerUnsavedEditor } from '../lib/unsaved-changes'
 import type { Circle } from '../types'
-import '../styles/common-habits.css'
 
 const route = useRoute(), router = useRouter(), confirmation = useConfirmationStore()
 const circleId = computed(() => Number(route.params.id))

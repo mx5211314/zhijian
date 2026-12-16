@@ -8,7 +8,6 @@ import { fullDate } from '../lib/format'
 import { useSpaceStore } from '../stores/space'
 import CapsuleEditor from './CapsuleEditor.vue'
 import CapsuleDetail from './CapsuleDetail.vue'
-import '../styles/capsules.css'
 const props = defineProps<{ circleId?: number; archived?: boolean }>()
 const route = useRoute(), router = useRouter(), space = useSpaceStore()
 const items = ref<Capsule[]>([]), filter = ref<CapsuleFilter>('ALL'), cursor = ref<number | null>(), loading = ref(false), error = ref(''), retryMore = ref(false), editor = ref(false)

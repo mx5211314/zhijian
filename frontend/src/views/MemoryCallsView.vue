@@ -275,6 +275,7 @@ async function reveal() {
 </script>
 
 <template>
+  <section class="gallery-calls-page">
   <div class="memory-calls space-y-5">
     <RouterLink
       :to="callId ? '/circles/' + circleId + '/memory-calls' : '/circles/' + circleId"
@@ -601,6 +602,7 @@ async function reveal() {
       </div>
     </BaseModal>
   </div>
+  </section>
 </template>
 
 <style scoped>

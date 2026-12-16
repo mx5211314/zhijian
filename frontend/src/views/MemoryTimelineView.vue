@@ -20,7 +20,6 @@ import { useSpaceStore } from '../stores/space'
 import type { Post, MemoryTimelineMode } from '../types'
 import FilterSelect from '../components/FilterSelect.vue'
 import MemoryTimelineCard from '../components/MemoryTimelineCard.vue'
-import '../styles/memory-journey.css'
 
 const space = useSpaceStore()
 const mode = ref<MemoryTimelineMode>('timeline'),

@@ -100,8 +100,8 @@ test('登录页键盘跳到正文、打开易用设置并保存显示偏好', as
 
 test('弹窗纯键盘进入、正反向环回及关闭返回原按钮', async ({ page }) => {
   await login(page)
-  await ready(page)
-  const trigger = page.getByRole('button', { name: '创建圈子', exact: true })
+  await ready(page, '/circles')
+  const trigger = page.getByRole('button', { name: '新建圈子', exact: true })
   await trigger.focus()
   await trigger.press('Enter')
   const dialog = page.getByRole('dialog', { name: '建一个属于你们的圈子' })
@@ -165,11 +165,11 @@ test('加载与错误提示提供明确的读屏状态', async ({ page }) => {
 
 test('高对比度模式保持主按钮文字、边框和焦点可见', async ({ page }) => {
   await login(page)
-  await ready(page)
+  await ready(page, '/circles')
   await openAccessibility(page)
   await page.getByRole('checkbox', { name: /高对比度/ }).check()
   await page.keyboard.press('Escape')
-  await page.getByRole('button', { name: '创建圈子', exact: true }).click()
+  await page.getByRole('button', { name: '新建圈子', exact: true }).click()
   const button = page
     .getByRole('dialog', { name: '建一个属于你们的圈子' })
     .locator('.button-primary')
@@ -185,7 +185,7 @@ test('高对比度模式保持主按钮文字、边框和焦点可见', async ({
   })
   expect(result.fg).toBe('rgb(255, 255, 255)')
   expect(result.child).toBe(result.fg)
-  expect(result.bg).toBe('rgb(155, 13, 36)')
+  expect(result.bg).toBe('rgb(129, 48, 30)')
 })
 
 test('深色模式在设置、登录页和小屏下生效并保存', async ({ page }) => {
@@ -194,16 +194,16 @@ test('深色模式在设置、登录页和小屏下生效并保存', async ({ pa
   const darkMode = page.getByRole('checkbox', { name: /深色模式/ })
   await darkMode.check()
   await expect(page.locator('html')).toHaveAttribute('data-between-dark', '')
-  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#14171d')
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#1b211c')
 
   const colors = await page.evaluate(() => ({
     page: getComputedStyle(document.body).backgroundColor,
-    surface: getComputedStyle(document.documentElement).getPropertyValue('--visual-paper').trim(),
+    surface: getComputedStyle(document.documentElement).getPropertyValue('--theme-surface').trim(),
     login: getComputedStyle(document.querySelector('.login-panel')!).backgroundColor,
   }))
-  expect(colors.page).toBe('rgb(20, 23, 29)')
-  expect(colors.surface).toBe('#1e222b')
-  expect(colors.login).toBe('rgb(30, 34, 43)')
+  expect(colors.page).toBe('rgb(27, 33, 28)')
+  expect(colors.surface).toBe('#222a23')
+  expect(colors.login).toBe('rgba(0, 0, 0, 0)')
 
   await page.keyboard.press('Escape')
   for (const width of [320, 390, 430, 1440]) {
@@ -265,7 +265,7 @@ test('320px 极窄屏、系统 200% 字号与组合显示模式不横向溢出',
   await noOverflow(page)
   await page.keyboard.press('Escape')
   for (const url of ['/', '/circles', '/profile', '/notifications', '/drafts', '/security']) {
-    await page.getByRole('navigation', { name: /移动导航/ }).isVisible()
+    await expect(page.getByRole('navigation', { name: '主导航', exact: true })).toBeVisible()
     await page.evaluate((url) => {
       history.pushState({}, '', url)
       dispatchEvent(new PopStateEvent('popstate'))

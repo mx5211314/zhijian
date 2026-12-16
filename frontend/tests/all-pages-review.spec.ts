@@ -1,6 +1,6 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
-import { writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { selectOption } from './helpers/select-option'
 import AxeBuilder from '@axe-core/playwright'
@@ -503,6 +503,9 @@ for (const width of [320, 390, 430, 1440])
     width + 'px：逐页打开全部路由与圈内页面，核对返回、布局与运行错误',
     async ({ page }, info) => {
       test.setTimeout(300000)
+      const reviewDirectory = resolve(process.env.BETWEEN_PAGE_REVIEW_DIR ?? '../runtime/all-pages-review-20261210')
+      mkdirSync(reviewDirectory, { recursive: true })
+      if (process.env.BETWEEN_PAGE_REVIEW_SCREENSHOTS === '1') mkdirSync(resolve(reviewDirectory, 'images'), { recursive: true })
       const f = await fixtures(page.request)
       await page.setViewportSize({ width, height: 950 })
       const visits: Visit[] = [
@@ -613,6 +616,10 @@ for (const width of [320, 390, 430, 1440])
             }))
             expect(overflow.scroll, JSON.stringify(overflow)).toBeLessThanOrEqual(width + 1)
             expect(new URL(page.url()).pathname).toBe(new URL(visit.path, page.url()).pathname)
+            if (process.env.BETWEEN_PAGE_REVIEW_SCREENSHOTS === '1') {
+              await page.evaluate(async () => { await document.fonts.ready; await Promise.all([...document.images].filter(image => image.getBoundingClientRect().top < innerHeight).map(image => image.decode().catch(() => {}))) })
+              await page.screenshot({ path: resolve(reviewDirectory, 'images', visit.name.replaceAll(' ', '-') + '-' + width + '.png'), fullPage: true })
+            }
             outcomes.push(visit)
           } catch (cause) {
             outcomes.push({ ...visit, issue: String(cause) })
@@ -621,13 +628,13 @@ for (const width of [320, 390, 430, 1440])
               .catch(() => {})
           }
           writeFileSync(
-            resolve('../runtime/all-pages-review-20261210/pages-' + width + '.json'),
+            resolve(reviewDirectory, 'pages-' + width + '.json'),
             JSON.stringify({ width, outcomes, errors }, null, 2),
           )
         })
       }
       writeFileSync(
-        resolve('../runtime/all-pages-review-20261210/pages-' + width + '.json'),
+        resolve(reviewDirectory, 'pages-' + width + '.json'),
         JSON.stringify({ width, outcomes, errors }, null, 2),
       )
       expect(

@@ -1,4 +1,5 @@
 <view class="page">
+    <text class="heading-kicker">留下今天 · 记一件小事</text>
     <view class="demo-note">本地演示 · 数据不上传、不保存到服务器</view>
     <view class="result-card" wx:if="{{result}}">
         <text class="result-icon">✓</text>

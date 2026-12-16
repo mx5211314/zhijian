@@ -20,7 +20,7 @@ async function setup(page: Page, peer: APIRequestContext) {
   return { group, owner, friend }
 }
 test.beforeEach(async ({ page, baseURL }) => {
-  expect(baseURL).toBe('http://127.0.0.1:5194')
+  expect(new URL(baseURL!).hostname).toBe('127.0.0.1')
   expect((await (await page.request.get('/api/auth/config')).json()).demo).toBe(true)
   await write(page.request, 'post', '/api/auth/login', { username: 'demo', password: 'Between2026!' })
 })

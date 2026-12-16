@@ -14,7 +14,7 @@ async function write(page: Page, path: string, data: unknown) {
 async function editor(page: Page) {
   await page.goto('/')
   await expect(page.locator('html')).toHaveAttribute('data-between-ready', 'true')
-  await page.locator('.quick-composer').getByRole('button', { name: '记一件小事', exact: true }).click()
+  await page.locator('.header-create:visible, .gallery-mobile-create:visible').first().click()
   const modal = page.getByRole('dialog', { name: '记一件小事', exact: true })
   await expect(modal.getByRole('textbox', { name: '今天有什么想留住的？' })).toBeEnabled()
   return modal

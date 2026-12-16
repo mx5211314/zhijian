@@ -22,7 +22,7 @@
 .habit-prompt h2 { margin: 18px 0 8px; font-size: 16px; font-weight: 500; color: var(--theme-ink); }
 .habit-question { font-size: clamp(19px, 2.2vw, 23px); font-weight: 500; line-height: 1.7; margin: 0 0 20px; color: var(--theme-ink); white-space: pre-wrap; }
 .habit-prompt-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 11px; color: var(--theme-ink); }
-.habit-editor, .habit-recap, .habit-shared, .habit-own-history { padding: 24px 28px; border: 1px solid #e8e5dc; background: var(--theme-surface); border-radius: 18px; min-width: 0; }
+.habit-editor, .habit-recap, .habit-shared, .habit-own-history { padding: 24px 28px; border: 1px solid var(--theme-line); background: var(--theme-surface); border-radius: 18px; min-width: 0; }
 .habit-editor-title { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
 .habit-editor h3, .habit-recap h3, .habit-shared h3 { margin: 0; font-size: 15px; font-weight: 600; }
 .habit-skip-state, .habit-saved { font-size: 11px; color: var(--theme-ink); display: flex; gap: 4px; align-items: center; }
@@ -46,10 +46,10 @@
 .habit-shared-entry strong { font-size: 12px; font-weight: 500; }
 .habit-shared-entry time { font-size: 11px; color: var(--theme-muted); }
 .habit-shared-entry p, .habit-own-history p { margin: 8px 0 0; font-size: 14px; line-height: 1.9; white-space: pre-wrap; }
-.habit-recap { background: var(--theme-surface-soft); border-color: #e8dfca; }
+.habit-recap { background: var(--theme-surface-soft); border-color: var(--theme-line); }
 .habit-recap h3 { margin-top: 18px; }
 .habit-recap p { font-size: 14px; line-height: 2; margin: 8px 0 16px; white-space: pre-wrap; }
-.habit-recap small { font-size: 11px; color: #786d56; }
+.habit-recap small { font-size: 11px; color: var(--theme-muted); }
 .habit-own-history { font-size: 13px; }
 .habit-own-history summary { cursor: pointer; min-height: 32px; }
 .habit-own-history article { margin-top: 16px; }
@@ -59,7 +59,7 @@
 .habit-modal-form > p { font-size: 13px; color: var(--theme-ink); line-height: 1.8; margin: 0; }
 .habit-modal-form > label, .habit-date-pair label { display: flex; flex-direction: column; gap: 7px; min-width: 0; font-size: 13px; }
 .habit-date-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
-.habits-error { background: #fcf0eb; border: 1px solid #efd3c7; color: #953f31; padding: 14px 16px; border-radius: 12px; margin-bottom: 16px; font-size: 13px; line-height: 1.8; }
+.habits-error { background: var(--theme-danger-soft); border: 1px solid var(--theme-accent-line); color: var(--theme-danger); padding: 14px 16px; border-radius: 12px; margin-bottom: 16px; font-size: 13px; line-height: 1.8; }
 .habits-notice { border-radius: 10px; padding: 12px 16px; margin: 0 0 18px; background: var(--theme-surface-soft); font-size: 13px; color: var(--theme-ink); }
 .habits-page button:disabled { cursor: default; opacity: .55; }
 .habits-page :is(button, a, textarea, input):focus-visible, .habit-modal-form :is(button, textarea, input):focus-visible { outline: 2px solid var(--theme-focus); outline-offset: 3px; }

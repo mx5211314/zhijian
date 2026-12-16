@@ -296,6 +296,7 @@ async function closeCodes() {
 }
 </script>
 <template>
+  <section class="gallery-security-page">
   <RouterLink to="/profile" class="workspace-back-link"
     ><ArrowLeft :size="16" />回到我的空间</RouterLink
   >
@@ -473,4 +474,5 @@ async function closeCodes() {
     </p>
     <p class="field-hint mt-4">请勿截图分享。网站不保存明文，之后无法替你查回。</p></BaseModal
   >
+  </section>
 </template>

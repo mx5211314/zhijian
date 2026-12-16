@@ -49,8 +49,8 @@
 .announcement-reader .history-label {
   padding: 5px 8px;
   border-radius: 5px;
-  background: #eeeadd;
-  color: #786546;
+  background: var(--theme-warning-soft);
+  color: var(--theme-warning);
   font-size: 10px;
 }
 .announcement-reader h3 {

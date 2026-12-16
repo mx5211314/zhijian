@@ -12,7 +12,6 @@ import { useNotificationUnreadStore } from '../stores/notification-unread'
 import type { Announcement } from '../types'
 import BaseModal from './BaseModal.vue'
 import ListPlaceholder from './ListPlaceholder.vue'
-import '../styles/announcement-reader.css'
 
 const route = useRoute(),
   router = useRouter(),

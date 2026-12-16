@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { Archive, BookHeart, Bookmark, CircleHelp, Clock3, Compass, Download, FilePenLine, Heart, Hourglass, MoreHorizontal, ShieldCheck, Trash2 } from '@lucide/vue'
+import { Archive, BookHeart, Bookmark, CheckCheck, CircleHelp, Clock3, Compass, Download, FilePenLine, Heart, Hourglass, MoreHorizontal, ShieldCheck, Trash2 } from '@lucide/vue'
 import AccessibilitySettings from './AccessibilitySettings.vue'
 
 const route = useRoute()
@@ -43,10 +43,14 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', outside, true)
       <RouterLink to="/capsules"><Hourglass :size="19" aria-hidden="true" /><span>时间胶囊</span></RouterLink>
       <RouterLink to="/relationships"><Heart :size="19" aria-hidden="true" /><span>关系档案</span></RouterLink>
       <p class="utilities-group-title">整理与保管</p>
+      <RouterLink to="/circle-todos"><CheckCheck :size="19" aria-hidden="true" /><span>圈子待办中心</span></RouterLink>
+      <RouterLink to="/draft-collaborations"><BookHeart :size="19" aria-hidden="true" /><span>共同回忆协作</span></RouterLink>
+      <RouterLink to="/data-export"><Download :size="19" aria-hidden="true" /><span>个人数据导出</span></RouterLink>
       <RouterLink to="/data-migration"><Download :size="19" aria-hidden="true" /><span>导入与迁移</span></RouterLink>
       <RouterLink to="/trash"><Trash2 :size="19" aria-hidden="true" /><span>删除回收站</span></RouterLink>
       <RouterLink to="/preservation"><Archive :size="19" aria-hidden="true" /><span>长期保存</span></RouterLink>
       <RouterLink to="/security"><ShieldCheck :size="19" aria-hidden="true" /><span>账号安全</span></RouterLink>
+      <RouterLink to="/community-safety"><ShieldCheck :size="19" aria-hidden="true" /><span>社区安全</span></RouterLink>
       <p class="utilities-group-title">发现与偏好</p>
       <RouterLink to="/discover"><Compass :size="19" aria-hidden="true" /><span>发现公开分享</span></RouterLink>
       <RouterLink to="/help"><CircleHelp :size="19" aria-hidden="true" /><span>反馈与帮助</span></RouterLink>

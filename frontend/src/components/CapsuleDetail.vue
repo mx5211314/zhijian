@@ -16,7 +16,6 @@ import BaseModal from './BaseModal.vue'
 import Avatar from './Avatar.vue'
 import ResponsiveImage from './ResponsiveImage.vue'
 import CapsuleEditor from './CapsuleEditor.vue'
-import '../styles/capsules.css'
 const props = defineProps<{ id: number }>()
 const emit = defineEmits<{ close: []; update: [capsule: Capsule]; unavailable: [id: number] }>()
 const item = ref<Capsule>(),

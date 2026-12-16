@@ -347,24 +347,6 @@ const saveState = useSaveState({
     </div>
   </section>
   <section v-if="auth.user" class="profile-home-card" :class="{ 'profile-custom-cover': auth.user.profileCoverUrl }">
-    <div class="personal-profile-cover">
-      <ResponsiveImage
-        fallback="cover"
-        sizes="(max-width: 767px) 100vw, 900px"
-        priority
-        :src="
-          auth.user.profileCoverUrl
-            ? auth.user.profileCoverUrl
-            : '/images/forest.jpg'
-        "
-        :alt="auth.user.profileCoverUrl ? '个人空间的自定义封面' : '个人空间的森林封面'"
-        class="size-full"
-        :style="{ objectPosition: '50% ' + (auth.user.profileCoverPosition ?? 50) + '%' }"
-      />
-      <button type="button" class="personal-cover-edit" @click="editCover = true">
-        <Camera :size="14" />更换封面
-      </button>
-    </div>
     <div class="profile-identity">
       <div class="profile-identity-top">
         <button
@@ -398,6 +380,24 @@ const saveState = useSaveState({
           >个圈子</RouterLink
         ><span class="profile-private-label"><LockKeyhole :size="13" />仅自己可见</span>
       </div>
+    </div>
+    <div v-if="auth.user.profileCoverUrl || !summary || summary.total > 0" class="personal-profile-cover">
+      <ResponsiveImage
+        fallback="cover"
+        sizes="(max-width: 767px) 100vw, 900px"
+        priority
+        :src="
+          auth.user.profileCoverUrl
+            ? auth.user.profileCoverUrl
+            : '/images/forest.jpg'
+        "
+        :alt="auth.user.profileCoverUrl ? '个人空间的自定义封面' : '个人空间的森林封面'"
+        class="size-full"
+        :style="{ objectPosition: '50% ' + (auth.user.profileCoverPosition ?? 50) + '%' }"
+      />
+      <button type="button" class="personal-cover-edit" @click="editCover = true">
+        <Camera :size="14" />更换封面
+      </button>
     </div>
   </section>
   <nav class="profile-shortcuts profile-library profile-management profile-primary-shortcuts" aria-label="个人常用入口">
@@ -454,7 +454,7 @@ const saveState = useSaveState({
       </button>
     </div><InstallAppButton /></BaseModal
   >
-  <section class="stable-record-list profile-records" aria-label="个人记录列表" :aria-busy="loading">
+  <section class="stable-record-list profile-records gallery-personal-records" aria-label="个人记录列表" :aria-busy="loading">
     <div v-if="loadError" class="mb-4">
       <p role="alert" class="error-text">{{ loadError }}</p>
       <button type="button" class="button mt-3" :disabled="loading" @click="load(retryMore)">
@@ -662,39 +662,12 @@ const saveState = useSaveState({
 
 <style scoped>
 .profile-empty-action { min-height: 44px; }
-#app .profile-page { width: 100%; max-width: 980px; margin-inline: auto; }
-#app .profile-reading-heading, #app .profile-records, #app .profile-tools-compact { width: 100%; max-width: 820px; margin-inline: auto; }
-#app .profile-home-card { margin-bottom: 0; }
-#app .profile-home-card .personal-profile-cover { height: 88px; }
-#app .profile-home-card.profile-custom-cover .personal-profile-cover { height: 160px; }
 .personal-profile-cover :deep(.image-failure) { padding-right: 120px; }
-#app .profile-home-card .profile-identity { padding: 14px 0 10px; }
-#app .profile-home-card .profile-identity-top { flex-wrap: wrap; gap: 8px 14px; }
-#app .profile-identity-top .profile-avatar-button { flex: 0 0 64px; }
-#app .profile-identity-top .profile-introduction { flex: 1; min-width: 80px; }
-#app .profile-home-card .profile-header-actions { margin: 0 0 0 auto; gap: 4px 16px; }
-#app .profile-home-card .profile-bio { margin-top: 8px; }
-#app .profile-home-card .profile-stats { margin-top: 8px; padding-top: 8px; border: 0; gap: 4px 20px; }
-#app .profile-home-card .profile-stats strong { font-size: 18px; }
-#app .profile-primary-shortcuts { display: flex; gap: 8px 24px; margin: 0 0 12px; border-bottom: 1px solid var(--visual-line); }
-#app .profile-primary-shortcuts > a { flex: 0 1 auto; gap: 7px; min-height: 44px; padding: 6px 0; }
-#app .profile-primary-shortcuts > a > svg:last-child { display: none; }
-#app .profile-primary-shortcuts > a > svg:first-child { width: 17px; height: 17px; }
-#app .profile-posts-heading { gap: 8px; margin-bottom: 6px; }
-#app .profile-posts-heading h2 { font-size: 18px; }
-#app .profile-content-tabs { margin-bottom: 16px; border-bottom: 1px solid var(--visual-line); }
-#app .profile-tools-compact { margin-top: 24px; margin-bottom: 12px; border-top: 1px solid var(--visual-line); }
 @media (max-width: 767px) {
-  #app .profile-home-card .personal-profile-cover { height: 64px; }
-  #app .profile-home-card.profile-custom-cover .personal-profile-cover { height: 120px; }
-  #app .profile-home-card .profile-header-actions { gap: 4px 12px; }
-  #app .profile-home-card .profile-stats { gap: 4px 14px; }
   #app .profile-stats .profile-private-label { flex-basis: 100%; margin-left: 0; font-size: 12px; }
 }
 @media (max-width: 430px) {
   .personal-profile-cover :deep(.image-failure-copy > span) { display: none; }
-  #app .profile-home-card .profile-header-actions { flex-basis: 100%; margin-left: 0; }
-  #app .profile-posts-heading h2 { font-size: 17px; }
   #app .profile-posts-heading .button { padding-inline: 10px; }
 }
 :root[data-accessibility-large-text] #app .profile-header-actions { flex-wrap: wrap; }

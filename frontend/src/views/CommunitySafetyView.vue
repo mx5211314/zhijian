@@ -132,6 +132,7 @@ onMounted(() => void load())
 </script>
 
 <template>
+  <section class="gallery-safety-page">
   <RouterLink to="/profile" class="workspace-back-link"><ArrowLeft :size="16" />回到我的空间</RouterLink>
   <PageHeader
     eyebrow="账号安全"
@@ -275,5 +276,6 @@ onMounted(() => void load())
     >
       查看更多审核记录
     </button>
+  </section>
   </section>
 </template>

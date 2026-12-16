@@ -1,0 +1,412 @@
+/* 工具页面按实际业务划分版面，不再套用紧凑白卡。 */
+#app .gallery-security-page {
+  max-width: 980px;
+  margin: 0 auto;
+}
+#app .gallery-security-page > section.paper-panel {
+  border: 0;
+  border-bottom: 1px solid var(--theme-line);
+  border-radius: 0;
+  background: transparent;
+  padding: 30px 0;
+  margin: 0;
+}
+#app .gallery-security-page section h2 {
+  font-size: 26px;
+  line-height: 1.9;
+  font-weight: 500;
+}
+#app .gallery-security-page .field-hint {
+  font-size: 14px;
+  line-height: 2;
+  max-width: 720px;
+}
+#app .gallery-security-page :is(.paper-panel) {
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+#app .gallery-security-page :is(.security-session) {
+  border: 0;
+  border-bottom: 1px solid var(--theme-line);
+  background: transparent;
+  border-radius: 0;
+  padding: 20px 0;
+}
+#app .gallery-security-page form {
+  max-width: 620px;
+}
+#app .gallery-drafts-page {
+  max-width: 1080px;
+  margin: 0 auto;
+}
+#app .gallery-drafts-page > .paper-panel {
+  border: 0;
+  border-bottom: 1px solid var(--theme-line);
+  border-radius: 0;
+  padding: 27px 0;
+  background: transparent;
+  margin: 0;
+}
+#app .gallery-drafts-page > .paper-panel > .min-w-0 {
+  padding: 0 0 5px;
+}
+#app .gallery-drafts-page .paper-panel h2 {
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.9;
+}
+#app .gallery-drafts-page .paper-panel .post-text {
+  font-size: 16px;
+  color: var(--theme-muted);
+  line-height: 2;
+  max-width: 900px;
+}
+#app .gallery-drafts-page .paper-panel .field-hint {
+  font-size: 12px;
+  line-height: 2;
+}
+#app .gallery-calls-page .paper-panel {
+  border: 0;
+  border-top: 1px solid var(--theme-line);
+  border-bottom: 1px solid var(--theme-line);
+  border-radius: 0;
+  padding: 25px 0;
+  background: transparent;
+  box-shadow: none;
+}
+#app .gallery-calls-page .paper-panel h2 {
+  font-size: 27px;
+  line-height: 1.9;
+  font-weight: 500;
+}
+#app .gallery-calls-page .paper-panel .post-text {
+  font-size: 17px;
+  line-height: 2.1;
+  color: var(--theme-muted);
+}
+#app .gallery-calls-page .paper-panel > button.w-full {
+  text-align: left;
+  padding-block: 16px;
+}
+#app .gallery-requests-page .paper-panel {
+  border: 0;
+  border-bottom: 1px solid var(--theme-line);
+  border-radius: 0;
+  background: transparent;
+  padding: 24px 0;
+}
+#app .gallery-requests-page .paper-panel h2 {
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.9;
+}
+#app .gallery-safety-page {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+#app .gallery-safety-page .paper-panel {
+  border: 0;
+  border-bottom: 1px solid var(--theme-line);
+  border-radius: 0;
+  background: transparent;
+  padding: 25px 0;
+}
+#app .gallery-safety-page h2 {
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.9;
+}
+#app :is(.gallery-collaborations-page, .gallery-collaboration-detail) .paper-panel {
+  border: 0;
+  border-bottom: 1px solid var(--theme-line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 26px 0;
+}
+#app .gallery-collaborations-page h2 {
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.9;
+}
+#app .gallery-collaboration-detail .input {
+  background: var(--theme-surface);
+  border-color: var(--theme-line-strong);
+}
+#app .gallery-offline-page {
+  min-height: 100dvh;
+  background: var(--theme-page);
+}
+#app .gallery-offline-page > div {
+  max-width: 1000px;
+}
+#app .gallery-offline-page .paper-panel {
+  border: 0;
+  border-top: 1px solid var(--theme-line);
+  border-radius: 0;
+  background: transparent;
+  padding: 25px 0;
+}
+#app :is(.trash-explainer, .trash-error, .trash-item) {
+  border: 0;
+  border-bottom: 1px solid var(--theme-line);
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  padding: 23px 0;
+}
+#app .trash-preview {
+  font-size: 16px;
+  line-height: 2;
+  color: var(--theme-muted);
+}
+#app .response-group-title {
+  color: var(--theme-ink);
+  font-size: 16px;
+  line-height: 2;
+}
+#app .response-group-body {
+  color: var(--theme-muted);
+  font-size: 15px;
+  line-height: 2;
+}
+#app .response-group-meta {
+  font-size: 12px;
+  line-height: 2;
+  color: var(--theme-muted);
+  flex-wrap: wrap;
+}
+#app .response-group-dot {
+  background: var(--theme-accent);
+}
+#app .response-group {
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--theme-line);
+}
+#app .response-group-toggle {
+  font-size: 13px;
+  justify-content: flex-start;
+  padding: 9px 0;
+}
+#app .response-group-details {
+  padding: 0 0 18px;
+}
+#app .response-detail-content > :is(strong, span) {
+  font-size: 14px;
+  line-height: 2;
+}
+#app .response-detail-content > small {
+  font-size: 12px;
+  line-height: 2;
+  color: var(--theme-muted);
+}
+#app .post-detail-modal .story-intro h2 {
+  font-size: 30px;
+  line-height: 1.85;
+  font-weight: 500;
+}
+#app .post-detail-modal .detail-copy > .post-text {
+  font-size: 17px;
+  line-height: 2.1;
+  color: var(--theme-ink);
+}
+#app .post-detail-modal .detail-section-title {
+  font-size: 23px;
+  line-height: 1.85;
+  font-weight: 500;
+}
+#app .post-detail-modal .story-section {
+  padding-top: 24px;
+  border-top: 1px solid var(--theme-line);
+}
+#app .post-detail-modal :is(.post-detail-scroll, .story-contribution) {
+  background: var(--theme-surface);
+}
+#app .post-detail-modal .story-contribution {
+  border: 0;
+  border-bottom: 1px solid var(--theme-line);
+  border-radius: 0;
+  padding: 23px 0;
+}
+#app .composer-modal > .modal-inner {
+  padding: 0;
+}
+#app .composer-modal .modal-header {
+  padding: 19px 26px;
+  margin: 0;
+}
+#app .composer-modal .composer-actions.modal-footer {
+  margin: 0;
+  padding: 15px 26px max(15px, env(safe-area-inset-bottom));
+}
+#app .composer-modal :is(.composer-scroll, .composer-options) {
+  background: var(--theme-surface);
+}
+#app .composer-modal .composer-entry-points .button {
+  background: transparent;
+  border-radius: 3px;
+  border-color: var(--theme-line);
+}
+#app .composer-modal .composer-options {
+  border-radius: 3px;
+  border-color: var(--theme-line);
+}
+#app .composer-modal :is(input.input, textarea.input) {
+  font-size: 17px;
+  line-height: 2;
+}
+#app .history-entry {
+  border: 0;
+  border-bottom: 1px solid var(--theme-line);
+  border-radius: 0;
+  background: transparent;
+  padding: 23px 0;
+}
+#app .history-comparison {
+  gap: 23px;
+}
+#app .gallery-messages-heading {
+  padding: 20px 0;
+  margin: 0 0 12px;
+  gap: 15px;
+  align-items: center;
+  flex-wrap: nowrap;
+}
+#app .gallery-messages-heading .page-title {
+  margin: 0;
+  line-height: 1.7;
+}
+#app .gallery-messages-heading .page-header-actions {
+  width: auto;
+  margin-left: auto;
+  flex-shrink: 0;
+  gap: 9px;
+}
+#app .gallery-shell[data-page='messages'] .account-security-copy {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+#app .gallery-shell[data-page='messages'] .long-notice-label {
+  display: none;
+}
+#app .gallery-shell[data-page='messages'] .account-security-notice {
+  min-height: 54px;
+  margin-block: 9px;
+}
+#app .gallery-circle-page .circle-tool-groups {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 12px);
+  z-index: 50;
+  width: 480px;
+  max-width: calc(100vw - 32px);
+  padding: 23px;
+  background: var(--theme-surface);
+  border: 1px solid var(--theme-line);
+  box-shadow: var(--theme-shadow-raised);
+}
+#app .gallery-circle-page .circle-tool-entries {
+  gap: 15px;
+}
+#app .gallery-circle-page .circle-tool-group-title {
+  font-size: 12px;
+  color: var(--theme-muted);
+}
+#app .gallery-post .post-images.single > button {
+  display: grid;
+  place-items: center;
+}
+#app :is(.history-before, .history-after) {
+  border-radius: 3px;
+  background: var(--theme-surface-soft);
+  color: var(--theme-ink);
+}
+@media (max-width: 760px) {
+  #app .gallery-messages-heading {
+    padding: 15px 0;
+    margin-bottom: 10px;
+  }
+  #app .gallery-messages-heading .page-title {
+    font-size: 28px;
+    margin: 0;
+  }
+  #app .gallery-messages-heading .button {
+    padding-inline: 10px;
+    font-size: 13px;
+  }
+  #app .gallery-shell[data-page='messages'] .account-security-copy p {
+    font-size: 12px;
+  }
+  #app .gallery-shell[data-page='messages'] .account-security-copy {
+    flex-wrap: nowrap;
+    gap: 9px;
+  }
+  #app .message-pane-header {
+    padding: 11px 12px;
+    gap: 8px;
+  }
+  #app .message-pane-header h2 {
+    font-size: 16px;
+    line-height: 1.7;
+  }
+  #app .message-pane-header .field-hint {
+    font-size: 11px;
+    line-height: 1.8;
+  }
+  #app .message-composer .field-label {
+    margin: 0 0 4px;
+    font-size: 13px;
+    line-height: 1.8;
+  }
+  #app :is(.gallery-security-page, .gallery-drafts-page, .gallery-safety-page) {
+    width: 100%;
+    max-width: 100%;
+  }
+  #app .gallery-security-page > section.paper-panel {
+    padding-block: 23px;
+  }
+  #app .gallery-security-page section h2,
+  #app .gallery-drafts-page .paper-panel h2 {
+    font-size: 25px;
+    line-height: 1.9;
+  }
+  #app .gallery-security-page .field-hint {
+    font-size: 15px;
+  }
+  #app :is(.gallery-requests-page, .gallery-collaborations-page, .gallery-calls-page) .paper-panel {
+    padding-block: 23px;
+  }
+  #app .post-detail-modal .story-intro h2 {
+    font-size: 27px;
+    line-height: 1.9;
+  }
+  #app .post-detail-modal .detail-copy > .post-text {
+    font-size: 17px;
+    line-height: 2.1;
+  }
+  #app .composer-modal .modal-header {
+    padding: 17px 19px;
+  }
+  #app .composer-modal .composer-actions.modal-footer {
+    padding: 13px 19px max(13px, env(safe-area-inset-bottom));
+  }
+  #app .gallery-circle-page .circle-tool-groups {
+    position: fixed;
+    left: 14px;
+    right: 14px;
+    top: 135px;
+    width: auto;
+    max-width: none;
+    max-height: calc(100dvh - 165px);
+    overflow-y: auto;
+    padding: 22px;
+  }
+  #app .homepage-large .gallery-post .post-images.single > button {
+    max-height: 540px;
+    aspect-ratio: min(var(--single-photo-ratio, 1.5), 0.95);
+  }
+}

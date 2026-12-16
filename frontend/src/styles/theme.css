@@ -1,63 +1,105 @@
 /* 全站语义颜色。功能组件只使用用途，不再各自定义品牌色。 */
 html:root {
-  --theme-page: #f5f6f8;
-  --theme-surface: #ffffff;
-  --theme-surface-soft: #f0f2f5;
-  --theme-ink: #202630;
-  --theme-muted: #626b79;
-  --theme-line: #e3e6eb;
-  --theme-line-strong: #c8ced8;
-  --theme-accent: #c9293e;
-  --theme-accent-hover: #ad1d34;
-  --theme-accent-soft: #fff0f1;
-  --theme-accent-line: #f4bcc4;
+  --theme-page: #f9f7f2;
+  --theme-surface: #fffdf8;
+  --theme-surface-soft: #f0ede4;
+  --theme-ink: #272b25;
+  --theme-muted: #62695e;
+  --theme-line: #dedbd1;
+  --theme-line-strong: #bdbdae;
+  --theme-accent: #a94834;
+  --theme-accent-hover: #893823;
+  --theme-accent-soft: #f8ebe3;
+  --theme-accent-line: #dbb09b;
   --theme-on-accent: #ffffff;
-  --theme-focus: #cc2c40;
-  --theme-focus-ring: rgb(201 41 62 / 15%);
-  --theme-shadow: 0 2px 5px rgb(29 39 61 / 3%);
-  --theme-shadow-raised: 0 12px 42px rgb(21 34 57 / 14%);
+  --theme-focus: #a94834;
+  --theme-focus-ring: rgb(169 72 52 / 17%);
+  --theme-shadow: none;
+  --theme-shadow-raised: 0 12px 42px rgb(36 46 29 / 12%);
   --theme-success: #176744;
   --theme-success-soft: #e9f6ef;
   --theme-warning: #815214;
   --theme-warning-soft: #fff6e2;
-  --theme-danger: #af1a2f;
-  --theme-danger-soft: #ffeaed;
+  --theme-danger: #a22f25;
+  --theme-danger-soft: #fbe9e3;
 }
 html:root[data-between-dark] {
-  --theme-page: #14171d;
-  --theme-surface: #1e222b;
-  --theme-surface-soft: #292e38;
-  --theme-ink: #f1f3f7;
-  --theme-muted: #b6bfce;
-  --theme-line: #333a47;
-  --theme-line-strong: #515e72;
-  --theme-accent: #ff96a3;
-  --theme-accent-hover: #ffb6bf;
-  --theme-accent-soft: #40252f;
-  --theme-accent-line: #833f51;
-  --theme-on-accent: #33101a;
-  --theme-focus: #ff98a5;
-  --theme-focus-ring: rgb(255 144 158 / 23%);
-  --theme-shadow: 0 2px 6px rgb(0 0 0 / 8%);
+  --theme-page: #1b211c;
+  --theme-surface: #222a23;
+  --theme-surface-soft: #2d352b;
+  --theme-ink: #edf0e5;
+  --theme-muted: #bbc4b2;
+  --theme-line: #454d3e;
+  --theme-line-strong: #6b735e;
+  --theme-accent: #ecaa8e;
+  --theme-accent-hover: #f6c4a9;
+  --theme-accent-soft: #443027;
+  --theme-accent-line: #906754;
+  --theme-on-accent: #2e1b12;
+  --theme-focus: #ecaa8e;
+  --theme-focus-ring: rgb(236 170 142 / 23%);
+  --theme-shadow: none;
   --theme-shadow-raised: 0 18px 56px rgb(0 0 0 / 40%);
   --theme-success: #94e1bb;
   --theme-success-soft: #17352a;
   --theme-warning: #f2cb95;
   --theme-warning-soft: #3d301c;
-  --theme-danger: #ffabb2;
-  --theme-danger-soft: #46222e;
+  --theme-danger: #f7b1a3;
+  --theme-danger-soft: #4b2b23;
 }
 html:root[data-accessibility-high-contrast] {
   --theme-ink: #080d14;
   --theme-muted: #303948;
   --theme-line: #627080;
-  --theme-accent: #9b0d24;
-  --theme-accent-line: #9b0d24;
+  --theme-accent: #81301e;
+  --theme-accent-line: #81301e;
 }
 html:root[data-between-dark][data-accessibility-high-contrast] {
   --theme-ink: #ffffff;
   --theme-muted: #e4ebf4;
   --theme-line: #98a9bf;
-  --theme-accent: #ffb4bd;
-  --theme-accent-line: #ffb4bd;
+  --theme-accent: #ffd0b5;
+  --theme-accent-line: #ffd0b5;
+}
+
+/* 兼容原业务组件的语义别名，不再各自定义页面主色。 */
+html:root {
+  --visual-page: var(--theme-page);
+  --visual-paper: var(--theme-surface);
+  --visual-paper-soft: var(--theme-surface-soft);
+  --visual-line: var(--theme-line);
+  --visual-ink: var(--theme-ink);
+  --visual-muted: var(--theme-muted);
+  --visual-evergreen: var(--theme-accent);
+  --visual-wash: var(--theme-accent-soft);
+  --visual-focus: var(--theme-focus);
+  --ui-page: var(--theme-page);
+  --ui-surface: var(--theme-surface);
+  --ui-surface-soft: var(--theme-surface-soft);
+  --ui-border: var(--theme-line);
+  --ux-page: var(--theme-page);
+  --ux-surface: var(--theme-surface);
+  --ux-surface-soft: var(--theme-surface-soft);
+  --ux-line: var(--theme-line);
+  --ux-line-strong: var(--theme-line-strong);
+  --ux-ink: var(--theme-ink);
+  --ux-muted: var(--theme-muted);
+  --ux-evergreen: var(--theme-accent);
+  --ux-danger: var(--theme-danger);
+  --ux-shadow: var(--theme-shadow);
+  --ux-radius: 5px;
+  --ui-body-size: 16px;
+  --ui-control-size: 14px;
+  --ui-hint-size: 12px;
+  --ui-radius: 5px;
+  --accent: var(--theme-accent);
+  --ink: var(--theme-ink);
+  --ink-soft: var(--theme-muted);
+  --line: var(--theme-line);
+  --font-serif: var(--font-sans);
+  color-scheme: light;
+  accent-color: var(--theme-accent);
+}
+html:root[data-between-dark] {
+  color-scheme: dark;
 }

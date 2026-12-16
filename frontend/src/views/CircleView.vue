@@ -650,7 +650,7 @@ function deleted(postId: number) {
 }
 </script>
 <template>
-  <PullToRefresh :refresh="refreshHome" :disabled="loading || !['all', 'memories'].includes(tab)">
+  <PullToRefresh class="gallery-circle-page" :refresh="refreshHome" :disabled="loading || !['all', 'memories'].includes(tab)">
   <RouterLink to="/circles" class="text-link circle-back-link"><ArrowLeft :size="13" aria-hidden="true" />回到我的圈子</RouterLink>
   <p v-if="error" class="error-text" role="alert">{{ error }}</p>
   <button v-if="error" type="button" class="button mt-3 mb-4" :disabled="loading" @click="load()">重试加载圈子</button>
@@ -788,22 +788,10 @@ function deleted(postId: number) {
     <CircleFootprints v-else-if="tab === 'footprints'" :key="circle.id" :circle-id="circle.id" :archived="circle.status === 'ARCHIVED'" />
     <template v-else>
       <CirclePins v-if="pinsReady && !participatedOnly" :circle-id="circle.id" :kind="tab === 'memories' ? 'MEMORY' : undefined" />
-      <PostCard
-        v-if="posts[0]"
-        :key="posts[0].id"
-        :post="posts[0]"
-        priority
-        @update="update"
-        @deleted="deleted"
-      />
+      <div class="gallery-circle-records">
+        <PostCard v-for="(post, index) in posts" :key="post.id" :post="post" :priority="index === 0" @update="update" @deleted="deleted" />
+      </div>
       <CircleWeeklyQuestion v-if="tab === 'all'" :key="'weekly-' + circle.id" :circle-id="circle.id" :archived="circle.status === 'ARCHIVED'" :refresh-key="space.refreshKey + homeRefreshKey" @access-lost="homeAccessLost" />
-      <PostCard
-        v-for="post in posts.slice(1)"
-        :key="post.id"
-        :post="post"
-        @update="update"
-        @deleted="deleted"
-      />
       <div :aria-busy="loading" v-if="loading && !posts.length" class="loading" role="status">
         <LoaderCircle :size="18" class="spinner" />正在翻看圈内记录…
       </div>
@@ -1067,9 +1055,6 @@ function deleted(postId: number) {
 .circle-back-link { min-height: 44px; margin-bottom: 4px; }
 .circle-reading-header { position: relative; }
 .circle-back-link svg { flex-shrink: 0; }
-.circle-reading-header .circle-cover { height: 72px; border-radius: 12px 12px 0 0; box-shadow: none; }
-.circle-reading-header.circle-custom-cover .circle-cover { height: 144px; }
-.circle-reading-header .circle-about { margin-top: 0; padding: 12px 14px; border-radius: 0 0 12px 12px; }
 .circle-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .circle-title-copy { min-width: 0; flex: 1; }
 .circle-title-copy h1 { margin: 0; color: var(--circle-color); font: 600 22px/1.4 'Songti SC', SimSun, serif; overflow-wrap: anywhere; }
@@ -1094,9 +1079,6 @@ function deleted(postId: number) {
 :root[data-accessibility-large-text] .circle-title-copy { flex-basis: 100%; }
 :root[data-accessibility-large-text] .circle-reading-header .circle-cover { min-height: 8rem; }
 @media (max-width: 767px) {
-  .circle-reading-header .circle-cover { height: 48px; }
-  .circle-reading-header.circle-custom-cover .circle-cover { height: 128px; }
-  .circle-reading-header .circle-about { padding: 8px 12px; }
   .circle-title-row { flex-wrap: wrap; row-gap: 8px; }
   .circle-title-copy { flex-basis: 100%; }
   .circle-title-copy h1 { font-size: 20px; }

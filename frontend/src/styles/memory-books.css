@@ -81,13 +81,13 @@
   box-shadow: 4px 5px 0 var(--theme-line);
 }
 .memory-book-card:nth-child(3n + 2) {
-  background: #eee9dc;
-  border-color: #e1d8c3;
-  color: #705f40;
+  background: var(--theme-surface-soft);
+  border-color: var(--theme-line);
+  color: var(--theme-warning);
 }
 .memory-book-card:nth-child(3n) {
   background: var(--theme-surface-soft);
-  color: #45606a;
+  color: var(--theme-muted);
 }
 .memory-book-spine {
   position: absolute;
@@ -317,13 +317,13 @@
   border-bottom: 1px solid var(--theme-line);
 }
 .memory-theme-forest {
-  border-top: 5px solid #638057;
+  border-top: 5px solid var(--theme-accent);
 }
 .memory-theme-paper {
-  border-top: 5px solid #b99b68;
+  border-top: 5px solid var(--theme-line-strong);
 }
 .memory-theme-ocean {
-  border-top: 5px solid #648b9a;
+  border-top: 5px solid var(--theme-line-strong);
 }
 .memory-output-formats {
   display: grid;
@@ -362,7 +362,7 @@
   overflow-wrap: anywhere;
 }
 .memory-output-warning {
-  color: #95602d;
+  color: var(--theme-warning);
   font-size: 13px;
   line-height: 1.8;
 }

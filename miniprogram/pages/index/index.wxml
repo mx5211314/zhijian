@@ -7,15 +7,17 @@
         </view>
     </view>
 
+    <view class="page-heading"><text class="heading-kicker">日常 · 从朋友开始</text><text class="page-title">生活的小事，</text><text class="page-title page-title-muted">朋友常在。</text></view>
     <view class="welcome-card">
-        <image class="welcome-image" src="/assets/lakeside.jpg" mode="aspectFill" />
+        <image class="welcome-image" src="/assets/table.jpg" mode="aspectFill" />
         <view class="welcome-copy">
             <text class="welcome-title">把今天，留在你们之间</text>
-            <text class="welcome-desc">一件小事，也值得和朋友一起记住</text>
+            <text class="welcome-desc">热汤还在，话也没说完。</text>
         </view>
         <button class="write-button" bindtap="goPublish">写一条记录</button>
     </view>
     <text class="demo-note">本地示例 · 内容与互动不会保存到服务器</text>
+    <view class="feed-heading"><text>朋友的近况</text><text class="feed-heading-note">最近留下的</text></view>
 
     <view class="loading-state" wx:if="{{loading}}">
         <view class="spinner"></view>

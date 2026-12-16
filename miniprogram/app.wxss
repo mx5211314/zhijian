@@ -1,10 +1,7 @@
-page {
-    min-height: 100%;
-    background: #F5F6F8;
-    color: #202630;
-    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
-}
-
-button {
-    border-radius: 12rpx;
-}
+/* 与 Web 同一套温白、墨灰与柿红语义色，不改变本地演示边界。 */
+page { min-height: 100%; background: #f9f7f2; color: #272b25; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif; font-size: 30rpx; line-height: 1.9; --gallery-page: #f9f7f2; --gallery-ink: #272b25; --gallery-muted: #62695e; --gallery-line: #dedbd1; --gallery-accent: #a94834; --gallery-soft: #f0ede4; }
+view, button, input, textarea { box-sizing: border-box; }
+button { border-radius: 8rpx; min-height: 104rpx; font-size: 30rpx; line-height: 1.7; }
+button::after { border: 0; }
+button[disabled] { opacity: .55; }
+text { word-break: break-all; }

@@ -11,6 +11,8 @@
     </view>
 
     <view class="content" wx:else>
+        <text class="heading-kicker">圈子里的我们 · 本地示例</text>
+        <view class="circle-photo"><image src="/assets/lakeside.jpg" mode="aspectFill" /><text>不必很热闹，是我们就好。</text></view>
         <view class="hero">
             <text class="hero-name">{{detail.name}}</text>
             <text class="hero-desc">{{detail.description}}</text>

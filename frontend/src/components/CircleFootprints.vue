@@ -18,7 +18,6 @@ import {
 import { errorMessage } from '../lib/api'
 import { useSpaceStore } from '../stores/space'
 import { useConfirmationStore } from '../stores/confirmation'
-import '../styles/footprints.css'
 const props = defineProps<{ circleId: number; archived: boolean }>()
 const space = useSpaceStore(),
   confirmation = useConfirmationStore(),

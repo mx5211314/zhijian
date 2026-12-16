@@ -1,0 +1,370 @@
+/* 横向导航释放完整版面，手机顶部直达四项，发布单独放置。 */
+#app .gallery-shell {
+  --sidebar-width: 0px;
+  --mobile-nav-height: 0px;
+  --mobile-nav-space: 0px;
+  min-height: 100dvh;
+  background: var(--theme-page);
+}
+#app .gallery-shell > .workspace {
+  margin: 0;
+  min-width: 0;
+}
+#app .gallery-masthead.topbar {
+  display: flex;
+  align-items: center;
+  gap: 45px;
+  min-height: 90px;
+  height: auto;
+  padding: 0 max(28px, calc((100vw - 1280px) / 2));
+  position: relative;
+  border-bottom: 1px solid var(--theme-line);
+  background: var(--theme-page);
+  box-shadow: none;
+  z-index: 35;
+  max-width: none;
+  flex-wrap: wrap;
+}
+#app .gallery-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 65px;
+  flex-shrink: 0;
+  padding: 0;
+  box-shadow: none;
+}
+#app .gallery-brand > span {
+  font-size: 29px;
+  font-weight: 550;
+  letter-spacing: -0.02em;
+  line-height: 1.4;
+  color: var(--theme-ink);
+}
+#app .gallery-brand i {
+  font-style: normal;
+  color: var(--theme-accent);
+}
+#app .gallery-primary {
+  display: flex;
+  align-items: center;
+  gap: 29px;
+  min-height: 90px;
+  flex-shrink: 0;
+}
+#app .gallery-primary > a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 90px;
+  min-width: 44px;
+  font-size: 15px;
+  line-height: 1.9;
+  color: var(--theme-muted);
+  position: relative;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+#app .gallery-primary > a.active {
+  color: var(--theme-accent);
+  font-weight: 550;
+}
+#app .gallery-primary > a.active::after {
+  content: '';
+  height: 2px;
+  position: absolute;
+  left: 5px;
+  right: 5px;
+  bottom: 0;
+  background: var(--theme-accent);
+}
+#app .gallery-masthead .topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  min-width: 0;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+#app .gallery-masthead .icon-button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+#app .gallery-masthead .search-box {
+  width: 230px;
+  max-width: 100%;
+  min-height: 44px;
+  border: 0;
+  border-bottom: 1px solid var(--theme-line-strong);
+  border-radius: 0;
+  padding: 7px 5px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--theme-muted);
+}
+#app .gallery-masthead .search-box input {
+  font-size: 13px;
+  line-height: 1.9;
+  min-height: 30px;
+  color: var(--theme-ink);
+  flex: 1;
+  min-width: 0;
+}
+#app .gallery-masthead .search-box kbd {
+  font-size: 11px;
+}
+#app .topbar-search-toggle {
+  display: none;
+}
+#app .gallery-masthead .header-create {
+  font-size: 13px;
+  min-height: 44px;
+  margin-left: 9px;
+  padding: 9px 13px;
+}
+#app .gallery-masthead .notification-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--theme-muted);
+  box-shadow: none;
+  border-radius: 5px;
+}
+#app .gallery-masthead .notification-trigger > span:not(.notification-count) {
+  display: none;
+}
+#app .gallery-masthead .notification-trigger svg {
+  width: 20px;
+  height: 20px;
+  transform: none;
+}
+#app .gallery-masthead .notification-count {
+  top: 2px;
+  right: 1px;
+  min-width: 19px;
+  height: 19px;
+  font-size: 11px;
+  padding: 0 3px;
+}
+#app .app-utilities {
+  position: relative;
+  flex-shrink: 0;
+}
+#app .app-utilities > summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  min-width: 44px;
+  list-style: none;
+  cursor: pointer;
+  border-radius: 5px;
+  color: var(--theme-muted);
+  font-size: 13px;
+}
+#app .app-utilities > summary::-webkit-details-marker {
+  display: none;
+}
+#app .app-utilities > summary > span {
+  display: none;
+}
+#app .app-utilities[open] > summary {
+  color: var(--theme-accent);
+  background: var(--theme-accent-soft);
+}
+#app .app-utilities-panel {
+  position: absolute;
+  top: calc(100% + 11px);
+  right: 0;
+  z-index: 65;
+  width: 290px;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 125px);
+  overflow: auto;
+  background: var(--theme-surface);
+  color: var(--theme-ink);
+  border: 1px solid var(--theme-line-strong);
+  border-radius: 5px;
+  box-shadow: var(--theme-shadow-raised);
+  padding: 12px 19px;
+}
+#app .app-utilities-panel > a {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  min-height: 47px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--theme-line);
+  font-size: 14px;
+  color: var(--theme-ink);
+  background: transparent;
+  border-radius: 0;
+}
+#app .app-utilities-panel > a:hover {
+  color: var(--theme-accent);
+}
+#app .utilities-group-title {
+  font-size: 12px;
+  line-height: 2;
+  color: var(--theme-muted);
+  margin: 20px 0 11px;
+}
+#app .utilities-group-title:first-child {
+  margin-top: 7px;
+}
+#app .app-utilities-panel .accessibility-settings > summary {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 11px;
+  min-height: 47px;
+  font-size: 14px;
+  padding: 10px 0;
+  border: 0;
+  border-radius: 0;
+  width: 100%;
+}
+#app .app-utilities-panel .accessibility-settings-panel {
+  position: static;
+  width: 100%;
+  max-width: 100%;
+  box-shadow: none;
+  max-height: none;
+  border: 0;
+  border-top: 1px solid var(--theme-line);
+  padding-inline: 0;
+}
+#app .gallery-account-menu {
+  position: relative;
+  flex-shrink: 0;
+  margin-left: 6px;
+}
+#app .gallery-account-menu > summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  list-style: none;
+  cursor: pointer;
+}
+#app .gallery-account-menu > summary::-webkit-details-marker {
+  display: none;
+}
+#app .gallery-account-panel {
+  position: absolute;
+  z-index: 70;
+  right: 0;
+  top: calc(100% + 11px);
+  width: 235px;
+  max-width: calc(100vw - 24px);
+  background: var(--theme-surface);
+  color: var(--theme-ink);
+  padding: 10px 17px;
+  border: 1px solid var(--theme-line-strong);
+  border-radius: 5px;
+  box-shadow: var(--theme-shadow-raised);
+}
+#app .gallery-account-panel > a,
+#app .gallery-account-panel > button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 49px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--theme-line);
+  font-size: 14px;
+  line-height: 1.9;
+}
+#app .gallery-account-panel > button {
+  color: var(--theme-danger);
+}
+#app .gallery-shell .content-layout.content-layout-single {
+  display: block;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 13px 38px 35px;
+  gap: 0;
+  min-width: 0;
+}
+#app .gallery-shell .main-column {
+  min-width: 0;
+  max-width: 100%;
+  padding: 0;
+  margin: 0;
+}
+#app .gallery-shell .main-column > * {
+  min-width: 0;
+  max-width: 100%;
+}
+#app .gallery-footer {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  max-width: 1204px;
+  margin: 20px auto 0;
+  padding: 24px 0 30px;
+  border-top: 1px solid var(--theme-line);
+  font-size: 12px;
+  color: var(--theme-muted);
+}
+#app .gallery-footer-brand {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 20px;
+  line-height: 1.8;
+  color: var(--theme-ink);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+#app .gallery-footer-brand > span {
+  color: var(--theme-accent);
+}
+#app .gallery-footer > p {
+  font-size: 12px;
+  line-height: 2;
+}
+#app .gallery-footer > nav {
+  display: flex;
+  align-items: center;
+  gap: 21px;
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+#app .gallery-footer > nav > a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  font-size: 12px;
+  line-height: 2;
+}
+#app .gallery-mobile-create {
+  display: none;
+}
+#app .notification-popover {
+  background: var(--theme-surface);
+  color: var(--theme-ink);
+  border: 1px solid var(--theme-line-strong);
+  border-radius: 5px;
+  box-shadow: var(--theme-shadow-raised);
+}
+#app .notification-preview-all {
+  color: var(--theme-accent);
+  border-top: 1px solid var(--theme-line);
+  font-size: 14px;
+  min-height: 44px;
+}

@@ -15,7 +15,6 @@ import { useSpaceStore } from '../stores/space'
 import { useConfirmationStore } from '../stores/confirmation'
 import BaseModal from './BaseModal.vue'
 import SharedItemNotices from './SharedItemNotices.vue'
-import '../styles/shared-items.css'
 
 const props = defineProps<{ circleId: number; archived?: boolean; initialId?: number }>()
 const auth = useAuthStore(), space = useSpaceStore(), confirmation = useConfirmationStore()

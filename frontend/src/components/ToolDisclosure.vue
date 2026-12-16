@@ -69,9 +69,11 @@ function navigate(event: MouseEvent) {
   max-width: 100%;
   margin-top: 20px;
   padding: 0;
-  border: 1px solid var(--visual-line);
-  border-radius: 10px;
-  background: var(--visual-paper);
+  border: 0;
+  border-top: 1px solid var(--theme-line);
+  border-bottom: 1px solid var(--theme-line);
+  border-radius: 0;
+  background: transparent;
 }
 #app .tool-disclosure > summary {
   display: flex;
@@ -79,11 +81,11 @@ function navigate(event: MouseEvent) {
   gap: 10px;
   width: 100%;
   min-height: 64px;
-  padding: 12px 14px;
+  padding: 17px 0;
   list-style: none;
   cursor: pointer;
   color: var(--visual-evergreen);
-  border-radius: 9px;
+  border-radius: 0;
 }
 .tool-disclosure > summary::-webkit-details-marker {
   display: none;
@@ -121,18 +123,18 @@ function navigate(event: MouseEvent) {
 }
 .tool-disclosure[open] > summary {
   border-bottom: 1px solid var(--visual-line);
-  border-radius: 9px 9px 0 0;
-  background: var(--visual-wash);
+  border-radius: 0;
+  background: transparent;
 }
 .tool-disclosure[open] .tool-disclosure-state svg {
   transform: rotate(180deg);
 }
 .tool-disclosure > summary:hover {
-  background: var(--visual-wash);
+  background: transparent;
 }
 .tool-disclosure-body {
   min-width: 0;
-  padding: 12px;
+  padding: 21px 0;
 }
 #app .tool-disclosure :deep(.home-personalization) {
   margin: 0 !important;
@@ -156,17 +158,19 @@ function navigate(event: MouseEvent) {
   min-width: 0;
   min-height: 76px;
   margin: 0;
-  padding: 12px;
-  border: 1px solid var(--visual-line);
+  padding: 21px 0;
+  border: 0;
+  border-top: 1px solid var(--theme-line);
+  border-bottom: 1px solid var(--theme-line);
   border-radius: 8px;
-  background: var(--visual-paper);
+  background: transparent;
   box-shadow: none;
   color: var(--visual-evergreen);
   text-decoration: none;
 }
 #app .tool-disclosure :deep(.tool-disclosure-links > a:hover) {
   border-color: var(--visual-evergreen);
-  background: var(--visual-wash);
+  background: transparent;
   transform: none;
 }
 .tool-disclosure :deep(.tool-disclosure-links > a > span) {

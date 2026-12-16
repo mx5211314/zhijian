@@ -32,7 +32,6 @@ import {
 import { fullDate } from '../lib/format'
 import { useSpaceStore } from '../stores/space'
 import { useConfirmationStore } from '../stores/confirmation'
-import '../styles/checklists.css'
 const props = defineProps<{ circleId: number; archived?: boolean }>()
 const space = useSpaceStore(),
   confirmation = useConfirmationStore()

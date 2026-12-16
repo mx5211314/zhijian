@@ -8,7 +8,6 @@ import { useAuthStore } from '../stores/auth'
 import type { Member } from '../types'
 import BaseModal from './BaseModal.vue'
 import LedgerDetailPanel from './LedgerDetailPanel.vue'
-import '../styles/ledger.css'
 
 const props = defineProps<{ circleId: number; archived?: boolean }>()
 const auth = useAuthStore()

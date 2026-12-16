@@ -18,7 +18,7 @@
 .post-detail-modal .detail-copy-toggle { margin-top: 6px; font-size: 12px; min-height: 32px; }
 .post-detail-modal .interaction-highlight { scroll-margin: 20px; }
 .post-detail-composer { border-top: 1px solid var(--theme-line); padding-top: 18px; }
-.post-detail-target-message { padding: 10px 12px; border-radius: 8px; background: var(--theme-surface-soft); color: #69572d; }
+.post-detail-target-message { padding: 10px 12px; border-radius: 8px; background: var(--theme-surface-soft); color: var(--theme-muted); }
 .post-detail-modal .reply-item > .story-more-menu { flex-shrink: 0; }
 .post-detail-modal .reply-item .text-link { min-height: 44px; }
 .post-detail-modal .reply-context { align-items: flex-start; min-width: 0; }

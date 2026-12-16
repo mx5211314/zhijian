@@ -6,7 +6,7 @@
 .circle-files.library-empty-collapsed { padding-block: 8px; }
 .library-empty-collapsed .library-heading { margin: 0; gap: 8px; flex-wrap: wrap; }
 .library-empty-collapsed .library-heading > div { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.library-empty-label { color: #626962; font-size: 12px; }
+.library-empty-label { color: var(--theme-muted); font-size: 12px; }
 .circle-files.library-compact .library-heading .button { min-height: 44px; }
 .library-heading {
   display: flex;
@@ -337,7 +337,7 @@
   align-self: flex-start;
   gap: 6px;
   font-size: 12px;
-  color: #a17a64;
+  color: var(--theme-muted);
   margin-top: 8px;
 }
 .library-form {

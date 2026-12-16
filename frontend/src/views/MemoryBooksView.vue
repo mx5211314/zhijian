@@ -34,7 +34,6 @@ import type { Circle, Member } from '../types'
 import BaseModal from '../components/BaseModal.vue'
 import MemoryBookOutputPanel from '../components/MemoryBookOutputPanel.vue'
 import DatePicker from '../components/DatePicker.vue'
-import '../styles/memory-books.css'
 import PageHeader from '../components/PageHeader.vue'
 import PageSteps from '../components/PageSteps.vue'
 

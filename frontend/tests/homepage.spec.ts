@@ -50,10 +50,10 @@ test('常用圈子优先、范围和类型保存、刷新恢复、切回全部�
   await story(page.request, second.id, '山间日常')
   await page.goto('/')
   let preferences = await panel(page)
-  const before = await page.locator('.sidebar-circles a').allTextContents()
+  const before = await page.locator('.home-gallery-circles > a').allTextContents()
   const target = before[0]?.includes(first.name) ? second : first
   await saved(page, () => preferences.getByRole('button', { name: target.name, exact: true }).click())
-  await expect(page.locator('.sidebar-circles a').first()).toContainText(target.name)
+  await expect(page.locator('.home-gallery-circles > a').first()).toContainText(target.name)
   await saved(page, () => selectOption(preferences.getByLabel('查看范围'), String(second.id)))
   await saved(page, () => selectOption(preferences.getByLabel('首页内容'), 'MEMORY'))
   await expect(page.locator('[data-post-id]')).toHaveCount(1)

@@ -83,9 +83,9 @@ test('登记照片和保管人、编辑、筛选、刷新与移除', async ({ pa
   await expect(page.locator('.shared-card')).toHaveCount(0)
 })
 
-test('两位圈友完成申请、批准、借出照片、延期和归还', async ({ page, browser }) => {
+test('两位圈友完成申请、批准、借出照片、延期和归还', async ({ page, browser, baseURL }) => {
   const owner = await register(page.request), id = await circle(page.request), item = await create(page.request, id, owner.id)
-  const friendContext = await browser.newContext({ baseURL: 'http://127.0.0.1:5225' })
+  const friendContext = await browser.newContext({ baseURL })
   try {
     const friendPage = await friendContext.newPage()
     await register(friendContext.request, '借相机的朋友')

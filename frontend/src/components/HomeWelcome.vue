@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { BookHeart, CalendarDays, PenLine } from '@lucide/vue'
+import { CalendarDays, PenLine } from '@lucide/vue'
 import { useAuthStore } from '../stores/auth'
 import { useSpaceStore } from '../stores/space'
-import Avatar from './Avatar.vue'
 
 const auth = useAuthStore()
 const space = useSpaceStore()
@@ -37,24 +36,8 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section class="day-intro" aria-label="我们的日常">
-    <div class="day-scenery">
-      <div class="day-copy">
-        <p><CalendarDays :size="15" aria-hidden="true" />{{ date.format(now) }}</p>
-        <h1>{{ greeting }}<span v-if="auth.user">，{{ auth.user.displayName }}</span></h1>
-      </div>
-    </div>
-    <div class="quick-composer day-compose" role="group" aria-label="快捷发布">
-      <Avatar v-if="auth.user" :user="auth.user" :size="38" />
-      <button type="button" class="write-prompt" @click="space.openComposer()">
-        今天想记点什么？
-      </button>
-      <button type="button" class="day-write" aria-label="记一件小事" @click="space.openComposer()">
-        <PenLine :size="18" aria-hidden="true" /><span>记一件小事</span>
-      </button>
-      <button type="button" class="day-memory" aria-label="写一段共同回忆" @click="space.openComposer('MEMORY')">
-        <BookHeart :size="19" aria-hidden="true" /><span><span class="sr-only">写一段</span>共同回忆</span>
-      </button>
-    </div>
-  </section>
+  <header class="gallery-home-heading" aria-label="我们的日常">
+    <div><p class="gallery-kicker"><span></span>我们的日常<CalendarDays :size="14" aria-hidden="true" /><time>{{ date.format(now) }}</time></p><h1>生活的小事，<span>朋友常在。</span></h1></div>
+    <div class="gallery-home-greeting"><p>{{ greeting }}<span v-if="auth.user">，{{ auth.user.displayName }}</span>。<br>不必去远方，一起的日子就值得记住。</p><button type="button" class="text-link" @click="space.openComposer()"><PenLine :size="17" />今天想记点什么？</button></div>
+  </header>
 </template>

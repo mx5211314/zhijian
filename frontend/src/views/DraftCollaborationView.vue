@@ -238,6 +238,7 @@ onBeforeUnmount(() => {
 })
 </script>
 <template>
+  <section class="gallery-collaboration-detail">
   <RouterLink to="/draft-collaborations" class="text-link mb-5"
     ><ArrowLeft :size="13" />返回协作列表</RouterLink
   >
@@ -460,4 +461,5 @@ onBeforeUnmount(() => {
       重新加载协作内容
     </button>
   </p>
+  </section>
 </template>

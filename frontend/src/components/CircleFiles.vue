@@ -37,7 +37,6 @@ import { useConfirmationStore } from '../stores/confirmation'
 import { useSpaceStore } from '../stores/space'
 import BaseModal from './BaseModal.vue'
 import LibraryReferencePicker from './LibraryReferencePicker.vue'
-import '../styles/file-library.css'
 
 const props = defineProps<{
   circleId: number

@@ -5,7 +5,6 @@ import { useRoute } from 'vue-router'
 import { useSpaceStore } from '../stores/space'
 import CapsuleCollection from '../components/CapsuleCollection.vue'
 import PageHeader from '../components/PageHeader.vue'
-import '../styles/capsules.css'
 const route = useRoute(), space = useSpaceStore()
 const circleId = computed(() => { const id = Number(route.query.circle); return Number.isSafeInteger(id) && id > 0 ? id : undefined })
 const circle = computed(() => [...space.circles, ...space.archivedCircles].find(c => c.id === circleId.value))

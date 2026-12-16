@@ -7,11 +7,11 @@
 .mention-member small { margin-left: 8px; color: var(--theme-ink); font-size: 11px; }
 .mention-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
 .mention-tags > span { max-width: 100%; border: 1px solid var(--theme-line); background: var(--theme-surface-soft); color: var(--theme-ink); font-size: 14px; font-weight: 600; line-height: 1.6; }
-.pin-badge { display: inline-flex; align-items: center; padding: 3px 7px; border: 1px solid #dac8a4; border-radius: 5px; color: #876b36; background: var(--theme-surface-soft); font-size: 10px; white-space: nowrap; }
-.circle-pins { padding: 18px 20px; margin-bottom: 20px; border-color: #ddd0ae; }
+.pin-badge { display: inline-flex; align-items: center; padding: 3px 7px; border: 1px solid var(--theme-accent-line); border-radius: 5px; color: var(--theme-accent); background: var(--theme-surface-soft); font-size: 10px; white-space: nowrap; }
+.circle-pins { padding: 18px 20px; margin-bottom: 20px; border-color: var(--theme-line); }
 .circle-pins h2 { flex-wrap: wrap; }
 .pin-row { display: flex; align-items: center; gap: 10px; padding-block: 7px; min-width: 0; }
-.pin-number { color: #987b48; font-size: 11px; }
+.pin-number { color: var(--theme-accent); font-size: 11px; }
 .pin-title { flex: 1; min-width: 0; color: var(--theme-ink); text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
 .pin-title small { display: block; color: var(--theme-muted); font-size: 10px; margin-top: 3px; }
 .comment-thread + .comment-thread { border-top: 1px solid var(--theme-line); }
@@ -20,7 +20,7 @@
 .reply-target { font-size: 11px !important; color: var(--theme-ink) !important; margin-top: 5px; }
 .reply-context { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-left: 3px solid var(--theme-line); border-radius: 6px; background: var(--theme-surface-soft); font-size: 12px; color: var(--theme-ink); }
 .reply-context span { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.interaction-highlight { background: var(--theme-surface-soft); border-radius: 9px; outline: 2px solid #c6ad73; outline-offset: 5px; scroll-margin: 24px; }
+.interaction-highlight { background: var(--theme-surface-soft); border-radius: 9px; outline: 2px solid var(--theme-focus); outline-offset: 5px; scroll-margin: 24px; }
 .poll-card { padding: 22px; }
 .poll-question { font-size: 18px; color: var(--theme-ink); font-weight: 500; margin: 8px 0; overflow-wrap: anywhere; }
 .poll-status { flex-shrink: 0; font-size: 11px; background: var(--theme-surface-soft); color: var(--theme-ink); padding: 4px 8px; border-radius: 6px; }
@@ -33,7 +33,7 @@
 .poll-option-label { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 13px; color: var(--theme-ink); }
 .poll-option-label svg { display: inline; vertical-align: middle; margin-left: 5px; }
 .poll-vote-state { display: inline-block; margin-left: 7px; padding: 1px 6px; border-radius: 999px; background: var(--theme-surface-soft); color: var(--theme-ink); font-size: 10px; vertical-align: middle; white-space: nowrap; }
-.poll-vote-state.pending { background: var(--theme-surface-soft); color: #795f30; }
+.poll-vote-state.pending { background: var(--theme-surface-soft); color: var(--theme-warning); }
 .poll-count { font-size: 11px; color: var(--theme-ink); white-space: nowrap; }
 .poll-result-bar { position: absolute; inset: 0 auto 0 0; background: var(--theme-surface-soft); transition: width .3s; }
 .poll-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-top: 16px; }

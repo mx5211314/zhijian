@@ -255,7 +255,7 @@
 .message-request {
   padding: 18px;
   background: var(--theme-surface-soft);
-  border-top: 1px solid #e9e2cd;
+  border-top: 1px solid var(--theme-line);
 }
 @media (max-width: 767px) {
   .social-page-heading {

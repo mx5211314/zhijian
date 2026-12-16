@@ -40,6 +40,7 @@ onBeforeUnmount(() => {
 })
 </script>
 <template>
+  <section class="gallery-offline-page">
   <main class="max-w-3xl mx-auto px-5 py-8 pb-28">
     <p class="paper-panel p-4 mb-6" role="status">
       本机写作空间 · 这里仅显示当前设备暂存的草稿。同步前会重新确认登录状态。
@@ -53,4 +54,5 @@ onBeforeUnmount(() => {
     <button v-if="owner" type="button" class="button mt-6 ml-2" @click="leave">清理本机草稿</button>
     <p v-if="error" class="error-text mt-3" role="alert">{{ error }}</p>
   </main>
+  </section>
 </template>

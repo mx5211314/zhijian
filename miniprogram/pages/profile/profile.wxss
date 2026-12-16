@@ -7,9 +7,9 @@
 .profile-card {
     display: flex;
     align-items: center;
-    padding: 36rpx;
-    border-radius: 20rpx;
-    background: #C9293E;
+    padding: 30rpx 0;
+    border-radius: 0;
+    background: transparent;
 }
 
 .avatar {
@@ -34,14 +34,14 @@
 }
 
 .name {
-    color: #FFFFFF;
-    font-size: 36rpx;
+    color: #272b25;
+    font-size: 48rpx;
     font-weight: 600;
 }
 
 .bio {
     margin-top: 10rpx;
-    color: #D6E6E2;
+    color: #62695e;
     font-size: 24rpx;
 }
 
@@ -49,9 +49,10 @@
     display: flex;
     margin-top: 24rpx;
     padding: 28rpx 0;
-    border: 2rpx solid #E3E6EB;
-    border-radius: 16rpx;
-    background: #FFFFFF;
+    border: 0;
+    border-bottom: 2rpx solid #dedbd1;
+    border-radius: 0;
+    background: transparent;
 }
 
 .stat {
@@ -62,22 +63,23 @@
 }
 
 .stat-value {
-    color: #C9293E;
+    color: #a94834;
     font-size: 36rpx;
     font-weight: 600;
 }
 
 .stat-label {
     margin-top: 6rpx;
-    color: #626B79;
+    color: #62695e;
     font-size: 22rpx;
 }
 
 .menu-group {
     margin-top: 24rpx;
-    border: 2rpx solid #E3E6EB;
-    border-radius: 16rpx;
-    background: #FFFFFF;
+    border: 0;
+    border-bottom: 2rpx solid #dedbd1;
+    border-radius: 0;
+    background: transparent;
     overflow: hidden;
 }
 
@@ -86,8 +88,8 @@
     box-sizing: border-box;
     min-height: 104rpx;
     align-items: center;
-    padding: 28rpx 32rpx;
-    border-bottom: 2rpx solid #E3E6EB;
+    padding: 28rpx 0;
+    border-bottom: 2rpx solid #dedbd1;
 }
 
 .menu-item:last-child {
@@ -97,18 +99,18 @@
 .menu-text {
     flex: 1;
     min-width: 0;
-    color: #202630;
+    color: #272b25;
     font-size: 28rpx;
 }
 
 .menu-arrow {
-    color: #C8CED8;
+    color: #bdbdae;
     font-size: 36rpx;
 }
 
 .menu-status {
     margin-left: 20rpx;
-    color: #626B79;
+    color: #62695e;
     font-size: 24rpx;
     flex-shrink: 0;
 }
@@ -116,7 +118,12 @@
 .footer-note {
     display: block;
     margin-top: 48rpx;
-    color: #626B79;
+    color: #62695e;
     font-size: 22rpx;
     text-align: center;
 }
+
+.heading-kicker { font-size: 24rpx; color: #62695e; }
+.profile-photo { height: 320rpx; position: relative; overflow: hidden; border-radius: 6rpx; }
+.profile-photo image { width: 100%; height: 100%; }
+.profile-photo text { position: absolute; bottom: 24rpx; left: 24rpx; color: #FFFFFF; background: rgba(25, 31, 26, .55); padding: 8rpx 16rpx; font-size: 25rpx; }

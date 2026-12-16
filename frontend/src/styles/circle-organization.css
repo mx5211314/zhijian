@@ -99,7 +99,7 @@
   color: var(--theme-ink);
 }
 .organization-pin.selected {
-  color: #fffefa;
+  color: var(--theme-on-accent);
   background: var(--theme-accent);
   border-color: var(--theme-accent-line);
   font-weight: 600;

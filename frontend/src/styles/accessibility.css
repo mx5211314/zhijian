@@ -314,7 +314,7 @@ body { font-size: max(14px, 0.875rem); }
   color: var(--theme-ink);
   background: var(--theme-surface);
   --color-subtle: var(--theme-ink);
-  --color-line: #767f75;
+  --color-line: var(--theme-line-strong);
 }
 
 :root[data-accessibility-high-contrast] .app-shell {
@@ -364,7 +364,7 @@ body { font-size: max(14px, 0.875rem); }
 }
 
 :root[data-accessibility-high-contrast] :is(.error-text, .field-error, .button-danger) {
-  color: #84291d;
+  color: var(--theme-danger);
 }
 
 :root[data-accessibility-high-contrast] ::placeholder {

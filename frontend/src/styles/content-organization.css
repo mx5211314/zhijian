@@ -293,7 +293,7 @@
 }
 .search-highlight {
   color: inherit;
-  background: #f5e4a5;
+  background: var(--theme-warning-soft);
   border-radius: 2px;
   padding: 0 1px;
   box-decoration-break: clone;

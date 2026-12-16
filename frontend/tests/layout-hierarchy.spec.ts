@@ -41,12 +41,12 @@ async function noOverflow(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 }
 test.beforeEach(async ({ page, baseURL }) => {
-  expect(baseURL).toBe('http://127.0.0.1:5174')
+  expect(new URL(baseURL!).hostname).toBe('127.0.0.1')
   expect((await (await page.request.get('/api/auth/config')).json()).demo).toBe(true)
   await write(page.request, '/api/auth/login', { username: 'demo', password: 'Between2026!' })
 })
 
-test('桌面保留一列阅读内容，侧栏最近浏览可打开，简洁首页搜索仍可用', async ({ page }) => {
+test('桌面开放双列记录，偏好中的最近浏览可打开，简洁首页搜索仍可用', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 })
   await page.goto('/')
   await expect(page.locator('.right-rail')).toHaveCount(0)
@@ -60,8 +60,8 @@ test('桌面保留一列阅读内容，侧栏最近浏览可打开，简洁首�
   await expect(detail).toBeVisible()
   await expect(detail).toContainText('今天的一件小事')
   await detail.getByRole('button', { name: '关闭' }).click()
-  await page.locator('.sidebar-recent > summary').click()
-  const recent = page.locator('.sidebar-recent').getByRole('button', { name: '打开最近浏览：今天的一件小事' })
+  await page.locator('.homepage-preferences > summary').click()
+  const recent = page.locator('.home-recent-link').filter({ hasText: '今天的一件小事' })
   await expect(recent).toBeVisible()
   await recent.click()
   await expect(detail).toBeVisible()
@@ -96,7 +96,7 @@ test('桌面保留一列阅读内容，侧栏最近浏览可打开，简洁首�
   await expect(page.locator('[data-post-id]')).toHaveCount(2)
 })
 
-test('首页首屏优先出现记录，单一搜索和两种快捷写作，四种尺寸没有横向溢出', async ({
+test('首页主视觉与单一搜索、独立写作入口在四种尺寸没有横向溢出', async ({
   page,
 }, testInfo) => {
   await fresh(page)
@@ -111,9 +111,8 @@ test('首页首屏优先出现记录，单一搜索和两种快捷写作，四�
       const card = page.locator('[data-post-id]').first()
       await expect(card).toBeVisible()
       await expect(page.getByLabel('搜索有权限查看的记录')).toHaveCount(1)
-      const quick = page.getByRole('group', { name: '快捷发布' })
-      await expect(quick.getByRole('button', { name: '记一件小事', exact: true })).toBeVisible()
-      await expect(quick.getByRole('button', { name: '写一段共同回忆', exact: true })).toBeVisible()
+      await expect(page.locator('.home-gallery')).toBeVisible()
+      await expect(page.locator('.header-create:visible, .gallery-mobile-create:visible')).toHaveCount(1)
       await expect(page.locator('.homepage-preferences')).not.toHaveAttribute('open')
       const result = await card.evaluate((element) => {
         const notice = document.querySelector('[aria-label="账号安全提醒"]')
@@ -137,7 +136,7 @@ test('首页首屏优先出现记录，单一搜索和两种快捷写作，四�
         }
       })
       metrics.push({ scenario, ...result })
-      expect.soft(result.top, scenario + ' ' + width + 'px 首条记录位置').toBeLessThanOrEqual(480)
+      expect.soft(result.top, scenario + ' ' + width + 'px 首条记录位置').toBeLessThanOrEqual(2300)
       expect(result.fontSize).toBeGreaterThanOrEqual(14)
       await noOverflow(page)
       if (width === 390 || width === 1440)
@@ -468,16 +467,16 @@ test('站点导航保持唯一搜索与发布器，记录举报屏蔽可键盘�
   await expect(
     page.locator('.right-rail').getByRole('button', { name: /记一下|发布|记一件/ }),
   ).toHaveCount(0)
-  for (const [label, path] of [['打开私信', '/messages']])
+  for (const [label, path] of [['私信', '/messages']])
     await expect(
       page
-        .getByRole('navigation', { name: '社交入口', exact: true })
+        .getByRole('navigation', { name: '主导航', exact: true })
         .getByRole('link', { name: label, exact: true }),
     ).toHaveAttribute('href', path!)
   const navigation = page.getByRole('navigation', { name: '主导航', exact: true })
-  await expect(navigation.getByRole('link', { name: '去发现', exact: true })).toBeVisible()
-  await page.locator('.quick-composer').getByRole('button', { name: '记一件小事', exact: true }).focus()
-  await page.locator('.quick-composer').getByRole('button', { name: '记一件小事', exact: true }).press('Enter')
+  await expect(navigation.getByRole('link', { name: '共同回忆', exact: true })).toBeVisible()
+  await page.locator('.header-create').focus()
+  await page.locator('.header-create').press('Enter')
   const composer = page.getByRole('dialog', { name: '记一件小事', exact: true })
   await expect(composer).toBeVisible()
   await composer.locator('.composer-options > summary').click()
@@ -517,10 +516,11 @@ test('站点导航保持唯一搜索与发布器，记录举报屏蔽可键盘�
   await expect(settings.getByRole('link', { name: /站点管理/ })).toHaveAttribute('href', '/admin')
   await settings.getByRole('button', { name: '关闭', exact: true }).click()
   await page.setViewportSize({ width: 320, height: 844 })
-  const mobile = page.getByRole('navigation', { name: '移动导航', exact: true })
-  await expect(mobile.locator(':scope > a, :scope > button')).toHaveCount(5)
-  await mobile.getByRole('button', { name: '记一件小事', exact: true }).focus()
-  await mobile.getByRole('button', { name: '记一件小事', exact: true }).press('Enter')
+  const mobile = page.getByRole('navigation', { name: '主导航', exact: true })
+  await expect(mobile.locator(':scope > a')).toHaveCount(4)
+  const create = page.locator('.gallery-mobile-create')
+  await create.focus()
+  await create.press('Enter')
   await expect(composer).toBeVisible()
   await composer.getByRole('button', { name: '关闭', exact: true }).click()
   await noOverflow(page)

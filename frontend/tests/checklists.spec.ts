@@ -4,7 +4,6 @@ import AxeBuilder from '@axe-core/playwright'
 import { randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import type { Checklist, ChecklistItem } from '../src/lib/checklists'
-const baseURL = 'http://127.0.0.1:5189'
 async function write(
   request: APIRequestContext,
   method: 'post' | 'put' | 'patch' | 'delete',
@@ -36,7 +35,7 @@ async function createList(request: APIRequestContext, path: string, title: strin
   return (await result.json()) as Checklist
 }
 test.beforeEach(async ({ page, baseURL: actual }) => {
-  expect(actual).toBe(baseURL)
+  expect(new URL(actual!).hostname).toBe('127.0.0.1')
   expect((await (await page.request.get('/api/auth/config')).json()).demo).toBe(true)
   await login(page.request)
 })
@@ -132,7 +131,7 @@ test('准备清单编辑、截止日期、释放认领和移除确认', async ({
   await page.getByRole('button', { name: '确认移除', exact: true }).click()
   await expect(page.locator('[data-checklist-item]')).toHaveCount(0)
 })
-test('两个账号争抢认领时旧版本返回冲突，朋友可完成后写回忆', async ({ page, browser }) => {
+test('两个账号争抢认领时旧版本返回冲突，朋友可完成后写回忆', async ({ page, browser, baseURL }) => {
   const { path } = await fixture(page.request),
     list = await createList(page.request, path, '认领竞争 ' + randomUUID().slice(0, 8))
   const added = await write(page.request, 'post', path + '/' + list.id + '/items', {

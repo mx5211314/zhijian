@@ -42,7 +42,7 @@ async function fits(page: Page, dialog: Locator, width: number) {
   else { expect(box!.width).toBeLessThan(1000); expect(box!.height).toBeLessThan(900) }
 }
 test.beforeEach(async ({ page, baseURL }) => {
-  expect(['http://127.0.0.1:5199', 'http://127.0.0.1:5174']).toContain(baseURL)
+  expect(new URL(baseURL!).hostname).toBe('127.0.0.1')
   const config = await (await page.request.get('/api/auth/config')).json()
   expect(config.demo).toBe(true)
   await write(page.request, '/auth/login', { username: config.username, password: config.password })
@@ -161,7 +161,7 @@ test('零事项不显示进度与筛选，添加首项后恢复，清空后回�
   expect((await (await page.request.get(`/api/circles/${circle.id}/checklists/${list.id}`)).json()).list.totalCount).toBe(0)
 })
 
-test('新用户与任务页保持单列，最近浏览按需从侧栏打开', async ({ page }) => {
+test('新用户与任务页保持单列，最近浏览按需从首页偏好打开', async ({ page }) => {
   const suffix = randomUUID().slice(0, 8)
   await write(page.request, '/auth/register', { username: 'expect_' + suffix, password: 'Expect2026!', confirmPassword: 'Expect2026!', displayName: '体验验证' })
   await page.setViewportSize({ width: 1440, height: 900 })
@@ -180,8 +180,8 @@ test('新用户与任务页保持单列，最近浏览按需从侧栏打开', as
   }
   await detail.getByRole('button', { name: '关闭', exact: true }).click()
   await expect(page.locator('.right-rail')).toHaveCount(0)
-  await page.locator('.sidebar-recent > summary').click()
-  await expect(page.locator('.sidebar-recent-item')).toContainText('阅读动作-' + suffix)
+  await page.locator('.homepage-preferences > summary').click()
+  await expect(page.locator('.home-recent-link')).toContainText('阅读动作-' + suffix)
   for (const path of ['/drafts', '/circles', '/profile', '/circle-todos']) {
     await page.goto(path)
     await expect(page.locator('.right-rail')).toHaveCount(0)
@@ -192,7 +192,7 @@ test('新用户与任务页保持单列，最近浏览按需从侧栏打开', as
 test('纯文字检查不显示图片规格，选图才显示自动处理，具体超限仍明确拒绝', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 900 })
   await page.goto('/')
-  await page.locator('.mobile-nav').getByRole('button', { name: '记一件小事', exact: true }).click()
+  await page.locator('.gallery-mobile-create').click()
   const editor = page.getByRole('dialog', { name: '记一件小事', exact: true })
   await fits(page, editor, 320)
   await editor.getByLabel('今天有什么想留住的？').fill('纯文字验证')

@@ -7,7 +7,6 @@ import { memoryBooks, type ExportConsent } from '../lib/memory-books'
 import type { Circle } from '../types'
 import DatePicker from '../components/DatePicker.vue'
 import PageHeader from '../components/PageHeader.vue'
-import '../styles/memory-books.css'
 
 const circles = ref<Circle[]>([]),
   consents = ref<ExportConsent[]>([]),

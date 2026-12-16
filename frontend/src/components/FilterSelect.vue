@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue'
 import { Check, ChevronDown } from '@lucide/vue'
-import '../styles/filter-select.css'
 
 const props = withDefaults(
   defineProps<{

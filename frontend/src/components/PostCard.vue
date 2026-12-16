@@ -170,7 +170,7 @@ async function blockAuthor() {
 }
 </script>
 <template>
-  <article class="paper-panel post-card" :data-post-id="post.id">
+  <article class="paper-panel post-card gallery-post" :data-post-id="post.id">
     <div class="post-author">
       <Avatar :user="post.author" :size="36" />
       <div class="post-identity">
@@ -260,18 +260,6 @@ async function blockAuthor() {
         </details>
       </div>
     </div>
-    <div class="post-body">
-      <button v-if="post.title.trim()" type="button" class="post-title" @click="openPost">
-        <HighlightedText :text="post.title" :keyword="keyword" />
-      </button>
-      <p ref="bodyElement" class="post-text clamped">
-        <HighlightedText :text="excerpt" :keyword="keyword" />
-      </p>
-      <MentionTags :mentions="post.mentions" />
-      <button v-if="needsDetailEntry" type="button" class="text-link post-detail-entry" @click="openPost">
-        {{ showFullStory ? '阅读全文' : '查看详情' }}<BookOpen :size="14" aria-hidden="true" />
-      </button>
-    </div>
     <div
       v-if="post.images.length"
       class="post-images"
@@ -302,6 +290,18 @@ async function blockAuthor() {
           :width="image.width"
           :height="image.height"
         />
+      </button>
+    </div>
+    <div class="post-body">
+      <button v-if="post.title.trim()" type="button" class="post-title" @click="openPost">
+        <HighlightedText :text="post.title" :keyword="keyword" />
+      </button>
+      <p ref="bodyElement" class="post-text clamped">
+        <HighlightedText :text="excerpt" :keyword="keyword" />
+      </p>
+      <MentionTags :mentions="post.mentions" />
+      <button v-if="needsDetailEntry" type="button" class="text-link post-detail-entry" @click="openPost">
+        {{ showFullStory ? '阅读全文' : '查看详情' }}<BookOpen :size="14" aria-hidden="true" />
       </button>
     </div>
     <a
@@ -379,124 +379,14 @@ async function blockAuthor() {
 </template>
 
 <style scoped>
-#app .post-card { margin-bottom: 20px; padding: 22px 24px 0; border-color: var(--theme-line); box-shadow: none; }
-#app .post-card .post-name { font-size: 14px; font-weight: 600; color: var(--visual-ink); }
-#app .post-card .post-meta { margin-top: 2px; font-size: 13px; line-height: 1.5; gap: 3px 10px; }
-#app .post-card .memory-tag { font-size: 12px; color: var(--theme-ink); }
-#app .post-card .post-body { padding: 10px 0 12px; }
-#app .post-card .post-title { display: block; width: fit-content; max-width: 100%; min-height: 44px; margin-bottom: 4px; padding-block: 5px; font-family: var(--font-sans); font-size: 18px; line-height: 1.6; font-weight: 600; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
-#app .post-card .post-title:hover { color: var(--visual-evergreen); }
-#app .post-card .post-title:focus-visible { outline: 2px solid var(--visual-evergreen); outline-offset: 3px; border-radius: 4px; }
-#app .post-card .post-text { font-family: var(--font-sans); font-size: 15px; line-height: 1.85; color: var(--theme-ink); }
-#app .post-card .post-detail-entry { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 2px; font-size: 13px; }
-#app .post-card .post-images { margin: 0 0 12px; gap: 8px; }
-#app .post-card .post-images.multiple { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-#app .post-card .post-images > button { position: relative; overflow: hidden; border: 0; border-radius: 8px; background: var(--theme-surface-soft); }
-#app .post-card .post-images :deep(.responsive-image) { position: absolute; inset: 0; width: 100%; height: 100%; }
-#app .post-card .post-images :deep(img) { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; max-height: none; border: 0; transform: none; object-fit: inherit; }
-#app .post-card .post-images.single > button { width: 100%; aspect-ratio: var(--single-photo-ratio, 1.5); max-height: 400px; }
-#app .post-card .post-images.single :deep(.responsive-image) { object-fit: contain; }
-#app .post-card .post-images:not(.single) > button { aspect-ratio: 4 / 3; }
-#app .post-card .post-location { margin-block: 6px 10px; gap: 6px 14px; font-size: 13px; line-height: 1.7; }
-#app .post-card .post-location > span { margin-left: 0; }
-#app .post-card .post-actions { display: flex; align-items: center; gap: 4px 10px; min-height: 58px; margin-top: 0; padding-block: 6px; }
-#app .post-card .post-action { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px; gap: 6px; border-radius: 6px; font-size: 13px; }
-#app .post-card .bookmark-action { margin-left: auto; }
-#app .post-card .post-contribute { flex-basis: 100%; justify-content: flex-start; margin: 0; padding: 8px 0; border-top: 1px solid var(--visual-line); }
-#app .homepage-large .post-card .post-text { font-size: 16px; }
-#app .homepage-large .post-card .post-images.single > button { max-height: 560px; aspect-ratio: min(var(--single-photo-ratio, 1.5), 1); }
-@media (max-width: 640px) {
-  #app .post-card { padding: 16px 14px 0; margin-bottom: 16px; }
-  #app .post-card .post-title { font-size: 17px; }
-  #app .post-card .post-body { padding: 8px 0 10px; }
-  #app .post-card .post-images.single > button { max-height: 300px; }
-  #app .homepage-large .post-card .post-images.single > button { max-height: 440px; }
-  #app .post-card .post-actions { gap: 4px; }
-  #app .post-card .post-action { padding-inline: 6px; }
-}
-:root[data-accessibility-large-text] #app .post-card :is(.post-text, .post-title) { font-size: max(1.125rem, 18px); }
-:root[data-accessibility-large-text] #app .post-card :is(.post-meta, .post-action, .post-location, .post-detail-entry) { font-size: max(1rem, 16px); }
-:root[data-accessibility-high-contrast] #app .post-card :is(.post-meta, .post-text, .post-location) { color: var(--theme-ink); }
-.post-card .post-title:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.post-card .post-detail-entry {
-  min-height: 44px;
-}
-.post-card .post-author {
-  grid-template-columns: 36px minmax(0, 1fr) 44px;
-  align-items: start;
-}
-.post-card .post-identity {
-  display: block;
-  width: auto;
-}
-.post-card .post-name {
-  font-size: 14px;
-}
-.post-card .post-meta {
-  margin-top: 3px;
-  gap: 3px 10px;
-  font-size: 11px;
-}
-.post-circle-context {
-  min-width: 0;
-  max-width: 100%;
-  overflow-wrap: anywhere;
-}
-.post-private-context {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-.post-card .post-card-controls {
-  grid-column: auto;
-  margin: 0;
-}
-.post-more-context {
-  padding: 7px 10px;
-  color: #626962;
-  font-size: 12px;
-}
-.post-card .post-body {
-  padding-top: 10px;
-}
-.post-card .post-actions {
-  gap: 4px 14px;
-}
-.post-card .post-action {
-  min-width: 44px;
-  min-height: 44px;
-}
-.post-card .post-location > span {
-  align-items: flex-start;
-}
-.post-card .post-location svg {
-  flex-shrink: 0;
-  margin-top: 3px;
-}
-.post-card .memory-tag {
-  background: transparent;
-  padding: 0;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-@media (max-width: 680px), (pointer: coarse) {
-  .post-card .post-author {
-    grid-template-columns: 36px minmax(0, 1fr);
-  }
-  .post-card .post-card-controls {
-    grid-column: 1 / -1;
-    margin-top: 2px;
-  }
-}
-@media (max-width: 400px) {
-  .post-card .post-actions {
-    gap: 3px 10px;
-  }
-  .post-card .post-contribute {
-    margin-left: 0;
-  }
-}
+/* 保留完整照片与操作语义，版式由关系画廊系统统一管理。 */
+.post-title:hover { text-decoration: underline; text-underline-offset: 4px; }
+.post-circle-context { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.post-private-context { display: inline-flex; align-items: center; gap: 4px; }
+.post-more-context { padding: 7px 10px; color: var(--theme-muted); font-size: 12px; }
+.post-location > span { align-items: flex-start; }
+.post-location svg { flex-shrink: 0; margin-top: 3px; }
+.post-images :deep(.responsive-image), .post-images :deep(img) { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; max-height: none; border: 0; transform: none; }
+.post-images :deep(img) { object-fit: inherit; }
+.post-images.single :deep(.responsive-image) { object-fit: contain; }
 </style>

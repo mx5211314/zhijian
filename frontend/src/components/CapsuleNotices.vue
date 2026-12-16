@@ -7,7 +7,6 @@ import { useNotificationUnreadStore } from '../stores/notification-unread'
 import { capsules, type CapsuleNotice } from '../lib/capsules'
 import { errorMessage } from '../lib/api'
 import { fullDate, relativeDate } from '../lib/format'
-import '../styles/capsules.css'
 const props = defineProps<{ preview?: boolean }>()
 const emit = defineEmits<{ navigate: [] }>()
 const store = useCapsuleNoticeStore(), router = useRouter(), busy = ref(false), error = ref('')
