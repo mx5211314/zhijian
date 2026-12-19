@@ -99,6 +99,8 @@ html:root {
   --font-serif: var(--font-sans);
   color-scheme: light;
   accent-color: var(--theme-accent);
+  scrollbar-color: var(--theme-line-strong) transparent;
+  scrollbar-width: thin;
 }
 html:root[data-between-dark] {
   color-scheme: dark;

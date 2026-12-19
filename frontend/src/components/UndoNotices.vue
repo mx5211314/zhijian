@@ -36,7 +36,7 @@ const undo = useUndoStore()
   overflow-wrap: anywhere;
 }
 .undo-notice p { margin: 0; }
-.undo-hint { font-size: 11px; color: var(--theme-muted); }
+.undo-hint { font-size: 12px; color: var(--theme-muted); }
 .undo-notice button {
   display: inline-flex;
   align-items: center;

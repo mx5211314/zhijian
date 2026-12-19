@@ -457,7 +457,7 @@ onBeforeUnmount(() => {
 .smart-toggle small {
   display: block;
   margin-top: 3px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 400;
   color: var(--theme-ink);
 }
@@ -554,7 +554,7 @@ onBeforeUnmount(() => {
     width: 100%;
   }
   .smart-toggle small {
-    font-size: 10px;
+    font-size: 12px;
   }
 }
 </style>

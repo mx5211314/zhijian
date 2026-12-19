@@ -512,7 +512,7 @@ onBeforeUnmount(() => {
   border: 2px solid white;
   border-radius: 50%;
   background: var(--theme-accent);
-  color: white;
+  color: var(--theme-on-accent);
   font-size: 12px;
   font-weight: 600;
   box-shadow: 0 2px 6px #0006;
@@ -531,10 +531,12 @@ onBeforeUnmount(() => {
 }
 .people-marker.pending {
   background: #785719;
+  color: #ffffff;
   border-style: dashed;
 }
 .people-marker-new {
   background: #a23e28;
+  color: #ffffff;
 }
 .people-marker-name {
   position: absolute;
@@ -546,6 +548,7 @@ onBeforeUnmount(() => {
   text-overflow: ellipsis;
   white-space: nowrap;
   background: color-mix(in srgb, var(--theme-accent) 91%, transparent);
+  color: var(--theme-on-accent);
   padding: 3px 7px;
   border-radius: 5px;
   font-weight: 400;

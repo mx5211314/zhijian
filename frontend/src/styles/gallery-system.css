@@ -410,8 +410,64 @@ html:root[data-between-dark] #app .toast.error {
   color: var(--theme-ink);
   box-shadow: var(--theme-shadow-raised);
 }
+#app dialog.modal[open] {
+  animation: gallery-modal-enter 0.16s ease-out;
+}
 #app dialog.modal::backdrop {
   background: rgb(30 40 29 / 52%);
+}
+#app dialog.modal[open]::backdrop {
+  animation: gallery-fade-in 0.16s ease-out;
+}
+#app .toast {
+  animation: gallery-toast-enter 0.18s ease-out;
+}
+#app :is(.app-utilities-panel, .gallery-account-panel, .notification-popover, .post-more-panel, .circle-manager-panel) {
+  animation: gallery-popover-enter 0.13s ease-out;
+}
+#app :is(.post-action.heart.on, .bookmark-action.on) svg {
+  animation: gallery-action-pop 0.22s ease-out;
+}
+@keyframes gallery-modal-enter {
+  from { opacity: 0; transform: scale(0.985); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes gallery-rise-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes gallery-popover-enter {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes gallery-toast-enter {
+  from { opacity: 0; transform: translate(-50%, 8px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+@keyframes gallery-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes gallery-action-pop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #app dialog.modal[open],
+  #app dialog.modal[open]::backdrop,
+  #app .toast,
+  #app :is(.app-utilities-panel, .gallery-account-panel, .notification-popover, .post-more-panel, .circle-manager-panel),
+  #app :is(.post-action.heart.on, .bookmark-action.on) svg {
+    animation: none;
+  }
+}
+html:root[data-accessibility-reduced-motion] #app dialog.modal[open],
+html:root[data-accessibility-reduced-motion] #app dialog.modal[open]::backdrop,
+html:root[data-accessibility-reduced-motion] #app .toast,
+html:root[data-accessibility-reduced-motion] #app :is(.app-utilities-panel, .gallery-account-panel, .notification-popover, .post-more-panel, .circle-manager-panel),
+html:root[data-accessibility-reduced-motion] #app :is(.post-action.heart.on, .bookmark-action.on) svg {
+  animation: none;
 }
 #app .modal-inner {
   background: var(--theme-surface);

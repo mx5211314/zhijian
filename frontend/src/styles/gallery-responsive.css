@@ -107,6 +107,14 @@
   #app .gallery-shell:not([data-page='home']):not([data-page='circles']):not([data-page='memories']):not([data-page='profile']):not([data-page='saved']):not([data-page='discover']) > .gallery-mobile-create {
     display: none;
   }
+  /* 手机端有右下角发布浮钮的 6 个内容页，回到顶部按钮停在其正上方避免重叠；其余页直接贴右下角。 */
+  #app .gallery-back-to-top {
+    right: max(18px, env(safe-area-inset-right));
+    bottom: calc(78px + env(safe-area-inset-bottom));
+  }
+  #app .gallery-shell:not([data-page='home']):not([data-page='circles']):not([data-page='memories']):not([data-page='profile']):not([data-page='saved']):not([data-page='discover']) > .gallery-back-to-top {
+    bottom: max(18px, env(safe-area-inset-bottom));
+  }
   /* 窄屏文本与下拉输入保持至少 16px，避免 iOS 聚焦时自动放大页面，同时兼容大字模式。 */
   #app :is(input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not([type='file']), textarea, select) {
     font-size: max(16px, 1rem);
@@ -2670,6 +2678,13 @@
     min-width: 150px;
     min-height: 49px;
     font-size: 14px;
+  }
+  #app .gallery-back-to-top {
+    right: 15px;
+    bottom: calc(74px + env(safe-area-inset-bottom));
+  }
+  #app .gallery-shell:not([data-page='home']):not([data-page='circles']):not([data-page='memories']):not([data-page='profile']):not([data-page='saved']):not([data-page='discover']) > .gallery-back-to-top {
+    bottom: 15px;
   }
   #app .modal-inner {
     padding-inline: 18px;

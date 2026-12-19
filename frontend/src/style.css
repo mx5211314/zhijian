@@ -70,7 +70,8 @@ img {
   object-fit: cover;
 }
 ::selection {
-  background: var(--theme-surface-soft);
+  background: var(--theme-accent-soft);
+  color: var(--theme-ink);
 }
 .app-shell {
   --sidebar-width: 224px;

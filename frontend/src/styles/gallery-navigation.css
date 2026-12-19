@@ -442,6 +442,47 @@
 #app .gallery-mobile-create {
   display: none;
 }
+#app .gallery-back-to-top {
+  position: fixed;
+  right: 28px;
+  bottom: 28px;
+  z-index: 31;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 999px;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid var(--theme-line-strong);
+  background: var(--theme-surface);
+  color: var(--theme-muted);
+  box-shadow: var(--theme-shadow-raised);
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s,
+    transform 0.12s;
+  animation: gallery-rise-enter 0.16s ease-out;
+}
+#app .gallery-back-to-top:hover:not(:disabled) {
+  background: var(--theme-surface-soft);
+  border-color: var(--theme-ink);
+  color: var(--theme-ink);
+}
+#app .gallery-back-to-top:active:not(:disabled) {
+  transform: scale(0.95);
+}
+:root[data-accessibility-high-contrast] #app .gallery-back-to-top {
+  border-color: var(--theme-ink);
+  color: var(--theme-ink);
+}
+html:root[data-accessibility-reduced-motion] #app .gallery-back-to-top {
+  animation: none;
+  transition: none;
+}
 #app .notification-popover {
   background: var(--theme-surface);
   color: var(--theme-ink);

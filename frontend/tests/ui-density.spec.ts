@@ -333,6 +333,16 @@ test('圈子详情页、通知中心和记录详情在四宽度与深色模式�
   const darkAvatarBg = await page.locator('.gallery-account-menu .avatar').evaluate((el) => getComputedStyle(el).backgroundColor)
   expect(darkAvatarBg).not.toBe(lightAvatarBg)
 
+  // 桌面端：非输入框下按 / 快速聚焦顶栏搜索框，且按 Escape 退出焦点
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await ready(page, '/profile')
+  const searchInput = page.locator('#topbar-search-form input')
+  await expect(searchInput).toBeVisible()
+  await page.keyboard.press('/')
+  await expect(searchInput).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(searchInput).not.toBeFocused()
+
   // 手机端：工具页/通知页自动隐藏右下角发布浮钮，且文本输入框字号 >= 16px 防 iOS 聚焦放大
   await page.setViewportSize({ width: 390, height: 844 })
   await ready(page, '/tools')
@@ -343,4 +353,17 @@ test('圈子详情页、通知中心和记录详情在四宽度与深色模式�
   await expect(page.locator('.gallery-mobile-create')).toBeHidden()
   await ready(page)
   await expect(page.locator('.gallery-mobile-create')).toBeVisible()
+
+  // 手机端长页滚动超 600px 显示回到顶部按钮，位于发布浮钮正上方不重叠，点击可顺滑回顶并自动隐藏
+  await page.evaluate(() => window.scrollTo(0, 720))
+  const backToTop = page.locator('.gallery-back-to-top')
+  await expect(backToTop).toBeVisible()
+  const overlapCheck = await page.evaluate(() => ({
+    topBtn: document.querySelector('.gallery-back-to-top')!.getBoundingClientRect().toJSON(),
+    fab: document.querySelector('.gallery-mobile-create')!.getBoundingClientRect().toJSON(),
+  }))
+  expect(overlapCheck.topBtn.bottom).toBeLessThanOrEqual(overlapCheck.fab.top - 4)
+  await backToTop.click()
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThanOrEqual(4)
+  await expect(backToTop).toBeHidden()
 })

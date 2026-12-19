@@ -202,6 +202,7 @@ onBeforeUnmount(() => parentControl?.removeEventListener('click', retryFromParen
   height: 100%;
   object-fit: inherit;
   object-position: inherit;
+  transition: opacity 0.22s ease;
 }
 .responsive-image:not([data-image-state='ready']) > .responsive-image-content {
   opacity: 0;
@@ -225,6 +226,21 @@ onBeforeUnmount(() => parentControl?.removeEventListener('click', retryFromParen
 .image-placeholder {
   color: var(--theme-muted);
   background: linear-gradient(125deg, var(--theme-surface-soft), var(--theme-page));
+  animation: image-placeholder-breath 1.6s ease-in-out infinite;
+}
+@keyframes image-placeholder-breath {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.62; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .responsive-image > .responsive-image-content { transition: none; }
+  .image-placeholder { animation: none; }
+}
+:global(html:root[data-accessibility-reduced-motion]) .responsive-image > .responsive-image-content {
+  transition: none;
+}
+:global(html:root[data-accessibility-reduced-motion]) .image-placeholder {
+  animation: none;
 }
 .image-failure-copy {
   display: flex;

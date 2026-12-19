@@ -2,6 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import {
+  ArrowUp,
   Moon,
   Menu,
   Sun,
@@ -91,13 +92,26 @@ function handleOutsideMobileSearch(event: PointerEvent) {
   if (topbarSearchForm.value?.contains(event.target) || topbarSearchToggle.value?.contains(event.target)) return
   mobileSearchOpen.value = false
 }
+const showBackToTop = ref(false)
+function updateBackToTop() {
+  showBackToTop.value = window.scrollY > 600
+}
+function scrollToTop() {
+  const reduced =
+    accessibility.preferences.reducedMotion ||
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })
+}
 onMounted(() => {
   document.addEventListener('pointerdown', closeAccountMenu, true)
   document.addEventListener('pointerdown', handleOutsideMobileSearch, true)
+  window.addEventListener('scroll', updateBackToTop, { passive: true })
+  updateBackToTop()
 })
 onBeforeUnmount(() => {
   document.removeEventListener('pointerdown', closeAccountMenu, true)
   document.removeEventListener('pointerdown', handleOutsideMobileSearch, true)
+  window.removeEventListener('scroll', updateBackToTop)
 })
 const topbarSearchInput = ref<HTMLInputElement>()
 const space = useSpaceStore()
@@ -369,9 +383,11 @@ function toggleTheme() {
   if (!accessibility.persist()) space.message('主题已切换，此设备暂时无法保存偏好。', true)
 }
 function focusSearch(event: KeyboardEvent) {
+  const slashTrigger = !event.ctrlKey && !event.metaKey && event.key === '/'
+  const shortcutTrigger = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k'
   if (
     event.defaultPrevented || event.isComposing || event.altKey || event.shiftKey ||
-    !(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'k' || simple.value ||
+    (!slashTrigger && !shortcutTrigger) || simple.value ||
     !auth.user || auth.contentHidden || accountRestricted.value || document.querySelector('dialog[open]') ||
     (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable]'))
   ) return
@@ -526,7 +542,7 @@ watch(
               @compositionstart="searchCompositionStart"
               @compositionend="searchCompositionEnd"
               autocomplete="off"
-              aria-keyshortcuts="Control+k Meta+k"
+              aria-keyshortcuts="Control+k Meta+k /"
               aria-label="搜索有权限查看的记录"
               placeholder="搜索记录、日期或地点"
               maxlength="100"
@@ -614,6 +630,16 @@ watch(
       <p>小事长存，朋友常在。</p>
       <nav aria-label="网站信息"><RouterLink to="/help">帮助与反馈</RouterLink><RouterLink to="/privacy">隐私说明</RouterLink><RouterLink to="/terms">使用约定</RouterLink><RouterLink to="/discover">去发现</RouterLink></nav>
     </footer>
+    <button
+      v-if="showBackToTop && !active('/messages')"
+      type="button"
+      class="gallery-back-to-top"
+      aria-label="回到顶部"
+      title="回到顶部"
+      @click="scrollToTop"
+    >
+      <ArrowUp :size="18" aria-hidden="true" />
+    </button>
     <button v-if="!active('/messages')" class="gallery-mobile-create" aria-label="记一件小事" type="button" @click="space.openComposer()"><Plus :size="20" /><span>留下一件小事</span></button>
   </div>
   <WritingStatus v-if="simple && !auth.contentHidden && !accountRestricted" />

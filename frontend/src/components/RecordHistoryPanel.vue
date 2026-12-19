@@ -194,11 +194,11 @@ watch(
   color: var(--theme-ink);
 }
 .history-entry-heading span {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--theme-muted);
 }
 .history-time {
-  font-size: 11px;
+  font-size: 12px;
   margin: 5px 0 15px;
   color: var(--theme-muted);
 }
@@ -222,7 +222,7 @@ watch(
   background: var(--theme-surface-soft);
 }
 .history-comparison span {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--theme-muted);
   letter-spacing: 1px;
 }
