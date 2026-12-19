@@ -61,7 +61,7 @@ onBeforeUnmount(() => {
     class="account-security-notice paper-panel flex gap-2 items-center"
     aria-label="账号安全提醒"
   >
-    <ShieldAlert :size="19" class="shrink-0 text-[#906038]" aria-hidden="true" />
+    <ShieldAlert :size="19" class="shrink-0 text-[var(--theme-warning)]" aria-hidden="true" />
     <div class="account-security-copy min-w-0 flex-1">
       <p class="text-[13px] font-medium" role="status" aria-atomic="true">
         你有 {{ summary.unreadCount }} 条账号安全提醒

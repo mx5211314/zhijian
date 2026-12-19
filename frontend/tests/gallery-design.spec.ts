@@ -54,7 +54,7 @@ test('全宽横向导航与全部工具可达，账号菜单正确收起并归�
     await expect(account).toBeHidden()
     await expect(trigger).toBeFocused()
     await trigger.click()
-    await page.locator('h1').click()
+    await page.mouse.click(12, 160)
     await expect(account).toBeHidden()
     const more = page.getByLabel('更多功能', { exact: true })
     await more.click()

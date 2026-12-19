@@ -861,14 +861,14 @@
   box-shadow: none;
   background: transparent;
   padding: 0;
-  margin: 17px 0;
+  margin: 10px 0 8px;
   overflow: visible;
 }
 #app .gallery-circle-page .circle-cover {
-  height: 263px;
+  height: 184px;
   position: relative;
   overflow: hidden;
-  border-radius: 3px;
+  border-radius: 8px;
   width: 100%;
   background: var(--theme-surface-soft);
 }
@@ -884,56 +884,74 @@
   background: transparent;
   border: 0;
   border-radius: 0;
-  padding: 27px 0 21px;
+  padding: 16px 0 10px;
 }
 #app .gallery-circle-page .circle-title-row {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 23px;
+  gap: 12px 18px;
   flex-wrap: wrap;
 }
 #app .gallery-circle-page .circle-title-copy {
   display: flex;
   align-items: center;
-  gap: 15px;
+  gap: 8px 12px;
   flex-wrap: wrap;
   min-width: 0;
 }
 #app .gallery-circle-page .circle-title-copy h1 {
-  font-size: 37px;
-  line-height: 1.75;
-  font-weight: 500;
-  letter-spacing: -0.035em;
+  font-size: 28px;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.025em;
   color: var(--theme-ink);
 }
 #app .gallery-circle-page .circle-visibility {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   font-size: 12px;
-  line-height: 2;
+  line-height: 1.4;
   color: var(--theme-muted);
 }
-#app .gallery-circle-page .circle-description {
-  font-size: 16px;
-  line-height: 2;
+#app .gallery-circle-page .circle-member-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid var(--theme-line-strong);
+  border-radius: 6px;
+  background: var(--theme-surface);
   color: var(--theme-muted);
-  margin: 13px 0;
-  max-width: 930px;
+  font-size: 12px;
+  line-height: 1.3;
+}
+#app .gallery-circle-page .circle-member-chip:hover {
+  border-color: var(--theme-line-strong);
+  color: var(--theme-ink);
+  background: var(--theme-surface-soft);
+}
+#app .gallery-circle-page .circle-description {
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--theme-muted);
+  margin: 8px 0 0;
+  max-width: 760px;
 }
 #app .circle-heading-actions {
   display: flex;
   align-items: center;
-  gap: 13px;
+  gap: 10px;
   flex-wrap: wrap;
 }
 #app .circle-manager-menu > summary {
-  min-height: 44px;
+  min-height: 40px;
   min-width: 44px;
-  padding: 10px 13px;
+  padding: 8px 12px;
   border: 1px solid var(--theme-line-strong);
-  border-radius: 5px;
+  border-radius: 6px;
   background: transparent;
   font-size: 13px;
   color: var(--theme-ink);
@@ -942,9 +960,9 @@
   background: var(--theme-surface);
   color: var(--theme-ink);
   border: 1px solid var(--theme-line-strong);
-  border-radius: 5px;
+  border-radius: 8px;
   box-shadow: var(--theme-shadow-raised);
-  padding: 15px;
+  padding: 10px;
   max-width: calc(100vw - 24px);
 }
 #app .gallery-circle-page .circle-tabs {
@@ -952,43 +970,57 @@
   border-top: 1px solid var(--theme-line);
   border-bottom: 1px solid var(--theme-line);
   border-radius: 0;
-  padding: 12px 0;
-  margin: 22px 0;
+  padding: 6px 0;
+  margin: 12px 0 14px;
   background: transparent;
-  gap: 23px;
-  min-height: 65px;
+  gap: 16px;
+  min-height: 48px;
 }
 #app .gallery-circle-page .circle-home-announcement {
   border: 0;
   border-top: 1px solid var(--theme-line);
   border-bottom: 1px solid var(--theme-line);
-  padding: 19px 0;
+  padding: 12px 0;
   background: transparent;
   border-radius: 0;
-  margin: 21px 0;
+  margin: 10px 0;
 }
 #app .circle-home-announcement h2 {
-  font-size: 15px;
+  font-size: 13px;
   color: var(--theme-muted);
 }
 #app .circle-home-announcement .post-text {
-  font-size: 15px;
-  line-height: 2;
+  font-size: 14px;
+  line-height: 1.65;
   color: var(--theme-muted);
 }
+#app .circle-home-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  flex-wrap: wrap;
+}
 #app .circle-home-heading h2 {
-  font-size: 26px;
-  line-height: 1.8;
-  font-weight: 500;
+  font-size: 20px;
+  line-height: 1.35;
+  font-weight: 600;
+}
+#app .circle-records-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px 14px;
+  flex-wrap: wrap;
+  margin-left: auto;
 }
 #app .circle-home-records {
-  margin-top: 13px;
+  margin-top: 8px;
 }
 #app .gallery-circle-records {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 32px;
-  margin: 25px 0;
+  gap: 20px;
+  margin: 14px 0 20px;
 }
 #app .gallery-circle-page .circle-home-attention {
   background: transparent;
@@ -996,17 +1028,17 @@
   border-top: 1px solid var(--theme-line);
   border-bottom: 1px solid var(--theme-line);
   border-radius: 0;
-  padding: 19px 0;
-  margin: 17px 0;
+  padding: 12px 0;
+  margin: 10px 0;
 }
 #app .circle-home-attention .circle-home-heading h2 {
-  font-size: 18px;
+  font-size: 16px;
 }
 #app .gallery-circle-page .circle-home-activities {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 21px;
-  padding: 7px 0 0;
+  gap: 16px;
+  padding: 6px 0 0;
 }
 #app .circle-home-activities li + li {
   border-top: 0;
@@ -1017,63 +1049,64 @@
   border-bottom: 1px solid var(--theme-line);
   border-radius: 0;
   background: transparent;
-  padding: 23px 0;
-  margin: 29px 0;
+  padding: 16px 0;
+  margin: 20px 0;
 }
 #app .circle-home-entrances h2 {
-  font-size: 23px;
-  line-height: 1.8;
-  font-weight: 500;
+  font-size: 18px;
+  line-height: 1.4;
+  font-weight: 600;
 }
 #app .circle-home-entry-grid {
   display: flex;
   align-items: center;
-  gap: 27px;
+  gap: 20px;
   flex-wrap: wrap;
-  margin: 19px 0;
+  margin: 12px 0;
 }
 #app .circle-home-entry {
   min-height: 44px;
   background: transparent;
   border: 0;
   color: var(--theme-ink);
-  padding: 11px 0;
-  font-size: 15px;
+  padding: 8px 0;
+  font-size: 14px;
 }
 #app .circle-home-entry small {
   display: block;
   font-size: 12px;
   color: var(--theme-muted);
-  margin-top: 6px;
+  margin-top: 4px;
 }
 #app .circle-welcome-entry {
   background: transparent;
   border: 0;
   border-top: 1px solid var(--theme-line);
   border-radius: 0;
-  padding: 19px 0 !important;
+  padding: 14px 0 !important;
 }
 #app .circle-weekly-question {
   background: var(--theme-surface-soft);
-  border: 0;
-  border-radius: 3px;
-  padding: 29px;
-  margin: 31px 0;
+  border: 1px solid var(--theme-line);
+  border-radius: 8px;
+  padding: 18px 20px;
+  margin: 18px 0;
 }
 #app .circle-weekly-question h2 {
-  font-size: 27px;
-  font-weight: 500;
-  line-height: 1.85;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.4;
 }
 #app .circle-weekly-question p {
-  font-size: 16px;
-  line-height: 2;
+  font-size: 14px;
+  line-height: 1.65;
   color: var(--theme-muted);
 }
 #app .circle-participation-filter {
   font-size: 13px;
   color: var(--theme-muted);
-  min-height: 44px;
+  min-height: 36px;
+  margin: 0;
 }
 #app .circle-tools-menu > summary {
   min-height: 44px;
@@ -1492,21 +1525,21 @@
 #app .gallery-notifications .notification-center-tabs {
   display: flex;
   align-items: center;
-  gap: 27px;
+  gap: 18px;
   flex-wrap: wrap;
   border-top: 1px solid var(--theme-line);
   border-bottom: 1px solid var(--theme-line);
   background: transparent;
   border-radius: 0;
-  padding: 14px 0;
-  margin-bottom: 23px;
+  padding: 8px 0;
+  margin-bottom: 14px;
 }
 #app .gallery-notifications .notification-center-tabs > button {
   display: flex;
   align-items: center;
-  gap: 11px;
-  min-height: 59px;
-  padding: 9px 0;
+  gap: 10px;
+  min-height: 46px;
+  padding: 6px 0;
   border: 0;
   border-radius: 0;
   box-shadow: none;
@@ -1514,7 +1547,7 @@
   color: var(--theme-muted);
   min-width: 44px;
   position: relative;
-  flex: 1 1 170px;
+  flex: 1 1 160px;
   text-align: left;
 }
 #app .gallery-notifications .notification-center-tabs > button.selected {
@@ -1526,7 +1559,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -14px;
+  bottom: -9px;
   height: 2px;
   background: var(--theme-accent);
 }
@@ -1535,27 +1568,42 @@
   flex: 1;
 }
 #app .notification-category-copy strong {
-  font-size: 16px;
-  line-height: 1.9;
-  font-weight: 500;
+  font-size: 15px;
+  line-height: 1.35;
+  font-weight: 600;
   display: block;
 }
 #app .notification-category-copy small {
   font-size: 12px;
-  line-height: 2;
+  line-height: 1.45;
   color: var(--theme-muted);
   display: block;
-  margin-top: 4px;
+  margin-top: 2px;
+}
+#app .notification-category-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--theme-accent-soft);
+  color: var(--theme-accent);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 #app .gallery-notifications .notification-secondary-filter {
   display: flex;
   align-items: center;
-  gap: 17px;
+  gap: 12px;
   margin: 0;
-  flex: 1 1 230px;
+  flex: 1 1 210px;
   border: 0;
   background: transparent;
-  padding: 9px 0;
+  padding: 4px 0;
 }
 #app .notification-filter-hint {
   display: none;
@@ -1572,13 +1620,12 @@
 }
 #app .notification-category-actions {
   border-bottom: 1px solid var(--theme-line);
-  padding: 12px 0 19px;
-  margin-bottom: 15px;
+  padding: 8px 0 12px;
+  margin-bottom: 10px;
 }
 #app
   :is(
     .response-group,
-    .notification-item,
     .notification-item,
     .response-detail,
     .notice-preview-item,
@@ -1590,12 +1637,18 @@
   border-radius: 0;
   background: transparent;
   box-shadow: none;
-  padding: 23px 0;
+  padding: 14px 0;
   color: var(--theme-ink);
 }
-#app :is(.response-group-body, .response-group-title) {
-  font-size: 16px;
-  line-height: 2;
+#app .response-group-title {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--theme-ink);
+  font-weight: 500;
+}
+#app .response-group-body {
+  font-size: 14px;
+  line-height: 1.6;
   color: var(--theme-muted);
 }
 #app .message-layout {
@@ -2872,47 +2925,49 @@
   font-weight: 500;
 }
 #app .composer-modal .composer-scroll textarea {
-  font-size: 17px;
-  line-height: 2.1;
+  font-size: 15px;
+  line-height: 1.65;
 }
-#app .post-detail-modal .story-intro h2 {
-  font-size: 31px;
-  line-height: 1.8;
-  font-weight: 500;
+#app .post-detail-modal .story-intro h2,
+#app .post-detail-modal .story-intro h3 {
+  font-size: 22px;
+  line-height: 1.35;
+  font-weight: 600;
 }
 #app .post-detail-modal .post-text,
 #app .post-detail-modal .detail-copy {
-  font-size: 17px;
-  line-height: 2.1;
-  color: var(--theme-muted);
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--theme-ink);
 }
-#app .post-detail-modal .comment {
+#app .post-detail-modal .comment,
+#app .post-detail-modal .reply-item {
   background: transparent;
   border: 0;
   border-bottom: 1px solid var(--theme-line);
   border-radius: 0;
-  padding: 20px 0;
+  padding: 12px 0;
 }
 /* 登录使用自然照片，不再复用欢迎插画和旧卡片背景。 */
 #app .login-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
-  gap: 85px;
-  max-width: 1240px;
+  gap: 48px;
+  max-width: 1180px;
   margin: auto;
   min-height: 100dvh;
   background: var(--theme-page);
-  padding: 32px 38px;
+  padding: 24px 32px;
 }
 #app .login-cover {
   position: relative;
   background: transparent;
   border: 0;
-  padding: 17px 0;
+  padding: 12px 0;
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  min-height: 790px;
+  min-height: min(640px, calc(100dvh - 48px));
   overflow: visible;
 }
 #app .login-cover::after {

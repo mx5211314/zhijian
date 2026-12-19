@@ -599,9 +599,9 @@ async function closeDetail() {
         >
           <div class="flex items-center gap-2 flex-wrap">
             <Avatar :user="contribution.author" :size="29" /><span
-              class="text-[11px] text-[var(--theme-ink)]"
+              class="text-[13px] font-medium text-[var(--theme-ink)]"
               >{{ contribution.author.displayName }}</span
-            ><span class="text-[11px] text-[var(--theme-ink)]"
+            ><span class="text-[12px] text-[var(--theme-muted)]"
               >{{ relativeDate(contribution.createdAt)
               }}<span v-if="contribution.updatedAt"> · 已编辑</span></span
             >
@@ -713,9 +713,9 @@ async function closeDetail() {
           </div>
         </div>
       </section>
-      <section class="story-section mt-7" aria-labelledby="story-comments">
+      <section class="story-section mt-5" aria-labelledby="story-comments">
         <h3 id="story-comments" class="text-sm font-medium flex items-center gap-2">
-          <MessageCircle :size="15" />聊聊这件小事<span class="text-[11px] text-[var(--theme-ink)]">{{
+          <MessageCircle :size="15" />聊聊这件小事<span class="text-[12px] text-[var(--theme-muted)]">{{
             detail.comments.length
           }}</span>
         </h3>
@@ -725,8 +725,8 @@ async function closeDetail() {
           <Avatar :user="comment.author" :size="30" />
           <div class="flex-1 min-w-0">
             <div class="flex items-center gap-2">
-              <span class="text-[11px] text-[var(--theme-ink)]">{{ comment.author.displayName }}</span
-              ><span class="text-[11px] text-[var(--theme-ink)]"
+              <span class="text-[13px] font-medium text-[var(--theme-ink)]">{{ comment.author.displayName }}</span
+              ><span class="text-[12px] text-[var(--theme-muted)]"
                 >{{ relativeDate(comment.createdAt)
                 }}<span v-if="comment.updatedAt"> · 已编辑</span></span
               >
@@ -806,7 +806,7 @@ async function closeDetail() {
       <p v-if="!detail.post.canInteract" class="field-hint mt-6">
         圈子已归档，暂时不能评论或补充。
       </p>
-      <form :aria-busy="busy || uploading || loading" v-else class="post-detail-composer mt-6 space-y-3" @submit.prevent="submit">
+      <form :aria-busy="busy || uploading || loading" v-else class="post-detail-composer mt-5 space-y-2.5" @submit.prevent="submit">
         <div v-if="replyTo && mode === 'comment'" class="reply-context"><div class="reply-context-copy"><strong class="reply-context-name">回复 {{ replyTo.author.displayName }}</strong><p class="reply-context-excerpt">{{ replyTo.body }}</p></div><button type="button" class="icon-button" aria-label="取消回复" @click="replyTo = undefined"><X :size="14" /></button></div>
         <div class="type-picker" v-if="detail.post.kind === 'MEMORY'">
           <button
@@ -837,7 +837,7 @@ async function closeDetail() {
             v-model="text"
             ref="replyInput"
             aria-describedby="story-writing-mode"
-            class="input !min-h-24"
+            class="input !min-h-[68px]"
             :maxlength="mode === 'contribution' ? 5000 : 2000"
             required
             :placeholder="

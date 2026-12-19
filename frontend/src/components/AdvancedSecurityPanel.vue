@@ -180,7 +180,7 @@ onBeforeUnmount(() => {
           当前浏览器或地址不支持 Passkey。请使用支持的浏览器访问 HTTPS 网站，或在本机使用
           localhost。
         </p>
-        <ul class="mt-3 divide-y divide-[#e4e8dd]" aria-label="已保存的 Passkey">
+        <ul class="mt-3 divide-y divide-[var(--theme-line)]" aria-label="已保存的 Passkey">
           <li
             v-for="key in state.passkeys"
             :key="key.id"
@@ -332,7 +332,7 @@ onBeforeUnmount(() => {
           天。公用设备请勿勾选。退出其他设备或修改密码会撤销信任。
         </p>
         <p v-if="!trusts.length" class="field-hint mt-3">暂无信任设备。</p>
-        <ul aria-label="信任设备" class="mt-3 divide-y divide-[#e4e8dd]">
+        <ul aria-label="信任设备" class="mt-3 divide-y divide-[var(--theme-line)]">
           <li
             v-for="device in trusts"
             :key="device.id"

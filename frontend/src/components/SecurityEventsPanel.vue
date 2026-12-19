@@ -135,13 +135,13 @@ onBeforeUnmount(() => {
     <p v-if="message" role="status" class="field-hint mt-3">{{ message }}</p>
     <p :aria-busy="loading" v-if="loading && !loaded" role="status" class="field-hint mt-4">正在读取安全记录…</p>
     <p v-if="loaded && !items.length" class="field-hint mt-5">最近 90 天还没有安全操作记录。</p>
-    <ol class="divide-y divide-[#e4e8dd] mt-2" aria-label="账号安全操作">
+    <ol class="divide-y divide-[var(--theme-line)] mt-2" aria-label="账号安全操作">
       <li v-for="item in (props.preview ? items.slice(0, 2) : items)" :key="item.id" class="py-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h3 class="text-[13px] font-medium flex items-center gap-2">
             <span
               v-if="item.alert && !item.read"
-              class="size-1.5 rounded-full bg-[#a34d36]"
+              class="size-1.5 rounded-full bg-[var(--theme-danger)]"
               role="img"
               aria-label="未读提醒"
             ></span

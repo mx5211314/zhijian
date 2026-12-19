@@ -309,7 +309,7 @@ async function blockAuthor() {
       :href="url"
       target="_blank"
       rel="noopener noreferrer"
-      class="flex items-center gap-2 text-[11px] bg-[var(--theme-surface-soft)] p-3 rounded-lg mt-2 text-[var(--theme-ink)] overflow-hidden"
+      class="flex items-center gap-2 text-[12px] bg-[var(--theme-surface-soft)] px-3 py-2.5 rounded-lg mt-2 text-[var(--theme-muted)] hover:text-[var(--theme-ink)] overflow-hidden"
       ><Link2 :size="13" class="shrink-0" /><span class="truncate">{{ url }}</span
       ><ArrowUpRight :size="12" class="ml-auto shrink-0"
     /></a>
@@ -370,7 +370,7 @@ async function blockAuthor() {
         @click="space.postId = post.id"
       >
         <Plus :size="13" /><span>{{ post.canInteract ? '补上我的视角' : '圈子已归档' }}</span
-        ><span v-if="post.contributionCount" class="optional text-[11px]"
+        ><span v-if="post.contributionCount" class="optional text-[12px] text-[var(--theme-muted)]"
           >· {{ post.contributionCount }} 段补充</span
         >
       </button>

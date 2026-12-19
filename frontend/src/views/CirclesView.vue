@@ -231,7 +231,7 @@ onBeforeUnmount(() => {
               <span class="memory-tag">已归档</span>
             </div>
             <p>{{ circle.description }}</p>
-            <span class="text-[11px] text-[var(--theme-ink)]"
+            <span class="text-[12px] text-[var(--theme-muted)]"
               >{{ circle.memberCount }} 位成员 · {{ circle.postCount }} 件往日记录</span
             >
           </div>
@@ -240,7 +240,7 @@ onBeforeUnmount(() => {
       <template v-if="showArchived">
         <p
           v-if="!space.archivedCircles.length && !space.archivedLoading && !space.archivedError"
-          class="text-[12px] text-[var(--theme-ink)] mt-4"
+          class="text-[13px] text-[var(--theme-muted)] mt-4"
         >
           还没有已归档的圈子。归档后，当前圈友仍可在这里只读查看。
         </p>
@@ -263,9 +263,9 @@ onBeforeUnmount(() => {
         />
       </template>
     </section>
-    <div class="mt-7 py-5 flex gap-3 text-[var(--theme-ink)]">
+    <div class="mt-6 py-4 flex gap-3 text-[var(--theme-muted)]">
       <Users :size="17" class="shrink-0 mt-0.5" />
-      <p class="text-[11px] leading-7">
+      <p class="text-[13px] leading-6">
         同一个朋友，可以出现在不同的圈子里。<br />但每个圈子的故事，只有这个圈子的人能看见。
       </p>
     </div>

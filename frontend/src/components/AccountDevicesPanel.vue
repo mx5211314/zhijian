@@ -148,7 +148,7 @@ onBeforeUnmount(() => {
       </button>
     </p>
     <p v-if="message" role="status" class="field-hint mt-4">{{ message }}</p>
-    <ul v-if="devices.length" class="mt-3 divide-y divide-[#e4e8dd]" aria-label="已登录设备">
+    <ul v-if="devices.length" class="mt-3 divide-y divide-[var(--theme-line)]" aria-label="已登录设备">
       <li
         v-for="device in devices"
         :key="device.id"
@@ -156,10 +156,10 @@ onBeforeUnmount(() => {
       >
         <div class="min-w-0 flex-1 basis-52">
           <div class="flex flex-wrap items-center gap-2">
-            <span class="text-[13px] font-medium break-words">{{ device.name }}</span>
+            <span class="text-[14px] font-medium break-words">{{ device.name }}</span>
             <span
               v-if="device.current"
-              class="rounded-full bg-[var(--theme-surface-soft)] px-2 py-0.5 text-[10px] text-[var(--theme-ink)]"
+              class="rounded-full bg-[var(--theme-accent-soft)] px-2.5 py-0.5 text-[12px] font-medium text-[var(--theme-accent)]"
               >当前设备</span
             >
           </div>

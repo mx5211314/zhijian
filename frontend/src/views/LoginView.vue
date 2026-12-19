@@ -66,11 +66,11 @@ async function login(demo = false) {
 <template>
   <AuthLayout
     ><h1>欢迎回来</h1>
-    <p class="text-[12px] text-[var(--theme-ink)] mt-3 mb-8">登录之间，看看朋友们的近况。</p>
+    <p class="text-[14px] text-[var(--theme-muted)] mt-2 mb-6">登录之间，看看朋友们的近况。</p>
     <p
       v-if="route.query.changed === '1'"
       role="status"
-      class="rounded-lg bg-[var(--theme-surface-soft)] text-[var(--theme-ink)] p-3 text-[12px] mb-5"
+      class="rounded-lg bg-[var(--theme-surface-soft)] text-[var(--theme-ink)] p-3 text-[13px] mb-5"
     >
       密码已更新，请用新密码重新登录。
     </p>
@@ -160,15 +160,16 @@ async function login(demo = false) {
       </p>
     </form>
     <button
+      v-if="supported"
       type="button"
       class="button w-full mt-3"
-      :disabled="busy || !supported"
+      :disabled="busy"
       @click="completeLogin('passkey')"
     >
       <Fingerprint :size="18" aria-hidden="true" />使用 Passkey / 生物识别登录
     </button>
-    <p v-if="!supported" class="field-hint mt-2">
-      当前浏览器或地址不支持 Passkey，可继续使用账号密码。
+    <p v-else class="field-hint mt-3 text-center">
+      当前环境暂不支持 Passkey，可直接使用账号密码登录。
     </p>
     <button
       v-if="auth.config.demo && !secondStep"
@@ -178,8 +179,8 @@ async function login(demo = false) {
     >
       用示例账号体验
     </button>
-    <p class="text-[12px] text-[var(--theme-ink)] text-center mt-6">
-      第一次来？<RouterLink to="/register" class="text-[var(--theme-ink)] underline underline-offset-4">{{
+    <p class="text-[13px] text-[var(--theme-muted)] text-center mt-6">
+      第一次来？<RouterLink to="/register" class="text-[var(--theme-accent)] font-medium underline underline-offset-4">{{
         auth.config.registrationMode === 'INVITE_ONLY' ? '通过朋友邀请注册' : '注册账号'
       }}</RouterLink>
     </p>

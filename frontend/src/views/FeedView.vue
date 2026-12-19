@@ -367,7 +367,7 @@ function deleted(id: number) {
   >
     <ContentTabs v-if="!memories && !saved" v-model="tab" class="tabs" label="日常记录类型"
       :items="[{ value: 'all', label: '全部' }, { value: 'memories', label: '共同回忆' }, { value: 'photos', label: '照片' }]" />
-    <span v-else class="text-[12px] text-[var(--theme-ink)]">{{
+    <span v-else class="text-[13px] text-[var(--theme-muted)]">{{
       memories ? '我们一起留下的' : '好好收起来的'
     }}</span>
     <RecordSort v-if="!saved && !participatingOnly" v-model="recordSort" />
@@ -442,13 +442,13 @@ function deleted(id: number) {
     <ListContinuation :enabled="!!(cursor || sortCursor) && !error && resultKey === filterKey" :loading="loading && !!posts.length" label="再往前翻翻" @more="load(true)" />
     <p
       v-if="!cursor && !sortCursor && posts.length && !loading && !error"
-      class="flex items-center justify-center gap-2 text-[11px] text-[var(--theme-ink)] mt-8"
+      class="flex items-center justify-center gap-2 text-[12px] text-[var(--theme-muted)] mt-6"
     >
       <Leaf :size="13" />暂时翻到这里，新的故事还在发生。
     </p>
   </div>
-  <div class="flex justify-center items-center gap-1.5 text-[11px] text-[var(--theme-ink)] mt-6">
-    <LockKeyhole :size="10" />在这里，熟悉的人才能看见熟悉的故事。
+  <div class="flex justify-center items-center gap-1.5 text-[12px] text-[var(--theme-muted)] mt-5">
+    <LockKeyhole :size="11" />在这里，熟悉的人才能看见熟悉的故事。
   </div>
   <ToolDisclosure
     v-if="!memories && !saved && auth.user && !auth.contentHidden"

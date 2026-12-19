@@ -594,7 +594,7 @@ async function reveal() {
         </button>
       </section>
       <section v-if="revealed" class="memory-game-result paper-panel p-5 space-y-3">
-        <h2 class="text-base text-[#805a3e]">答案揭晓</h2>
+        <h2 class="text-base text-[var(--theme-accent)]">答案揭晓</h2>
         <p v-if="detail.mySubmission?.score != null" class="memory-game-result__answer">
           你答对了 {{ detail.mySubmission.score }} / {{ game.itemCount }} 题
         </p>

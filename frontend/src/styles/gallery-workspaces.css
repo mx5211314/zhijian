@@ -1,4 +1,4 @@
-/* 工具页面按实际业务划分版面，不再套用紧凑白卡。 */
+/* 工具页面按实际业务划分版面，统一与新版画廊一致的阅读密度与标题层级。 */
 #app .gallery-security-page {
   max-width: 980px;
   margin: 0 auto;
@@ -8,17 +8,17 @@
   border-bottom: 1px solid var(--theme-line);
   border-radius: 0;
   background: transparent;
-  padding: 30px 0;
+  padding: 20px 0;
   margin: 0;
 }
 #app .gallery-security-page section h2 {
-  font-size: 26px;
-  line-height: 1.9;
-  font-weight: 500;
+  font-size: 20px;
+  line-height: 1.4;
+  font-weight: 600;
 }
 #app .gallery-security-page .field-hint {
-  font-size: 14px;
-  line-height: 2;
+  font-size: 13px;
+  line-height: 1.65;
   max-width: 720px;
 }
 #app .gallery-security-page :is(.paper-panel) {
@@ -31,7 +31,7 @@
   border-bottom: 1px solid var(--theme-line);
   background: transparent;
   border-radius: 0;
-  padding: 20px 0;
+  padding: 14px 0;
 }
 #app .gallery-security-page form {
   max-width: 620px;
@@ -44,62 +44,62 @@
   border: 0;
   border-bottom: 1px solid var(--theme-line);
   border-radius: 0;
-  padding: 27px 0;
+  padding: 18px 0;
   background: transparent;
   margin: 0;
 }
 #app .gallery-drafts-page > .paper-panel > .min-w-0 {
-  padding: 0 0 5px;
+  padding: 0 0 4px;
 }
 #app .gallery-drafts-page .paper-panel h2 {
-  font-size: 26px;
-  font-weight: 500;
-  line-height: 1.9;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.4;
 }
 #app .gallery-drafts-page .paper-panel .post-text {
-  font-size: 16px;
-  color: var(--theme-muted);
-  line-height: 2;
+  font-size: 15px;
+  color: var(--theme-ink);
+  line-height: 1.7;
   max-width: 900px;
 }
 #app .gallery-drafts-page .paper-panel .field-hint {
   font-size: 12px;
-  line-height: 2;
+  line-height: 1.6;
 }
 #app .gallery-calls-page .paper-panel {
   border: 0;
   border-top: 1px solid var(--theme-line);
   border-bottom: 1px solid var(--theme-line);
   border-radius: 0;
-  padding: 25px 0;
+  padding: 18px 0;
   background: transparent;
   box-shadow: none;
 }
 #app .gallery-calls-page .paper-panel h2 {
-  font-size: 27px;
-  line-height: 1.9;
-  font-weight: 500;
+  font-size: 20px;
+  line-height: 1.4;
+  font-weight: 600;
 }
 #app .gallery-calls-page .paper-panel .post-text {
-  font-size: 17px;
-  line-height: 2.1;
+  font-size: 15px;
+  line-height: 1.7;
   color: var(--theme-muted);
 }
 #app .gallery-calls-page .paper-panel > button.w-full {
   text-align: left;
-  padding-block: 16px;
+  padding-block: 12px;
 }
 #app .gallery-requests-page .paper-panel {
   border: 0;
   border-bottom: 1px solid var(--theme-line);
   border-radius: 0;
   background: transparent;
-  padding: 24px 0;
+  padding: 18px 0;
 }
 #app .gallery-requests-page .paper-panel h2 {
-  font-size: 26px;
-  font-weight: 500;
-  line-height: 1.9;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.4;
 }
 #app .gallery-safety-page {
   max-width: 1000px;
@@ -110,12 +110,12 @@
   border-bottom: 1px solid var(--theme-line);
   border-radius: 0;
   background: transparent;
-  padding: 25px 0;
+  padding: 18px 0;
 }
 #app .gallery-safety-page h2 {
-  font-size: 26px;
-  font-weight: 500;
-  line-height: 1.9;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.4;
 }
 #app :is(.gallery-collaborations-page, .gallery-collaboration-detail) .paper-panel {
   border: 0;
@@ -123,12 +123,12 @@
   border-radius: 0;
   background: transparent;
   box-shadow: none;
-  padding: 26px 0;
+  padding: 18px 0;
 }
 #app .gallery-collaborations-page h2 {
-  font-size: 26px;
-  font-weight: 500;
-  line-height: 1.9;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.4;
 }
 #app .gallery-collaboration-detail .input {
   background: var(--theme-surface);
@@ -146,7 +146,7 @@
   border-top: 1px solid var(--theme-line);
   border-radius: 0;
   background: transparent;
-  padding: 25px 0;
+  padding: 18px 0;
 }
 #app :is(.trash-explainer, .trash-error, .trash-item) {
   border: 0;
@@ -154,26 +154,27 @@
   border-radius: 0;
   box-shadow: none;
   background: transparent;
-  padding: 23px 0;
+  padding: 16px 0;
 }
 #app .trash-preview {
-  font-size: 16px;
-  line-height: 2;
+  font-size: 14px;
+  line-height: 1.65;
   color: var(--theme-muted);
 }
 #app .response-group-title {
   color: var(--theme-ink);
-  font-size: 16px;
-  line-height: 2;
+  font-size: 15px;
+  line-height: 1.5;
+  font-weight: 500;
 }
 #app .response-group-body {
   color: var(--theme-muted);
-  font-size: 15px;
-  line-height: 2;
+  font-size: 14px;
+  line-height: 1.6;
 }
 #app .response-group-meta {
   font-size: 12px;
-  line-height: 2;
+  line-height: 1.5;
   color: var(--theme-muted);
   flex-wrap: wrap;
 }
@@ -188,37 +189,38 @@
 #app .response-group-toggle {
   font-size: 13px;
   justify-content: flex-start;
-  padding: 9px 0;
+  padding: 8px 0;
 }
 #app .response-group-details {
-  padding: 0 0 18px;
+  padding: 0 0 12px;
 }
 #app .response-detail-content > :is(strong, span) {
   font-size: 14px;
-  line-height: 2;
+  line-height: 1.55;
 }
 #app .response-detail-content > small {
   font-size: 12px;
-  line-height: 2;
+  line-height: 1.5;
   color: var(--theme-muted);
 }
-#app .post-detail-modal .story-intro h2 {
-  font-size: 30px;
-  line-height: 1.85;
-  font-weight: 500;
+#app .post-detail-modal .story-intro h2,
+#app .post-detail-modal .story-intro h3 {
+  font-size: 22px;
+  line-height: 1.35;
+  font-weight: 600;
 }
 #app .post-detail-modal .detail-copy > .post-text {
-  font-size: 17px;
-  line-height: 2.1;
+  font-size: 15px;
+  line-height: 1.75;
   color: var(--theme-ink);
 }
 #app .post-detail-modal .detail-section-title {
-  font-size: 23px;
-  line-height: 1.85;
-  font-weight: 500;
+  font-size: 16px;
+  line-height: 1.4;
+  font-weight: 600;
 }
 #app .post-detail-modal .story-section {
-  padding-top: 24px;
+  padding-top: 16px;
   border-top: 1px solid var(--theme-line);
 }
 #app .post-detail-modal :is(.post-detail-scroll, .story-contribution) {
@@ -228,7 +230,7 @@
   border: 0;
   border-bottom: 1px solid var(--theme-line);
   border-radius: 0;
-  padding: 23px 0;
+  padding: 14px 0;
 }
 #app .composer-modal > .modal-inner {
   padding: 0;
@@ -367,26 +369,27 @@
     max-width: 100%;
   }
   #app .gallery-security-page > section.paper-panel {
-    padding-block: 23px;
+    padding-block: 16px;
   }
   #app .gallery-security-page section h2,
   #app .gallery-drafts-page .paper-panel h2 {
-    font-size: 25px;
-    line-height: 1.9;
+    font-size: 18px;
+    line-height: 1.4;
   }
   #app .gallery-security-page .field-hint {
-    font-size: 15px;
+    font-size: 13px;
   }
   #app :is(.gallery-requests-page, .gallery-collaborations-page, .gallery-calls-page) .paper-panel {
-    padding-block: 23px;
+    padding-block: 16px;
   }
-  #app .post-detail-modal .story-intro h2 {
-    font-size: 27px;
-    line-height: 1.9;
+  #app .post-detail-modal .story-intro h2,
+  #app .post-detail-modal .story-intro h3 {
+    font-size: 20px;
+    line-height: 1.35;
   }
   #app .post-detail-modal .detail-copy > .post-text {
-    font-size: 17px;
-    line-height: 2.1;
+    font-size: 15px;
+    line-height: 1.7;
   }
   #app .composer-modal .modal-header {
     padding: 17px 19px;

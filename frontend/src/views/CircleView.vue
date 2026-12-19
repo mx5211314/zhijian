@@ -674,6 +674,9 @@ function deleted(postId: number) {
           <div class="circle-title-copy">
             <h1>{{ circle.name }}</h1>
             <span class="circle-visibility"><LockKeyhole :size="12" aria-hidden="true" />{{ circle.status === 'ARCHIVED' ? '已归档' : '私密圈子' }}</span>
+            <button type="button" class="circle-member-chip" @click="openMembers">
+              <Users :size="12" aria-hidden="true" />{{ circle.memberCount }} 位成员
+            </button>
           </div>
         <div v-if="isManager" class="circle-heading-actions">
           <RouterLink :to="'/circles/' + circle.id + '/requests'" class="button button-small">入圈申请<span v-if="circle.pendingJoinCount" class="join-count">{{ circle.pendingJoinCount }}</span></RouterLink>
@@ -705,7 +708,7 @@ function deleted(postId: number) {
     </section>
         <section v-if="circle.announcement || editingAnnouncement" class="paper-panel p-4 mt-5 circle-home-announcement" aria-label="圈内公告" data-circle-home-section="announcement">
           <div class="flex items-center justify-between gap-3">
-            <h2 class="text-[12px] text-[var(--theme-ink)]">圈内公告</h2>
+            <h2 class="text-[13px] font-medium text-[var(--theme-muted)]">圈内公告</h2>
             <button
               v-if="isManager && circle.status === 'ACTIVE' && !editingAnnouncement"
               class="text-link min-h-11"
@@ -760,16 +763,18 @@ function deleted(postId: number) {
         :items="[{ value: 'all', label: '日常' }, { value: 'activities', label: '活动' }, { value: 'photos', label: '照片' }]"
         @update:model-value="tab = $event as CircleTab" />
       <CircleTools :circle-id="circle.id" :model-value="tab" @update:model-value="tab = $event as CircleTab" />
-      <span v-if="tab === 'all' && !participatedOnly" class="text-[11px] text-[var(--theme-ink)] circle-post-count">{{ circle.postCount }} 件小事</span>
+      <span v-if="tab === 'all' && !participatedOnly" class="text-[12px] text-[var(--theme-muted)] circle-post-count">{{ circle.postCount }} 件小事</span>
     </div>
       <div v-if="tab === 'all' || tab === 'memories'" class="circle-home-heading">
         <h2>{{ recordHeading }}</h2>
-        <RecordSort v-if="!participatedOnly" v-model="recordSort" />
-        <button type="button" class="button button-primary button-small" :disabled="circle.status === 'ARCHIVED'" @click="space.openComposer(memoryRecords ? 'MEMORY' : 'NOTE', circle.id)"><Plus :size="13" />{{ memoryRecords ? '发起共同回忆' : '记一件小事' }}</button>
+        <div class="circle-records-controls">
+          <RecordSort v-if="!participatedOnly" v-model="recordSort" />
+          <label class="content-photo-filter circle-participation-filter">
+            <input type="checkbox" v-model="participatedOnly" />我参与过的共同回忆
+          </label>
+          <button type="button" class="button button-primary button-small" :disabled="circle.status === 'ARCHIVED'" @click="space.openComposer(memoryRecords ? 'MEMORY' : 'NOTE', circle.id)"><Plus :size="13" />{{ memoryRecords ? '发起共同回忆' : '记一件小事' }}</button>
+        </div>
       </div>
-      <label v-if="tab === 'all' || tab === 'memories'" class="content-photo-filter circle-participation-filter">
-        <input type="checkbox" v-model="participatedOnly" />我参与过的共同回忆
-      </label>
     <CircleSharedItems v-if="tab === 'items'" :key="circle.id" :circle-id="circle.id" :archived="circle.status === 'ARCHIVED'" :initial-id="Number(route.query.item) || undefined" />
     <MoodJournalView v-else-if="tab === 'mood-journals'" :key="circle.id" :circle-id="circle.id" />
     <CircleFiles v-else-if="tab === 'files'" :key="circle.id" :circle-id="circle.id" :archived="circle.status === 'ARCHIVED'" />
@@ -835,13 +840,13 @@ function deleted(postId: number) {
                 :size="29"
               />
             </div>
-            <span class="text-[11px] text-[var(--theme-ink)]">{{ circle.memberCount }} 位成员</span>
+            <span class="text-[13px] text-[var(--theme-muted)]">{{ circle.memberCount }} 位成员</span>
           </button>
 
       </div>
         <RouterLink :to="'/circles/' + circle.id + '/welcome'" class="paper-panel flex items-center justify-between gap-3 p-4 mt-3 circle-welcome-entry">
-          <span><strong class="block text-[13px] text-[var(--theme-ink)]">新人欢迎页</strong><span class="block text-[11px] text-[var(--theme-ink)] mt-1">认识这个圈子，看看精选故事，也介绍一下自己。</span></span>
-          <span class="text-[12px] text-[var(--theme-ink)] shrink-0">从这里开始 →</span>
+          <span><strong class="block text-[14px] font-medium text-[var(--theme-ink)]">新人欢迎页</strong><span class="block text-[13px] text-[var(--theme-muted)] mt-1">认识这个圈子，看看精选故事，也介绍一下自己。</span></span>
+          <span class="text-[13px] text-[var(--theme-muted)] shrink-0">从这里开始 →</span>
         </RouterLink>
 
     </section>
@@ -908,7 +913,7 @@ function deleted(postId: number) {
       <p v-if="inviteState === 'checking'" class="field-hint" role="status">正在核对邀请状态…</p>
       <CopyGuidance v-if="manualCopy && inviteState === 'available'" />
       <p class="field-hint">请单独发给朋友，审批前核对账号和申请说明。转发链接也不能绕过审批。</p>
-      <button class="text-link !text-[#876452]" :disabled="busy" @click="revoke">
+      <button class="text-link !text-[var(--theme-danger)]" :disabled="busy" @click="revoke">
         撤销这条邀请
       </button>
     </div>
@@ -929,7 +934,7 @@ function deleted(postId: number) {
     <div
       v-for="item in inviteRows"
       :key="item.id"
-      class="py-3 border-b border-[var(--theme-line)] flex items-center gap-3 text-[11px]"
+      class="py-3 border-b border-[var(--theme-line)] flex items-center gap-3 text-[13px]"
     >
       <div class="flex-1 min-w-0">
         <div class="text-[var(--theme-ink)]">{{ item.creatorName }} 创建</div>
@@ -965,13 +970,13 @@ function deleted(postId: number) {
       <div v-for="member in visibleMemberList" :key="member.user.id" class="flex gap-3 items-center py-3 border-b border-[var(--theme-line)]">
       <Avatar :user="member.user" :size="37" />
       <div class="flex-1">
-        <div class="text-[12px] text-[var(--theme-ink)]">
+        <div class="text-[14px] font-medium text-[var(--theme-ink)]">
           {{ member.user.displayName
           }}<span v-if="member.user.id === auth.user?.id" class="memory-tag ml-2">我</span
           ><span v-if="member.role === 'OWNER'" class="memory-tag ml-2">圈主</span>
         </div>
-        <p class="text-[11px] text-[var(--theme-ink)] mt-1">{{ member.user.bio || '一起留下更多故事。' }}</p>
-        <p class="text-[11px] text-[var(--theme-muted)] mt-1">加入于 {{ fullDate(member.joinedAt) }}</p>
+        <p class="text-[13px] text-[var(--theme-muted)] mt-1">{{ member.user.bio || '一起留下更多故事。' }}</p>
+        <p class="text-[12px] text-[var(--theme-muted)] mt-1">加入于 {{ fullDate(member.joinedAt) }}</p>
       </div>
       <span v-if="member.role === 'ADMIN'" class="memory-tag">管理员</span>
       <div

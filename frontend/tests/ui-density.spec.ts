@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { expect, test, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
@@ -184,6 +185,17 @@ test('发布弹窗紧凑，折叠行齐整，范围只有一层边框，手机�
 })
 
 test('私信按日分组，气泡紧凑，输入和安全入口始终在视口内', async ({ page }) => {
+  const existing = (await (await page.request.get('/api/messages/conversations')).json()).items
+  if (!existing.length) {
+    const contacts = (await (await page.request.get('/api/messages/contacts')).json()) as { id: number }[]
+    expect(contacts.length).toBeGreaterThan(0)
+    const csrf = await (await page.request.get('/api/auth/csrf')).json()
+    const created = await page.request.post('/api/messages/conversations', {
+      data: { targetUserId: contacts[0]!.id, body: '这是一条密度验收测试消息', requestKey: randomUUID() },
+      headers: { [csrf.headerName]: csrf.token },
+    })
+    expect(created).toBeOK()
+  }
   await ready(page, '/messages')
   const href = await page.locator('.conversation-row').first().getAttribute('href')
   expect(href).toBeTruthy()
@@ -236,4 +248,69 @@ test('新菜单与工具页在浅深色下没有自动可访问性违规', async
     expect(menu.violations).toEqual([])
     await page.keyboard.press('Escape')
   }
+})
+
+test('圈子详情页、通知中心和记录详情在四宽度与深色模式下保持紧凑和清晰层次', async ({ page }) => {
+  await ready(page, '/circles')
+  const circleHref = await page.locator('.gallery-circles-directory .circle-card').first().getAttribute('href')
+  expect(circleHref).toBeTruthy()
+  await ready(page, circleHref!)
+  for (const width of [320, 390, 430, 1440]) {
+    await page.setViewportSize({ width, height: 900 })
+    const metrics = await page.evaluate(() => ({
+      cover: document.querySelector('.gallery-circle-page .circle-cover')!.getBoundingClientRect().toJSON(),
+      heading: document.querySelector('.gallery-circle-page .circle-title-copy h1')!.getBoundingClientRect().toJSON(),
+      memberChip: document.querySelector('.gallery-circle-page .circle-member-chip') !== null,
+      sections: Array.from(document.querySelectorAll('[data-circle-home-section]')).map((el) =>
+        el.getAttribute('data-circle-home-section'),
+      ),
+    }))
+    expect(metrics.cover.height).toBeGreaterThanOrEqual(128)
+    expect(metrics.cover.height).toBeLessThanOrEqual(200)
+    expect(metrics.memberChip).toBe(true)
+    expect(metrics.sections.length).toBeGreaterThanOrEqual(4)
+    expect(metrics.sections).toEqual(expect.arrayContaining(['about', 'records', 'entrances']))
+    expect(metrics.heading.height).toBeLessThanOrEqual(90)
+    await fits(page)
+  }
+
+  await ready(page, '/notifications?tab=responses')
+  for (const width of [320, 390, 430, 1440]) {
+    await page.setViewportSize({ width, height: 900 })
+    const tabHeights = await page
+      .locator('.gallery-notifications .notification-center-tabs > button')
+      .evaluateAll((nodes) => nodes.map((el) => el.getBoundingClientRect().height))
+    expect(tabHeights.length).toBe(3)
+    for (const h of tabHeights) {
+      expect(h).toBeGreaterThanOrEqual(44)
+      expect(h).toBeLessThanOrEqual(72)
+    }
+    await fits(page)
+  }
+
+  await ready(page)
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.locator('.gallery-post').first().getByRole('button', { name: /评论/ }).click()
+  const detail = page.getByRole('dialog')
+  await expect(detail.locator('#story-post-text')).toBeVisible()
+  const detailColors = await detail.evaluate(() => {
+    const rootStyle = getComputedStyle(document.documentElement)
+    const bodyColor = getComputedStyle(document.querySelector('#story-post-text')!).color
+    const bodyProbe = document.createElement('span')
+    bodyProbe.style.color = rootStyle.getPropertyValue('--theme-ink')
+    document.body.appendChild(bodyProbe)
+    const inkColor = getComputedStyle(bodyProbe).color
+    bodyProbe.remove()
+    return { bodyColor, inkColor }
+  })
+  expect(detailColors.bodyColor).toBe(detailColors.inkColor)
+  await detail.getByRole('button', { name: '关闭', exact: true }).click()
+  await expect(detail).toBeHidden()
+
+  // 深色模式下文字头像切至低亮度暗色底，不保持浅色高亮度背景
+  const lightAvatarBg = await page.locator('.gallery-account-menu .avatar').evaluate((el) => getComputedStyle(el).backgroundColor)
+  await page.getByLabel('深色模式', { exact: true }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-between-dark', '')
+  const darkAvatarBg = await page.locator('.gallery-account-menu .avatar').evaluate((el) => getComputedStyle(el).backgroundColor)
+  expect(darkAvatarBg).not.toBe(lightAvatarBg)
 })
