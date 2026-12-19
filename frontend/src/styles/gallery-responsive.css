@@ -19,19 +19,20 @@
     grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
   }
   #app .home-feature-photo {
-    height: 440px;
+    height: 320px;
   }
   #app .home-feature-copy > strong {
-    font-size: 35px;
+    font-size: 28px;
   }
   #app .gallery-footer {
     margin-inline: 38px;
   }
   #app .gallery-circles-directory .circle-card {
-    gap: 27px;
+    gap: 14px;
+    grid-template-columns: 108px minmax(0, 1fr);
   }
   #app .gallery-circles-directory .circle-card h2 {
-    font-size: 29px;
+    font-size: 19px;
   }
   #app .message-layout {
     grid-template-columns: 270px minmax(0, 1fr);
@@ -73,25 +74,59 @@
   #app .gallery-masthead .header-create {
     display: none;
   }
+  #app .gallery-mobile-create {
+    position: fixed;
+    z-index: 32;
+    right: max(18px, env(safe-area-inset-right));
+    bottom: max(18px, env(safe-area-inset-bottom));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 49px;
+    min-width: 157px;
+    padding: 11px 16px;
+    background: var(--theme-accent);
+    color: var(--theme-on-accent);
+    border: 0;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 550;
+    box-shadow: 0 6px 20px rgb(80 42 23 / 15%);
+    transition:
+      background-color 0.15s,
+      box-shadow 0.15s,
+      transform 0.12s;
+  }
+  #app .gallery-mobile-create:hover:not(:disabled) {
+    background: var(--theme-accent-hover);
+  }
+  #app .gallery-mobile-create:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  #app .gallery-shell[data-page='messages'] > .gallery-mobile-create {
+    display: none;
+  }
   #app .gallery-shell .content-layout.content-layout-single {
     padding-inline: 27px;
   }
   #app .gallery-footer {
     margin-inline: 27px;
+    padding-bottom: 92px;
   }
   #app .home-gallery {
     grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
     gap: 25px;
   }
   #app .home-index-story > .responsive-image {
-    width: 79px;
-    height: 80px;
+    width: 60px;
+    height: 60px;
   }
   #app .home-index-copy > strong {
-    font-size: 21px;
+    font-size: 18px;
   }
   #app .gallery-home-heading h1 {
-    font-size: 37px;
+    font-size: 30px;
   }
   #app .gallery-home-greeting {
     max-width: 240px;
@@ -129,7 +164,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 0;
-    min-height: 118px;
+    min-height: 104px;
     padding: 0 18px;
     height: auto;
     position: relative;
@@ -137,7 +172,7 @@
   #app .gallery-brand {
     grid-column: 1;
     grid-row: 1;
-    min-height: 64px;
+    min-height: 56px;
     gap: 8px;
   }
   #app .gallery-brand > span {
@@ -156,11 +191,11 @@
     justify-content: space-between;
     gap: 0;
     width: 100%;
-    min-height: 53px;
+    min-height: 47px;
     border-top: 1px solid var(--theme-line);
   }
   #app .gallery-primary > a {
-    min-height: 53px;
+    min-height: 47px;
     min-width: 44px;
     font-size: 14px;
     flex: 1;
@@ -209,19 +244,25 @@
     position: absolute;
     left: 18px;
     right: 18px;
-    top: 123px;
+    top: calc(100% + 8px);
     z-index: 50;
     width: auto;
     max-width: calc(100vw - 36px);
     background: var(--theme-surface);
     border: 1px solid var(--theme-line-strong);
-    border-radius: 5px;
+    border-radius: 8px;
     box-shadow: var(--theme-shadow-raised);
-    padding: 11px 13px;
-    min-height: 60px;
+    padding: 8px 12px;
+    min-height: 54px;
   }
   #app .gallery-masthead .search-box.mobile-search-open {
     display: flex;
+  }
+  #app .gallery-masthead .search-box.mobile-search-open:focus-within {
+    border-color: var(--theme-focus);
+    box-shadow:
+      var(--theme-shadow-raised),
+      0 0 0 3px var(--theme-focus-ring);
   }
   #app .gallery-masthead .search-box input {
     font-size: 16px;
@@ -239,24 +280,27 @@
     right: 0;
     top: calc(100% + 10px);
   }
+  #app .gallery-account-panel > .gallery-account-theme {
+    display: flex;
+  }
   #app .app-utilities-panel {
     position: fixed;
     right: 14px;
     left: 14px;
-    top: 75px;
+    top: 64px;
     width: auto;
     max-width: none;
-    max-height: calc(100dvh - 100px);
-    padding: 13px 20px;
+    max-height: calc(100dvh - 84px);
+    padding: 12px;
     overflow-y: auto;
   }
   #app .app-utilities-panel > a {
-    min-height: 49px;
-    font-size: 15px;
+    min-height: 44px;
+    font-size: 14px;
   }
   #app .app-utilities-panel .accessibility-settings > summary {
-    font-size: 15px;
-    min-height: 49px;
+    font-size: 13px;
+    min-height: 44px;
     width: 100%;
   }
   #app .app-utilities-panel .accessibility-setting-copy > strong,
@@ -321,31 +365,8 @@
     min-height: 44px;
     min-width: 44px;
   }
-  #app .gallery-mobile-create {
-    position: fixed;
-    z-index: 32;
-    right: max(18px, env(safe-area-inset-right));
-    bottom: max(18px, env(safe-area-inset-bottom));
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    min-height: 49px;
-    min-width: 157px;
-    padding: 11px 16px;
-    background: var(--theme-accent);
-    color: var(--theme-on-accent);
-    border: 0;
-    border-radius: 6px;
-    font-size: 14px;
-    font-weight: 550;
-    box-shadow: 0 6px 20px rgb(80 42 23 / 15%);
-  }
-  #app .gallery-shell[data-page='messages'] > .gallery-mobile-create {
-    display: none;
-  }
   #app .page-header-shell {
-    padding: 23px 0 24px;
+    padding: 18px 0;
     margin: 0 0 9px;
     gap: 17px;
     align-items: flex-start;
@@ -353,16 +374,16 @@
   }
   #app .page-header-shell .page-title,
   #app .page-title {
-    font-size: 29px;
+    font-size: 27px;
     font-weight: 500;
-    line-height: 1.85;
-    margin: 10px 0 13px;
+    line-height: 1.45;
+    margin: 8px 0;
     letter-spacing: -0.03em;
   }
   #app .page-header-shell .page-description,
   #app .page-description {
-    font-size: 16px;
-    line-height: 2;
+    font-size: 14px;
+    line-height: 1.7;
     color: var(--theme-muted);
     margin: 9px 0 0;
   }
@@ -492,21 +513,21 @@
     line-height: 2;
   }
   #app .gallery-home-heading h1 {
-    font-size: 34px;
-    line-height: 1.7;
+    font-size: 28px;
+    line-height: 1.5;
     font-weight: 500;
     letter-spacing: -0.045em;
     margin-top: 15px;
   }
   #app .gallery-home-heading h1 > span {
-    display: block;
+    display: inline;
     margin-left: 0;
     color: var(--theme-muted);
     font-weight: 450;
-    line-height: 1.8;
+    line-height: 1.5;
   }
   #app .gallery-home-greeting {
-    margin-top: 15px;
+    margin-top: 8px;
     max-width: 100%;
     display: flex;
     align-items: flex-start;
@@ -515,7 +536,7 @@
   }
   #app .gallery-home-greeting > p {
     font-size: 14px;
-    line-height: 2;
+    line-height: 1.6;
     max-width: 100%;
   }
   #app .gallery-home-greeting > .text-link {
@@ -523,12 +544,16 @@
     min-height: 44px;
     margin: 0;
   }
+  #app .gallery-circles-directory .circle-page-shortcuts .button { padding-inline: 9px; font-size: 12px; }
+  #app .gallery-circles-directory .page-header-shell { padding-bottom: 12px; gap: 12px; }
+  #app .gallery-circles-directory .page-header-actions { gap: 8px; }
+  #app .gallery-circles-directory .page-header-privacy { font-size: 12px; min-height: 24px; }
   #app .home-gallery {
     display: block;
-    margin: 8px 0 29px;
+    margin: 8px 0 20px;
   }
   #app .home-feature-photo {
-    height: 391px;
+    height: 280px;
     width: 100%;
     border-radius: 3px;
   }
@@ -538,8 +563,8 @@
     bottom: 25px;
   }
   #app .home-feature-copy > strong {
-    font-size: 31px;
-    line-height: 1.8;
+    font-size: 26px;
+    line-height: 1.5;
     font-weight: 500;
     max-width: calc(100% - 56px);
   }
@@ -579,24 +604,24 @@
     min-height: 44px;
   }
   #app .home-feature-empty {
-    min-height: 352px;
-    padding: 26px 23px;
+    min-height: 230px;
+    padding: 20px;
   }
   #app .home-feature-empty h2 {
-    font-size: 28px;
-    line-height: 1.9;
-    margin: 17px 0 13px;
+    font-size: 22px;
+    line-height: 1.5;
+    margin: 12px 0 5px;
   }
   #app .home-feature-empty p {
-    font-size: 16px;
-    line-height: 2.05;
+    font-size: 14px;
+    line-height: 1.7;
   }
   #app .home-feature-loading {
-    min-height: 361px;
-    padding: 26px;
+    min-height: 230px;
+    padding: 20px;
   }
   #app .home-gallery-index {
-    margin-top: 28px;
+    margin-top: 18px;
   }
   #app .home-gallery-index > header {
     padding-bottom: 15px;
@@ -608,13 +633,13 @@
   }
   #app .home-index-story {
     gap: 14px;
-    min-height: 133px;
-    padding: 21px 0;
+    min-height: 90px;
+    padding: 12px 0;
   }
   #app .home-index-copy > strong {
-    font-size: 23px;
-    line-height: 1.85;
-    margin: 11px 0 9px;
+    font-size: 18px;
+    line-height: 1.5;
+    margin: 5px 0 4px;
   }
   #app .home-index-author {
     font-size: 12px;
@@ -626,8 +651,8 @@
     line-height: 2;
   }
   #app .home-index-story > .responsive-image {
-    width: 81px;
-    height: 82px;
+    width: 64px;
+    height: 64px;
   }
   #app .home-gallery-circles {
     padding-top: 19px;
@@ -638,12 +663,12 @@
   }
   #app .home-gallery-circles > a {
     gap: 13px;
-    min-height: 79px;
-    padding: 16px 0;
+    min-height: 60px;
+    padding: 8px 0;
   }
   #app .home-gallery-circles strong {
-    font-size: 16px;
-    line-height: 1.85;
+    font-size: 14px;
+    line-height: 1.5;
   }
   #app .home-gallery-circles small {
     font-size: 12px;
@@ -868,29 +893,30 @@
     line-height: 2;
   }
   #app .gallery-circles-directory .circle-grid {
-    gap: 0;
-    margin: 19px 0;
+    gap: 12px;
+    margin: 14px 0;
+    grid-template-columns: minmax(0, 1fr);
   }
   #app .gallery-circle-directory-item {
-    grid-template-columns: 23px minmax(0, 1fr);
-    gap: 13px;
-    padding: 24px 0;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: 0;
   }
   #app .gallery-circle-number {
     font-size: 12px;
     padding-top: 8px;
   }
   #app .gallery-circles-directory .circle-card {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 19px;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid var(--theme-line);
+    border-radius: 10px;
   }
   #app .gallery-circles-directory .circle-card-cover {
-    height: 175px;
+    height: 96px;
     width: 100%;
-    border-radius: 3px;
+    border-radius: 7px;
   }
   #app .gallery-circles-directory .circle-card-content {
     padding: 0;
@@ -898,43 +924,43 @@
     border: 0;
   }
   #app .gallery-circles-directory .circle-card h2 {
-    font-size: 27px;
-    line-height: 1.85;
+    font-size: 18px;
+    line-height: 1.4;
     font-weight: 500;
   }
   #app .gallery-circles-directory .circle-privacy-badge {
     font-size: 12px;
-    line-height: 2;
-    margin: 0 0 12px;
+    line-height: 1.5;
+    margin: 0 0 3px;
   }
   #app .gallery-circles-directory .circle-card-recency {
     font-size: 12px !important;
-    line-height: 2 !important;
-    margin: 9px 0 !important;
+    line-height: 1.5 !important;
+    margin: 3px 0 !important;
     color: var(--theme-muted) !important;
   }
   #app .gallery-circles-directory .circle-card-description {
-    font-size: 16px !important;
-    line-height: 2.05 !important;
-    margin: 12px 0 19px !important;
+    font-size: 13px !important;
+    line-height: 1.6 !important;
+    margin: 4px 0 8px !important;
   }
   #app .gallery-circles-directory .circle-card-footer {
-    gap: 13px;
+    gap: 6px;
     align-items: center;
-    flex-wrap: wrap;
-    margin-top: 17px;
+    flex-wrap: nowrap;
+    margin-top: 6px;
   }
   #app .gallery-circles-directory .circle-card-count {
     font-size: 12px;
     line-height: 2;
   }
   #app .gallery-circles-directory .avatar-stack .avatar {
-    width: 29px !important;
-    height: 29px !important;
+    width: 22px !important;
+    height: 22px !important;
   }
   #app .circle-page-shortcuts {
-    padding: 7px 0 19px;
-    gap: 13px;
+    padding: 6px 0 12px;
+    gap: 8px;
   }
   #app .circle-list-heading {
     gap: 13px;
@@ -942,8 +968,8 @@
     flex-wrap: wrap;
   }
   #app .circle-list-heading h2 {
-    font-size: 24px;
-    line-height: 1.85;
+    font-size: 18px;
+    line-height: 1.6;
   }
   #app .circle-list-heading > span {
     font-size: 12px;
@@ -1118,24 +1144,26 @@
     padding: 0;
   }
   #app .profile-home-card .profile-identity {
-    padding: 23px 0;
+    padding: 14px 0;
   }
   #app .profile-identity-top {
     display: grid;
-    grid-template-columns: 59px minmax(0, 1fr);
+    grid-template-columns: 64px minmax(0, 1fr);
     gap: 14px;
-    align-items: start;
+    align-items: center;
+    margin-top: 0;
   }
   #app .profile-avatar-button {
     grid-column: 1;
     grid-row: 1;
-    width: 59px;
-    min-width: 59px;
-    min-height: 59px;
+    width: 64px;
+    min-width: 64px;
+    min-height: 64px;
+    height: 64px;
   }
   #app .profile-avatar-button .avatar {
-    width: 59px !important;
-    height: 59px !important;
+    width: 64px !important;
+    height: 64px !important;
   }
   #app .profile-introduction {
     grid-column: 2;
@@ -1144,8 +1172,8 @@
     width: 100%;
   }
   #app .profile-introduction h1 {
-    font-size: 31px;
-    line-height: 1.85;
+    font-size: 27px;
+    line-height: 1.4;
     font-weight: 500;
     min-width: 0;
   }
@@ -1155,10 +1183,10 @@
     overflow-wrap: anywhere;
   }
   #app .profile-header-actions {
-    grid-column: 2;
+    grid-column: 1/-1;
     grid-row: 2;
     display: flex;
-    gap: 14px;
+    gap: 16px;
     align-items: center;
     flex-wrap: wrap;
     margin: 0 !important;
@@ -1175,9 +1203,9 @@
     margin: 17px 0;
   }
   #app .profile-stats {
-    gap: 19px;
+    gap: 18px;
     flex-wrap: wrap;
-    margin: 20px 0;
+    margin: 12px 0;
     padding: 7px 0;
   }
   #app .profile-stats > span,
@@ -1186,7 +1214,7 @@
     gap: 8px;
   }
   #app .profile-stats strong {
-    font-size: 27px;
+    font-size: 23px;
     line-height: 1.6;
     font-weight: 450;
   }
@@ -1211,17 +1239,17 @@
   #app .profile-primary-shortcuts {
     display: flex;
     align-items: flex-start;
-    gap: 23px;
+    gap: 16px;
     flex-wrap: wrap;
-    padding: 17px 0;
-    margin: 0 0 21px;
+    padding: 10px 0;
+    margin: 0 0 14px;
   }
   #app .profile-primary-shortcuts > a {
     min-width: 0;
-    min-height: 72px;
-    padding: 13px 0;
+    min-height: 54px;
+    padding: 8px 0;
     flex: 1;
-    gap: 13px;
+    gap: 9px;
     border: 0;
   }
   #app .profile-primary-shortcuts strong {
@@ -1395,19 +1423,19 @@
     display: flex;
   }
   #app .conversation-row {
-    padding: 22px 0;
+    padding: 14px 16px;
     gap: 13px;
-    min-height: 105px;
+    min-height: 74px;
   }
   #app .conversation-row.selected {
-    padding-left: 13px;
+    padding-left: 16px;
   }
   #app .conversation-row strong {
     font-size: 16px;
   }
   #app .conversation-row p {
-    font-size: 15px;
-    line-height: 1.95;
+    font-size: 14px;
+    line-height: 1.6;
   }
   #app .message-pane-header {
     padding: 10px 12px;
@@ -1428,23 +1456,23 @@
     line-height: 1.8;
   }
   #app .message-scroll {
-    padding: 23px 13px;
+    padding: 14px 12px;
     min-height: 0;
     overflow: auto;
   }
   #app .message-bubble {
-    font-size: 16px;
-    line-height: 1.95;
-    padding: 12px 14px;
-    max-width: 100%;
+    font-size: 15px;
+    line-height: 1.6;
+    padding: 9px 11px 7px;
+    max-width: 82%;
   }
   #app .message-composer {
-    padding: 11px 13px max(12px, env(safe-area-inset-bottom));
+    padding: 10px 12px max(10px, env(safe-area-inset-bottom));
   }
   #app .message-composer textarea {
     font-size: 16px;
-    line-height: 1.95;
-    min-height: 60px;
+    line-height: 1.5;
+    min-height: 52px;
   }
   #app .message-composer .social-actions {
     gap: 11px;
@@ -1454,8 +1482,8 @@
     font-size: 12px;
   }
   #app .message-composer .button {
-    min-height: 46px;
-    font-size: 14px;
+    min-height: 44px;
+    font-size: 12px;
   }
   #app .social-tabs {
     gap: 19px;
@@ -2268,6 +2296,21 @@
     padding: 0;
     height: 100%;
     min-height: 0;
+    max-height: none;
+  }
+  #app .composer-form,
+  #app .composer-scroll {
+    flex: 1;
+  }
+  #app .long-notice-label {
+    display: none;
+  }
+  #app .account-security-copy {
+    gap: 6px;
+  }
+  #app .account-security-copy p {
+    font-size: 12px;
+    line-height: 1.6;
   }
   #app .composer-scroll {
     padding: 21px 18px;
@@ -2278,8 +2321,8 @@
     margin: 0;
   }
   #app .composer-modal .modal-header h2 {
-    font-size: 26px;
-    line-height: 1.85;
+    font-size: 22px;
+    line-height: 1.5;
   }
   #app .composer-footer {
     padding: 19px 18px max(19px, env(safe-area-inset-bottom));
@@ -2426,18 +2469,18 @@
     margin-inline: 15px;
   }
   #app .gallery-home-heading h1 {
-    font-size: 31px;
-    line-height: 1.75;
+    font-size: 26px;
+    line-height: 1.5;
   }
   #app .gallery-home-greeting {
     display: block;
   }
   #app .home-feature-photo {
-    height: 361px;
+    height: 245px;
   }
   #app .home-feature-copy > strong {
-    font-size: 29px;
-    line-height: 1.85;
+    font-size: 24px;
+    line-height: 1.5;
   }
   #app .home-feature-caption {
     display: flex;
@@ -2457,8 +2500,8 @@
     height: 78px;
   }
   #app .home-index-copy > strong {
-    font-size: 22px;
-    line-height: 1.85;
+    font-size: 18px;
+    line-height: 1.5;
   }
   #app .home-index-author > time {
     width: 100%;
@@ -2469,21 +2512,21 @@
     line-height: 1.9;
   }
   #app .gallery-circle-directory-item {
-    grid-template-columns: 19px minmax(0, 1fr);
-    gap: 10px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
   }
   #app .gallery-circles-directory .circle-card-cover {
-    height: 157px;
+    height: 88px;
   }
   #app .gallery-circles-directory .circle-card h2 {
-    font-size: 25px;
-    line-height: 1.9;
+    font-size: 17px;
+    line-height: 1.4;
   }
   #app .gallery-circles-directory .circle-card-footer {
     gap: 11px;
   }
   #app .gallery-circles-directory .circle-card-footer > .avatar-stack {
-    width: 100%;
+    width: auto;
   }
   #app .gallery-circle-page .circle-title-copy h1 {
     font-size: 29px;
@@ -2518,8 +2561,8 @@
     min-height: 50px;
   }
   #app .profile-introduction h1 {
-    font-size: 29px;
-    line-height: 1.9;
+    font-size: 25px;
+    line-height: 1.5;
   }
   #app .profile-header-actions {
     gap: 12px;
@@ -2528,15 +2571,15 @@
     gap: 16px;
   }
   #app .profile-stats strong {
-    font-size: 25px;
+    font-size: 22px;
   }
   #app .profile-primary-shortcuts {
-    gap: 17px;
-    display: block;
+    gap: 12px;
+    display: flex;
   }
   #app .profile-primary-shortcuts > a {
-    width: 100%;
-    min-height: 68px;
+    width: auto;
+    min-height: 54px;
   }
   #app .profile-home-card .personal-profile-cover,
   #app .profile-home-card.profile-custom-cover .personal-profile-cover {

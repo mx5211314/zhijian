@@ -234,7 +234,7 @@
   padding: 0;
 }
 #app .composer-modal .modal-header {
-  padding: 19px 26px;
+  padding: 14px 24px;
   margin: 0;
 }
 #app .composer-modal .composer-actions.modal-footer {
@@ -254,8 +254,8 @@
   border-color: var(--theme-line);
 }
 #app .composer-modal :is(input.input, textarea.input) {
-  font-size: 17px;
-  line-height: 2;
+  font-size: 16px;
+  line-height: 1.6;
 }
 #app .history-entry {
   border: 0;
@@ -268,15 +268,15 @@
   gap: 23px;
 }
 #app .gallery-messages-heading {
-  padding: 20px 0;
-  margin: 0 0 12px;
+  padding: 14px 0;
+  margin: 0 0 8px;
   gap: 15px;
   align-items: center;
   flex-wrap: nowrap;
 }
 #app .gallery-messages-heading .page-title {
   margin: 0;
-  line-height: 1.7;
+  line-height: 1.4;
 }
 #app .gallery-messages-heading .page-header-actions {
   width: auto;

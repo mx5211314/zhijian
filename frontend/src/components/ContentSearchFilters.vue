@@ -58,6 +58,10 @@ function forgetRecent(word?: string) {
   searchInput.value?.focus({ preventScroll: true })
   void history.forget(word)
 }
+function clearSearchKeyword() {
+  choose('')
+  searchInput.value?.focus({ preventScroll: true })
+}
 onMounted(() => { void history.load() })
 const { text, input, submit, choose, compositionStart, compositionEnd } = useSearchInput(
   () => props.keyword, value => { if (value !== props.keyword) emit('update:keyword', value) },
@@ -151,7 +155,7 @@ function clearCondition(key: string) {
       role="search"
       @submit.prevent="submit"
     >
-      <label class="content-search-input"
+      <div class="content-search-input"
         ><Search :size="16" aria-hidden="true" /><input
           ref="searchInput"
           :value="text"
@@ -165,7 +169,14 @@ function clearCondition(key: string) {
           aria-label="搜索有权限查看的记录"
           aria-keyshortcuts="Control+k Meta+k"
           placeholder="搜索记录"
-      /></label>
+      /><button
+          v-if="text"
+          type="button"
+          class="content-search-clear"
+          aria-label="清除搜索"
+          @click="clearSearchKeyword"
+        ><X :size="15" aria-hidden="true" /></button
+      ></div>
       <button type="submit" class="button content-search-submit">搜索</button>
     </form>
     <div class="content-search-toolbar">
@@ -193,7 +204,7 @@ function clearCondition(key: string) {
       <ul class="content-search-recent-list">
         <li v-for="word in history.keywords" :key="word">
           <button type="button" :class="{ selected: selectedRecent === word }" :aria-label="'搜索：' + word" :aria-pressed="selectedRecent === word" @click="chooseRecent(word)">{{ word }}</button>
-          <button type="button" :aria-label="'删除最近搜索：' + word" :disabled="history.busy" @click="forgetRecent(word)">×</button>
+          <button type="button" :aria-label="'删除最近搜索：' + word" :disabled="history.busy" @click="forgetRecent(word)"><X :size="13" aria-hidden="true" /></button>
         </li>
       </ul>
     </div>

@@ -884,6 +884,8 @@ const saveState = useSaveState({
                 maxlength="10000"
                 required
                 placeholder="不用很精彩，一点点日常也很好。"
+                @keydown.ctrl.enter.prevent="publish"
+                @keydown.meta.enter.prevent="publish"
               />
             </label>
             <nav class="composer-entry-points" aria-label="选择记录方式">
@@ -925,7 +927,7 @@ const saveState = useSaveState({
             </nav>
             <label class="field"
               ><span class="field-label">发到哪里</span
-              ><AppSelect v-model="scope" class="input" :disabled="editing || pending">
+              ><AppSelect v-model="scope" class="composer-destination" :disabled="editing || pending">
                 <option v-if="missingCircle" :value="scope" disabled>
                   原圈子已不可用，请重新选择
                 </option>
@@ -1335,4 +1337,3 @@ const saveState = useSaveState({
     </form>
   </BaseModal>
 </template>
-<style src="../styles/publish-flow.css"></style>

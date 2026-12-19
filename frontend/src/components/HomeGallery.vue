@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import {
   ArrowRight,
   ArrowUpRight,
@@ -14,6 +14,7 @@ import type { Post } from '../types'
 import { relativeDate } from '../lib/format'
 import { galleryIndex, galleryPhotos } from '../lib/gallery-content'
 import { circleCoverUrl, preferredCircles } from '../lib/circle-appearance'
+import { createTouchGesture } from '../lib/touch-gestures'
 import { useSpaceStore } from '../stores/space'
 import { useHomepageStore } from '../stores/homepage'
 import Avatar from './Avatar.vue'
@@ -54,6 +55,41 @@ function step(delta: number) {
     selectedId.value =
       photos.value[(index.value + photos.value.length + delta) % photos.value.length]?.id
 }
+let swiped = false
+let swipeTimer: ReturnType<typeof setTimeout> | undefined
+const galleryGesture = createTouchGesture({
+  axis: 'x',
+  threshold: 48,
+  canStart: () => photos.value.length > 1,
+  canMove: () => photos.value.length > 1,
+  onSwipe: (direction) => {
+    swiped = true
+    clearTimeout(swipeTimer)
+    swipeTimer = setTimeout(() => {
+      swiped = false
+    }, 260)
+    step(direction === 1 ? -1 : 1)
+  },
+})
+watch(featured, () => galleryGesture.reset())
+onBeforeUnmount(() => {
+  clearTimeout(swipeTimer)
+  galleryGesture.reset()
+})
+function openFeatured() {
+  if (swiped || !featured.value) return
+  space.postId = featured.value.id
+}
+function onFeatureKeydown(event: KeyboardEvent) {
+  if (photos.value.length <= 1 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+  if (event.key === 'ArrowLeft') {
+    event.preventDefault()
+    step(-1)
+  } else if (event.key === 'ArrowRight') {
+    event.preventDefault()
+    step(1)
+  }
+}
 </script>
 <template>
   <section
@@ -61,12 +97,16 @@ function step(delta: number) {
     class="home-gallery"
     aria-label="朋友的日常与照片回顾"
   >
-    <article v-if="featured && featured.images[0]" class="home-feature">
+    <article v-if="featured && featured.images[0]" class="home-feature" @keydown="onFeatureKeydown">
       <button
         class="home-feature-photo"
         type="button"
         :aria-label="'打开照片记录：' + title"
-        @click="space.postId = featured.id"
+        @click="openFeatured"
+        @touchstart.passive="galleryGesture.touchstart"
+        @touchmove="galleryGesture.touchmove"
+        @touchend="galleryGesture.touchend"
+        @touchcancel="galleryGesture.touchcancel"
       >
         <ResponsiveImage
           :key="featured.images[0].id"
@@ -167,7 +207,8 @@ function step(delta: number) {
             :style="{ objectPosition: '50% ' + (circle.coverPosition ?? 50) + '%' }"
             sizes="44px"
             fallback="quiet"
-            alt="" /><span
+            class="home-circle-thumbnail"
+            alt="" /><span class="home-circle-copy"
             ><strong>{{ circle.name }}</strong
             ><small>{{ circle.memberCount }} 位朋友 · {{ circle.postCount }} 件小事</small></span
           ><ArrowUpRight :size="17"

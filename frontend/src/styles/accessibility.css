@@ -347,10 +347,10 @@ body { font-size: max(14px, 0.875rem); }
   border-color: var(--theme-line);
 }
 
-:root[data-accessibility-high-contrast] :is(.modal, .login-panel, .input, .button:not(.button-primary), .filter-select-panel) {
-  background-color: var(--theme-accent-soft);
-  color: var(--theme-accent);
-  border-color: var(--theme-accent-line);
+:root[data-accessibility-high-contrast] :is(.modal, .input, .button:not(.button-primary), .filter-select-menu, .filter-select-trigger) {
+  background-color: var(--theme-surface);
+  color: var(--theme-ink);
+  border-color: var(--theme-ink);
 }
 
 :root[data-accessibility-high-contrast] :is(.button-primary, .publish-mobile) {

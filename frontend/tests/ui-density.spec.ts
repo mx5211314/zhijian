@@ -1,0 +1,239 @@
+import { expect, test, type Page } from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
+
+async function ready(page: Page, path = '/') {
+  await page.goto(path)
+  await expect(page.locator('html')).toHaveAttribute('data-between-ready', 'true')
+  await expect(page.locator('h1:visible').first()).toBeVisible()
+}
+async function fits(page: Page) {
+  const size = await page.evaluate(() => ({
+    width: document.documentElement.clientWidth,
+    scroll: document.documentElement.scrollWidth,
+  }))
+  expect(size.scroll, JSON.stringify(size)).toBeLessThanOrEqual(size.width + 1)
+}
+test.beforeEach(async ({ page }) => {
+  const config = await (await page.request.get('/api/auth/config')).json()
+  expect(config.demo, '仅允许在隔离的示例环境验收').toBe(true)
+  const csrf = await (await page.request.get('/api/auth/csrf')).json()
+  const response = await page.request.post('/api/auth/login', {
+    data: { username: config.username, password: config.password },
+    headers: { [csrf.headerName]: csrf.token },
+  })
+  expect(response).toBeOK()
+})
+
+test('更多是六个快捷入口，全部工具分组可搜索，320px头像入口不消失', async ({ page }) => {
+  await ready(page, '/profile')
+  for (const width of [320, 390, 430, 1440]) {
+    await page.setViewportSize({ width, height: 900 })
+    const avatar = page.locator('.gallery-account-menu .avatar')
+    await expect(avatar).toBeVisible()
+    const trigger = page.getByLabel('更多功能', { exact: true })
+    await trigger.click()
+    await expect(page.locator('.utilities-shortcuts > a')).toHaveCount(6)
+    const dimensions = await page.locator('.app-utilities-panel').evaluate((el) => ({
+      box: el.getBoundingClientRect().toJSON(),
+      content: el.scrollHeight,
+      height: el.clientHeight,
+    }))
+    expect(dimensions.content).toBeLessThanOrEqual(dimensions.height + 1)
+    expect(dimensions.box.height).toBeLessThan(350)
+    expect(dimensions.box.left).toBeGreaterThanOrEqual(0)
+    expect(dimensions.box.right).toBeLessThanOrEqual(width)
+    await page.keyboard.press('Escape')
+    await expect(page.locator('.app-utilities-panel')).toBeHidden()
+    await expect(trigger).toBeFocused()
+    await fits(page)
+  }
+  await page.getByLabel('更多功能', { exact: true }).click()
+  await page.getByRole('link', { name: '全部工具', exact: true }).click()
+  await expect(page.getByRole('heading', { name: '全部工具', exact: true })).toBeVisible()
+  await expect(page.locator('.tool-directory-entry')).toHaveCount(17)
+  await page.getByLabel('搜索工具').fill('备份')
+  await expect(page.locator('.tool-directory-entry')).toHaveCount(4)
+  await page.getByLabel('搜索工具').fill('不存在的工具')
+  await expect(page.locator('.tools-empty')).toBeVisible()
+  await page.getByRole('button', { name: '清空工具搜索' }).click()
+  await expect(page.locator('.tool-directory-entry')).toHaveCount(17)
+  await fits(page)
+})
+
+test('首页缩略图保持方形，照片和无照片状态都不会占据整屏', async ({ page }) => {
+  await ready(page)
+  for (const width of [320, 390, 430, 1440]) {
+    await page.setViewportSize({ width, height: 900 })
+    const photos = await page
+      .locator('.home-circle-thumbnail')
+      .evaluateAll((elements) => elements.map((el) => el.getBoundingClientRect().toJSON()))
+    expect(photos.length).toBeGreaterThan(0)
+    for (const photo of photos) {
+      expect(Math.abs(photo.width - photo.height)).toBeLessThanOrEqual(1)
+      expect(photo.width).toBe(44)
+    }
+    const feature = await page.locator('.home-feature-photo').boundingBox()
+    expect(feature!.height).toBeLessThanOrEqual(350)
+    await fits(page)
+  }
+  await page.route('**/api/posts?*', (route) =>
+    route.fulfill({
+      json: {
+        items: [
+          {
+            id: 80123,
+            kind: 'NOTE',
+            title: '一条文字记录',
+            body: '没有照片也可以留下今天。',
+            createdAt: new Date().toISOString(),
+            visibility: 'SELF',
+            images: [],
+            author: { id: 1, username: 'demo', displayName: '阿寻', avatarColor: 'sage' },
+            canEdit: false,
+            likeCount: 0,
+            commentCount: 0,
+          },
+        ],
+      },
+    }),
+  )
+  await ready(page)
+  await expect(page.locator('.home-feature-empty')).toBeVisible()
+  expect((await page.locator('.home-feature-empty').boundingBox())!.height).toBeLessThanOrEqual(310)
+  await fits(page)
+})
+
+test('圈子目录桌面双列，手机紧凑横卡，封面不是一整屏', async ({ page }) => {
+  await ready(page, '/circles')
+  await expect(page.locator('.gallery-circles-directory .circle-card').first()).toBeVisible()
+  for (const width of [320, 390, 430, 1440]) {
+    await page.setViewportSize({ width, height: 900 })
+    const cards = await page
+      .locator('.gallery-circles-directory .circle-card')
+      .evaluateAll((elements) =>
+        elements.map((el) => ({
+          box: el.getBoundingClientRect().toJSON(),
+          image: el.querySelector('.circle-card-cover')!.getBoundingClientRect().toJSON(),
+        })),
+      )
+    expect(cards.length).toBeGreaterThan(1)
+    expect(cards[0]!.box.height).toBeLessThan(220)
+    expect(cards[0]!.image.height).toBeLessThanOrEqual(128)
+    if (width === 1440) expect(Math.abs(cards[0]!.box.top - cards[1]!.box.top)).toBeLessThan(1)
+    else expect(cards[1]!.box.top).toBeGreaterThan(cards[0]!.box.bottom)
+    await fits(page)
+  }
+})
+
+test('个人头像与按钮同尺寸，没有旧负边距，工具展开不出现断裂边框', async ({ page }) => {
+  await ready(page, '/profile')
+  for (const width of [320, 390, 430, 1440]) {
+    await page.setViewportSize({ width, height: 900 })
+    const metrics = await page.locator('.profile-avatar-button').evaluate((el) => ({
+      button: el.getBoundingClientRect().toJSON(),
+      avatar: el.querySelector('.avatar')!.getBoundingClientRect().toJSON(),
+      margin: getComputedStyle(el.parentElement!).marginTop,
+    }))
+    expect(metrics.margin).toBe('0px')
+    expect(metrics.button.width).toBe(metrics.avatar.width)
+    expect(metrics.button.height).toBe(metrics.avatar.height)
+    expect(metrics.button.top).toBeGreaterThan(0)
+    await fits(page)
+  }
+  const disclosure = page.locator('.profile-tools-compact')
+  await disclosure.locator(':scope > summary').click()
+  await expect(disclosure.getByRole('link', { name: /关系档案/ })).toBeVisible()
+  const style = await disclosure.getByRole('link', { name: /关系档案/ }).evaluate((el) => ({
+    left: getComputedStyle(el).borderLeftWidth,
+    right: getComputedStyle(el).borderRightWidth,
+  }))
+  expect(style).toEqual({ left: '1px', right: '1px' })
+})
+
+test('发布弹窗紧凑，折叠行齐整，范围只有一层边框，手机与矮屏操作可达', async ({ page }) => {
+  for (const [width, height] of [
+    [1440, 900],
+    [320, 700],
+    [390, 844],
+    [430, 800],
+    [390, 430],
+  ]) {
+    await page.setViewportSize({ width: width!, height: height! })
+    await ready(page)
+    await page.locator('.header-create:visible, .gallery-mobile-create:visible').first().click()
+    const modal = page.getByRole('dialog', { name: '记一件小事', exact: true })
+    await expect(modal.getByLabel('今天有什么想留住的？')).toBeEnabled()
+    const geometry = await modal.evaluate((el) => ({
+      box: el.getBoundingClientRect().toJSON(),
+      footer: el.querySelector('.composer-actions')!.getBoundingClientRect().toJSON(),
+      control: el.querySelector('.composer-extra-trigger')!.getBoundingClientRect().toJSON(),
+      photoButton: el.querySelector('.composer-upload-button')!.getBoundingClientRect().toJSON(),
+      scopeBorder: getComputedStyle(el.querySelector('.composer-destination')!).borderWidth,
+    }))
+    expect(geometry.footer.bottom).toBeLessThanOrEqual(height! + 1)
+    expect(geometry.photoButton.height).toBeLessThanOrEqual(56)
+    expect(geometry.control.height).toBeLessThanOrEqual(72)
+    expect(geometry.scopeBorder).toBe('0px')
+    if (width === 1440) expect(geometry.box.height).toBeLessThan(760)
+    await modal.locator('.composer-options > summary').click()
+    await expect(modal.getByLabel('标题（可以不写）')).toBeVisible()
+    await modal.getByRole('button', { name: '关闭', exact: true }).click()
+    await expect(modal).toBeHidden()
+    await fits(page)
+  }
+})
+
+test('私信按日分组，气泡紧凑，输入和安全入口始终在视口内', async ({ page }) => {
+  await ready(page, '/messages')
+  const href = await page.locator('.conversation-row').first().getAttribute('href')
+  expect(href).toBeTruthy()
+  await ready(page, href!)
+  await expect(page.locator('.message-line').first()).toBeAttached()
+  for (const [width, height] of [
+    [1440, 900],
+    [320, 700],
+    [390, 844],
+    [430, 700],
+    [1440, 600],
+    [390, 430],
+  ]) {
+    await page.setViewportSize({ width: width!, height: height! })
+    await expect(page.getByRole('button', { name: '发送消息', exact: true })).toBeInViewport()
+    const data = await page.evaluate(() => ({
+      form: document.querySelector('.message-composer')!.getBoundingClientRect().toJSON(),
+      page: document.documentElement.scrollHeight,
+      bubbles: Array.from(document.querySelectorAll('.message-bubble')).map((el) => ({
+        box: el.getBoundingClientRect().toJSON(),
+        time: el.querySelector('.message-time')?.textContent,
+      })),
+      days: document.querySelectorAll('.message-day-divider').length,
+      footer: document.querySelector('.gallery-footer'),
+    }))
+    expect(data.form.bottom).toBeLessThanOrEqual(height! + 1)
+    expect(data.footer).toBeNull()
+    expect(data.days).toBeGreaterThan(0)
+    expect(data.bubbles[0]!.box.height).toBeLessThan(115)
+    for (const item of data.bubbles) expect(item.time).toMatch(/^\d{2}:\d{2}$/)
+    await fits(page)
+  }
+})
+
+test('新菜单与工具页在浅深色下没有自动可访问性违规', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await ready(page, '/tools')
+  for (const dark of [false, true]) {
+    if (dark) await page.getByLabel('深色模式', { exact: true }).click()
+    const results = await new AxeBuilder({ page })
+      .include('.tools-page')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
+      .analyze()
+    expect(results.violations).toEqual([])
+    await page.getByLabel('更多功能', { exact: true }).click()
+    const menu = await new AxeBuilder({ page })
+      .include('.app-utilities-panel')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
+      .analyze()
+    expect(menu.violations).toEqual([])
+    await page.keyboard.press('Escape')
+  }
+})

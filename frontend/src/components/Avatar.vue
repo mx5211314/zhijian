@@ -37,10 +37,24 @@ watch(
       :src="user.avatarUrl"
       :sizes="size + 'px'"
       alt=""
-      class="size-full object-cover"
+      class="avatar-photo"
       referrerpolicy="no-referrer"
       @error="failed = true"
     />
     <span v-else class="avatar-text" aria-hidden="true">{{ label.text }}</span>
   </span>
 </template>
+<style scoped>
+.avatar {
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+.avatar-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  border-radius: inherit;
+}
+</style>

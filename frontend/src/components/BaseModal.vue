@@ -21,6 +21,15 @@ window.visualViewport?.addEventListener('resize', updateVisibleHeight)
 window.addEventListener('resize', updateVisibleHeight)
 let opener: HTMLElement | undefined
 let transition = 0
+let pressedInside = false
+function onDialogPointerDown(event: PointerEvent) {
+  pressedInside = event.target !== dialog.value
+}
+function onDialogClick(event: MouseEvent) {
+  const inside = pressedInside
+  pressedInside = false
+  if (!inside && event.target === dialog.value) close()
+}
 function restoreFocus() {
   const target = opener
   opener = undefined
@@ -30,6 +39,7 @@ watch(
   () => props.open,
   async (open) => {
     const current = ++transition
+    pressedInside = false
     if (open && !dialog.value?.open) {
       opener = document.activeElement instanceof HTMLElement ? document.activeElement : undefined
     }
@@ -147,7 +157,8 @@ onBeforeUnmount(() => {
     @touchmove="dismissGesture.touchmove"
     @touchend="dismissGesture.touchend"
     @touchcancel="dismissGesture.touchcancel"
-    @click="(e) => e.target === dialog && close()"
+    @pointerdown="onDialogPointerDown"
+    @click="onDialogClick"
   >
     <div class="modal-inner" v-if="open" :tabindex="busy ? 0 : undefined">
       <header class="modal-header">
@@ -163,7 +174,7 @@ onBeforeUnmount(() => {
 </template>
 
 <style>
-@media (max-width: 767px) {
+@media (max-width: 760px) {
   dialog.modal.modal-mobile-fullscreen {
     top: 0;
     bottom: auto;

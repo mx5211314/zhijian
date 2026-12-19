@@ -13,8 +13,8 @@
 #app .gallery-masthead.topbar {
   display: flex;
   align-items: center;
-  gap: 45px;
-  min-height: 90px;
+  gap: 32px;
+  min-height: 68px;
   height: auto;
   padding: 0 max(28px, calc((100vw - 1280px) / 2));
   position: relative;
@@ -29,13 +29,13 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 65px;
+  min-height: 68px;
   flex-shrink: 0;
   padding: 0;
   box-shadow: none;
 }
 #app .gallery-brand > span {
-  font-size: 29px;
+  font-size: 26px;
   font-weight: 550;
   letter-spacing: -0.02em;
   line-height: 1.4;
@@ -48,15 +48,15 @@
 #app .gallery-primary {
   display: flex;
   align-items: center;
-  gap: 29px;
-  min-height: 90px;
+  gap: 25px;
+  min-height: 68px;
   flex-shrink: 0;
 }
 #app .gallery-primary > a {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 90px;
+  min-height: 68px;
   min-width: 44px;
   font-size: 15px;
   line-height: 1.9;
@@ -104,6 +104,15 @@
   background: transparent;
   box-shadow: none;
   color: var(--theme-muted);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    color 0.15s;
+}
+#app .gallery-masthead .search-box:focus-within {
+  border-bottom-color: var(--theme-focus);
+  box-shadow: inset 0 -1px 0 0 var(--theme-focus);
+  color: var(--theme-focus);
 }
 #app .gallery-masthead .search-box input {
   font-size: 13px;
@@ -186,50 +195,51 @@
   top: calc(100% + 11px);
   right: 0;
   z-index: 65;
-  width: 290px;
+  width: 350px;
   max-width: calc(100vw - 24px);
-  max-height: calc(100dvh - 125px);
+  max-height: calc(100dvh - 96px);
   overflow: auto;
   background: var(--theme-surface);
   color: var(--theme-ink);
   border: 1px solid var(--theme-line-strong);
-  border-radius: 5px;
+  border-radius: 10px;
   box-shadow: var(--theme-shadow-raised);
-  padding: 12px 19px;
+  padding: 14px;
 }
 #app .app-utilities-panel > a {
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  gap: 12px;
-  min-height: 47px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--theme-line);
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px;
   font-size: 14px;
   color: var(--theme-ink);
   background: transparent;
-  border-radius: 0;
+  border-radius: 6px;
+  border: 0;
 }
 #app .app-utilities-panel > a:hover {
   color: var(--theme-accent);
+  background: var(--theme-accent-soft);
 }
 #app .utilities-group-title {
   font-size: 12px;
   line-height: 2;
   color: var(--theme-muted);
-  margin: 20px 0 11px;
+  margin: 4px 6px 10px;
 }
 #app .utilities-group-title:first-child {
-  margin-top: 7px;
+  margin-top: 4px;
 }
 #app .app-utilities-panel .accessibility-settings > summary {
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  gap: 11px;
-  min-height: 47px;
-  font-size: 14px;
-  padding: 10px 0;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 13px;
+  padding: 8px;
   border: 0;
   border-radius: 0;
   width: 100%;
@@ -242,8 +252,61 @@
   max-height: none;
   border: 0;
   border-top: 1px solid var(--theme-line);
-  padding-inline: 0;
+  padding: 12px 8px;
 }
+#app .utilities-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+#app .utilities-shortcuts > a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 10px 8px;
+  border-radius: 7px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--theme-ink);
+}
+#app .utilities-shortcuts > a:hover {
+  color: var(--theme-accent);
+  background: var(--theme-accent-soft);
+}
+#app .app-utilities-panel > .utilities-all {
+  margin-top: 10px;
+  border-top: 1px solid var(--theme-line);
+  border-radius: 0;
+}
+#app .utilities-all > span {
+  flex: 1;
+}
+#app .utilities-preferences {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  padding-top: 5px;
+}
+#app .utilities-preferences > a {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 8px;
+  font-size: 13px;
+  color: var(--theme-muted);
+}
+#app .utilities-preferences .accessibility-settings > summary {
+  color: var(--theme-muted);
+}
+/* 小屏旧导航规则不能隐藏账号入口。 */
+#app .gallery-account-menu .avatar {
+  display: inline-flex;
+}
+
 #app .gallery-account-menu {
   position: relative;
   flex-shrink: 0;
@@ -270,10 +333,12 @@
   max-width: calc(100vw - 24px);
   background: var(--theme-surface);
   color: var(--theme-ink);
-  padding: 10px 17px;
+  padding: 8px;
   border: 1px solid var(--theme-line-strong);
-  border-radius: 5px;
+  border-radius: 10px;
   box-shadow: var(--theme-shadow-raised);
+  display: grid;
+  gap: 2px;
 }
 #app .gallery-account-panel > a,
 #app .gallery-account-panel > button {
@@ -282,13 +347,35 @@
   gap: 14px;
   justify-content: space-between;
   width: 100%;
-  min-height: 49px;
-  padding: 11px 0;
-  border-bottom: 1px solid var(--theme-line);
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--theme-ink);
   font-size: 14px;
-  line-height: 1.9;
+  line-height: 1.7;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
 }
-#app .gallery-account-panel > button {
+#app .gallery-account-panel > a:hover,
+#app .gallery-account-panel > .gallery-account-theme:hover {
+  background: var(--theme-accent-soft);
+  color: var(--theme-accent);
+}
+#app .gallery-account-panel > .gallery-account-theme {
+  display: none;
+}
+#app .gallery-account-panel > .gallery-account-logout {
+  color: var(--theme-danger);
+  margin-top: 4px;
+  padding-top: 11px;
+  border-top: 1px solid var(--theme-line);
+  border-radius: 0 0 6px 6px;
+}
+#app .gallery-account-panel > .gallery-account-logout:hover {
+  background: var(--theme-danger-soft);
   color: var(--theme-danger);
 }
 #app .gallery-shell .content-layout.content-layout-single {

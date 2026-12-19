@@ -39,10 +39,7 @@ function navigate(event: MouseEvent) {
     @toggle="expanded = ($event.target as HTMLDetailsElement).open"
     @keydown="keyboard"
   >
-    <summary
-      :aria-controls="panelId"
-      :aria-expanded="expanded"
-    >
+    <summary :aria-controls="panelId" :aria-expanded="expanded">
       <component :is="icon" :size="19" class="tool-disclosure-icon" aria-hidden="true" />
       <span class="tool-disclosure-copy"
         ><strong>{{ title }}</strong
@@ -80,11 +77,11 @@ function navigate(event: MouseEvent) {
   align-items: center;
   gap: 10px;
   width: 100%;
-  min-height: 64px;
-  padding: 17px 0;
+  min-height: 54px;
+  padding: 12px 0;
   list-style: none;
   cursor: pointer;
-  color: var(--visual-evergreen);
+  color: var(--theme-ink);
   border-radius: 0;
 }
 .tool-disclosure > summary::-webkit-details-marker {
@@ -134,7 +131,7 @@ function navigate(event: MouseEvent) {
 }
 .tool-disclosure-body {
   min-width: 0;
-  padding: 21px 0;
+  padding: 16px 0;
 }
 #app .tool-disclosure :deep(.home-personalization) {
   margin: 0 !important;
@@ -156,21 +153,19 @@ function navigate(event: MouseEvent) {
   align-items: center;
   gap: 9px;
   min-width: 0;
-  min-height: 76px;
+  min-height: 66px;
   margin: 0;
-  padding: 21px 0;
-  border: 0;
-  border-top: 1px solid var(--theme-line);
-  border-bottom: 1px solid var(--theme-line);
+  padding: 12px;
+  border: 1px solid var(--theme-line);
   border-radius: 8px;
-  background: transparent;
+  background: var(--theme-surface);
   box-shadow: none;
-  color: var(--visual-evergreen);
+  color: var(--theme-ink);
   text-decoration: none;
 }
 #app .tool-disclosure :deep(.tool-disclosure-links > a:hover) {
-  border-color: var(--visual-evergreen);
-  background: transparent;
+  border-color: var(--theme-line-strong);
+  background: var(--theme-accent-soft);
   transform: none;
 }
 .tool-disclosure :deep(.tool-disclosure-links > a > span) {
@@ -180,6 +175,7 @@ function navigate(event: MouseEvent) {
 }
 .tool-disclosure :deep(.tool-disclosure-links > a > svg) {
   flex-shrink: 0;
+  color: var(--theme-muted);
 }
 .tool-disclosure :deep(.tool-disclosure-links strong) {
   display: block;
@@ -200,6 +196,16 @@ function navigate(event: MouseEvent) {
   margin-top: 12px;
   padding-top: 10px;
   border-top: 1px solid var(--visual-line);
+}
+.tool-disclosure :deep(.tool-group-title) {
+  margin: 16px 0 10px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--theme-ink);
+}
+.tool-disclosure :deep(.tool-group-title:first-child) {
+  margin-top: 0;
 }
 .tool-disclosure-footer > .button {
   min-height: 44px;

@@ -16,7 +16,7 @@
 .app-select > .filter-select { width: 100%; margin: 0; }
 .app-select .filter-select-trigger { font-size: max(14px, .875rem); min-height: 46px; }
 .filter-select-trigger:disabled { opacity: .55; cursor: not-allowed; }
-.filter-select-trigger[aria-invalid='true'] { border-color: #ad503c; }
+.filter-select-trigger[aria-invalid='true'] { border-color: var(--theme-danger); }
 .filter-select-trigger {
   display: flex;
   min-width: 0;
@@ -34,6 +34,7 @@
   text-align: left;
   font-size: max(14px, .875rem);
   cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
 }
 .filter-select-trigger > span {
   min-width: 0;
@@ -45,15 +46,19 @@
 .filter-select-trigger > svg {
   flex-shrink: 0;
   color: var(--theme-muted);
-  transition: transform 0.15s;
+  transition: transform 0.15s, color 0.15s;
 }
 .filter-select-trigger.expanded {
-  border-color: var(--theme-line);
-  box-shadow: 0 0 0 2px rgb(174 55 43 / 38%);
+  border-color: var(--theme-focus);
+  box-shadow: 0 0 0 3px var(--theme-focus-ring);
 }
-.filter-select-trigger:hover:not(:disabled) { border-color: var(--theme-line); background: var(--theme-surface); }
+.filter-select-trigger:hover:not(:disabled) {
+  border-color: var(--theme-line-strong);
+  background: var(--theme-surface-soft);
+}
 .filter-select-trigger.expanded > svg {
   transform: rotate(180deg);
+  color: var(--theme-focus);
 }
 .filter-select-menu {
   position: fixed;
@@ -65,9 +70,7 @@
   border-radius: 12px;
   background: var(--theme-surface);
   color: var(--theme-ink);
-  box-shadow:
-    0 10px 35px rgb(174 55 43 / 13%),
-    0 2px 8px rgb(174 55 43 / 6%);
+  box-shadow: var(--theme-shadow-raised);
 }
 .filter-select-option {
   display: flex;
@@ -79,6 +82,7 @@
   border-radius: 7px;
   font-size: max(14px, .875rem);
   cursor: pointer;
+  transition: background-color 0.12s, color 0.12s;
 }
 .filter-select-option > div {
   min-width: 0;

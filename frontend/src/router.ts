@@ -25,6 +25,7 @@ export const router = createRouter({
     return savedPosition ?? { top: 0 }
   },
   routes: [
+    { path: '/tools', component: () => import('./views/ToolsView.vue'), meta: { title: '全部工具' } },
     { path: '/data-migration', component: () => import('./views/DataMigrationView.vue'), meta: { title: '批量导入与迁移' } },
     { path: '/preservation', component: () => import('./views/PreservationView.vue'), meta: { title: '长期保存模式' } },
     { path: '/relationships/shared/:id', component: loadRelationshipPage, meta: { title: '朋友分享的关系记忆' } },

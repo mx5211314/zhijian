@@ -652,6 +652,8 @@ async function closeDetail() {
               class="input !min-h-24"
               maxlength="5000"
               required
+              @keydown.ctrl.enter.prevent="saveEdit"
+              @keydown.meta.enter.prevent="saveEdit"
             />
             <MentionPicker v-model="editMentions" :circle-id="detail.post.circleId" :disabled="busy || uploading" />
             <PhotoOrganizer v-model="editImages" :context-key="space.postId + ':' + editing?.id" :disabled="busy || uploading" alt="补充照片" remove-label="移除补充照片" />
@@ -740,6 +742,8 @@ async function closeDetail() {
                 class="input !min-h-20"
                 maxlength="2000"
                 required
+                @keydown.ctrl.enter.prevent="saveEdit"
+                @keydown.meta.enter.prevent="saveEdit"
               />
               <MentionPicker v-model="editMentions" :circle-id="detail.post.circleId" :disabled="busy" />
               <div class="flex flex-wrap justify-end gap-2">
@@ -841,6 +845,8 @@ async function closeDetail() {
                 ? '我还记得…（你的补充会成为这段回忆的一部分）'
                 : '和朋友说点什么…'
             "
+            @keydown.ctrl.enter.prevent="submit"
+            @keydown.meta.enter.prevent="submit"
           />
         </label>
         <MentionPicker v-model="mentionUserIds" :circle-id="detail.post.circleId" :disabled="busy || uploading" />
@@ -872,6 +878,7 @@ async function closeDetail() {
           <button
             class="button button-primary"
             type="submit"
+            title="支持 Ctrl / ⌘ + Enter 快捷提交"
             :disabled="busy || uploading || !text.trim()"
           >
             <LoaderCircle v-if="busy" :size="14" class="spinner" /><Send v-else :size="13" />{{

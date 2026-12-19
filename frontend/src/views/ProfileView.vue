@@ -355,7 +355,7 @@ const saveState = useSaveState({
           :aria-label="auth.user.displayName + '的头像，编辑头像和个人资料'"
           @click="edit = true"
         >
-          <Avatar :user="auth.user" :size="64" />
+          <Avatar :user="auth.user" :size="72" />
         </button>
         <div class="profile-introduction">
           <h1>{{ auth.user.displayName }}</h1>

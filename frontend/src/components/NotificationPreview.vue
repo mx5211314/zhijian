@@ -120,7 +120,7 @@ async function toggle(event?: MouseEvent) {
         'contributions',
       ] as const
     ).find((category) => unread.counts[category]) ?? 'responses'
-  if (window.matchMedia('(max-width: 767px)').matches) {
+  if (window.matchMedia('(max-width: 760px)').matches) {
     open.value = false
     await router.push({ path: '/notifications', query: { tab: preferred } })
     return

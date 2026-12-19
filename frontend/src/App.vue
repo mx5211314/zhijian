@@ -57,10 +57,17 @@ import { accountRestricted } from './lib/account-access'
 const auth = useAuthStore()
 const route = useRoute()
 const mobileSearchOpen = ref(false)
+const topbarSearchForm = ref<HTMLFormElement>()
+const topbarSearchToggle = ref<HTMLButtonElement>()
 const accountMenu = ref<HTMLDetailsElement>()
 watch(() => route.fullPath, () => { if (accountMenu.value) accountMenu.value.open = false })
 function closeAccountMenu(event: PointerEvent) {
   if (event.target instanceof Node && !accountMenu.value?.contains(event.target) && accountMenu.value) accountMenu.value.open = false
+}
+function onAccountPanelClick(event: MouseEvent) {
+  if (!accountMenu.value?.open || !(event.target instanceof Element)) return
+  // 切换深色模式时保留菜单方便观察，跳转页面或退出登录立即收起。
+  if (event.target.closest('a[href], .gallery-account-logout')) accountMenu.value.open = false
 }
 function escapeAccountMenu(event: KeyboardEvent) {
   if (event.key !== 'Escape' || !accountMenu.value?.open) return
@@ -69,8 +76,29 @@ function escapeAccountMenu(event: KeyboardEvent) {
   accountMenu.value.open = false
   accountMenu.value.querySelector('summary')?.focus()
 }
-onMounted(() => document.addEventListener('pointerdown', closeAccountMenu, true))
-onBeforeUnmount(() => document.removeEventListener('pointerdown', closeAccountMenu, true))
+function closeMobileSearch(restoreFocus = false) {
+  const wasOpen = mobileSearchOpen.value
+  mobileSearchOpen.value = false
+  if (!restoreFocus) return
+  if (wasOpen && topbarSearchToggle.value && getComputedStyle(topbarSearchToggle.value).display !== 'none') {
+    topbarSearchToggle.value.focus({ preventScroll: true })
+  } else if (document.activeElement === topbarSearchInput.value) {
+    topbarSearchInput.value?.blur()
+  }
+}
+function handleOutsideMobileSearch(event: PointerEvent) {
+  if (!mobileSearchOpen.value || searchValue.value || !(event.target instanceof Node)) return
+  if (topbarSearchForm.value?.contains(event.target) || topbarSearchToggle.value?.contains(event.target)) return
+  mobileSearchOpen.value = false
+}
+onMounted(() => {
+  document.addEventListener('pointerdown', closeAccountMenu, true)
+  document.addEventListener('pointerdown', handleOutsideMobileSearch, true)
+})
+onBeforeUnmount(() => {
+  document.removeEventListener('pointerdown', closeAccountMenu, true)
+  document.removeEventListener('pointerdown', handleOutsideMobileSearch, true)
+})
 const topbarSearchInput = ref<HTMLInputElement>()
 const space = useSpaceStore()
 // 首次打开后保留组件实例，关闭时仍执行原有草稿保存和清理流程。
@@ -314,7 +342,8 @@ const hasTopbarSearch = computed(
   () =>
     !['/', '/memories', '/saved', '/admin/operations'].includes(route.path) &&
     !route.path.startsWith('/discover') &&
-    !route.path.startsWith('/help'),
+    !route.path.startsWith('/help') &&
+    !route.path.startsWith('/messages'),
 )
 const mobileSearchExpanded = computed(() => mobileSearchOpen.value || Boolean(searchValue.value))
 watch(
@@ -469,6 +498,7 @@ watch(
         <div class="topbar-actions flex items-center gap-4 max-sm:gap-2">
           <button
             v-if="hasTopbarSearch"
+            ref="topbarSearchToggle"
             type="button"
             class="icon-button topbar-search-toggle"
             :class="{ active: mobileSearchExpanded }"
@@ -482,10 +512,12 @@ watch(
           <form
             v-if="hasTopbarSearch"
             id="topbar-search-form"
+            ref="topbarSearchForm"
             class="search-box"
             :class="{ 'mobile-search-open': mobileSearchExpanded }"
             role="search"
             @submit.prevent="submitSearch"
+            @keydown.escape.stop="closeMobileSearch(true)"
           >
             <Search :size="15" class="shrink-0" /><input
               ref="topbarSearchInput"
@@ -520,7 +552,22 @@ watch(
           </button>
           <details ref="accountMenu" class="gallery-account-menu" @keydown="escapeAccountMenu">
             <summary :aria-label="auth.user.displayName + '的个人资料与账号菜单'"><Avatar :user="auth.user" :size="33" /></summary>
-            <div class="gallery-account-panel"><RouterLink to="/profile">我的空间<UserRound :size="17" /></RouterLink><RouterLink to="/security">账号安全<ShieldCheck :size="17" /></RouterLink><RouterLink v-if="notice.canManage" to="/admin">站点管理<Menu :size="17" /></RouterLink><button type="button" @click="logout">退出登录<LogOut :size="17" /></button></div>
+            <div class="gallery-account-panel" @click="onAccountPanelClick">
+              <RouterLink to="/profile">我的空间<UserRound :size="17" aria-hidden="true" /></RouterLink>
+              <RouterLink to="/security">账号安全<ShieldCheck :size="17" aria-hidden="true" /></RouterLink>
+              <RouterLink v-if="notice.canManage" to="/admin">站点管理<Menu :size="17" aria-hidden="true" /></RouterLink>
+              <button
+                type="button"
+                class="gallery-account-theme"
+                :aria-pressed="accessibility.preferences.darkMode"
+                @click="toggleTheme"
+              >
+                <span>{{ accessibility.preferences.darkMode ? '切换浅色模式' : '切换深色模式' }}</span>
+                <Sun v-if="accessibility.preferences.darkMode" :size="17" aria-hidden="true" />
+                <Moon v-else :size="17" aria-hidden="true" />
+              </button>
+              <button type="button" class="gallery-account-logout" @click="logout">退出登录<LogOut :size="17" aria-hidden="true" /></button>
+            </div>
           </details>
         </div>
       </header>
@@ -562,12 +609,12 @@ watch(
         </main>
       </div>
     </div>
-    <footer class="gallery-footer">
+    <footer v-if="!active('/messages')" class="gallery-footer">
       <RouterLink to="/" class="gallery-footer-brand">之间<span>.</span></RouterLink>
       <p>小事长存，朋友常在。</p>
       <nav aria-label="网站信息"><RouterLink to="/help">帮助与反馈</RouterLink><RouterLink to="/privacy">隐私说明</RouterLink><RouterLink to="/terms">使用约定</RouterLink><RouterLink to="/discover">去发现</RouterLink></nav>
     </footer>
-    <button class="gallery-mobile-create" aria-label="记一件小事" type="button" @click="space.openComposer()"><Plus :size="20" /><span>留下一件小事</span></button>
+    <button v-if="!active('/messages')" class="gallery-mobile-create" aria-label="记一件小事" type="button" @click="space.openComposer()"><Plus :size="20" /><span>留下一件小事</span></button>
   </div>
   <WritingStatus v-if="simple && !auth.contentHidden && !accountRestricted" />
   <ComposerModal

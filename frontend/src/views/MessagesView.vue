@@ -26,6 +26,7 @@ import {
 import { errorMessage } from '../lib/api'
 import { activityRequestKey } from '../lib/activity-time'
 import { relativeDate } from '../lib/format'
+import { messageDayKey, messageDayLabel, messageTime } from '../lib/message-display'
 import { useConfirmationStore } from '../stores/confirmation'
 import { useAuthStore } from '../stores/auth'
 import { mergeConversations, mergeMessageThread } from '../lib/message-state'
@@ -80,31 +81,69 @@ let serial = 0,
   mounted = true
 let timer: ReturnType<typeof setInterval> | undefined
 let conversationPages = 1
-const layout = ref<HTMLElement>(), messageScroll = ref<HTMLElement>()
-const layoutHeight = ref(480), atLatest = ref(true), newMessages = ref(0), readError = ref('')
-let layoutObserver: ResizeObserver | undefined, layoutFrame = 0, scrollFrame = 0
+const layout = ref<HTMLElement>(),
+  messageScroll = ref<HTMLElement>()
+const layoutHeight = ref(480),
+  atLatest = ref(true),
+  newMessages = ref(0),
+  readError = ref('')
+let layoutObserver: ResizeObserver | undefined,
+  layoutFrame = 0,
+  scrollFrame = 0
 let revealComposer = false
-let readInFlight = false, readPosition = 0, readSerial = 0
+let readInFlight = false,
+  readPosition = 0,
+  readSerial = 0
 const selectedId = computed(() => {
   const value = Number(route.params.id)
   return Number.isSafeInteger(value) && value > 0 ? value : undefined
 })
+const displayedMessages = computed(() =>
+  (thread.value?.messages ?? []).map((message, index, messages) => ({
+    ...message,
+    dayStart:
+      index === 0 ||
+      messageDayKey(message.createdAt) !== messageDayKey(messages[index - 1]!.createdAt),
+  })),
+)
 watch(selectedId, () => messageOptions.close())
-const draftTarget = computed(() => selectedId.value ? 'thread:' + selectedId.value
-  : typeof route.query.author === 'string' ? 'author:' + route.query.author
-  : composing.value ? 'contact:' + (contactId.value ?? 'new') : '')
-const pendingHere = computed(() => !!pending.value && pending.value.draftTarget === draftTarget.value)
+const draftTarget = computed(() =>
+  selectedId.value
+    ? 'thread:' + selectedId.value
+    : typeof route.query.author === 'string'
+      ? 'author:' + route.query.author
+      : composing.value
+        ? 'contact:' + (contactId.value ?? 'new')
+        : '',
+)
+const pendingHere = computed(
+  () => !!pending.value && pending.value.draftTarget === draftTarget.value,
+)
 let activeDraft: { ownerId: number; target: string } | undefined
-watch([() => auth.user?.id, draftTarget], ([ownerId, target]) => {
-  activeDraft = ownerId && target ? { ownerId, target } : undefined
-  body.value = activeDraft ? readMessageDraft(activeDraft.ownerId, activeDraft.target) : ''
-}, { immediate: true, flush: 'sync' })
-watch(body, value => {
-  if (activeDraft && !auth.contentHidden) saveMessageDraft(activeDraft.ownerId, activeDraft.target, value)
-}, { flush: 'sync' })
+watch(
+  [() => auth.user?.id, draftTarget],
+  ([ownerId, target]) => {
+    activeDraft = ownerId && target ? { ownerId, target } : undefined
+    body.value = activeDraft ? readMessageDraft(activeDraft.ownerId, activeDraft.target) : ''
+  },
+  { immediate: true, flush: 'sync' },
+)
+watch(
+  body,
+  (value) => {
+    if (activeDraft && !auth.contentHidden)
+      saveMessageDraft(activeDraft.ownerId, activeDraft.target, value)
+  },
+  { flush: 'sync' },
+)
 const unregisterEditor = registerLocalEditor(async () => {
-  if (pending.value || busy.value) throw new Error('私信发送结果尚未确认，请先完成发送或重试原消息，再更新页面。')
-  if (activeDraft && !auth.contentHidden && !saveMessageDraft(activeDraft.ownerId, activeDraft.target, body.value))
+  if (pending.value || busy.value)
+    throw new Error('私信发送结果尚未确认，请先完成发送或重试原消息，再更新页面。')
+  if (
+    activeDraft &&
+    !auth.contentHidden &&
+    !saveMessageDraft(activeDraft.ownerId, activeDraft.target, body.value)
+  )
     throw new Error('私信文字尚未保存，请先复制输入框里的文字，或发送成功后再更新。')
 })
 
@@ -118,9 +157,19 @@ function updateLayout() {
     // 使用文档中的顶部位置，避免页面每滚动一次又把滚动距离加进高度。
     const documentTop = element.getBoundingClientRect().top + window.scrollY
     const pane = element.querySelector<HTMLElement>('.message-pane')
-    const fixedHeight = Array.from(pane?.children ?? []).reduce((total, child) =>
-      child.matches('.message-scroll, .message-empty, .message-loading, .message-compose-details') ? total : total + child.getBoundingClientRect().height, 0)
-    layoutHeight.value = Math.max(220, Math.ceil(fixedHeight + 70), Math.floor(viewportBottom - documentTop - 12))
+    const fixedHeight = Array.from(pane?.children ?? []).reduce(
+      (total, child) =>
+        child.matches('.message-scroll, .message-empty, .message-loading, .message-compose-details')
+          ? total
+          : total + child.getBoundingClientRect().height,
+      0,
+    )
+    // 为页面底部的安全入口留出空间，正常高度只滚动聊天历史。
+    layoutHeight.value = Math.max(
+      220,
+      Math.ceil(fixedHeight + 80),
+      Math.floor(viewportBottom - documentTop - 56),
+    )
     if (revealComposer) {
       revealComposer = false
       void nextTick().then(() => {
@@ -136,10 +185,13 @@ function showComposer() {
   revealComposer = true
   updateLayout()
 }
-watch(() => [thread.value?.conversation.id, composing.value], async () => {
-  await nextTick()
-  showComposer()
-})
+watch(
+  () => [thread.value?.conversation.id, composing.value],
+  async () => {
+    await nextTick()
+    showComposer()
+  },
+)
 function latestPosition() {
   const element = messageScroll.value
   return !element || element.scrollHeight - element.clientHeight - element.scrollTop < 36
@@ -148,15 +200,22 @@ function captureAnchor() {
   const container = messageScroll.value
   if (!container) return
   const top = container.getBoundingClientRect().top
-  const element = Array.from(container.querySelectorAll<HTMLElement>('[data-message-id]'))
-    .find(item => item.getBoundingClientRect().bottom > top)
-  return { id: element?.dataset.messageId, offset: element ? element.getBoundingClientRect().top - top : 0, top: container.scrollTop }
+  const element = Array.from(container.querySelectorAll<HTMLElement>('[data-message-id]')).find(
+    (item) => item.getBoundingClientRect().bottom > top,
+  )
+  return {
+    id: element?.dataset.messageId,
+    offset: element ? element.getBoundingClientRect().top - top : 0,
+    top: container.scrollTop,
+  }
 }
 async function present(result: MessageThread, older = false, forceLatest = false) {
-  const current = serial, previous = thread.value, anchor = captureAnchor()
+  const current = serial,
+    previous = thread.value,
+    anchor = captureAnchor()
   const follow = forceLatest || !previous || latestPosition()
   const lastId = previous?.messages.at(-1)?.id ?? 0
-  const unseen = result.messages.filter(message => !message.mine && message.id > lastId).length
+  const unseen = result.messages.filter((message) => !message.mine && message.id > lastId).length
   thread.value = mergeMessageThread(previous, result, older)
   await nextTick()
   if (!mounted || current !== serial) return
@@ -166,28 +225,45 @@ async function present(result: MessageThread, older = false, forceLatest = false
     container.scrollTop = container.scrollHeight
     newMessages.value = 0
   } else if (anchor) {
-    const element = Array.from(container.querySelectorAll<HTMLElement>('[data-message-id]')).find(item => item.dataset.messageId === anchor.id)
-    container.scrollTop += element ? element.getBoundingClientRect().top - container.getBoundingClientRect().top - anchor.offset : anchor.top - container.scrollTop
+    const element = Array.from(container.querySelectorAll<HTMLElement>('[data-message-id]')).find(
+      (item) => item.dataset.messageId === anchor.id,
+    )
+    container.scrollTop += element
+      ? element.getBoundingClientRect().top - container.getBoundingClientRect().top - anchor.offset
+      : anchor.top - container.scrollTop
     if (!older) newMessages.value += unseen
   }
   onMessageScroll()
 }
 function visibleReadPosition() {
   const container = messageScroll.value
-  if (!container || document.hidden || !document.hasFocus() || document.querySelector('dialog[open]')) return 0
-  const rect = container.getBoundingClientRect(), viewport = window.visualViewport
+  if (
+    !container ||
+    document.hidden ||
+    !document.hasFocus() ||
+    document.querySelector('dialog[open]')
+  )
+    return 0
+  const rect = container.getBoundingClientRect(),
+    viewport = window.visualViewport
   const top = Math.max(rect.top, viewport?.offsetTop ?? 0)
-  const bottom = Math.min(rect.bottom, (viewport?.offsetTop ?? 0) + (viewport?.height ?? window.innerHeight))
+  const bottom = Math.min(
+    rect.bottom,
+    (viewport?.offsetTop ?? 0) + (viewport?.height ?? window.innerHeight),
+  )
   if (top >= bottom || rect.width <= 0) return 0
   let visible = 0
   for (const element of container.querySelectorAll<HTMLElement>('[data-message-id]')) {
     const message = element.getBoundingClientRect()
-    if (message.top < bottom && message.bottom > top) visible = Math.max(visible, Number(element.dataset.messageId))
+    if (message.top < bottom && message.bottom > top)
+      visible = Math.max(visible, Number(element.dataset.messageId))
   }
   return visible
 }
 async function markVisibleRead() {
-  const id = selectedId.value, messageId = visibleReadPosition(), current = serial
+  const id = selectedId.value,
+    messageId = visibleReadPosition(),
+    current = serial
   if (!id || !thread.value || readInFlight || messageId <= readPosition) return
   readInFlight = true
   const request = ++readSerial
@@ -199,7 +275,7 @@ async function markVisibleRead() {
     // 请求期间到达的新消息仍保留未读；列表后续刷新以服务端统计为准。
     if (messageId >= (thread.value.messages.at(-1)?.id ?? 0)) {
       thread.value.conversation.unreadCount = 0
-      const row = conversations.value.find(row => row.id === id)
+      const row = conversations.value.find((row) => row.id === id)
       if (row) row.unreadCount = 0
     }
   } catch {
@@ -207,7 +283,8 @@ async function markVisibleRead() {
   } finally {
     if (request === readSerial) {
       readInFlight = false
-      if (mounted && current === serial && !readError.value && visibleReadPosition() > readPosition) void markVisibleRead()
+      if (mounted && current === serial && !readError.value && visibleReadPosition() > readPosition)
+        void markVisibleRead()
     }
   }
 }
@@ -215,7 +292,9 @@ function onMessageScroll() {
   atLatest.value = latestPosition()
   if (atLatest.value) newMessages.value = 0
   cancelAnimationFrame(scrollFrame)
-  scrollFrame = requestAnimationFrame(() => { void markVisibleRead() })
+  scrollFrame = requestAnimationFrame(() => {
+    void markVisibleRead()
+  })
 }
 async function jumpLatest() {
   await nextTick()
@@ -252,13 +331,23 @@ async function load(more = false) {
   loading.value = true
   error.value = ''
   try {
-    let result = await socialApi.conversations(more ? nextCursor.value : undefined, more ? nextPageToken.value : undefined)
+    let result = await socialApi.conversations(
+      more ? nextCursor.value : undefined,
+      more ? nextPageToken.value : undefined,
+    )
     if (!mounted || current !== listSerial) return
     let items = result.items
     if (!more) {
       // 按新排序重新读取已展开的页，避免刷新丢掉列表后面的聊天。
-      for (let page = 1; page < conversationPages && (result.nextPageToken || result.nextCursor); page++) {
-        result = await socialApi.conversations(result.nextCursor ?? undefined, result.nextPageToken ?? undefined)
+      for (
+        let page = 1;
+        page < conversationPages && (result.nextPageToken || result.nextCursor);
+        page++
+      ) {
+        result = await socialApi.conversations(
+          result.nextCursor ?? undefined,
+          result.nextPageToken ?? undefined,
+        )
         if (!mounted || current !== listSerial) return
         items = mergeConversations(items, result.items)
       }
@@ -286,7 +375,13 @@ async function loadThread(more = false, quiet = false) {
     if (!mounted || current !== serial) return
     const previousLast = thread.value?.messages.at(-1)?.id
     let gapCursor = result.nextCursor
-    while (!more && previousLast && result.messages[0] && result.messages[0].id > previousLast && gapCursor) {
+    while (
+      !more &&
+      previousLast &&
+      result.messages[0] &&
+      result.messages[0].id > previousLast &&
+      gapCursor
+    ) {
       const gap = await socialApi.thread(id, gapCursor)
       if (!mounted || current !== serial) return
       result.messages = [...gap.messages, ...result.messages]
@@ -354,7 +449,9 @@ async function resumePending() {
   if (!input) return
   if (input.id) await router.push('/messages/' + input.id)
   else {
-    await router.push(input.authorKey ? { path: '/messages', query: { author: input.authorKey } } : '/messages')
+    await router.push(
+      input.authorKey ? { path: '/messages', query: { author: input.authorKey } } : '/messages',
+    )
     contactId.value = input.targetUserId
     composing.value = true
   }
@@ -563,7 +660,9 @@ onBeforeUnmount(() => {
   </p>
   <p v-if="pending && !pendingHere" class="field-hint mb-3" role="status">
     上次发送尚未确认，请先
-    <RouterLink v-if="pending.id" :to="'/messages/' + pending.id" class="text-link">回到上次聊天</RouterLink>
+    <RouterLink v-if="pending.id" :to="'/messages/' + pending.id" class="text-link"
+      >回到上次聊天</RouterLink
+    >
     <button v-else type="button" class="text-link" @click="resumePending">回到上次聊天</button>
     重试原消息。
   </p>
@@ -574,13 +673,18 @@ onBeforeUnmount(() => {
     :style="{ height: layoutHeight + 'px' }"
   >
     <section class="conversation-list" aria-label="聊天列表">
-      <div class="social-actions justify-between p-4">
+      <div class="social-actions conversation-list-heading">
         <h2 class="font-medium text-sm">聊天与申请</h2>
         <button class="icon-button" aria-label="刷新私信" :disabled="loading" @click="load()">
           <RefreshCw :size="15" />
         </button>
       </div>
-      <p :aria-busy="loading" v-if="loading && !conversations.length" class="field-hint p-4" role="status">
+      <p
+        :aria-busy="loading"
+        v-if="loading && !conversations.length"
+        class="field-hint p-4"
+        role="status"
+      >
         正在读取私信…
       </p>
       <p v-else-if="!conversations.length" class="field-hint p-4 leading-6">
@@ -595,87 +699,124 @@ onBeforeUnmount(() => {
       >
         <Avatar :user="row.peer" :size="35" />
         <div class="min-w-0 flex-1">
-          <div class="flex justify-between gap-2">
+          <div class="conversation-row-heading">
             <strong class="truncate text-sm">{{ row.peer.displayName }}</strong
-            ><span v-if="row.unreadCount" class="badge">{{ row.unreadCount }}</span>
+            ><time :datetime="row.updatedAt">{{ relativeDate(row.updatedAt) }}</time>
           </div>
-          <p class="truncate text-xs mt-1 opacity-75">{{ statusLabel(row) || row.preview }}</p>
-          <small class="field-hint">{{ relativeDate(row.updatedAt) }}</small>
+          <div class="conversation-row-preview">
+            <p class="truncate">{{ statusLabel(row) || row.preview }}</p>
+            <span v-if="row.unreadCount" class="badge">{{ row.unreadCount }}</span>
+          </div>
         </div>
       </RouterLink>
-      <button v-if="nextPageToken || nextCursor" class="text-link m-4" :disabled="loading" @click="load(true)">
+      <button
+        v-if="nextPageToken || nextCursor"
+        class="text-link m-4"
+        :disabled="loading"
+        @click="load(true)"
+      >
         更多聊天
       </button>
     </section>
     <section class="message-pane" aria-label="聊天内容">
       <template v-if="thread">
-      <div class="message-pane-header">
-        <RouterLink to="/messages" class="icon-button md:hidden" aria-label="返回聊天列表"
-          ><ArrowLeft :size="17" /></RouterLink
-        ><Avatar :user="thread.conversation.peer" :size="34" />
-        <div class="min-w-0 flex-1">
-          <h2 class="font-medium text-sm truncate">{{ thread.conversation.peer.displayName }}</h2>
-          <p class="field-hint">{{ statusLabel(thread.conversation) || '仅你们双方可读' }}</p>
-        </div>
-        <button
-          v-if="!thread.conversation.blocked"
-          class="icon-button"
-          aria-label="屏蔽聊天对象"
-          :disabled="busy"
-          @click="block"
-        >
-          <Shield :size="16" />
-        </button>
-        <details v-if="thread.conversation.status === 'ACCEPTED' && !thread.conversation.blocked" :ref="messageOptions.bind" class="message-options" @keydown="messageOptions.onKeydown" @click="messageOptions.onClick">
-          <summary class="icon-button" aria-label="聊天设置"><MoreHorizontal :size="18" /></summary>
-          <div class="message-options-menu paper-panel">
-            <button v-if="thread.conversation.status === 'ACCEPTED'" type="button" class="text-link" :disabled="busy" @click="decide('REFUSE')">
-              不再接收这个聊天
-            </button>
-          </div>
-        </details>
-      </div>
-      <div ref="messageScroll" class="message-scroll" tabindex="0" aria-label="聊天消息" @scroll.passive="onMessageScroll">
-        <button
-          v-if="thread.nextCursor"
-          class="text-link mx-auto mb-4"
-          :disabled="threadLoading"
-          @click="loadThread(true)"
-        >
-          查看更早消息
-        </button>
-        <article
-          v-for="message in thread.messages"
-          :key="message.id"
-          :data-message-id="message.id"
-          class="message-line"
-          :class="{ mine: message.mine }"
-        >
-          <div class="message-bubble">
-            <p class="whitespace-pre-wrap wrap-anywhere">{{ message.body }}</p>
-            <small>{{ relativeDate(message.createdAt) }}</small>
+        <div class="message-pane-header">
+          <RouterLink to="/messages" class="icon-button message-back" aria-label="返回聊天列表"
+            ><ArrowLeft :size="17" /></RouterLink
+          ><Avatar :user="thread.conversation.peer" :size="34" />
+          <div class="min-w-0 flex-1">
+            <h2 class="font-medium text-sm truncate">{{ thread.conversation.peer.displayName }}</h2>
+            <p class="field-hint">{{ statusLabel(thread.conversation) || '仅你们双方可读' }}</p>
           </div>
           <button
-            v-if="!message.mine && !message.removed"
-            class="icon-button self-end"
-            :aria-label="'举报消息 ' + message.id"
-            @click="openReport(message.id)"
+            v-if="!thread.conversation.blocked"
+            class="icon-button"
+            aria-label="屏蔽聊天对象"
+            :disabled="busy"
+            @click="block"
           >
-            <Flag :size="12" />
+            <Shield :size="16" />
           </button>
-        </article>
-      </div>
-      <div v-if="!atLatest" class="message-latest">
-        <button type="button" class="button button-small" @click="jumpLatest">
-          <ArrowDown :size="14" />{{ newMessages ? newMessages + ' 条新消息 · 回到最新' : '回到最新消息' }}
-        </button>
-      </div>
+          <details
+            v-if="thread.conversation.status === 'ACCEPTED' && !thread.conversation.blocked"
+            :ref="messageOptions.bind"
+            class="message-options"
+            @keydown="messageOptions.onKeydown"
+            @click="messageOptions.onClick"
+          >
+            <summary class="icon-button" aria-label="聊天设置">
+              <MoreHorizontal :size="18" />
+            </summary>
+            <div class="message-options-menu paper-panel">
+              <button
+                v-if="thread.conversation.status === 'ACCEPTED'"
+                type="button"
+                class="text-link"
+                :disabled="busy"
+                @click="decide('REFUSE')"
+              >
+                不再接收这个聊天
+              </button>
+            </div>
+          </details>
+        </div>
+        <div
+          ref="messageScroll"
+          class="message-scroll"
+          tabindex="0"
+          aria-label="聊天消息"
+          @scroll.passive="onMessageScroll"
+        >
+          <button
+            v-if="thread.nextCursor"
+            class="text-link mx-auto mb-4"
+            :disabled="threadLoading"
+            @click="loadThread(true)"
+          >
+            查看更早消息
+          </button>
+          <template v-for="message in displayedMessages" :key="message.id">
+            <div v-if="message.dayStart" class="message-day-divider">
+              <time :datetime="message.createdAt">{{ messageDayLabel(message.createdAt) }}</time>
+            </div>
+            <article
+              :data-message-id="message.id"
+              class="message-line"
+              :class="{ mine: message.mine }"
+            >
+              <div class="message-bubble">
+                <p class="whitespace-pre-wrap wrap-anywhere">{{ message.body }}</p>
+                <time
+                  class="message-time"
+                  :datetime="message.createdAt"
+                  :title="messageDayLabel(message.createdAt) + ' ' + messageTime(message.createdAt)"
+                  >{{ messageTime(message.createdAt) }}</time
+                >
+              </div>
+              <button
+                v-if="!message.mine && !message.removed"
+                class="icon-button message-report self-end"
+                :aria-label="'举报消息 ' + message.id"
+                @click="openReport(message.id)"
+              >
+                <Flag :size="12" />
+              </button>
+            </article>
+          </template>
+        </div>
+        <div v-if="!atLatest" class="message-latest">
+          <button type="button" class="button button-small" @click="jumpLatest">
+            <ArrowDown :size="14" />{{
+              newMessages ? newMessages + ' 条新消息 · 回到最新' : '回到最新消息'
+            }}
+          </button>
+        </div>
       </template>
       <template v-else-if="composing">
         <div class="message-pane-header">
           <button
             type="button"
-            class="icon-button md:hidden"
+            class="icon-button message-back"
             aria-label="返回聊天列表"
             @click="cancelComposing"
           >
@@ -687,31 +828,37 @@ onBeforeUnmount(() => {
           </div>
         </div>
         <div class="message-compose-details p-5 flex-1 min-h-0 overflow-y-auto">
-        <p :aria-busy="authorLoading" v-if="authorLoading" class="field-hint mb-3" role="status">正在读取公开作者…</p>
-        <label v-if="!route.query.author" class="field"
-          ><span class="field-label">选择圈友</span
-          ><AppSelect v-model="contactId" class="input" :disabled="!!pending">
-            <option :value="undefined">请选择</option>
-            <option v-for="person in contacts" :key="person.id" :value="person.id">
-              {{ person.displayName }}
-            </option>
-          </AppSelect></label
-        >
-        <p v-if="author" class="field-hint leading-6">
-          先发一句介绍。非圈友只能发送一条申请，对方同意后才能继续。
-        </p>
-        <p v-else-if="!contacts.length" class="field-hint mt-3">
-          暂时没有可联系的圈友，也可以去<RouterLink class="text-link" to="/discover"
-            >公开发现</RouterLink
-          >认识作者。
-        </p>
+          <p :aria-busy="authorLoading" v-if="authorLoading" class="field-hint mb-3" role="status">
+            正在读取公开作者…
+          </p>
+          <label v-if="!route.query.author" class="field"
+            ><span class="field-label">选择圈友</span
+            ><AppSelect v-model="contactId" class="input" :disabled="!!pending">
+              <option :value="undefined">请选择</option>
+              <option v-for="person in contacts" :key="person.id" :value="person.id">
+                {{ person.displayName }}
+              </option>
+            </AppSelect></label
+          >
+          <p v-if="author" class="field-hint leading-6">
+            先发一句介绍。非圈友只能发送一条申请，对方同意后才能继续。
+          </p>
+          <p v-else-if="!contacts.length" class="field-hint mt-3">
+            暂时没有可联系的圈友，也可以去<RouterLink class="text-link" to="/discover"
+              >公开发现</RouterLink
+            >认识作者。
+          </p>
         </div>
       </template>
-      <div v-else-if="threadLoading" class="message-loading" role="status" aria-busy="true">正在读取聊天…</div>
+      <div v-else-if="threadLoading" class="message-loading" role="status" aria-busy="true">
+        正在读取聊天…
+      </div>
       <div v-else class="message-empty">
         <MessageCircle :size="36" class="opacity-50" />
         <h2 class="text-lg mt-4">{{ selectedId ? '聊天暂时未能读取' : '从一句问候开始' }}</h2>
-        <p class="field-hint mt-2">{{ selectedId ? '请重新读取聊天。' : '选择一个聊天，或给圈友写句话。' }}</p>
+        <p class="field-hint mt-2">
+          {{ selectedId ? '请重新读取聊天。' : '选择一个聊天，或给圈友写句话。' }}
+        </p>
         <button v-if="selectedId" class="button mt-4" @click="loadThread()">重新读取聊天</button>
       </div>
       <div
@@ -735,28 +882,27 @@ onBeforeUnmount(() => {
           </button>
         </div>
       </div>
-      <form :aria-busy="busy"
+      <form
+        :aria-busy="busy"
         v-if="thread?.conversation.canSend || composing || pendingHere"
         class="message-composer"
         @submit.prevent="send"
       >
-        <label class="field"
-          ><span class="field-label">{{ composing ? '第一条消息' : '写一条消息' }}</span
-          ><textarea
-            v-model="body"
-            class="input"
-            rows="2"
-            maxlength="2000"
-            :disabled="busy || !!pending"
-            placeholder="慢慢说，对方会看到你的文字。"
-          />
-        </label>
-        <p v-if="pendingHere && !busy" role="status" class="field-hint mt-2">
-          上次发送尚未确认，请重试原消息，系统会避免重复发送。
-        </p>
-        <div class="social-actions justify-between mt-3">
-          <span class="field-hint">{{ body.length }} / 2000</span
-          ><button
+        <div class="message-compose-row">
+          <label class="field"
+            ><span class="field-label">{{ composing ? '第一条消息' : '写一条消息' }}</span
+            ><textarea
+              v-model="body"
+              class="input"
+              rows="2"
+              maxlength="2000"
+              :disabled="busy || !!pending"
+              placeholder="写一条消息…"
+              @keydown.ctrl.enter.prevent="send"
+              @keydown.meta.enter.prevent="send"
+            />
+          </label>
+          <button
             class="button button-primary button-small"
             :disabled="
               busy ||
@@ -767,6 +913,12 @@ onBeforeUnmount(() => {
           >
             <Send :size="14" />{{ pendingHere && !busy ? '重试原消息' : '发送消息' }}
           </button>
+        </div>
+        <p v-if="pendingHere && !busy" role="status" class="field-hint mt-2">
+          上次发送尚未确认，请重试原消息，系统会避免重复发送。
+        </p>
+        <div class="message-compose-meta">
+          <span>Ctrl / ⌘ + Enter 发送</span><span>{{ body.length }} / 2000</span>
         </div>
       </form>
       <div v-else-if="thread" class="p-4 field-hint">
@@ -779,7 +931,7 @@ onBeforeUnmount(() => {
       <p v-if="readError" class="field-hint px-3 py-1" role="status">{{ readError }}</p>
     </section>
   </div>
-  <div class="social-actions mt-5">
+  <div class="social-actions message-safety-actions">
     <button class="text-link" @click="reportsOpen = !reportsOpen">
       <Flag :size="14" />{{ reportsOpen ? '收起举报记录' : '私信举报记录' }}</button
     ><RouterLink to="/community-safety" class="text-link ml-auto">管理屏蔽名单</RouterLink>

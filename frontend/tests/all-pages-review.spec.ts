@@ -511,6 +511,7 @@ for (const width of [320, 390, 430, 1440])
       const visits: Visit[] = [
         { name: '首页', path: '/' },
         { name: '圈子列表', path: '/circles' },
+        { name: '全部工具', path: '/tools' },
         { name: '圈子主页', path: '/circles/' + f.circle.id },
         { name: '共同回忆', path: '/memories' },
         { name: '收藏', path: '/saved' },
