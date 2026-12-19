@@ -59,7 +59,7 @@
   min-height: 68px;
   min-width: 44px;
   font-size: 15px;
-  line-height: 1.9;
+  line-height: 1.5;
   color: var(--theme-muted);
   position: relative;
   border: 0;
@@ -116,7 +116,7 @@
 }
 #app .gallery-masthead .search-box input {
   font-size: 13px;
-  line-height: 1.9;
+  line-height: 1.5;
   min-height: 30px;
   color: var(--theme-ink);
   flex: 1;
@@ -225,7 +225,7 @@
 }
 #app .utilities-group-title {
   font-size: 12px;
-  line-height: 2;
+  line-height: 1.45;
   color: var(--theme-muted);
   margin: 4px 6px 10px;
 }
@@ -422,7 +422,7 @@
 }
 #app .gallery-footer > p {
   font-size: 12px;
-  line-height: 2;
+  line-height: 1.65;
 }
 #app .gallery-footer > nav {
   display: flex;
@@ -437,7 +437,7 @@
   min-height: 44px;
   min-width: 44px;
   font-size: 12px;
-  line-height: 2;
+  line-height: 1.5;
 }
 #app .gallery-mobile-create {
   display: none;

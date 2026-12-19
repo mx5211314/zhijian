@@ -777,9 +777,9 @@ onBeforeUnmount(() => {
 .photo-light-heading p,
 .photo-editor-help,
 .photo-editor-loading {
-  color: var(--theme-ink);
+  color: var(--theme-muted);
   font-size: 12px;
-  line-height: 1.65;
+  line-height: 1.55;
 }
 .photo-light-list {
   display: grid;
@@ -813,13 +813,13 @@ onBeforeUnmount(() => {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  font-size: 11px;
-  color: var(--theme-ink);
+  font-size: 12px;
+  color: var(--theme-muted);
 }
 .photo-light-select {
   min-height: 30px;
   padding: 4px 8px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .photo-light-select[aria-pressed='true'] {
   border-color: var(--theme-line);
@@ -897,7 +897,7 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 6px;
   margin: 0;
-  color: var(--theme-ink);
+  color: var(--theme-muted);
   font-size: 12px;
 }
 .photo-editor-canvas-wrap {
@@ -962,8 +962,8 @@ onBeforeUnmount(() => {
   object-fit: contain;
 }
 .photo-editor-comparison figcaption {
-  color: var(--theme-ink);
-  font-size: 11px;
+  color: var(--theme-muted);
+  font-size: 12px;
 }
 .photo-editor-actions {
   justify-content: flex-end;

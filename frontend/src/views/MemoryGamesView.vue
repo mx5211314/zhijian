@@ -457,14 +457,14 @@ async function reveal() {
         重新加载
       </button>
     </p>
-    <p v-if="notice" class="text-sm text-[var(--theme-ink)]" role="status">{{ notice }}</p>
+    <p v-if="notice" class="text-sm text-[var(--theme-muted)]" role="status">{{ notice }}</p>
     <template v-if="!gameId"
       ><section class="memory-games-intro paper-panel p-5">
         <div class="flex items-start gap-3">
           <span class="memory-game-chip"><Camera :size="13" />猜照片</span
           ><span class="memory-game-chip"><Link2 :size="13" />故事配对</span>
         </div>
-        <p class="mt-3 text-sm leading-7 text-[var(--theme-ink)]">
+        <p class="mt-3 text-sm leading-6 text-[var(--theme-muted)]">
           出题人从圈内已有照片和故事里挑选素材，先让朋友猜一猜；到了揭晓时间，正确答案和照片背后的故事一起出现。
         </p>
       </section>
@@ -480,7 +480,7 @@ async function reveal() {
       /></RouterLink>
       <p
         v-if="!loading && !error && !games.length"
-        class="paper-panel p-8 text-center text-sm text-[var(--theme-ink)]"
+        class="paper-panel p-8 text-center text-sm text-[var(--theme-muted)]"
       >
         还没有小游戏，发起一个让朋友猜猜看。
       </p>
@@ -490,7 +490,7 @@ async function reveal() {
     >
     <template v-else-if="detail && game"
       ><section class="paper-panel p-5 space-y-3">
-        <div class="flex flex-wrap items-center gap-2 text-xs text-[var(--theme-ink)]">
+        <div class="flex flex-wrap items-center gap-2 text-xs text-[var(--theme-muted)]">
           <span class="memory-game-chip">{{
             game.kind === 'PHOTO_GUESS' ? '猜照片' : '故事配对'
           }}</span

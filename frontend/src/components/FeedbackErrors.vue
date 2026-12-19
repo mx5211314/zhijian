@@ -27,11 +27,11 @@ const failures = computed(() => feedback.failures.filter(item => item.surface ==
 
 <style scoped>
 .feedback-errors { display: grid; gap: 10px; margin-bottom: 16px; }
-.feedback-error { padding: 14px 16px; border: 1px solid #d8b6a7; border-radius: 12px; background: #fff8f2; color: #713e30; min-width: 0; overflow-wrap: anywhere; }
+.feedback-error { padding: 14px 16px; border: 1px solid color-mix(in srgb, var(--theme-danger) 35%, var(--theme-line)); border-radius: 10px; background: var(--theme-danger-soft); color: var(--theme-danger); min-width: 0; overflow-wrap: anywhere; }
 .feedback-error-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .feedback-error-heading strong { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; }
 .feedback-error p { margin: 6px 0 0; font-size: 13px; white-space: pre-line; line-height: 1.65; }
-.feedback-error-advice { color: #68594c; }
+.feedback-error-advice { color: var(--theme-muted); }
 .feedback-error-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .feedback-error-actions button { min-height: 44px; }
 </style>

@@ -415,8 +415,8 @@ const saveState = useSaveState({
 
 <style scoped>
 #app .activity-editor .input[aria-invalid='true'] {
-  border-color: #b65847;
-  box-shadow: 0 0 0 1px #b6584722;
+  border-color: var(--theme-danger);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--theme-danger) 20%, transparent);
 }
 .activity-deadline-toggle {
   min-height: 44px;

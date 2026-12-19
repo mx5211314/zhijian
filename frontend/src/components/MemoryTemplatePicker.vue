@@ -429,7 +429,7 @@ function remove(template: MemoryTemplate) {
   align-items: center;
   gap: 9px;
   font-size: 13px;
-  color: #725632;
+  color: var(--theme-warning);
 }
 .memory-template-manager {
   padding-top: 12px;

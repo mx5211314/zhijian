@@ -104,8 +104,12 @@
   #app .gallery-mobile-create:active:not(:disabled) {
     transform: scale(0.97);
   }
-  #app .gallery-shell[data-page='messages'] > .gallery-mobile-create {
+  #app .gallery-shell:not([data-page='home']):not([data-page='circles']):not([data-page='memories']):not([data-page='profile']):not([data-page='saved']):not([data-page='discover']) > .gallery-mobile-create {
     display: none;
+  }
+  /* 窄屏文本与下拉输入保持至少 16px，避免 iOS 聚焦时自动放大页面，同时兼容大字模式。 */
+  #app :is(input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not([type='file']), textarea, select) {
+    font-size: max(16px, 1rem);
   }
   #app .gallery-shell .content-layout.content-layout-single {
     padding-inline: 27px;
@@ -153,7 +157,7 @@
 @media (max-width: 760px) {
   body {
     font-size: 16px;
-    line-height: 1.9;
+    line-height: 1.65;
   }
   html:root {
     --mobile-nav-height: 0px;
@@ -306,7 +310,7 @@
   #app .app-utilities-panel .accessibility-setting-copy > strong,
   #app .app-utilities-panel .accessibility-setting-copy > span {
     font-size: 15px;
-    line-height: 1.9;
+    line-height: 1.5;
   }
   #app .gallery-masthead .notification-count {
     font-size: 11px;
@@ -352,7 +356,7 @@
   }
   #app .gallery-footer > p {
     font-size: 12px;
-    line-height: 2;
+    line-height: 1.65;
   }
   #app .gallery-footer > nav {
     width: 100%;
@@ -394,7 +398,7 @@
   }
   #app .page-header-eyebrow {
     font-size: 12px;
-    line-height: 2;
+    line-height: 1.5;
   }
   #app .page-header-compact .page-title {
     font-size: 29px;
@@ -418,16 +422,16 @@
   }
   #app .text-link {
     font-size: 14px;
-    line-height: 1.95;
+    line-height: 1.5;
     max-width: 100%;
   }
   #app .field-label {
     font-size: 15px;
-    line-height: 1.95;
+    line-height: 1.5;
   }
   #app .field-hint {
     font-size: 12px;
-    line-height: 2;
+    line-height: 1.5;
   }
   #app :is(input, textarea, select):not([type='checkbox'], [type='radio']) {
     font-size: 16px;
@@ -435,14 +439,14 @@
   }
   #app :is(.input, .app-select-trigger, .filter-select-trigger) {
     font-size: 16px;
-    line-height: 1.9;
+    line-height: 1.5;
     min-height: 46px;
     padding: 10px 11px;
     border-radius: 5px;
   }
   #app :is(.error-text, .field-error) {
     font-size: 14px;
-    line-height: 2;
+    line-height: 1.5;
   }
   #app .tabs {
     gap: 21px;
@@ -453,7 +457,7 @@
     min-height: 44px;
     min-width: 44px;
     font-size: 14px;
-    line-height: 1.95;
+    line-height: 1.5;
     padding: 9px 0;
   }
   #app .empty-state {
@@ -461,13 +465,13 @@
     margin: 22px 0;
   }
   #app .empty-state h3 {
-    font-size: 27px;
-    line-height: 1.85;
-    margin-bottom: 18px;
+    font-size: 18px;
+    line-height: 1.35;
+    margin-bottom: 8px;
   }
   #app .empty-state p {
-    font-size: 16px;
-    line-height: 2.1;
+    font-size: 14px;
+    line-height: 1.65;
   }
   #app .empty-state > .button {
     width: 100%;
@@ -476,7 +480,7 @@
     bottom: 83px;
     max-width: calc(100vw - 26px);
     font-size: 14px;
-    line-height: 2;
+    line-height: 1.5;
     border-radius: 6px;
     white-space: normal;
   }
@@ -492,7 +496,7 @@
   }
   #app .account-security-copy p {
     font-size: 13px;
-    line-height: 2;
+    line-height: 1.65;
   }
   #app .account-security-copy .text-link {
     font-size: 13px;
@@ -505,12 +509,12 @@
   #app .gallery-kicker {
     gap: 8px;
     font-size: 12px;
-    line-height: 2;
+    line-height: 1.5;
     flex-wrap: wrap;
   }
   #app .gallery-kicker > time {
     font-size: 12px;
-    line-height: 2;
+    line-height: 1.5;
   }
   #app .gallery-home-heading h1 {
     font-size: 28px;
@@ -570,7 +574,7 @@
   }
   #app .home-feature-context {
     font-size: 12px;
-    line-height: 2;
+    line-height: 1.5;
     max-width: 100%;
     margin-bottom: 9px;
   }
@@ -629,7 +633,7 @@
   }
   #app .home-gallery-index h2 {
     font-size: 17px;
-    line-height: 1.9;
+    line-height: 1.45;
   }
   #app .home-index-story {
     gap: 14px;
@@ -643,12 +647,12 @@
   }
   #app .home-index-author {
     font-size: 12px;
-    line-height: 2;
+    line-height: 1.5;
     gap: 6px;
   }
   #app .home-index-copy > small {
     font-size: 12px;
-    line-height: 2;
+    line-height: 1.5;
   }
   #app .home-index-story > .responsive-image {
     width: 64px;
@@ -659,7 +663,7 @@
   }
   #app .home-gallery-circles h2 {
     font-size: 15px;
-    line-height: 1.95;
+    line-height: 1.45;
   }
   #app .home-gallery-circles > a {
     gap: 13px;
@@ -672,11 +676,11 @@
   }
   #app .home-gallery-circles small {
     font-size: 12px;
-    line-height: 2;
+    line-height: 1.5;
   }
   #app .home-gallery-privacy {
     font-size: 12px;
-    line-height: 2;
+    line-height: 1.5;
     margin-top: 21px;
   }
   #app .feed-records {
@@ -706,13 +710,13 @@
   }
   #app .gallery-post .post-meta {
     font-size: 12px;
-    line-height: 1.9;
+    line-height: 1.5;
     gap: 5px 8px;
   }
   #app .gallery-post .post-circle-context {
     font-size: 12px;
     min-height: 30px;
-    line-height: 2;
+    line-height: 1.5;
     max-width: 100%;
   }
   #app .gallery-post .post-name {
@@ -724,7 +728,7 @@
   }
   #app .gallery-post .memory-tag {
     font-size: 12px;
-    line-height: 1.95;
+    line-height: 1.5;
     white-space: normal;
   }
   #app .gallery-post .post-images {
@@ -755,12 +759,12 @@
   }
   #app .gallery-post .post-text {
     font-size: 16px;
-    line-height: 2.05;
+    line-height: 1.65;
     color: var(--theme-muted);
   }
   #app .gallery-post .post-location {
     font-size: 12px;
-    line-height: 2;
+    line-height: 1.5;
     gap: 9px 13px;
     margin: 17px 0 13px;
   }
@@ -783,12 +787,12 @@
   }
   #app .gallery-post .post-contribute {
     font-size: 13px;
-    line-height: 1.9;
+    line-height: 1.5;
     flex-basis: 100%;
   }
   #app .gallery-post .post-more-action {
     font-size: 14px;
-    line-height: 1.9;
+    line-height: 1.5;
     min-height: 44px;
   }
   #app .gallery-post .post-more-panel {
@@ -835,7 +839,7 @@
   }
   #app .content-search-chip {
     font-size: 12px;
-    line-height: 2;
+    line-height: 1.5;
   }
   #app .content-filter-fields {
     grid-template-columns: minmax(0, 1fr);
@@ -854,7 +858,7 @@
   #app .content-photo-filter {
     min-height: 44px;
     font-size: 14px;
-    line-height: 1.95;
+    line-height: 1.5;
     gap: 9px;
   }
   #app .home-easy-entry {
@@ -886,11 +890,11 @@
   }
   #app .home-easy-label {
     font-size: 21px;
-    line-height: 1.95;
+    line-height: 1.5;
   }
   #app .home-easy-hint {
     font-size: 12px;
-    line-height: 2;
+    line-height: 1.5;
   }
   #app .gallery-circles-directory .circle-grid {
     gap: 12px;
@@ -952,7 +956,7 @@
   }
   #app .gallery-circles-directory .circle-card-count {
     font-size: 12px;
-    line-height: 2;
+    line-height: 1.5;
   }
   #app .gallery-circles-directory .avatar-stack .avatar {
     width: 22px !important;
@@ -973,7 +977,7 @@
   }
   #app .circle-list-heading > span {
     font-size: 12px;
-    line-height: 2;
+    line-height: 1.45;
   }
   #app .gallery-circle-page .circle-cover {
     height: 152px;
@@ -1190,7 +1194,7 @@
   }
   #app .profile-handle {
     font-size: 12px;
-    line-height: 2;
+    line-height: 1.5;
     overflow-wrap: anywhere;
   }
   #app .profile-header-actions {
@@ -1210,7 +1214,7 @@
   }
   #app .profile-bio {
     font-size: 16px;
-    line-height: 2.05;
+    line-height: 1.65;
     margin: 17px 0;
   }
   #app .profile-stats {
@@ -1265,11 +1269,11 @@
   }
   #app .profile-primary-shortcuts strong {
     font-size: 16px;
-    line-height: 1.95;
+    line-height: 1.5;
   }
   #app .profile-primary-shortcuts small {
     font-size: 12px;
-    line-height: 2;
+    line-height: 1.5;
   }
   #app .profile-primary-shortcuts > a > svg:last-child {
     display: none;
@@ -1288,7 +1292,7 @@
   }
   #app .profile-posts-heading h2 {
     font-size: 26px;
-    line-height: 1.9;
+    line-height: 1.35;
     font-weight: 500;
   }
   #app .profile-posts-heading .button {
@@ -1330,7 +1334,7 @@
   }
   #app .profile-shortcuts small {
     font-size: 12px;
-    line-height: 2;
+    line-height: 1.5;
   }
   #app .gallery-notifications .notification-center-tabs {
     gap: 8px 10px;
@@ -1409,14 +1413,14 @@
       .capsule-notice-item
     ) {
     font-size: 16px;
-    line-height: 2;
+    line-height: 1.5;
     padding: 23px 0;
     border-radius: 0;
   }
   #app .response-group-body,
   #app .response-group-title {
     font-size: 16px;
-    line-height: 2.05;
+    line-height: 1.45;
   }
   #app .message-layout {
     grid-template-columns: minmax(0, 1fr);
@@ -1549,7 +1553,7 @@
   }
   #app .discovery-excerpt {
     font-size: 16px;
-    line-height: 2.05;
+    line-height: 1.65;
   }
   #app .ledger-list,
   #app .checklist-grid,
@@ -1574,13 +1578,13 @@
   }
   #app .ledger-card h3 {
     font-size: 28px;
-    line-height: 1.9;
+    line-height: 1.35;
   }
   #app .ledger-card-description,
   #app .checklist-description,
   #app .library-description {
     font-size: 16px;
-    line-height: 2.05;
+    line-height: 1.65;
   }
   #app .ledger-card-total strong {
     font-size: 35px;
@@ -1588,7 +1592,7 @@
   }
   #app .ledger-hero h2 {
     font-size: 28px;
-    line-height: 1.9;
+    line-height: 1.35;
   }
   #app .ledger-hero {
     gap: 21px;
@@ -1607,11 +1611,11 @@
   }
   #app .ledger-balance h3 {
     font-size: 19px;
-    line-height: 1.9;
+    line-height: 1.35;
   }
   #app .ledger-balance dl {
     font-size: 12px;
-    line-height: 2;
+    line-height: 1.5;
   }
   #app .ledger-transfer {
     gap: 13px;
@@ -1619,7 +1623,7 @@
   }
   #app .ledger-transfer p {
     font-size: 16px;
-    line-height: 2;
+    line-height: 1.65;
     gap: 13px;
     flex-wrap: wrap;
   }
@@ -1632,7 +1636,7 @@
   }
   #app .ledger-section-heading h3 {
     font-size: 25px;
-    line-height: 1.9;
+    line-height: 1.35;
   }
   #app .ledger-expense-top {
     gap: 17px;
@@ -1642,7 +1646,7 @@
   #app .ledger-expense h4,
   #app .ledger-settlement h4 {
     font-size: 23px;
-    line-height: 1.9;
+    line-height: 1.5;
   }
   #app .ledger-expense-top > strong {
     font-size: 27px;
@@ -1659,7 +1663,7 @@
   }
   #app .checklist-card h3 {
     font-size: 26px;
-    line-height: 1.9;
+    line-height: 1.35;
   }
   #app .checklist-item {
     padding: 23px 0;
@@ -1676,7 +1680,7 @@
   }
   #app .checklist-item-content h3 {
     font-size: 20px;
-    line-height: 1.95;
+    line-height: 1.35;
   }
   #app .checklist-item-actions {
     gap: 13px;
@@ -1699,7 +1703,7 @@
   }
   #app .library-card h3 {
     font-size: 22px;
-    line-height: 1.95;
+    line-height: 1.35;
   }
   #app .library-card-top {
     gap: 9px;
@@ -1707,7 +1711,7 @@
   }
   #app .library-file-meta {
     font-size: 12px;
-    line-height: 2;
+    line-height: 1.5;
     gap: 9px;
     flex-wrap: wrap;
   }
@@ -1720,7 +1724,7 @@
   }
   #app .library-detail-title h3 {
     font-size: 25px;
-    line-height: 1.9;
+    line-height: 1.35;
   }
   #app .memory-book-card {
     padding: 27px 22px 25px 29px;
@@ -1734,11 +1738,11 @@
   }
   #app .memory-editor h2 {
     font-size: 26px;
-    line-height: 1.9;
+    line-height: 1.35;
   }
   #app .memory-prose {
     font-size: 17px;
-    line-height: 2.1;
+    line-height: 1.5;
   }
   #app .memory-form,
   #app .memory-date-range {
@@ -1751,7 +1755,7 @@
   }
   #app .memory-output-format {
     font-size: 16px;
-    line-height: 1.9;
+    line-height: 1.5;
     min-height: 87px;
     padding: 19px 13px;
   }
@@ -1767,14 +1771,14 @@
   }
   #app .capsule-card-title {
     font-size: 26px;
-    line-height: 1.9;
+    line-height: 1.35;
   }
   #app .capsule-letter {
     padding: 27px 21px;
   }
   #app .capsule-letter-body {
     font-size: 17px;
-    line-height: 2.15;
+    line-height: 1.65;
   }
   #app .capsule-sealed-panel {
     padding: 29px 22px;
@@ -1791,7 +1795,7 @@
   #app .capsule-field > input,
   #app .capsule-field > textarea {
     font-size: 16px;
-    line-height: 2;
+    line-height: 1.65;
     min-height: 46px;
   }
   #app .relationship-layout {
@@ -1818,7 +1822,7 @@
   }
   #app .relationship-friend-heading h2 {
     font-size: 29px;
-    line-height: 1.9;
+    line-height: 1.35;
   }
   #app .relationship-meeting {
     padding: 25px 20px;
@@ -1830,11 +1834,11 @@
   #app .relationship-entry h3,
   #app .relationship-entry h4 {
     font-size: 25px;
-    line-height: 1.9;
+    line-height: 1.35;
   }
   #app .relationship-entry-body {
     font-size: 17px;
-    line-height: 2.1;
+    line-height: 1.65;
   }
   #app .relationship-panels {
     gap: 17px;
@@ -1873,15 +1877,15 @@
   }
   #app .habit-prompt h2 {
     font-size: 27px;
-    line-height: 1.9;
+    line-height: 1.35;
   }
   #app .habit-question {
     font-size: 17px;
-    line-height: 2.15;
+    line-height: 1.5;
   }
   #app .habit-editor textarea {
     font-size: 16px;
-    line-height: 2.05;
+    line-height: 1.65;
   }
   #app .habit-actions {
     gap: 13px;
@@ -1897,7 +1901,7 @@
   }
   #app .footprint-map-caption {
     font-size: 12px;
-    line-height: 2;
+    line-height: 1.5;
   }
   #app .footprint-toolbar {
     gap: 13px;
@@ -1909,7 +1913,7 @@
   }
   #app .footprint-places > button {
     font-size: 16px;
-    line-height: 2;
+    line-height: 1.5;
     min-height: 91px;
     padding: 21px 0;
   }
@@ -1929,11 +1933,11 @@
   }
   #app .shared-card h3 {
     font-size: 26px;
-    line-height: 1.9;
+    line-height: 1.35;
   }
   #app .shared-card p {
     font-size: 16px;
-    line-height: 2.05;
+    line-height: 1.65;
   }
   #app .shared-toolbar {
     gap: 13px;
@@ -1953,7 +1957,7 @@
   }
   #app .memory-game-card h2 {
     font-size: 26px;
-    line-height: 1.9;
+    line-height: 1.35;
   }
   #app .memory-game-story-row {
     padding: 25px 0;
@@ -1969,7 +1973,7 @@
   }
   #app .welcome-hero h1 {
     font-size: 31px;
-    line-height: 1.9;
+    line-height: 1.35;
   }
   #app .welcome-layout {
     display: block;
@@ -1979,11 +1983,11 @@
   }
   #app .welcome-section h2 {
     font-size: 26px;
-    line-height: 1.9;
+    line-height: 1.35;
   }
   #app .welcome-prose {
     font-size: 17px;
-    line-height: 2.1;
+    line-height: 1.5;
   }
   #app .welcome-card-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -1991,7 +1995,7 @@
   }
   #app .welcome-feature-button {
     font-size: 16px;
-    line-height: 2;
+    line-height: 1.5;
   }
   #app .feedback-page,
   #app .operations-page,
@@ -2004,7 +2008,7 @@
   #app .feedback-composer h2,
   #app .feedback-list-heading h2 {
     font-size: 26px;
-    line-height: 1.9;
+    line-height: 1.35;
   }
   #app .feedback-screenshot {
     gap: 14px;
@@ -2021,7 +2025,7 @@
   }
   #app .feedback-row-description {
     font-size: 16px;
-    line-height: 2.05;
+    line-height: 1.65;
   }
   #app .feedback-detail-panel {
     padding: 22px 19px;
@@ -2029,12 +2033,12 @@
   }
   #app .feedback-detail-panel h2 {
     font-size: 26px;
-    line-height: 1.9;
+    line-height: 1.35;
   }
   #app .feedback-detail-description,
   #app .feedback-message {
     font-size: 16px;
-    line-height: 2.1;
+    line-height: 1.65;
   }
   #app .feedback-reply textarea {
     font-size: 16px;
@@ -2045,19 +2049,19 @@
   }
   #app .migration-card h2 {
     font-size: 26px;
-    line-height: 1.9;
+    line-height: 1.35;
     gap: 13px;
   }
   #app .migration-field input,
   #app .migration-field select,
   #app .migration-field textarea {
     font-size: 16px;
-    line-height: 2;
+    line-height: 1.65;
     min-height: 46px;
   }
   #app .migration-hint {
     font-size: 14px;
-    line-height: 2;
+    line-height: 1.5;
   }
   #app .migration-preview-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -2086,7 +2090,7 @@
   }
   #app .migration-confirm label {
     font-size: 15px;
-    line-height: 2;
+    line-height: 1.5;
   }
   #app .preservation-title {
     gap: 15px;
@@ -2095,18 +2099,18 @@
   }
   #app .preservation-title h2 {
     font-size: 26px;
-    line-height: 1.9;
+    line-height: 1.35;
   }
   #app .preservation-title p,
   #app .preservation-muted {
     font-size: 16px;
-    line-height: 2.05;
+    line-height: 1.45;
   }
   #app .preservation-field input,
   #app .preservation-field select {
     font-size: 16px;
     min-height: 46px;
-    line-height: 2;
+    line-height: 1.5;
   }
   #app .preservation-record {
     padding: 24px 0;
@@ -2115,11 +2119,11 @@
   }
   #app .preservation-record strong {
     font-size: 23px;
-    line-height: 1.9;
+    line-height: 1.5;
   }
   #app .preservation-record p {
     font-size: 16px;
-    line-height: 2.05;
+    line-height: 1.65;
   }
   #app .preservation-contact-form {
     gap: 17px;
@@ -2155,7 +2159,7 @@
   }
   #app .operations-section-title h2 {
     font-size: 26px;
-    line-height: 1.9;
+    line-height: 1.35;
   }
   #app .operations-record-top {
     gap: 13px;
@@ -2178,26 +2182,26 @@
   }
   #app .mood-editor h2 {
     font-size: 26px;
-    line-height: 1.9;
+    line-height: 1.35;
   }
   #app .mood-choices {
     gap: 8px;
   }
   #app .mood-choices button {
     font-size: 12px;
-    line-height: 1.95;
+    line-height: 1.5;
     min-width: 44px;
     min-height: 67px;
   }
   #app .mood-field input,
   #app .mood-field textarea {
     font-size: 16px;
-    line-height: 2;
+    line-height: 1.65;
     min-height: 46px;
   }
   #app .mood-history-row {
     font-size: 14px;
-    line-height: 2;
+    line-height: 1.65;
     gap: 11px;
     grid-template-columns: 27px minmax(0, 1fr) 49px;
     padding: 22px 0;
@@ -2212,7 +2216,7 @@
   }
   #app .memory-journey-hero h1 {
     font-size: 31px;
-    line-height: 1.9;
+    line-height: 1.35;
   }
   #app .memory-journey-body {
     display: block;
@@ -2240,7 +2244,7 @@
   }
   #app .memory-timeline-entry h3 {
     font-size: 25px;
-    line-height: 1.9;
+    line-height: 1.35;
   }
   #app .memory-journey-content {
     padding: 17px 0;
@@ -2255,7 +2259,7 @@
   }
   #app .memory-occurrence {
     font-size: 12px;
-    line-height: 2;
+    line-height: 1.5;
   }
   #app dialog.modal {
     border: 1px solid var(--theme-line-strong);
@@ -2426,20 +2430,20 @@
   #app .login-form h1,
   #app .login-form .register-title {
     font-size: 29px;
-    line-height: 1.9;
+    line-height: 1.35;
     font-weight: 500;
     letter-spacing: -0.025em;
     margin: 15px 0;
   }
   #app .login-form .field-label {
     font-size: 15px;
-    line-height: 1.95;
+    line-height: 1.5;
   }
   #app .login-form > .button,
   #app .login-form form > .button {
     min-height: 49px;
     font-size: 15px;
-    line-height: 1.9;
+    line-height: 1.5;
   }
   #app .auth-accessibility {
     margin-bottom: 22px;
@@ -2469,11 +2473,11 @@
   }
   #app .policy-page h2 {
     font-size: 25px;
-    line-height: 1.95;
+    line-height: 1.35;
   }
   #app .policy-page p {
     font-size: 17px;
-    line-height: 2.15;
+    line-height: 1.65;
   }
 }
 @media (max-width: 350px) {
@@ -2508,7 +2512,7 @@
   }
   #app .home-feature-caption > span {
     width: 100%;
-    line-height: 2;
+    line-height: 1.5;
   }
   #app .home-feature-caption > .text-link {
     margin-left: auto;
@@ -2527,7 +2531,7 @@
   }
   #app .home-gallery-circles strong {
     font-size: 15px;
-    line-height: 1.9;
+    line-height: 1.5;
   }
   #app .gallery-circle-directory-item {
     grid-template-columns: minmax(0, 1fr);
@@ -2559,7 +2563,7 @@
   }
   #app .gallery-post .post-title {
     font-size: 25px;
-    line-height: 1.9;
+    line-height: 1.35;
   }
   #app .gallery-post .post-actions {
     gap: 11px;
@@ -2623,7 +2627,7 @@
   }
   #app .home-easy-entry h1 {
     font-size: 28px;
-    line-height: 1.9;
+    line-height: 1.35;
   }
   #app .gallery-post .post-images {
     gap: 7px;
@@ -2672,7 +2676,7 @@
   }
   #app .modal-header h2 {
     font-size: 25px;
-    line-height: 1.9;
+    line-height: 1.35;
   }
   #app .login-layout {
     padding-inline: 21px;
@@ -2680,7 +2684,7 @@
   #app .login-form h1,
   #app .login-form .register-title {
     font-size: 28px;
-    line-height: 1.9;
+    line-height: 1.35;
   }
 }
 /* 系统设置和字体变化不允许退回旧刊物的紧凑排版。 */
@@ -2694,7 +2698,7 @@
     .profile-bio
   ) {
   font-size: max(18px, 1.125rem);
-  line-height: 2;
+  line-height: 1.35;
 }
 :root[data-accessibility-large-text]
   #app

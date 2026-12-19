@@ -726,7 +726,7 @@ onBeforeUnmount(() => {
 }
 .operations-metric h2 {
   font-size: 12px;
-  color: var(--ink-soft, #6e746c);
+  color: var(--theme-muted);
   margin-bottom: 9px;
 }
 .operations-metric > strong {
@@ -737,15 +737,15 @@ onBeforeUnmount(() => {
   margin-bottom: 12px;
 }
 .operations-metric > strong span {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 400;
   letter-spacing: 0;
 }
 .operations-metric p,
 .operations-metric small {
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.8;
-  color: var(--ink-soft, #6e746c);
+  color: var(--theme-muted);
   overflow-wrap: anywhere;
 }
 .operations-metric small {
@@ -787,7 +787,7 @@ onBeforeUnmount(() => {
 .operations-section-title p {
   font-size: 12px;
   line-height: 1.8;
-  color: var(--ink-soft, #6e746c);
+  color: var(--theme-muted);
   margin-top: 5px;
 }
 .operations-badge {
@@ -801,12 +801,12 @@ onBeforeUnmount(() => {
   white-space: nowrap;
 }
 .operations-badge.warning {
-  background: #fbf0d9;
-  color: #805c29;
+  background: var(--theme-warning-soft);
+  color: var(--theme-warning);
 }
 .operations-badge.danger {
-  background: #f9e9e3;
-  color: #983e2b;
+  background: var(--theme-danger-soft);
+  color: var(--theme-danger);
 }
 .operations-form-grid {
   display: grid;
@@ -827,8 +827,8 @@ onBeforeUnmount(() => {
   margin: 0;
 }
 .operations-form-grid small {
-  font-size: 11px;
-  color: var(--ink-soft, #6e746c);
+  font-size: 12px;
+  color: var(--theme-muted);
 }
 .operations-form-grid .operations-toggle {
   grid-column: 1/-1;
@@ -856,8 +856,8 @@ onBeforeUnmount(() => {
   display: inline-flex;
   gap: 7px;
   align-items: center;
-  font-size: 11px;
-  color: var(--ink-soft, #6e746c);
+  font-size: 12px;
+  color: var(--theme-muted);
 }
 .operations-tabs {
   display: flex;
@@ -884,7 +884,7 @@ onBeforeUnmount(() => {
 .operations-callout {
   padding: 12px 14px;
   background: var(--theme-surface-soft);
-  color: #77653e;
+  color: var(--theme-warning);
   border-radius: 8px;
   font-size: 12px;
   line-height: 1.8;
@@ -896,7 +896,7 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  color: var(--ink-soft, #6e746c);
+  color: var(--theme-muted);
   font-size: 13px;
   line-height: 1.9;
   text-align: center;
@@ -924,14 +924,14 @@ onBeforeUnmount(() => {
   font-size: 13px;
 }
 .operations-record-top time {
-  font-size: 11px;
-  color: var(--ink-soft, #6e746c);
+  font-size: 12px;
+  color: var(--theme-muted);
 }
 .operations-list li > p {
   font-size: 12px;
   line-height: 1.8;
   margin-top: 9px;
-  color: var(--ink-soft, #6e746c);
+  color: var(--theme-muted);
 }
 .operations-list dl {
   display: grid;
@@ -940,8 +940,8 @@ onBeforeUnmount(() => {
   margin-top: 14px;
 }
 .operations-list dt {
-  font-size: 10px;
-  color: var(--ink-soft, #6e746c);
+  font-size: 12px;
+  color: var(--theme-muted);
   margin-bottom: 3px;
 }
 .operations-list dd {
@@ -949,7 +949,7 @@ onBeforeUnmount(() => {
 }
 .operations-id {
   font-family: monospace;
-  font-size: 11px !important;
+  font-size: 12px !important;
   overflow-wrap: anywhere;
 }
 .operations-error,
@@ -962,8 +962,8 @@ onBeforeUnmount(() => {
   overflow-wrap: anywhere;
 }
 .operations-error {
-  background: #f9e9e3;
-  color: #983e2b;
+  background: var(--theme-danger-soft);
+  color: var(--theme-danger);
 }
 .operations-success {
   background: var(--theme-surface-soft);
@@ -982,7 +982,7 @@ onBeforeUnmount(() => {
   outline-offset: 3px;
 }
 .operations-record-content code {
-  font-size: 11px;
+  font-size: 12px;
   overflow-wrap: anywhere;
 }
 .operations-records {

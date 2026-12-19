@@ -54,9 +54,9 @@ onBeforeUnmount(() => {
   align-items: flex-start;
   gap: 10px;
   padding: 12px 20px;
-  background: #fff4df;
-  border-bottom: 1px solid #e7c995;
-  color: #785324;
+  background: var(--theme-warning-soft);
+  border-bottom: 1px solid color-mix(in srgb, var(--theme-warning) 35%, var(--theme-line));
+  color: var(--theme-warning);
   font-size: 13px;
   overflow-wrap: anywhere;
 }

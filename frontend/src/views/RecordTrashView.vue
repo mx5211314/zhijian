@@ -322,7 +322,7 @@ watch(
   gap: 8px;
 }
 .trash-purge {
-  color: #a34438;
+  color: var(--theme-danger);
 }
 .trash-error {
   padding: 18px;

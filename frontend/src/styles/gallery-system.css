@@ -118,7 +118,7 @@ body {
   min-height: 44px;
   min-width: 0;
   max-width: 100%;
-  line-height: 1.9;
+  line-height: 1.5;
   font-size: 14px;
   color: var(--theme-accent);
   text-underline-offset: 4px;
@@ -134,7 +134,7 @@ body {
   color: var(--theme-ink);
   background: var(--theme-surface);
   font-size: 15px;
-  line-height: 1.9;
+  line-height: 1.5;
   box-shadow: none;
   max-width: 100%;
   min-width: 0;
@@ -169,7 +169,7 @@ body {
 }
 #app .field-hint {
   font-size: 12px;
-  line-height: 2;
+  line-height: 1.5;
   color: var(--theme-muted);
 }
 #app .error-text,
@@ -177,7 +177,7 @@ body {
   color: var(--theme-danger);
   background: transparent;
   font-size: 14px;
-  line-height: 2;
+  line-height: 1.5;
 }
 #app .badge,
 #app .join-count,
@@ -231,7 +231,7 @@ body {
   align-items: center;
   gap: 9px;
   font-size: 12px;
-  line-height: 2;
+  line-height: 1.5;
   letter-spacing: 0.04em;
   color: var(--theme-muted);
 }
@@ -294,7 +294,7 @@ body {
   background: transparent;
   color: var(--theme-muted);
   font-size: 14px;
-  line-height: 1.9;
+  line-height: 1.5;
   position: relative;
   white-space: normal;
   transition: color 0.15s;
@@ -350,7 +350,7 @@ body {
 }
 #app .empty-state p {
   font-size: 16px;
-  line-height: 2.1;
+  line-height: 1.65;
   color: var(--theme-muted);
   max-width: 580px;
   margin: 12px auto;
@@ -367,7 +367,7 @@ body {
   border-radius: 6px;
   box-shadow: var(--theme-shadow-raised);
   font-size: 14px;
-  line-height: 2;
+  line-height: 1.5;
 }
 #app .toast.error {
   background: var(--theme-danger);
@@ -461,7 +461,7 @@ html:root[data-between-dark] #app .toast.error {
 }
 #app .account-security-copy p {
   font-size: 13px;
-  line-height: 2;
+  line-height: 1.65;
 }
 #app .account-security-copy .text-link {
   color: var(--theme-warning);

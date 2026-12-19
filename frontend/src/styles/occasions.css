@@ -15,7 +15,7 @@
 }
 .circle-activities .activity-eyebrow,
 .circle-anniversaries .activity-eyebrow {
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.1em;
   color: var(--theme-ink);
 }
@@ -63,7 +63,7 @@
   gap: 20px;
   padding: 23px;
   border-color: var(--theme-line);
-  border-radius: 17px;
+  border-radius: 10px;
   box-shadow: 0 2px 3px rgb(174 55 43 / 1%);
 }
 .circle-activities .activity-date {
@@ -123,7 +123,7 @@
   align-items: center;
   gap: 5px;
   color: var(--theme-ink);
-  font-size: 11px;
+  font-size: 12px;
 }
 .activity-card-people .activity-attending {
   flex-wrap: wrap;
@@ -174,7 +174,7 @@
   gap: 12px 20px;
   padding: 23px;
   border: 1px solid var(--theme-line);
-  border-radius: 17px;
+  border-radius: 10px;
   background: var(--theme-surface);
 }
 .anniversary-card-next {
@@ -201,7 +201,7 @@
   border-color: var(--theme-line);
 }
 .anniversary-date-stamp > span {
-  font-size: 10px;
+  font-size: 12px;
 }
 .anniversary-date-stamp > strong {
   color: var(--theme-ink);
@@ -220,7 +220,7 @@
   flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 4px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--theme-ink);
 }
 .anniversary-next-label {
@@ -276,7 +276,7 @@
 }
 .anniversary-countdown > span {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   margin-top: 6px;
   color: var(--theme-ink);
 }
@@ -300,7 +300,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--theme-ink);
 }
 .anniversary-reminder-state.enabled {
@@ -383,7 +383,7 @@
   gap: 3px;
 }
 .anniversary-detail-date > div > span {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--theme-ink);
 }
 .anniversary-detail-date time {
@@ -404,7 +404,7 @@
   color: var(--theme-ink);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  line-height: 1.9;
+  line-height: 1.65;
 }
 .anniversary-detail-origin {
   margin-top: 12px;
@@ -451,7 +451,7 @@
 }
 .occasion-section-heading .occasion-hint {
   margin-top: 2px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .occasion-reminder {
   margin: 0;
@@ -492,7 +492,7 @@
 }
 .occasion-toggle small {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--theme-ink);
   margin-top: 3px;
 }
@@ -536,7 +536,7 @@
 }
 .occasion-channel-note {
   margin-top: 11px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--theme-ink);
   line-height: 1.75;
 }
@@ -555,7 +555,7 @@
 }
 .occasion-calendar p {
   margin: 7px 0 12px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .occasion-calendar .button {
   width: 100%;
@@ -593,7 +593,7 @@
   min-width: 0;
 }
 .anniversary-memory-content time {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--theme-ink);
 }
 .anniversary-memory-content strong {
@@ -607,7 +607,7 @@
 }
 .anniversary-memories-empty {
   font-size: 13px;
-  line-height: 1.9;
+  line-height: 1.65;
   color: var(--theme-ink);
   padding: 18px 16px;
   border: 1px dashed var(--theme-line);
@@ -626,7 +626,7 @@
   padding: 25px 28px;
 }
 .anniversary-editor .activity-private {
-  line-height: 1.9;
+  line-height: 1.65;
 }
 .anniversary-editor .field-label {
   font-size: 13px;
@@ -666,11 +666,11 @@
 }
 .occasion-repeat-note p {
   font-size: 12px;
-  line-height: 1.9;
+  line-height: 1.65;
 }
 .occasion-repeat-note span {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--theme-ink);
 }
 .activity-editor .occasion-deadline-field {
@@ -681,7 +681,7 @@
   min-width: 0;
 }
 .occasion-deadline-field small {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--theme-ink);
   line-height: 1.8;
 }
@@ -717,7 +717,7 @@
   overflow-wrap: anywhere;
 }
 .occasion-notice-item small {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--theme-ink);
 }
 .occasion-notice-item strong {
@@ -820,7 +820,7 @@
     background: var(--theme-surface-soft);
   }
   .activity-reminder-state {
-    font-size: 11px;
+    font-size: 12px;
   }
   .anniversary-card {
     grid-template-columns: 49px minmax(0, 1fr) 53px;
@@ -838,7 +838,7 @@
     font-size: 9px;
   }
   .anniversary-card-kicker {
-    font-size: 10px;
+    font-size: 12px;
     gap: 5px;
   }
   .anniversary-card-kicker > span + span::before {
@@ -850,14 +850,14 @@
     line-height: 1.7;
   }
   .anniversary-card p {
-    font-size: 11px;
+    font-size: 12px;
   }
   .anniversary-countdown > strong,
   .anniversary-card-next .anniversary-countdown > strong {
     font-size: 28px;
   }
   .anniversary-countdown > span {
-    font-size: 10px;
+    font-size: 12px;
   }
   .anniversary-card-footer {
     grid-column: 1 / -1;
@@ -882,7 +882,7 @@
   }
   .anniversary-days-tag {
     padding: 5px 8px;
-    font-size: 11px;
+    font-size: 12px;
   }
   .anniversary-editor .modal-inner,
   .activity-editor .modal-inner {

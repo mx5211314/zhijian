@@ -46,11 +46,11 @@
   background: var(--theme-surface-soft);
 }
 .footprint-city-results > button > span {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--theme-muted);
 }
 .footprint-city-results > p {
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.8;
   color: var(--theme-muted);
   margin: 10px;
@@ -73,7 +73,7 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 1.7px;
   color: var(--theme-muted);
   font-weight: 600;
@@ -89,7 +89,7 @@
 .footprint-heading p,
 .footprint-trips > header p {
   font-size: 12px;
-  line-height: 1.9;
+  line-height: 1.65;
   color: var(--footprint-muted);
   margin: 0;
 }
@@ -101,7 +101,7 @@
   align-items: center;
   gap: 24px;
   flex-wrap: wrap;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--footprint-muted);
   padding-bottom: 18px;
 }
@@ -116,7 +116,7 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 10px;
+  font-size: 12px;
 }
 .footprint-archive-note {
   font-size: 12px;
@@ -133,7 +133,7 @@
 }
 .footprint-map-frame {
   position: relative;
-  border-radius: 16px;
+  border-radius: 10px;
   overflow: hidden;
   border: 1px solid var(--theme-line);
   background: var(--theme-surface-soft);
@@ -265,7 +265,7 @@
   border: 1px solid var(--theme-line);
   background: var(--theme-surface);
   border-radius: 5px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .footprint-map-empty {
   position: absolute;
@@ -334,7 +334,7 @@
 .footprint-places > input {
   width: 100%;
   margin-bottom: 14px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .footprint-places > button,
 .footprint-route-options > button {
@@ -375,7 +375,7 @@
 }
 .footprint-places small,
 .footprint-route-options small {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--theme-muted);
 }
 .footprint-stories > header {
@@ -393,12 +393,12 @@
   overflow-wrap: anywhere;
 }
 .footprint-stories > header p {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--theme-muted);
   margin: 0;
 }
 .footprint-stories > header .text-link {
-  font-size: 11px;
+  font-size: 12px;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -431,7 +431,7 @@
 }
 .footprint-story-list time {
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.7px;
   color: var(--theme-muted);
   margin-bottom: 9px;
@@ -444,7 +444,7 @@
 }
 .footprint-story-body {
   font-size: 12px;
-  line-height: 1.95;
+  line-height: 1.65;
   color: var(--theme-ink);
   white-space: pre-wrap;
   margin: 0;
@@ -464,7 +464,7 @@
   border: 0;
   border-radius: 5px;
   padding: 6px 9px;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--theme-muted);
   cursor: pointer;
   text-align: left;
@@ -480,7 +480,7 @@
   border: 0;
   padding: 2px 0;
   background: transparent;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--theme-muted);
   cursor: pointer;
 }
@@ -519,7 +519,7 @@
 .footprint-route-detail > p {
   font-size: 12px;
   color: var(--theme-muted);
-  line-height: 1.9;
+  line-height: 1.65;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -542,7 +542,7 @@
   height: 25px;
   border-radius: 50%;
   background: var(--theme-surface-soft);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--theme-muted);
 }
 .footprint-trip-stops button {
@@ -563,7 +563,7 @@
   overflow-wrap: anywhere;
 }
 .footprint-trip-stops button > span {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--theme-muted);
   overflow-wrap: anywhere;
 }
@@ -606,7 +606,7 @@
   gap: 16px;
 }
 .footprint-optional {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--theme-muted);
   margin-left: 4px;
 }
@@ -644,7 +644,7 @@
   margin: 0;
 }
 .footprint-field-hint {
-  font-size: 11px !important;
+  font-size: 12px !important;
   color: var(--theme-muted) !important;
   line-height: 1.8;
   margin: 0;
@@ -675,10 +675,10 @@
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
-  font-size: 11px;
+  font-size: 12px;
 }
 .footprint-reference-current > .text-link {
-  font-size: 11px;
+  font-size: 12px;
   text-align: left;
   overflow-wrap: anywhere;
   max-width: 100%;
@@ -698,12 +698,12 @@
   border-radius: 5px;
   text-align: left;
   cursor: pointer;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--theme-ink);
   overflow-wrap: anywhere;
 }
 .footprint-reference-results > p {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--theme-muted);
   margin: 7px 0;
 }
@@ -715,7 +715,7 @@
   color: var(--theme-ink);
 }
 .footprint-route-heading > span {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--theme-muted);
 }
 .footprint-route-editor-list {
@@ -747,7 +747,7 @@
   font-weight: 500;
 }
 .footprint-route-editor-list div > span {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--theme-muted);
 }
 .footprint-route-editor-list .icon-button {
@@ -772,7 +772,7 @@
   border-bottom: 1px solid var(--theme-line);
   padding: 11px 4px;
   background: none;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--theme-ink);
   cursor: pointer;
 }
@@ -789,7 +789,7 @@
 }
 .footprint-route-available > button > span:first-child > span {
   color: var(--theme-muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 @media (max-width: 640px) {
   .circle-footprints {
@@ -805,10 +805,10 @@
     letter-spacing: 0.3px;
   }
   .footprint-heading p {
-    font-size: 11px;
+    font-size: 12px;
   }
   .footprint-heading .button {
-    font-size: 11px;
+    font-size: 12px;
     padding: 9px 12px;
   }
   .footprint-stats {
@@ -837,7 +837,7 @@
     font-size: 20px;
   }
   .footprint-map-empty > span {
-    font-size: 11px;
+    font-size: 12px;
   }
   .footprint-browser,
   .footprint-route-browser {
@@ -876,7 +876,7 @@
     gap: 10px;
   }
   .footprint-stories > header .text-link {
-    font-size: 10px;
+    font-size: 12px;
   }
   .footprint-eyebrow {
     font-size: 9px;
@@ -886,7 +886,7 @@
     font-size: 22px;
   }
   .footprint-switch button {
-    font-size: 11px;
+    font-size: 12px;
     padding: 8px 10px;
   }
   .footprint-trips > header {
@@ -901,7 +901,7 @@
   }
   .footprint-precision label {
     padding: 8px 4px;
-    font-size: 11px;
+    font-size: 12px;
     gap: 4px;
   }
   .footprint-map-picker > svg {
@@ -934,7 +934,7 @@
     gap: 10px;
   }
   .footprint-editor .modal-footer .footprint-field-hint {
-    font-size: 10px !important;
+    font-size: 12px !important;
   }
 }
 @media (prefers-reduced-motion: reduce) {

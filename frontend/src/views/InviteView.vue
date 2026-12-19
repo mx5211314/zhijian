@@ -103,7 +103,7 @@ async function join() {
           /></RouterLink>
           <RegisterForm v-else-if="!auth.user" :key="token" :token="token" />
           <form :aria-busy="busy" v-else @submit.prevent="join">
-            <p class="text-[12px] mt-5 text-[var(--theme-ink)]">
+            <p class="text-[13px] mt-5 text-[var(--theme-muted)]">
               以 {{ auth.user.displayName }} 的身份提交申请
             </p>
             <label class="field mt-4"

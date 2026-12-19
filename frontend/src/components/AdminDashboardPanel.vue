@@ -424,7 +424,7 @@ const auditOptions = [
 .dashboard-heading p,
 .dashboard-section-heading p {
   margin: 4px 0 0;
-  color: #686d66;
+  color: var(--theme-muted);
   font-size: 13px;
   line-height: 1.65;
 }
@@ -455,12 +455,12 @@ const auditOptions = [
   overflow-wrap: anywhere;
 }
 .dashboard-metric small {
-  color: #686d66;
+  color: var(--theme-muted);
   font-size: 12px;
   line-height: 1.6;
 }
 .dashboard-measured {
-  color: #686d66;
+  color: var(--theme-muted);
   font-size: 12px;
   line-height: 1.7;
   margin: 10px 0 18px;
@@ -490,7 +490,7 @@ const auditOptions = [
 .dashboard-disk,
 .dashboard-capacity {
   font-size: 13px;
-  color: #686d66;
+  color: var(--theme-muted);
   line-height: 1.7;
 }
 .dashboard-capacity {
@@ -513,7 +513,7 @@ const auditOptions = [
 }
 .dashboard-storage-details dt {
   font-size: 12px;
-  color: #686d66;
+  color: var(--theme-muted);
   margin-bottom: 6px;
 }
 .dashboard-storage-details dd {
@@ -524,7 +524,7 @@ const auditOptions = [
 .dashboard-storage-details small {
   display: block;
   font-size: 12px;
-  color: #686d66;
+  color: var(--theme-muted);
   margin-top: 3px;
 }
 .dashboard-storage .dashboard-measured {
@@ -549,7 +549,7 @@ const auditOptions = [
   gap: 7px;
   padding: 10px 12px;
   border-radius: 9px;
-  color: #686d66;
+  color: var(--theme-muted);
   font-size: 13px;
 }
 .dashboard-tabs button[aria-pressed='true'] {
@@ -587,7 +587,7 @@ const auditOptions = [
   font-size: 13px;
 }
 .dashboard-event-line time {
-  color: #686d66;
+  color: var(--theme-muted);
   font-size: 12px;
   margin-left: auto;
 }
@@ -609,7 +609,7 @@ const auditOptions = [
 }
 .dashboard-list small {
   font-size: 12px;
-  color: #686d66;
+  color: var(--theme-muted);
   line-height: 1.7;
 }
 .dashboard-route {
@@ -622,7 +622,7 @@ const auditOptions = [
 .dashboard-empty {
   padding: 24px 0;
   margin: 0;
-  color: #686d66;
+  color: var(--theme-muted);
   font-size: 13px;
   line-height: 1.7;
 }
@@ -631,7 +631,7 @@ const auditOptions = [
   gap: 8px;
   align-items: center;
   font-size: 13px;
-  color: #686d66;
+  color: var(--theme-muted);
   padding: 12px 0;
 }
 .dashboard-load-error {
@@ -642,9 +642,9 @@ const auditOptions = [
   flex-wrap: wrap;
   padding: 12px;
   margin: 12px 0;
-  background: #fbf0ec;
+  background: var(--theme-danger-soft);
   border-radius: 9px;
-  color: #873b32;
+  color: var(--theme-danger);
   font-size: 13px;
   overflow-wrap: anywhere;
 }

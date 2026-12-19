@@ -67,7 +67,7 @@
 .social-filter {
   font-size: 12px;
   padding: 8px 12px;
-  border-radius: 20px;
+  border-radius: 10px;
   min-height: 40px;
   color: var(--theme-ink);
 }
@@ -93,7 +93,7 @@
 }
 .discovery-excerpt {
   font-size: 14px;
-  line-height: 1.9;
+  line-height: 1.65;
   margin-top: 10px;
   color: var(--theme-ink);
   overflow: hidden;

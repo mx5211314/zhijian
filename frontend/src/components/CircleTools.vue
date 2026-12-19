@@ -230,7 +230,7 @@ function closePanel() {
 }
 .circle-tools-state {
   margin-left: auto;
-  color: var(--theme-ink);
+  color: var(--theme-muted);
   font-size: var(--ui-hint-size);
 }
 .circle-tools-collapse {
@@ -344,13 +344,13 @@ function closePanel() {
   overflow-wrap: anywhere;
 }
 .circle-tool-description {
-  color: var(--theme-ink);
+  color: var(--theme-muted);
   font-size: var(--ui-hint-size);
   overflow-wrap: anywhere;
 }
 .circle-tool-indicator {
   flex: 0 0 auto;
-  color: var(--theme-ink);
+  color: var(--theme-muted);
 }
 #app .circle-tools-close {
   display: none;

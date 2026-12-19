@@ -76,7 +76,7 @@ onBeforeUnmount(() => {
           <h1 class="sr-only">{{ post.title || '朋友分享的日常' }}</h1>
           <PublicPostBody :post="post" />
           <footer
-            class="border-t border-[var(--theme-line)] mt-8 pt-5 flex flex-wrap items-center gap-4 text-xs text-[var(--theme-ink)]"
+            class="border-t border-[var(--theme-line)] mt-8 pt-5 flex flex-wrap items-center gap-4 text-xs text-[var(--theme-muted)]"
           >
             <span>此页只供阅读，圈内交流仍留在原来的圈子。</span>
             <button class="text-link min-h-11" @click="load">

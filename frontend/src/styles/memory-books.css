@@ -240,7 +240,7 @@
 .memory-prose {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  line-height: 1.9;
+  line-height: 1.65;
 }
 .memory-hint {
   font-size: 12px;

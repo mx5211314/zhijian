@@ -16,7 +16,7 @@
   grid-template-columns: 1.5fr 1fr;
   min-height: 268px;
   border: 1px solid var(--theme-line);
-  border-radius: 22px;
+  border-radius: 10px;
   overflow: hidden;
   background: var(--theme-surface-soft);
 }
@@ -45,13 +45,13 @@
 .welcome-hero-copy > p {
   font-size: 13px;
   color: var(--theme-ink);
-  line-height: 1.9;
+  line-height: 1.65;
 }
 .welcome-privacy {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--theme-ink);
   margin-top: 21px;
 }
@@ -143,7 +143,7 @@
 }
 .welcome-section-number {
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--theme-ink);
   letter-spacing: 0.08em;
   margin-bottom: 12px;
@@ -166,7 +166,7 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   font-size: 13px;
-  line-height: 1.95;
+  line-height: 1.65;
   color: var(--theme-ink);
   margin-top: 15px;
 }
@@ -220,7 +220,7 @@
   cursor: default;
 }
 .welcome-feature-index {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--theme-ink);
   padding-top: 3px;
 }
@@ -256,7 +256,7 @@
   padding: 22px 0;
   font-size: 12px;
   color: var(--theme-ink);
-  line-height: 1.9;
+  line-height: 1.65;
 }
 .welcome-start-link {
   display: flex;
@@ -273,7 +273,7 @@
 }
 .welcome-start-link small {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--theme-ink);
   margin-top: 5px;
 }
@@ -311,19 +311,19 @@
 }
 .welcome-friend-heading div > span {
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--theme-ink);
   margin-top: 2px;
 }
 .welcome-me-label {
   margin-left: auto;
-  font-size: 10px;
+  font-size: 12px;
   background: var(--theme-surface-soft);
   padding: 2px 7px;
   border-radius: 6px;
 }
 .welcome-card-relation {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--theme-ink);
   line-height: 1.8;
   margin-top: 12px;
@@ -341,7 +341,7 @@
   display: flex;
   align-items: flex-start;
   gap: 6px;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.8;
   color: var(--theme-ink);
   overflow-wrap: anywhere;
@@ -361,7 +361,7 @@
   background: var(--theme-surface-soft);
   border-radius: 10px;
   padding: 13px 16px;
-  font-size: 11px;
+  font-size: 12px;
   overflow-wrap: anywhere;
 }
 .welcome-footer {
@@ -369,7 +369,7 @@
   align-items: center;
   justify-content: center;
   gap: 7px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--theme-ink);
   margin: 28px 0 8px;
 }
@@ -445,7 +445,7 @@
   overflow-wrap: anywhere;
 }
 .welcome-candidates p {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--theme-ink);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -506,7 +506,7 @@
 @media (max-width: 640px) {
   .welcome-hero {
     grid-template-columns: 1fr;
-    border-radius: 17px;
+    border-radius: 10px;
     min-height: 0;
   }
   .welcome-hero-copy {

@@ -19,7 +19,7 @@
   margin-bottom: 26px;
   overflow: hidden;
   border: 1px solid var(--theme-line);
-  border-radius: 20px;
+  border-radius: 10px;
   background: var(--theme-surface-soft);
 }
 .memory-overline {
@@ -27,7 +27,7 @@
   align-items: center;
   gap: 8px;
   color: var(--theme-ink);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 2px;
 }
 .memory-overline > span {
@@ -53,7 +53,7 @@
 .memory-hero-copy p {
   color: var(--theme-ink);
   font-size: 12px;
-  line-height: 1.95;
+  line-height: 1.65;
 }
 .memory-hero-copy .button {
   margin-top: 23px;
@@ -93,7 +93,7 @@
   right: 32px;
 }
 .memory-hero-calendar > span {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--theme-ink);
   letter-spacing: 3px;
 }
@@ -155,7 +155,7 @@
   gap: 3px;
 }
 .memory-journey .memory-mode-picker small {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--theme-ink);
   font-weight: 400;
 }
@@ -179,7 +179,7 @@
 }
 .memory-journey .field-label {
   color: var(--theme-ink);
-  font-size: 11px;
+  font-size: 12px;
 }
 .memory-journey .memory-search .input {
   min-height: 46px;
@@ -207,7 +207,7 @@
   display: block;
   padding-left: 10px;
   margin-bottom: 10px;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--theme-ink);
   letter-spacing: 2px;
 }
@@ -268,17 +268,17 @@
 }
 .memory-journey-caption p {
   margin-top: 6px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--theme-ink);
 }
 .memory-journey-caption > span {
   flex-shrink: 0;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--theme-ink);
 }
 .memory-scope-note {
   margin: 13px 0 22px;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--theme-ink);
   overflow-wrap: anywhere;
 }
@@ -326,11 +326,11 @@
 .memory-year-heading h2 small {
   margin-left: 5px;
   font-family: 'Microsoft YaHei', sans-serif;
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0;
 }
 .memory-year-heading > span:last-child {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--theme-ink);
   padding-top: 9px;
 }
@@ -355,7 +355,7 @@
 }
 .memory-month-heading small {
   color: var(--theme-ink);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 400;
 }
 .memory-journey .memory-timeline-entry {
@@ -434,7 +434,7 @@
   border-radius: 6px;
   background: color-mix(in srgb, var(--theme-accent) 81%, transparent);
   color: var(--theme-on-accent);
-  font-size: 10px;
+  font-size: 12px;
 }
 .memory-story-copy {
   padding: 18px 19px 15px;
@@ -445,7 +445,7 @@
   flex-wrap: wrap;
   gap: 7px 12px;
   color: var(--theme-ink);
-  font-size: 10px;
+  font-size: 12px;
 }
 .memory-story-eyebrow > span {
   display: inline-flex;
@@ -482,7 +482,7 @@
   overflow-wrap: anywhere;
   font-size: 12px;
   color: var(--theme-ink);
-  line-height: 1.9;
+  line-height: 1.65;
 }
 .memory-story-copy footer {
   display: flex;
@@ -499,7 +499,7 @@
   flex: 1;
   gap: 6px;
   min-width: 0;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--theme-ink);
   overflow-wrap: anywhere;
 }
@@ -512,7 +512,7 @@
   align-items: center;
   gap: 4px;
   color: var(--theme-ink);
-  font-size: 10px;
+  font-size: 12px;
 }
 .memory-story-open {
   display: flex;
@@ -521,7 +521,7 @@
   gap: 4px;
   min-height: 44px;
   color: var(--theme-ink);
-  font-size: 11px;
+  font-size: 12px;
   white-space: nowrap;
 }
 .memory-chronology.undated .memory-timeline-entry {
@@ -535,7 +535,7 @@
   align-items: flex-start;
 }
 .memory-chronology.undated .memory-occurrence time span {
-  font-size: 11px;
+  font-size: 12px;
 }
 .memory-anniversary {
   display: flex;
@@ -578,7 +578,7 @@
 }
 .memory-anniversary p {
   color: var(--theme-ink);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.8;
 }
 .memory-journey-empty {
@@ -624,11 +624,11 @@
   margin: 11px auto 19px;
   font-size: 12px;
   color: var(--theme-ink);
-  line-height: 1.9;
+  line-height: 1.65;
 }
 .memory-journey-empty .button {
   min-height: 44px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .memory-journey-loading {
   display: flex;
@@ -668,7 +668,7 @@
 }
 .memory-journey-more span {
   color: var(--theme-ink);
-  font-size: 10px;
+  font-size: 12px;
 }
 .memory-journey-end {
   display: flex;
@@ -677,7 +677,7 @@
   gap: 12px;
   padding: 16px 0 25px;
   color: var(--theme-ink);
-  font-size: 10px;
+  font-size: 12px;
 }
 .memory-journey-end > span {
   width: 25px;
@@ -721,7 +721,7 @@
     font-size: 32px;
   }
   .memory-hero-copy p {
-    font-size: 11px;
+    font-size: 12px;
   }
   .memory-hero-calendar {
     flex-basis: 106px;
@@ -832,7 +832,7 @@
   }
   .memory-journey .memory-mode-picker > button {
     gap: 4px;
-    font-size: 11px;
+    font-size: 12px;
   }
   .memory-journey .memory-mode-picker > button > svg {
     display: block;

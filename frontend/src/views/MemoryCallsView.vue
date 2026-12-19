@@ -296,38 +296,38 @@ async function reveal() {
       </template>
     </PageHeader>
     <p v-if="error" class="error-text" role="alert">{{ error }}</p>
-    <p v-if="notice" class="text-sm text-[var(--theme-ink)]" role="status">{{ notice }}</p>
-    <p v-if="circle && !active" class="text-sm text-[var(--theme-ink)]">
+    <p v-if="notice" class="text-sm text-[var(--theme-muted)]" role="status">{{ notice }}</p>
+    <p v-if="circle && !active" class="text-sm text-[var(--theme-muted)]">
       圈子已归档，仍可阅读征集和共同记录。
     </p>
     <div :aria-busy="loading" role="status" v-if="loading && !detail && !items.length" class="loading">
       <LoaderCircle :size="18" class="spinner" />正在翻开回忆征集…
     </div>
     <template v-if="!callId">
-      <section class="paper-panel p-5 text-sm leading-7 text-[var(--theme-ink)]">
+      <section class="paper-panel p-5 text-sm leading-6 text-[var(--theme-muted)]">
         <LockKeyhole
           :size="16"
           class="inline mr-1"
         />用同一个问题，收集每个人的记忆。可以边写边分享，也可以先密封，结束后由发起人挑选，一起整理成共同记录。
       </section>
       <article v-for="item in items" :key="item.id" class="paper-panel p-5">
-        <p class="text-xs text-[var(--theme-ink)]">
+        <p class="text-xs text-[var(--theme-muted)]">
           {{ statusText(item) }} ·
           {{ item.revealMode === 'SEALED' ? '密封征集' : '提交后圈内可见' }}
         </p>
         <RouterLink
           :to="'/circles/' + circleId + '/memory-calls/' + item.id"
-          class="block mt-3 text-lg text-[var(--theme-ink)]"
+          class="block mt-2 text-lg font-medium text-[var(--theme-ink)]"
           >{{ item.title }}</RouterLink
         >
         <p class="post-text mt-2">{{ item.prompt }}</p>
-        <p class="mt-4 text-xs text-[var(--theme-ink)]">
+        <p class="mt-3 text-xs text-[var(--theme-muted)]">
           {{ item.organizer.displayName }} 发起 · {{ dateText(item.deadline) }} 截止
         </p>
       </article>
       <p
         v-if="!loading && !error && !items.length"
-        class="paper-panel p-8 text-center text-sm text-[var(--theme-ink)]"
+        class="paper-panel p-8 text-center text-sm text-[var(--theme-muted)]"
       >
         还没有回忆征集，留一个问题，等朋友来回答。
       </p>
@@ -342,13 +342,13 @@ async function reveal() {
     </template>
     <template v-else-if="detail && call">
       <section class="paper-panel p-5 space-y-4">
-        <p class="text-xs text-[var(--theme-ink)]">
+        <p class="text-xs text-[var(--theme-muted)]">
           {{ statusText(call) }} · {{ dateText(call.deadline) }} 截止 ·
           {{ call.organizer.displayName }} 发起
         </p>
-        <h2 class="text-sm text-[var(--theme-ink)]">我们一起回答的问题</h2>
+        <h2 class="text-sm font-medium text-[var(--theme-ink)]">我们一起回答的问题</h2>
         <p class="post-text">{{ call.prompt }}</p>
-        <p class="text-xs leading-6 text-[var(--theme-ink)]">
+        <p class="text-xs leading-6 text-[var(--theme-muted)]">
           {{
             call.revealMode === 'SEALED'
               ? '回答先密封保存，结束前仅本人可读；结束后发起人可以审阅，只有选中的回答会整理进共同记录。密封征集创建后不再修改约定。'
@@ -378,10 +378,10 @@ async function reveal() {
             阅读共同记录
           </button>
         </div>
-        <p v-if="call.status === 'REVEALED' && !call.resultPostId" class="text-sm text-[var(--theme-ink)]">
+        <p v-if="call.status === 'REVEALED' && !call.resultPostId" class="text-sm text-[var(--theme-muted)]">
           征集已揭晓，整理出的记录目前不可读取。
         </p>
-        <p v-if="expired && call.status === 'OPEN'" class="text-sm text-[var(--theme-ink)]">
+        <p v-if="expired && call.status === 'OPEN'" class="text-sm text-[var(--theme-muted)]">
           已到截止时间，请刷新查看审阅状态。
         </p>
       </section>
@@ -420,7 +420,7 @@ async function reveal() {
             :disabled="busy || images.length >= 3"
             @change="upload"
         /></label>
-        <p class="text-xs text-[var(--theme-ink)]">
+        <p class="text-xs text-[var(--theme-muted)]">
           {{
             call.revealMode === 'SEALED'
               ? '回答暂不向圈友或发起人展示；截止后发起人可审阅。'
@@ -443,11 +443,11 @@ async function reveal() {
             预览入选内容（{{ selected.length }}）
           </button>
         </div>
-        <p v-if="call.canReveal" class="text-xs leading-6 text-[var(--theme-ink)]">
+        <p v-if="call.canReveal" class="text-xs leading-6 text-[var(--theme-muted)]">
           勾选要收录的回答，最多 50
           份。预览确认后，问题会成为引子，每个人的回答和照片保留为独立补充。
         </p>
-        <p v-if="!detail.submissions.length" class="text-sm text-[var(--theme-ink)]">
+        <p v-if="!detail.submissions.length" class="text-sm text-[var(--theme-muted)]">
           {{
             call.status === 'REVEALED'
               ? '入选回答已移入共同记录；未入选的密封回答仍受原有权限保护。'
@@ -487,7 +487,7 @@ async function reveal() {
               loading="lazy"
             />
           </div>
-          <p class="text-xs text-[var(--theme-ink)]">{{ dateText(submission.updatedAt) }} 保存</p>
+          <p class="text-xs text-[var(--theme-muted)]">{{ dateText(submission.updatedAt) }} 保存</p>
         </article>
         <button
           v-if="detail.nextCursor"

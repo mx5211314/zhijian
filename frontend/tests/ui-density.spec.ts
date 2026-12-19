@@ -307,10 +307,40 @@ test('圈子详情页、通知中心和记录详情在四宽度与深色模式�
   await detail.getByRole('button', { name: '关闭', exact: true }).click()
   await expect(detail).toBeHidden()
 
+  // 核实日常卡片正文行高回归至 1.5–1.75 舒适区间，避免回退为双倍行距
+  const postTypography = await page.locator('.gallery-post .post-text').first().evaluate((el) => {
+    const s = getComputedStyle(el)
+    return { size: parseFloat(s.fontSize), line: parseFloat(s.lineHeight) }
+  })
+  expect(postTypography.line / postTypography.size).toBeGreaterThanOrEqual(1.5)
+  expect(postTypography.line / postTypography.size).toBeLessThanOrEqual(1.75)
+
+  // 大图灯箱使用中性暗色画布，不再误用朱红/亮粉主题强调色
+  const photoButton = page.locator('.gallery-post .post-images button').first()
+  if (await photoButton.isVisible()) {
+    await photoButton.click()
+    const stage = page.locator('.photo-viewer-stage')
+    await expect(stage).toBeVisible()
+    const stageBg = await stage.evaluate((el) => getComputedStyle(el).backgroundColor)
+    expect(stageBg).toBe('rgb(22, 25, 23)')
+    await page.getByRole('dialog', { name: '照片大图', exact: true }).getByRole('button', { name: '关闭', exact: true }).click()
+  }
+
   // 深色模式下文字头像切至低亮度暗色底，不保持浅色高亮度背景
   const lightAvatarBg = await page.locator('.gallery-account-menu .avatar').evaluate((el) => getComputedStyle(el).backgroundColor)
   await page.getByLabel('深色模式', { exact: true }).click()
   await expect(page.locator('html')).toHaveAttribute('data-between-dark', '')
   const darkAvatarBg = await page.locator('.gallery-account-menu .avatar').evaluate((el) => getComputedStyle(el).backgroundColor)
   expect(darkAvatarBg).not.toBe(lightAvatarBg)
+
+  // 手机端：工具页/通知页自动隐藏右下角发布浮钮，且文本输入框字号 >= 16px 防 iOS 聚焦放大
+  await page.setViewportSize({ width: 390, height: 844 })
+  await ready(page, '/tools')
+  await expect(page.locator('.gallery-mobile-create')).toBeHidden()
+  const toolInputSize = await page.getByLabel('搜索工具').evaluate((el) => parseFloat(getComputedStyle(el).fontSize))
+  expect(toolInputSize).toBeGreaterThanOrEqual(16)
+  await ready(page, '/notifications?tab=responses')
+  await expect(page.locator('.gallery-mobile-create')).toBeHidden()
+  await ready(page)
+  await expect(page.locator('.gallery-mobile-create')).toBeVisible()
 })

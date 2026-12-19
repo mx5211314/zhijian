@@ -544,7 +544,7 @@ onBeforeUnmount(() => {
   flex: 1 1 160px;
 }
 .smart-duplicate {
-  color: #805e26;
+  color: var(--theme-warning);
   background: var(--theme-surface-soft);
   padding: 10px;
   border-radius: 8px;

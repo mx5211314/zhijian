@@ -218,35 +218,35 @@ async function search() {
   max-width: 800px;
 }
 .help-hero-icon {
-  width: 54px;
-  height: 54px;
-  border-radius: 17px;
-  background: var(--theme-surface-soft);
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  background: var(--theme-accent-soft);
   display: grid;
   place-items: center;
-  margin-bottom: 20px;
-  color: var(--theme-ink);
+  margin-bottom: 16px;
+  color: var(--theme-accent);
 }
 .help-hero h1 {
-  font-size: clamp(26px, 4vw, 38px);
-  line-height: 1.5;
+  font-size: clamp(24px, 4vw, 32px);
+  line-height: 1.35;
   font-weight: 600;
-  margin: 10px 0;
+  margin: 8px 0;
 }
 .help-hero > p:last-child {
-  color: var(--theme-ink);
-  line-height: 1.8;
-  font-size: 15px;
+  color: var(--theme-muted);
+  line-height: 1.65;
+  font-size: 14px;
 }
 .help-search {
   display: flex;
   align-items: center;
   gap: 12px;
   background: var(--theme-surface);
-  padding: 10px 12px 10px 18px;
+  padding: 8px 10px 8px 14px;
   border: 1px solid var(--theme-line);
-  border-radius: 16px;
-  box-shadow: 0 4px 14px rgb(174 55 43 / 3%);
+  border-radius: 10px;
+  box-shadow: none;
 }
 .help-search input {
   min-width: 0;
@@ -299,8 +299,8 @@ async function search() {
 }
 .help-result-count {
   font-size: 12px;
-  color: var(--theme-ink);
-  margin-bottom: 14px;
+  color: var(--theme-muted);
+  margin-bottom: 12px;
 }
 .help-grid {
   display: grid;
@@ -312,14 +312,14 @@ async function search() {
   flex-direction: column;
   min-width: 0;
   gap: 10px;
-  padding: 24px;
+  padding: 20px;
   background: var(--theme-surface);
   transition:
     transform 0.15s,
     border-color 0.15s;
 }
 .help-card:hover {
-  border-color: var(--theme-line);
+  border-color: var(--theme-line-strong);
   transform: translateY(-2px);
 }
 .help-card-meta {
@@ -328,8 +328,8 @@ async function search() {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px;
-  font-size: 11px;
-  color: var(--theme-ink);
+  font-size: 12px;
+  color: var(--theme-muted);
 }
 .help-card-meta > span:first-child {
   display: inline-flex;
@@ -337,14 +337,14 @@ async function search() {
   gap: 5px;
 }
 .help-card h2 {
-  font-size: 18px;
-  line-height: 1.6;
-  margin: 5px 0 0;
+  font-size: 17px;
+  line-height: 1.45;
+  margin: 4px 0 0;
 }
 .help-card p {
   font-size: 13px;
-  color: var(--theme-ink);
-  line-height: 1.8;
+  color: var(--theme-muted);
+  line-height: 1.65;
   margin: 0;
 }
 .help-card-open {
@@ -352,29 +352,29 @@ async function search() {
   gap: 6px;
   align-items: center;
   font-size: 12px;
-  color: var(--theme-ink);
+  color: var(--theme-accent);
   padding-top: 8px;
   margin-top: auto;
 }
 .help-contact {
   display: flex;
   justify-content: space-between;
-  gap: 24px;
+  gap: 20px;
   align-items: center;
-  margin: 32px 0 20px;
-  padding: 25px;
+  margin: 28px 0 18px;
+  padding: 20px;
   background: var(--theme-surface-soft);
   border: 1px solid var(--theme-line);
-  border-radius: 18px;
+  border-radius: 10px;
 }
 .help-contact h2 {
-  font-size: 19px;
+  font-size: 18px;
   margin: 0 0 6px;
 }
 .help-contact p {
   font-size: 13px;
-  color: var(--theme-ink);
-  line-height: 1.8;
+  color: var(--theme-muted);
+  line-height: 1.65;
   margin: 0;
 }
 .help-contact .button {
@@ -386,8 +386,8 @@ async function search() {
   justify-content: space-between;
   gap: 18px;
   flex-wrap: wrap;
-  color: var(--theme-ink);
-  font-size: 11px;
+  color: var(--theme-muted);
+  font-size: 12px;
   padding: 12px 0;
 }
 .help-footer a {
@@ -396,7 +396,7 @@ async function search() {
   align-items: center;
 }
 .help-article {
-  padding: 28px clamp(18px, 4vw, 44px);
+  padding: 24px clamp(16px, 4vw, 36px);
   background: var(--theme-surface);
 }
 .help-article-meta {
@@ -405,13 +405,13 @@ async function search() {
   gap: 12px;
   flex-wrap: wrap;
   font-size: 12px;
-  color: var(--theme-ink);
+  color: var(--theme-muted);
   border-bottom: 1px solid var(--theme-line);
-  padding-bottom: 18px;
+  padding-bottom: 14px;
 }
 .help-article-body {
-  padding: 10px 0 24px;
-  line-height: 2;
+  padding: 10px 0 20px;
+  line-height: 1.75;
   font-size: 15px;
 }
 .help-article-body p {

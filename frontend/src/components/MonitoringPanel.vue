@@ -231,7 +231,7 @@ onBeforeUnmount(() => {
 }
 .monitoring-warning,
 .monitoring-error {
-  color: #943d21;
+  color: var(--theme-danger);
 }
 .monitoring-error {
   margin-block: 1rem;

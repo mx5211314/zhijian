@@ -9,9 +9,9 @@
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  background: #995b39;
+  background: var(--theme-accent);
   color: var(--theme-on-accent);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -22,8 +22,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 16px;
-  margin: 12px 0 16px;
-  color: var(--theme-ink);
+  margin: 10px 0 14px;
+  color: var(--theme-muted);
   font-size: 12px;
 }
 .notification-category-actions > p { flex-basis: 100%; }

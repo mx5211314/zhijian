@@ -10,33 +10,33 @@
 .habit-pick { display: flex; flex-direction: column; width: 100%; text-align: left; gap: 8px; background: var(--theme-surface); border: 1px solid var(--theme-line); border-radius: 14px; padding: 15px; margin: 0 0 10px; color: var(--theme-ink); min-height: 100px; cursor: pointer; transition: border-color .15s, background-color .15s; }
 .habit-pick:hover, .habit-pick.selected { background: var(--theme-accent-soft); border-color: var(--theme-accent-line); }
 .habit-pick strong { font-size: 15px; font-weight: 600; }
-.habit-pick > span { font-size: 11px; color: var(--theme-ink); line-height: 1.6; }
-.habit-pick .habit-pick-kind { display: flex; justify-content: space-between; align-items: center; font-size: 11px; }
+.habit-pick > span { font-size: 12px; color: var(--theme-ink); line-height: 1.6; }
+.habit-pick .habit-pick-kind { display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
 .habits-sidebar .habits-history-title { margin-top: 28px; }
-.habits-soft-note { font-size: 12px; color: var(--theme-ink); line-height: 1.9; }
+.habits-soft-note { font-size: 12px; color: var(--theme-muted); line-height: 1.65; }
 .habits-sidebar > .habits-soft-note { margin: 20px 8px; }
 .habit-main { display: flex; flex-direction: column; gap: 20px; }
-.habit-prompt { padding: 26px 28px 18px; border: 1px solid var(--theme-line); border-radius: 18px; background: var(--theme-surface-soft); }
-.habit-meta { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 11px; color: var(--theme-ink); }
+.habit-prompt { padding: 26px 28px 18px; border: 1px solid var(--theme-line); border-radius: 10px; background: var(--theme-surface-soft); }
+.habit-meta { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 12px; color: var(--theme-ink); }
 .habit-meta span { display: inline-flex; align-items: center; gap: 4px; }
 .habit-prompt h2 { margin: 18px 0 8px; font-size: 16px; font-weight: 500; color: var(--theme-ink); }
 .habit-question { font-size: clamp(19px, 2.2vw, 23px); font-weight: 500; line-height: 1.7; margin: 0 0 20px; color: var(--theme-ink); white-space: pre-wrap; }
-.habit-prompt-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 11px; color: var(--theme-ink); }
-.habit-editor, .habit-recap, .habit-shared, .habit-own-history { padding: 24px 28px; border: 1px solid var(--theme-line); background: var(--theme-surface); border-radius: 18px; min-width: 0; }
+.habit-prompt-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 12px; color: var(--theme-ink); }
+.habit-editor, .habit-recap, .habit-shared, .habit-own-history { padding: 24px 28px; border: 1px solid var(--theme-line); background: var(--theme-surface); border-radius: 10px; min-width: 0; }
 .habit-editor-title { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
 .habit-editor h3, .habit-recap h3, .habit-shared h3 { margin: 0; font-size: 15px; font-weight: 600; }
-.habit-skip-state, .habit-saved { font-size: 11px; color: var(--theme-ink); display: flex; gap: 4px; align-items: center; }
+.habit-skip-state, .habit-saved { font-size: 12px; color: var(--theme-ink); display: flex; gap: 4px; align-items: center; }
 .habit-date-field { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 12px; margin-bottom: 14px; }
 .habit-date-field input { max-width: 100%; min-width: 0; width: 160px; min-height: 44px; padding: 8px; border: 1px solid var(--theme-line); border-radius: 8px; background: var(--theme-surface); }
 .habit-content-label { display: block; font-size: 12px; margin-bottom: 8px; color: var(--theme-ink); }
 .habit-editor textarea, .habit-modal-form textarea, .habit-modal-form input:not([type=radio]) { width: 100%; min-width: 0; box-sizing: border-box; border: 1px solid var(--theme-line); border-radius: 10px; background: var(--theme-surface); padding: 12px; font: inherit; font-size: 14px; line-height: 1.8; color: var(--theme-ink); }
 .habit-editor textarea { min-height: 110px; resize: vertical; }
-.habit-content-hint { display: flex; justify-content: space-between; gap: 8px; margin: 6px 0 20px; font-size: 11px; color: var(--theme-ink); }
+.habit-content-hint { display: flex; justify-content: space-between; gap: 8px; margin: 6px 0 20px; font-size: 12px; color: var(--theme-ink); }
 .habit-visibility { border: 0; padding: 0; margin: 0; display: flex; gap: 8px 20px; flex-wrap: wrap; }
 .habit-visibility legend { font-size: 12px; margin-bottom: 6px; color: var(--theme-ink); }
 .habit-visibility label { display: inline-flex; gap: 6px; align-items: center; min-height: 44px; font-size: 12px; cursor: pointer; }
 .habit-visibility input { accent-color: var(--theme-focus); width: 16px; height: 16px; flex-shrink: 0; }
-.habit-privacy-hint { font-size: 11px; color: var(--theme-ink); margin: 4px 0 18px; line-height: 1.8; }
+.habit-privacy-hint { font-size: 12px; color: var(--theme-ink); margin: 4px 0 18px; line-height: 1.8; }
 .habit-actions { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
 .habits-page .button { min-height: 44px; display: inline-flex; gap: 7px; align-items: center; justify-content: center; white-space: normal; font-size: 13px; padding: 10px 15px; }
 .habit-text-button { border: 0; background: transparent; color: var(--theme-ink); font-size: 12px; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; min-height: 44px; padding: 8px 0; }
@@ -44,16 +44,16 @@
 .habit-shared-entry:last-child { border-bottom: 0; padding-bottom: 0; }
 .habit-shared-entry > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; justify-content: space-between; }
 .habit-shared-entry strong { font-size: 12px; font-weight: 500; }
-.habit-shared-entry time { font-size: 11px; color: var(--theme-muted); }
-.habit-shared-entry p, .habit-own-history p { margin: 8px 0 0; font-size: 14px; line-height: 1.9; white-space: pre-wrap; }
+.habit-shared-entry time { font-size: 12px; color: var(--theme-muted); }
+.habit-shared-entry p, .habit-own-history p { margin: 8px 0 0; font-size: 14px; line-height: 1.65; white-space: pre-wrap; }
 .habit-recap { background: var(--theme-surface-soft); border-color: var(--theme-line); }
 .habit-recap h3 { margin-top: 18px; }
-.habit-recap p { font-size: 14px; line-height: 2; margin: 8px 0 16px; white-space: pre-wrap; }
-.habit-recap small { font-size: 11px; color: var(--theme-muted); }
+.habit-recap p { font-size: 14px; line-height: 1.65; margin: 8px 0 16px; white-space: pre-wrap; }
+.habit-recap small { font-size: 12px; color: var(--theme-muted); }
 .habit-own-history { font-size: 13px; }
 .habit-own-history summary { cursor: pointer; min-height: 32px; }
 .habit-own-history article { margin-top: 16px; }
-.habit-own-history article > span { color: var(--theme-ink); font-size: 11px; }
+.habit-own-history article > span { color: var(--theme-ink); font-size: 12px; }
 .habit-finish { align-self: flex-end; }
 .habit-modal-form { display: grid; gap: 18px; }
 .habit-modal-form > p { font-size: 13px; color: var(--theme-ink); line-height: 1.8; margin: 0; }
@@ -74,13 +74,13 @@
   .habits-sidebar h2 { margin-bottom: 2px; }
   .habit-pick { margin: 0; padding: 12px; min-height: 106px; border-radius: 12px; gap: 5px; }
   .habit-pick strong { font-size: 13px; }
-  .habit-pick > span, .habit-pick .habit-pick-kind { font-size: 10px; }
-  .habits-sidebar > .habits-soft-note { margin: 5px 2px 0; font-size: 11px; }
+  .habit-pick > span, .habit-pick .habit-pick-kind { font-size: 12px; }
+  .habits-sidebar > .habits-soft-note { margin: 5px 2px 0; font-size: 12px; }
   .habits-sidebar .habits-history-title { margin: 15px 0 2px; }
   .habit-prompt { padding: 20px 16px 12px; border-radius: 14px; }
   .habit-question { font-size: 19px; }
   .habit-editor, .habit-recap, .habit-shared, .habit-own-history { padding: 20px 16px; border-radius: 14px; }
-  .habit-content-hint { font-size: 10px; }
+  .habit-content-hint { font-size: 12px; }
   .habit-date-pair { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { .habit-pick { transition: none; } }
